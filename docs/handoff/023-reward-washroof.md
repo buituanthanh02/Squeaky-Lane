@@ -38,3 +38,5 @@ Xem dòng [BÁO] cuối phiếu.
 2026-11-27 · Claude → người làm · [BÁO]: nhánh `023-reward-washroof`. Run All EditMode 611: 610 qua, 0 lỗi, 1 bỏ qua (bài đo thủ công). Còn: chơi thử một lượt thắng thật, máy Android.
 2026-11-27 · Người làm → Claude · [BÁO]: thiếu ảnh đại diện và ô mạng ở menu; bảng thắng cần gọn lại, huy hiệu nhỏ cạnh combo, sao và combo nhỏ hơn.
 2026-11-27 · Claude → người làm · [BÁO]: đã làm (phiếu 023-c; `ComboSummary` bản gọn khi `recordOnly`, số ở `UiTheme` nhóm 023; thẻ 780×950, sao chữ 50). Sửa kèm lỗi ô xu vẽ đè trang Cài đặt (thêm test thứ tự). Run All 613: 612 qua, 0 lỗi, 1 bỏ qua. Ảnh bảng thắng là gọi riêng phần hiển thị; ảnh menu là Play thật. Còn: chơi thử, máy Android.
+2026-11-27 · Người làm → Claude · [BÁO]: Cài đặt ở menu thu nhỏ vì ít nút, không cần full màn.
+2026-11-27 · Claude → người làm · [BÁO]: đã đổi thành hộp 780×640, đóng bằng X hoặc chạm ngoài (đã thử trong Play). Run All 614: 613 qua, 0 lỗi, 1 bỏ qua.

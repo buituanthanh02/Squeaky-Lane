@@ -125,6 +125,43 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void MenuSettings_IsASmallPopup_ClosedByTheCrossOrOutside()
+        {
+            const string path = "Assets/_Project/Scenes/Play.unity";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened)
+            {
+                scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            }
+
+            try
+            {
+                NavigationView nav = null;
+                foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
+                Assert.That(nav, Is.Not.Null);
+                var data = new SerializedObject(nav);
+                var settings = ((CanvasGroup)data.FindProperty("menuSettings").objectReferenceValue).transform;
+                var panel = (RectTransform)settings.Find("016 Panel");
+                Assert.That(panel.anchorMin, Is.EqualTo(panel.anchorMax), "hộp không giãn đầy màn: chạy menu 023 UI/Settings Popup");
+                Assert.That(panel.sizeDelta.x, Is.LessThan(900));
+                Assert.That(panel.sizeDelta.y, Is.LessThan(900));
+
+                var closes = data.FindProperty("menuSettingsCloseButtons");
+                var buttons = new List<Object>();
+                for (int i = 0; i < closes.arraySize; i++) { buttons.Add(closes.GetArrayElementAtIndex(i).objectReferenceValue); }
+                var outside = settings.Find("016 Dim").GetComponent<Button>();
+                Assert.That(outside.enabled, Is.True);
+                Assert.That(buttons, Does.Contain(outside));
+                Assert.That(buttons, Does.Contain(panel.Find("016 Close").GetComponent<Button>()));
+            }
+            finally
+            {
+                if (opened) { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
         private RewardView MakeReward()
         {
             var host = new GameObject("reward", typeof(RectTransform));

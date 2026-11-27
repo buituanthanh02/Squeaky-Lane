@@ -80,3 +80,14 @@ Won/013 Card: cao 1120; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartBut
 
 Won/013 Card: 780×950; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật.
 016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.
+
+## 023 · Settings Popup · 2026-11-27 14:08
+
+016 MenuSettings/016 Panel · RectTransform · neo (0.50, 0.50) vị trí (0.00, 0.00) cỡ (780.00, 640.00)
+016 Panel/021 HeaderTab · RectTransform · neo (0.50, 1.00) vị trí (0.00, 100.00) cỡ (560.00, 180.00)
+016 Panel/016 Header · RectTransform · neo (0.50, 1.00) vị trí (0.00, 62.00) cỡ (480.00, 100.00)
+016 Panel/016 Close · RectTransform · neo (1.00, 1.00) vị trí (-8.00, -6.00) cỡ (130.00, 130.00)
+016 Panel/021 ToggleBox · RectTransform · neo (0.50, 1.00) vị trí (0.00, -122.00) cỡ (660.00, 290.00)
+016 Panel/016 SoundToggle · RectTransform · neo (0.50, 1.00) vị trí (-160.00, -176.00) cỡ (240.00, 184.00)
+016 Panel/016 HapticsToggle · RectTransform · neo (0.50, 1.00) vị trí (160.00, -176.00) cỡ (240.00, 184.00)
+016 Panel/019 ReplayTutorial · RectTransform · neo (0.50, 1.00) vị trí (0.00, -448.00) cỡ (600.00, 140.00)

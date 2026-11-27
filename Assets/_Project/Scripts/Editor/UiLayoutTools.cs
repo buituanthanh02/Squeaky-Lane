@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using TMPro;
@@ -13,7 +12,7 @@ using Object = UnityEngine.Object;
 
 namespace SqueakyLane.EditorTools
 {
-    // 021: xếp lại HUD trong bãi, bảng Tạm dừng/Thắng/Thua, trang Cài đặt và main menu trên Play.unity.
+    // 021: xếp lại HUD trong bãi, bảng Tạm dừng/Thắng/Thua, hộp Cài đặt và main menu trên Play.unity.
     // Chỉ dùng sprite có sẵn trong Art/UI. Chạy lại được. Chạy lại menu 016 hoặc 019 thì chạy lại menu này.
     // Không đổi sprite của các nút đã có hình riêng (nút xanh/cam, nút đóng, icon hoàn tác), chỉ đổi chỗ.
     public static class UiLayoutTools
@@ -25,7 +24,9 @@ namespace SqueakyLane.EditorTools
         private const string LogoArt = UiArt + "/Logo/logo_full.png";
         private const string ReportPath = "docs/handoff/021-scene-changes.md";
         private static readonly Color32 Ink = new Color32(38, 33, 78, 255);
-        private static readonly Color32 Page = new Color32(26, 40, 108, 255);
+        // Project dùng không gian màu Linear nên nền tối cần alpha cao.
+        private static readonly Color32 Shade = new Color32(10, 16, 48, 226);
+        private static readonly Vector2 SettingsSize = new Vector2(780, 640);
         private static readonly Color32 Box = new Color32(88, 110, 190, 255);
         private static readonly Color32 HeroFloor = new Color32(165, 182, 218, 255);
         private static StringBuilder report;
@@ -157,51 +158,81 @@ namespace SqueakyLane.EditorTools
             report.AppendLine("Paused/013 Toggles · thứ tự, Image · lên trên các nút, thêm ô nền");
         }
 
-        // Cài đặt ở menu là một trang đầy màn: dải tiêu đề, X góc phải, ô công tắc, nút Xem lại hướng dẫn.
+        // Chỉ dựng lại hộp Cài đặt của main menu, không động tới chỗ khác.
+        [MenuItem("Tools/Squeaky Lane/023 UI/Settings Popup")]
+        public static void ApplySettingsPopup()
+        {
+            RequireEditMode();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var nav = Object.FindObjectOfType<NavigationView>(true);
+            if (nav == null) { throw new InvalidOperationException("Thiếu NavigationView."); }
+            var data = new SerializedObject(nav);
+            report = new StringBuilder("\n## 023 · Settings Popup · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n\n");
+            SettingsPage(data, RequireAsset<UiTheme>(UiThemePath));
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            File.AppendAllText(ReportPath, report.ToString());
+            Debug.Log("023: Cài đặt ở menu là hộp thoại nhỏ.");
+        }
+
+        // Cài đặt ở menu là hộp thoại nhỏ giữa màn (ít mục nên không cần cả trang): dải tiêu đề, X góc phải,
+        // ô công tắc, nút Xem lại hướng dẫn. Đóng bằng X hoặc chạm ra ngoài.
         private static void SettingsPage(SerializedObject data, UiTheme theme)
         {
             var settings = Group(data, "menuSettings");
             var dim = Child(settings, "016 Dim");
             var dimImage = dim.GetComponent<Image>();
-            dimImage.color = Page;
+            dimImage.color = Shade;
+            dimImage.raycastTarget = true;
             var dimButton = dim.GetComponent<Button>();
+            if (dimButton == null) { throw new InvalidOperationException("016 Dim thiếu Button."); }
+            dimButton.enabled = true;
+            dimButton.transition = Selectable.Transition.None;
 
-            // Trang đầy màn: chạm vào nền không đóng, chỉ dấu X.
             var closes = data.FindProperty("menuSettingsCloseButtons");
-            var keep = new List<Object>();
-            for (int i = 0; i < closes.arraySize; i++)
+            bool listed = false;
+            for (int i = 0; i < closes.arraySize; i++) { listed |= closes.GetArrayElementAtIndex(i).objectReferenceValue == dimButton; }
+            if (!listed)
             {
-                var item = closes.GetArrayElementAtIndex(i).objectReferenceValue;
-                if (item != null && item != dimButton) { keep.Add(item); }
+                closes.arraySize++;
+                closes.GetArrayElementAtIndex(closes.arraySize - 1).objectReferenceValue = dimButton;
             }
 
-            closes.arraySize = keep.Count;
-            for (int i = 0; i < keep.Count; i++) { closes.GetArrayElementAtIndex(i).objectReferenceValue = keep[i]; }
-            if (dimButton != null) { dimButton.enabled = false; }
-
             var panel = Child(settings, "016 Panel");
-            Stretch(panel, Vector2.zero, Vector2.zero);
+            var middle = new Vector2(.5f, .5f);
+            Place(panel, middle, middle, Vector2.zero, SettingsSize);
+            // Cùng khung với các hộp thoại khác.
+            var frame = Child(Group(data, "won"), "013 Card/013 Frame").GetComponent<Image>();
             var panelImage = panel.GetComponent<Image>();
-            panelImage.color = new Color(1, 1, 1, 0);
+            panelImage.sprite = frame.sprite;
+            panelImage.type = frame.type;
+            panelImage.pixelsPerUnitMultiplier = frame.pixelsPerUnitMultiplier;
+            panelImage.color = Color.white;
+            panelImage.raycastTarget = true;
 
             var top = new Vector2(.5f, 1);
             var tab = Fresh(panel, "021 HeaderTab", Load(Library + "bg_header_blue.png"), Color.white);
-            Place(tab.rectTransform, top, top, new Vector2(0, -190), new Vector2(560, 190));
+            Place(tab.rectTransform, top, top, new Vector2(0, 100), new Vector2(560, 180));
             tab.transform.SetAsFirstSibling();
-            var header = Child(panel, "016 Header");
-            Place(header, top, top, new Vector2(0, -232), new Vector2(520, 100));
-            Place(Child(panel, "016 Close"), Vector2.one, new Vector2(.5f, .5f), new Vector2(-110, -285), new Vector2(124, 124));
+            Place(Child(panel, "016 Header"), top, top, new Vector2(0, 62), new Vector2(480, 100));
+            var close = Child(panel, "016 Close");
+            Place(close, Vector2.one, middle, new Vector2(-8, -6), new Vector2(130, 130));
+            var closeImage = close.GetComponent<Image>();
+            closeImage.sprite = Load(Pack + "ic_close.png");
+            closeImage.preserveAspect = true;
 
             var box = Fresh(panel, "021 ToggleBox", Load(Pack + "bg_holder_info.png"), Box);
             box.type = Image.Type.Sliced;
             box.pixelsPerUnitMultiplier = 2;
-            Place(box.rectTransform, top, top, new Vector2(0, -470), new Vector2(840, 380));
+            Place(box.rectTransform, top, top, new Vector2(0, -122), new Vector2(660, 290));
             box.transform.SetSiblingIndex(1);
 
-            float size = theme.MenuSettingsToggleSize.x;
-            Place(Child(panel, "016 SoundToggle"), top, top, new Vector2(-180, -560), new Vector2(size, theme.MenuSettingsToggleSize.y));
-            Place(Child(panel, "016 HapticsToggle"), top, top, new Vector2(180, -560), new Vector2(size, theme.MenuSettingsToggleSize.y));
-            Place(Child(panel, "019 ReplayTutorial"), top, top, new Vector2(0, -940), new Vector2(640, 150));
+            var toggle = theme.MenuSettingsToggleSize;
+            Place(Child(panel, "016 SoundToggle"), top, top, new Vector2(-160, -176), toggle);
+            Place(Child(panel, "016 HapticsToggle"), top, top, new Vector2(160, -176), toggle);
+            Place(Child(panel, "019 ReplayTutorial"), top, top, new Vector2(0, -448), new Vector2(600, 140));
         }
 
         // Công tắc âm/rung chỉ còn ở Cài đặt và Tạm dừng; danh sách màn dùng phần trống.
