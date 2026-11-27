@@ -81,7 +81,7 @@
       },
       {
         "action": "undo",
-        "text": "Viền đỏ: hết đường thắng. Hoàn tác!",
+        "text": "Kẹt xe: hết đường thắng. Hoàn tác!",
         "focus": [
           "car:1",
           "undo"

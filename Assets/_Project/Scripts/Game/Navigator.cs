@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace SqueakyLane.Game
 {
-    public enum ScreenState { LevelSelect, Playing, Paused, Won, Lost }
-    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect }
+    public enum ScreenState { LevelSelect, Playing, Paused, Won, Lost, Stuck, Failed }
+    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect, Stuck, Rescue, GiveUp }
     public enum NavigationCommandKind { StartLevel, RestartLevel, EndLevel, PauseClock, ResumeClock, ShowScreen, ShowStuck, HideStuck }
 
     public readonly struct NavigationCommand
@@ -46,11 +46,21 @@ namespace SqueakyLane.Game
                     if (Screen == ScreenState.LevelSelect) return None();
                     if (Screen == ScreenState.Playing) return Dialog(ScreenState.Paused);
                     if (Screen == ScreenState.Paused) return Handle(NavigationAction.Resume);
+                    if (Screen == ScreenState.Stuck) return None(); // Kẹt xe phải chọn Hoàn tác hoặc Chơi lại.
                     return Select(); // Won/Lost đã kết thúc; Back về chọn, không tiếp tục màn cũ.
                 case NavigationAction.Won:
                     return Screen == ScreenState.Playing ? Dialog(ScreenState.Won) : None();
                 case NavigationAction.Lost:
                     return Screen == ScreenState.Playing ? Dialog(ScreenState.Lost) : None();
+                case NavigationAction.Stuck:
+                    return Screen == ScreenState.Playing && IsStuck ? Dialog(ScreenState.Stuck) : None();
+                case NavigationAction.Rescue:
+                    // Lớp nối đã lùi nước trước khi gửi lệnh này.
+                    if (Screen != ScreenState.Stuck) return None();
+                    Screen = ScreenState.Playing;
+                    return new[] { new NavigationCommand(NavigationCommandKind.ResumeClock), Show(Screen) };
+                case NavigationAction.GiveUp:
+                    return Screen == ScreenState.Stuck ? Dialog(ScreenState.Failed) : None();
                 case NavigationAction.Restart:
                     return Screen == ScreenState.LevelSelect ? None() : Start(LevelIndex, true);
                 case NavigationAction.NextLevel:

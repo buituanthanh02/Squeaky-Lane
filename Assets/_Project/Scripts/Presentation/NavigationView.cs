@@ -44,6 +44,13 @@ namespace SqueakyLane.Presentation
         private string replayTutorialText;
         [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ. Menu '023 UI/Build Reward' gán.")] private RewardView reward = null;
         public RewardView Reward => reward;
+        [Header("024 · Hộp Kẹt xe và Thất bại (trống = chỉ viền đỏ như cũ). Menu '024 UI/Build Stuck Dialogs' dựng và gán.")]
+        [SerializeField] private CanvasGroup stuckDialog = null, failedDialog = null;
+        [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
+        [SerializeField] private TMP_Text stuckUndoLabel = null, failedTitle = null;
+        public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
+        // Hoàn tác trong hộp Kẹt xe: lớp nối lùi nước và trừ giờ rồi mới đóng hộp.
+        public event Action Rescue;
         private ScreenState shownScreen;
         // Lớp HUD lúc chơi: hiệu ứng chữ trên bãi vẽ ở đây, nằm dưới các hộp thoại.
         public RectTransform EffectsLayer => playing != null ? (RectTransform)playing.transform : null;
@@ -98,6 +105,10 @@ namespace SqueakyLane.Presentation
             hintButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Hint?.Invoke(); });
             foreach (var button in restartButtons) { if (button == null) throw new InvalidOperationException("Restart Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Restart)); }
             foreach (var button in levelSelectButtons) { if (button == null) throw new InvalidOperationException("Level Select Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.LevelSelect)); }
+            if (stuckUndoButton != null) { stuckUndoButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Rescue?.Invoke(); }); }
+            if (stuckRestartButton != null) { stuckRestartButton.onClick.AddListener(() => Send(NavigationAction.GiveUp)); }
+            if (failedRetryButton != null) { failedRetryButton.onClick.AddListener(() => Send(NavigationAction.Restart)); }
+            if (failedCloseButton != null) { failedCloseButton.onClick.AddListener(() => Send(NavigationAction.LevelSelect)); }
             foreach (var toggle in soundToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => SoundChanged?.Invoke(value));
             foreach (var toggle in hapticsToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => HapticsChanged?.Invoke(value));
             levelButtons = new Button[ids.Length]; levelLabels = new TMP_Text[ids.Length];
@@ -179,7 +190,11 @@ namespace SqueakyLane.Presentation
             if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
             Group(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
             Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost);
+            if (stuckDialog != null) { Group(stuckDialog, state == ScreenState.Stuck); }
+            if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed); }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
+            // Đóng hộp Thất bại bằng X (hoặc nút Back): về main menu.
+            if (state == ScreenState.LevelSelect && shownScreen == ScreenState.Failed) { SetMainMenu(mainMenu != null); }
             if (reward != null)
             {
                 if (state == ScreenState.Won && shownScreen != ScreenState.Won) { reward.PlayReveal(); }
@@ -263,13 +278,20 @@ namespace SqueakyLane.Presentation
             playing.interactable = canPlay;
             undoLabel.text = skinned ? "Hoàn tác" : (theme != null ? "<sprite name=undo> " : "") + "Hoàn tác (-" + config.UndoPenalty + "s)";
             hintLabel.text = skinned ? "Gợi ý" : (theme != null ? "<sprite name=hint> " : "") + "Gợi ý (-" + config.HintPenalty + "s)";
-            // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             int levelId = ids != null ? ids[index] : index + 1;
+            // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             // Màn không tính giờ thì không ghi giờ còn lại.
             string left = timer.IsTimed ? " · còn " + Mathf.CeilToInt(timer.Remaining) + " s" : "";
             wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + levelId + left
                 : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + left;
             lostText.text = "Hết giờ";
+            if (stuckUndoLabel != null)
+            {
+                int percent = Mathf.RoundToInt(config.StuckUndoTimeFraction * 100);
+                stuckUndoLabel.text = timer.IsTimed && percent > 0 ? "Hoàn tác (-" + percent + "% giờ)" : "Hoàn tác";
+            }
+
+            if (failedTitle != null) { failedTitle.text = "Màn " + levelId; }
             bool last = index + 1 >= totalLevels;
             if (reward != null)
             {

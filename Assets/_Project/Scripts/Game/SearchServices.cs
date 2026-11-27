@@ -26,6 +26,10 @@ namespace SqueakyLane.Game
         private WinSearch search;
         private bool started;
         public StuckStatus Status { get; private set; }
+        private int safeDepth;
+        // Nước gần nhất để lùi về khi kẹt: sâu nhất đã chứng minh còn giải được, và luôn lùi ít nhất một nước.
+        // Mọi trạng thái đứng trước một trạng thái giải được trên cùng đường đi cũng giải được.
+        public int RescueDepth => Math.Max(0, Math.Min(safeDepth, session.UndoCount - 1));
         public int Explored => search == null ? 0 : search.Explored;
         public StuckDetector(GameSession session, int maxStates)
         {
@@ -39,9 +43,14 @@ namespace SqueakyLane.Game
             if (!started) { search = new WinSearch(session.Level, session.State, maxStates); started = true; }
             while (!search.IsDone && !budget.Expired) search.Step(1);
             if (search.IsDone) Status = search.Win ? StuckStatus.Winnable : search.Exhausted ? StuckStatus.Stuck : StuckStatus.Unknown;
+            if (Status == StuckStatus.Winnable) safeDepth = session.UndoCount;
             return Status;
         }
-        public void Cancel() { search = null; started = false; Status = StuckStatus.Unknown; }
+        public void Cancel()
+        {
+            search = null; started = false; Status = StuckStatus.Unknown;
+            safeDepth = Math.Min(safeDepth, session.UndoCount); // Đã lùi qua thì nhánh cũ không còn.
+        }
         public void Dispose() { session.Changed -= Cancel; Cancel(); }
     }
 

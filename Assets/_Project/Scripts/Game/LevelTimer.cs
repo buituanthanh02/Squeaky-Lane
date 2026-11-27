@@ -58,6 +58,20 @@ namespace SqueakyLane.Game
             }
         }
 
+        // Phạt theo phần giờ đang còn (0,5 = mất một nửa).
+        public void ChargeFraction(float fraction)
+        {
+            if (!Finite(fraction) || fraction < 0 || fraction > 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(fraction));
+            }
+
+            if (IsTimed)
+            {
+                Remaining = Math.Max(0, Remaining - Remaining * fraction);
+            }
+        }
+
         public int StarsOnWin()
         {
             if (!IsTimed)

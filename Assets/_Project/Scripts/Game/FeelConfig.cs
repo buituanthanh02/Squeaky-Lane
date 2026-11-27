@@ -14,6 +14,8 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.1f, 1), Tooltip("Thu nhỏ giữa lúc xoay để hình không quệt xe cạnh bàn; số tạm.")] private float rotateMidScale = .65f;
         [SerializeField, Min(0), Tooltip("Thời gian mờ khi chuyển màn/panel; số tạm.")] private float transitionSeconds = .2f;
         [SerializeField, Min(0), Tooltip("Chờ thêm sau khi xe cuối ra hết và phát chúc mừng; 0 là mở bảng ngay khi hoạt hình xong.")] private float winDialogDelaySeconds = 0;
+        [SerializeField, Range(0, 3), Tooltip("024: phát hiện kẹt xe và xe đã dừng, chờ bao lâu (giây) rồi mở hộp Kẹt xe.")] private float stuckDialogDelaySeconds = .7f;
+        public float StuckDialogDelaySeconds => stuckDialogDelaySeconds;
         [SerializeField, Range(0, 1), Tooltip("Âm lượng SFX chung.")] private float sfxVolume = .7f;
         [SerializeField, Range(1, 16), Tooltip("Số tiếng tối đa cùng lúc, cấp phát pool một lần.")] private int sfxVoices = 8;
         [SerializeField, Range(0, .2f), Tooltip("Tắt dần tiếng cũ khi cùng loại phát lại hoặc hết kênh, giây (0 = cắt ngay).")] private float sfxFadeSeconds = .05f;

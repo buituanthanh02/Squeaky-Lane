@@ -32,6 +32,13 @@ namespace SqueakyLane.Game
             if (history.Count == 0) return false;
             State = history.Pop(); Changed?.Invoke(); return true;
         }
+        // Lùi nhiều nước một lần về độ sâu cho trước (0 = đầu màn); chỉ báo Changed một lần.
+        public bool RewindTo(int depth)
+        {
+            if (depth < 0 || depth >= history.Count) return false;
+            while (history.Count > depth) State = history.Pop();
+            Changed?.Invoke(); return true;
+        }
         public void Restart()
         { history.Clear(); State = GameState.Initial(Level); Changed?.Invoke(); }
     }

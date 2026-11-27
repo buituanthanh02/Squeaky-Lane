@@ -91,3 +91,8 @@ Won/013 Card: 780×950; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward
 016 Panel/016 SoundToggle · RectTransform · neo (0.50, 1.00) vị trí (-160.00, -176.00) cỡ (240.00, 184.00)
 016 Panel/016 HapticsToggle · RectTransform · neo (0.50, 1.00) vị trí (160.00, -176.00) cỡ (240.00, 184.00)
 016 Panel/019 ReplayTutorial · RectTransform · neo (0.50, 1.00) vị trí (0.00, -448.00) cỡ (600.00, 140.00)
+
+## 024 · Build Stuck Dialogs · 2026-11-27 14:28
+
+Paused/Won/Lost 013 Frame và 013 Skin, Paused/013 Toggles, 016 MenuSettings, 016 Ribbon, LevelScroll: khung mới có bóng.
+SafeArea: thêm 024 Stuck, 024 Failed (sau Lost). NavigationView: gán stuckDialog, failedDialog, bốn nút và hai nhãn.
