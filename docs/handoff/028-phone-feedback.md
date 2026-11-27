@@ -1,6 +1,6 @@
 # 028 — Sửa tổng hợp sau khi chơi trên điện thoại     Cỡ: L (nhiều mốc)     Trạng thái: Đang làm
 Đang cầm: Claude        AI tham gia: Claude, Codex
-Liên quan: 014, 021, 024, 026, 027. Nhánh `028-phone-feedback` (từ `027-buttons-pause-undo`). Phiếu con: `029-theme-concept.md` (tranh theme, đổi tên thành `028-a-…` khi Codex xong).
+Liên quan: 014, 021, 024, 026, 027. Nhánh `028-phone-feedback` (từ `027-buttons-pause-undo`). Phiếu con: `028-a-theme-concept.md` (tranh theme; ảnh ở `Logs/029-theme/`).
 
 ## Người làm chốt (27/11)
 Triển khai hết 11 ghi chú; gộp một nhánh 028, không tách nhiều nhánh; không hỏi lại những điều đã rõ trong ghi chú; Codex vẽ tranh khung cảnh ngay.
