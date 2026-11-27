@@ -234,20 +234,21 @@ namespace SqueakyLane.Presentation
         public float PraiseTilt => praiseTilt;
         public float PraiseSparkSize => praiseSparkSize;
         public Color PraiseSparkColor => praiseSparkColor;
-        [Header("021 · Màn thắng: logo và pháo hoa (menu '021 UI/Setup Win Logo' gán hình)")]
+        [Header("021 · Màn thắng: logo và pháo giấy (menu '021 UI/Setup Win Logo' gán hình)")]
         [SerializeField, Tooltip("logo_layout.json: vị trí từng mảnh logo. Trống thì thắng mở bảng như cũ.")] private TextAsset winLogoLayout = null;
         [SerializeField] private Sprite[] winLogoSprites = new Sprite[0];
-        [SerializeField] private Sprite winFxDot = null, winFxTrail = null;
+        [SerializeField, Tooltip("022: ống pháo giấy, miệng hướng lên phải; ống bên phải lật ngang.")] private Sprite winPopper = null;
+        [SerializeField, Tooltip("022: các hình mảnh giấy trắng để nhuộm màu.")] private Sprite[] winConfettiSprites = new Sprite[0];
         [SerializeField, Tooltip("Project dùng không gian màu Linear nên alpha phải rất cao mới ra gần đen.")] private Color winDimColor = new Color(.008f, .006f, .025f, .985f);
         [SerializeField, Range(0, 1), Tooltip("Độ tối còn lại phía sau bảng Thắng.")] private float winBackdropAlpha = .92f;
         [SerializeField, Range(.4f, 1), Tooltip("Bề ngang logo so với bề ngang màn.")] private float winLogoWidth = .86f;
         [SerializeField, Range(-.3f, .3f), Tooltip("Tâm logo cao hơn giữa màn bao nhiêu (tỉ lệ chiều cao).")] private float winLogoLift = .08f;
-        [SerializeField, Tooltip("Điểm nổ pháo hoa, tỉ lệ màn tính từ tâm; tối đa 5.")]
-        private Vector2[] winFireworkSpots = { new Vector2(-.27f, .27f), new Vector2(.26f, .31f), new Vector2(.02f, -.17f) };
-        [SerializeField] private Color[] winFireworkColors = { new Color(1, .84f, .25f), new Color(.37f, .85f, .94f), new Color(.95f, .34f, .54f) };
-        [SerializeField, Range(100, 800)] private float winBurstRadius = 400;
-        [SerializeField, Range(0, 600), Tooltip("Tia pháo rơi xuống bao xa cuối đời.")] private float winSparkDrop = 170;
-        [SerializeField, Range(8, 100)] private float winSparkSize = 54;
+        [SerializeField] private Color[] winConfettiColors = { new Color(.91f, .29f, .55f), new Color(.21f, .76f, 1), new Color(1, .82f, .25f), new Color(.39f, .8f, .25f), new Color(1, .59f, .16f), new Color(.57f, .3f, 1) };
+        [SerializeField, Range(8, 40), Tooltip("Số mảnh giấy mỗi ống mỗi loạt.")] private int winConfettiPerShot = 24;
+        [SerializeField, Range(.3f, 1.3f), Tooltip("Mảnh bay cao nhất tới bao nhiêu phần chiều cao màn.")] private float winConfettiRise = 1.08f;
+        [SerializeField, Range(100, 1200), Tooltip("Tốc độ rơi cuối của mảnh giấy.")] private float winConfettiFall = 360;
+        [SerializeField, Range(20, 140), Tooltip("Cạnh dài của mảnh giấy.")] private float winConfettiSize = 68;
+        [SerializeField, Range(80, 500)] private float winPopperSize = 270;
         [Header("021 · Bố cục HUD (menu '021 UI/Apply Layout' dựng)")]
         [SerializeField, Tooltip("Màu chữ đồng hồ trên pill thường và pill sắp hết giờ.")] private Color clockTextNormal = Color.white, clockTextLow = Color.white;
         public Color ClockTextNormal => clockTextNormal;
@@ -264,18 +265,19 @@ namespace SqueakyLane.Presentation
             return null;
         }
 
-        public Sprite WinFxDot => winFxDot;
-        public Sprite WinFxTrail => winFxTrail;
+        public Sprite WinPopper => winPopper;
+        public int WinConfettiSpriteCount => winConfettiSprites != null ? winConfettiSprites.Length : 0;
+        public Sprite WinConfettiSprite(int index) => winConfettiSprites[index % winConfettiSprites.Length];
+        public Color WinConfettiColor(int index) => winConfettiColors != null && winConfettiColors.Length > 0 ? winConfettiColors[index % winConfettiColors.Length] : Color.white;
+        public int WinConfettiPerShot => winConfettiPerShot;
+        public float WinConfettiRise => winConfettiRise;
+        public float WinConfettiFall => winConfettiFall;
+        public float WinConfettiSize => winConfettiSize;
+        public float WinPopperSize => winPopperSize;
         public Color WinDimColor => winDimColor;
         public float WinBackdropAlpha => winBackdropAlpha;
         public float WinLogoWidth => winLogoWidth;
         public float WinLogoLift => winLogoLift;
-        public int WinFireworkSpotCount => winFireworkSpots != null ? winFireworkSpots.Length : 0;
-        public Vector2 WinFireworkSpot(int index) => winFireworkSpots[index];
-        public Color WinFireworkColor(int index) => winFireworkColors != null && winFireworkColors.Length > 0 ? winFireworkColors[index % winFireworkColors.Length] : Color.white;
-        public float WinBurstRadius => winBurstRadius;
-        public float WinSparkDrop => winSparkDrop;
-        public float WinSparkSize => winSparkSize;
         public Color ClockColor => clockColor;
         public Color LowClock => lowClock;
         public Color Shade => shade;

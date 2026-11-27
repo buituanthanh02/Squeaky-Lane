@@ -79,13 +79,6 @@ def washing(seconds, low, high, bubbles, seed):
     return finish(band(x, 150, 5200), 0.5)
 
 
-def tele():
-    """Qua cổng tường: 'bụp' đi lên."""
-    t = clock(0.18)
-    x = sweep(t, 300, 780, 0.7) + 0.18 * sweep(t, 600, 1560, 0.7)
-    return finish(x * np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.07), 0.5)
-
-
 def note(freq, seconds, decay):
     t = clock(seconds)
     x = np.sin(2 * np.pi * freq * t) + 0.22 * np.sin(2 * np.pi * freq * 2 * t) * np.exp(-t / (decay * 0.5))
@@ -148,46 +141,197 @@ def slam():
     return finish(x * np.clip(t / 0.003, 0, 1), 0.62)
 
 
-def combo_up():
-    """Lớp combo nhỏ: 'tưng' hai nốt đi lên trên một cú gõ trầm."""
+# 022 — bộ tiếng nhộn hơn: còi "bíp bíp", mộc cầm, bong bóng nổ, kèn mừng, pháo giấy.
+
+def add(x, y, at, gain=1.0):
+    start = int(at * SR)
+    end = min(len(x), start + len(y))
+    if end > start:
+        x[start:end] += gain * y[:end - start]
+
+
+def horn(freq, seconds):
+    """Còi xe đồ chơi: hai dao động lệch nhẹ, ít họa âm cho khỏi gắt."""
+    t = clock(seconds)
+    x = 0
+    for detune in (1.0, 1.006):
+        phase = 2 * np.pi * freq * detune * t
+        x = x + np.sin(phase) + 0.36 * np.sin(3 * phase) + 0.14 * np.sin(5 * phase) + 0.25 * np.sin(2 * phase)
+    return x / 3.2 * envelope(t, 0.008, 0.03)
+
+
+def marimba(freq, seconds=0.22, decay=0.07):
+    t = clock(seconds)
+    x = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(2 * np.pi * freq * 3.9 * t) * np.exp(-t / 0.012)
+    return x * np.clip(t / 0.003, 0, 1) * np.exp(-t / decay) * np.clip((t[-1] - t) / 0.02, 0, 1)
+
+
+def bubble(f0, seconds=0.05):
+    t = clock(seconds)
+    return sweep(t, f0, f0 * 2.3, 0.7) * np.sin(np.pi * t / t[-1]) ** 2
+
+
+def sparkle(seconds, seed, decay):
+    rng = np.random.default_rng(seed)
+    t = clock(seconds)
+    x = band(rng.normal(0, 1, len(t)), 3600, 7000)
+    flicker = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 23 * t + 0.7))
+    return x / np.abs(x).max() * flicker * np.clip(t / 0.02, 0, 1) * np.exp(-t / decay)
+
+
+def paper_pop(seed):
+    """Ống pháo giấy bật: tiếng 'bốp' khô rồi giấy lao xao."""
+    rng = np.random.default_rng(seed)
+    t = clock(0.35)
+    burst = band(rng.normal(0, 1, len(t)), 300, 4200)
+    burst /= np.abs(burst).max()
+    paper = band(rng.normal(0, 1, len(t)), 1800, 6000)
+    paper /= np.abs(paper).max()
+    x = burst * np.exp(-t / 0.022) + 0.9 * sweep(t, 260, 70, 0.4) * np.exp(-t / 0.05)
+    x += 0.22 * paper * np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.12) * (0.6 + 0.4 * np.sin(2 * np.pi * 37 * t))
+    return x * np.clip(t / 0.002, 0, 1) * np.clip((t[-1] - t) / 0.05, 0, 1)
+
+
+def car_exit():
+    """Xe sạch ra cổng: 'bíp bíp' rồi chuỗi mộc cầm đi lên, kèm bọt nổ và lấp lánh."""
+    x = np.zeros(int(SR * 0.43))
+    add(x, horn(622.3, 0.07) + horn(784.0, 0.07), 0.0, 0.55)
+    add(x, horn(622.3, 0.09) + horn(784.0, 0.09), 0.095, 0.55)
+    for i, f in enumerate([1046.5, 1318.5, 1568.0, 2093.0]):
+        add(x, marimba(f, 0.18, 0.06), 0.17 + i * 0.045, 0.75)
+    add(x, bubble(520), 0.02, 0.5)
+    add(x, bubble(760), 0.13, 0.4)
+    add(x, sparkle(0.24, 61, 0.08), 0.19, 0.16)
+    return finish(x, 0.62)
+
+
+def water_gate():
+    """Chui hầm rửa: nước xối, bọt lách tách và giai điệu mộc cầm leo dần."""
+    x = washing(1.2, 500, 3800, 30, 11)
+    x = x / np.abs(x).max() * 0.55
+    for i, f in enumerate([523.3, 659.3, 784.0, 987.8, 1174.7, 1568.0]):
+        add(x, marimba(f, 0.26, 0.09), 0.08 + i * 0.15, 0.42)
+    add(x, sparkle(0.3, 62, 0.1), 0.88, 0.14)
+    return finish(x, 0.56)
+
+
+def teleport():
     t = clock(0.3)
-    x = 0.7 * sweep(t, 200, 90, 0.4) * np.exp(-t / 0.05)
-    for i, f in enumerate([880.0, 1318.5]):
-        bell = note(f, 0.22, 0.07)
-        start = int(i * 0.055 * SR)
-        end = min(len(x), start + len(bell))
-        x[start:end] += 0.6 * bell[:end - start]
-    return finish(x * np.clip(t / 0.003, 0, 1), 0.45)
+    x = sweep(t, 260, 1250, 0.6) * (0.75 + 0.25 * np.sin(2 * np.pi * 34 * t)) + 0.2 * sweep(t, 520, 2500, 0.6)
+    x *= np.clip(t / 0.008, 0, 1) * np.exp(-t / 0.13)
+    add(x, bubble(900, 0.06), 0.2, 0.6)
+    add(x, sparkle(0.2, 63, 0.07), 0.1, 0.14)
+    return finish(x, 0.52)
 
 
-def combo_big():
-    """Lớp combo lớn: 'bùm' trầm dài hơn, hợp âm chuông rải lên và chút lấp lánh."""
-    rng = np.random.default_rng(41)
-    t = clock(0.6)
-    x = 1.1 * sweep(t, 170, 55, 0.4) * np.exp(-t / 0.13)
-    for i, f in enumerate([659.3, 880.0, 1108.7, 1318.5]):
-        bell = note(f, 0.4, 0.13)
-        start = int((0.02 + i * 0.045) * SR)
-        end = min(len(x), start + len(bell))
-        x[start:end] += 0.45 * bell[:end - start]
-    glitter = band(rng.normal(0, 1, len(t)), 3200, 6500)
-    x += 0.12 * glitter / np.abs(glitter).max() * np.clip(t / 0.08, 0, 1) * np.exp(-t / 0.16)
-    return finish(x * np.clip(t / 0.003, 0, 1) * np.clip((t[-1] - t) / 0.08, 0, 1), 0.6)
+def won():
+    """Thắng màn: kèn mừng bốn nốt, hợp âm ngân và ba tiếng pháo giấy."""
+    x = np.zeros(int(SR * 1.24))
+    for i, f in enumerate([523.3, 659.3, 784.0]):
+        add(x, horn(f, 0.12), i * 0.11, 0.6)
+        add(x, marimba(f * 2, 0.2, 0.07), i * 0.11, 0.4)
+    for f in [523.3, 659.3, 784.0, 1046.5]:
+        t = clock(0.72)
+        add(x, horn(f, 0.72) * np.exp(-t / 0.42), 0.36, 0.34)
+    add(x, paper_pop(71), 0.0, 0.5)
+    add(x, paper_pop(72), 0.36, 0.65)
+    add(x, paper_pop(73), 0.6, 0.45)
+    add(x, sparkle(0.75, 64, 0.25), 0.42, 0.2)
+    return finish(x, 0.66)
+
+
+def lost():
+    """Hết giờ: kèn 'oe oe oeee' tụt dần, buồn cười hơn là nặng nề."""
+    x = np.zeros(int(SR * 1.15))
+    for i, (f, length) in enumerate([(392.0, 0.2), (370.0, 0.2), (349.2, 0.6)]):
+        t = clock(length)
+        wobble = 1 + 0.018 * np.sin(2 * np.pi * 7 * t) * np.clip((t - 0.12) / 0.1, 0, 1)
+        phase = 2 * np.pi * np.cumsum(f * wobble * (1 - 0.06 * (t / t[-1]) ** 2)) / SR
+        tone = np.sin(phase) + 0.45 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)
+        add(x, tone * envelope(t, 0.025, 0.1), i * 0.24, 0.55)
+    return finish(band(x, 0, 2200), 0.5)
+
+
+def select():
+    x = np.zeros(int(SR * 0.16))
+    add(x, bubble(620, 0.05), 0.0, 0.8)
+    add(x, marimba(1318.5, 0.12, 0.04), 0.035, 0.7)
+    return finish(x, 0.46)
+
+
+def bump():
+    """Đâm tường: 'boing' đàn hồi."""
+    t = clock(0.36)
+    f = 190 * (1 + 0.55 * np.exp(-t / 0.12) * np.sin(2 * np.pi * 15 * t)) + 60 * np.exp(-t / 0.05)
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(phase) + 0.3 * np.sin(2 * phase)) * np.exp(-t / 0.13)
+    add(x, sweep(clock(0.07), 150, 60, 0.4) * np.exp(-clock(0.07) / 0.025), 0.0, 0.9)
+    return finish(x * np.clip(t / 0.004, 0, 1) * np.clip((t[-1] - t) / 0.06, 0, 1), 0.56)
+
+
+def ui_pop():
+    x = np.zeros(int(SR * 0.1))
+    add(x, bubble(480, 0.07), 0.005, 1.0)
+    add(x, marimba(987.8, 0.07, 0.02), 0.02, 0.35)
+    return finish(x, 0.42)
+
+
+def undo():
+    """Hoàn tác: tua ngược, ba bọt đi xuống."""
+    t = clock(0.34)
+    x = 0.55 * sweep(t, 950, 280, 0.8) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) * envelope(t, 0.02, 0.12)
+    for i, f in enumerate([760, 560, 410]):
+        add(x, bubble(f, 0.05), 0.04 + i * 0.085, 0.6)
+    return finish(x, 0.48)
+
+
+def combo_up_lively():
+    x = np.zeros(int(SR * 0.42))
+    add(x, sweep(clock(0.12), 210, 90, 0.4) * np.exp(-clock(0.12) / 0.04), 0.0, 0.7)
+    for i, f in enumerate([1174.7, 1568.0, 2093.0]):
+        add(x, marimba(f, 0.22, 0.07), 0.03 + i * 0.055, 0.7)
+    add(x, horn(784.0, 0.1), 0.14, 0.35)
+    add(x, sparkle(0.24, 65, 0.08), 0.12, 0.16)
+    return finish(x, 0.5)
+
+
+def combo_big_lively():
+    x = np.zeros(int(SR * 0.85))
+    t = clock(0.5)
+    add(x, sweep(t, 170, 55, 0.4) * np.exp(-t / 0.13), 0.0, 1.1)
+    for i, f in enumerate([784.0, 987.8, 1318.5, 1568.0, 2093.0]):
+        add(x, marimba(f, 0.34, 0.11), 0.02 + i * 0.05, 0.55)
+    for f in [659.3, 830.6, 987.8]:
+        add(x, horn(f, 0.26), 0.28, 0.3)
+    add(x, paper_pop(74), 0.26, 0.45)
+    add(x, sparkle(0.55, 66, 0.18), 0.28, 0.22)
+    return finish(x, 0.62)
+
+
+def confetti():
+    return finish(paper_pop(75), 0.6)
 
 
 SOUNDS = {
     'sfx_move': move(),
-    'sfx_water_gate': washing(1.2, 500, 3400, 24, 11),
+    'sfx_water_gate': water_gate(),
     'sfx_wash_station': washing(0.78, 700, 4000, 15, 23),
-    'sfx_teleport': tele(),
+    'sfx_teleport': teleport(),
     'sfx_stuck': melody([440, 349.2], 0.15, 0.3, 0.42),
-    'sfx_lost': melody([523.3, 415.3, 329.6], 0.18, 0.42, 0.45),
+    'sfx_lost': lost(),
     'sfx_countdown': tick(),
     'sfx_mud': mud(),
     'sfx_record_whoosh': whoosh(),
     'sfx_record_slam': slam(),
-    'sfx_combo_up': combo_up(),
-    'sfx_combo_big': combo_big(),
+    'sfx_combo_up': combo_up_lively(),
+    'sfx_combo_big': combo_big_lively(),
+    'sfx_exit': car_exit(),
+    'sfx_won': won(),
+    'sfx_select': select(),
+    'sfx_bump': bump(),
+    'sfx_ui': ui_pop(),
+    'sfx_undo': undo(),
+    'sfx_confetti': confetti(),
 }
 
 if __name__ == '__main__':

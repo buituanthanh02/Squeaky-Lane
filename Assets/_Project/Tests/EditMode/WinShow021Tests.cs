@@ -37,7 +37,7 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void Timeline_LettersInOrder_ThenWord_ThenAllFireworksEndBeforeDialog()
+        public void Timeline_LettersInOrder_ThenWord_ThenAllConfettiFiresBeforeDialog()
         {
             for (int i = 1; i < 7; i++)
             {
@@ -45,8 +45,12 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             Assert.That(WinShowTimeline.WordStart(feel, 7), Is.GreaterThan(WinShowTimeline.LetterStart(feel, 6)));
-            float lastEnd = WinShowTimeline.BurstStart(feel, theme.WinFireworkSpotCount - 1) + feel.WinRocketSeconds + feel.WinSparkSeconds;
-            Assert.That(lastEnd, Is.LessThanOrEqualTo(feel.WinShowSeconds + .001f));
+            float last = WinShowTimeline.VolleyStart(feel, feel.WinConfettiVolleys - 1);
+            Assert.That(last, Is.LessThan(feel.WinShowSeconds - .8f), "loạt cuối còn đủ thời gian bay");
+            var rising = WinShowTimeline.Flight(new Vector2(0, 3000), 400, 2.4f, .3f);
+            var falling = WinShowTimeline.Flight(new Vector2(0, 3000), 400, 2.4f, 6);
+            Assert.That(rising.y, Is.GreaterThan(0));
+            Assert.That(WinShowTimeline.Flight(new Vector2(0, 3000), 400, 2.4f, 7).y, Is.LessThan(falling.y), "cuối đời giấy rơi xuống");
             Assert.That(feel.WinShowSkipAfter, Is.LessThan(feel.WinShowSeconds));
             Assert.That(WinShowTimeline.Slam(1, 2), Is.EqualTo(1));
             Assert.That(WinShowTimeline.Slam(0, 2), Is.EqualTo(2));
@@ -67,8 +71,9 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             Assert.That(letters, Is.EqualTo("SQUEAKY".Length));
-            Assert.That(theme.WinFxDot, Is.Not.Null);
-            Assert.That(theme.WinFxTrail, Is.Not.Null);
+            Assert.That(theme.WinPopper, Is.Not.Null);
+            Assert.That(theme.WinConfettiSpriteCount, Is.EqualTo(6));
+            for (int i = 0; i < 6; i++) { Assert.That(theme.WinConfettiSprite(i), Is.Not.Null); }
         }
 
         [Test]
@@ -107,6 +112,23 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(show.Playing, Is.False);
             var logo = layer.Find("021 WinShow/Show/Logo");
             foreach (Transform piece in logo) { Assert.That(piece.GetComponent<Image>().color.a, Is.EqualTo(1).Within(.001f), piece.name); }
+        }
+
+        [Test]
+        public void ConfettiVolleys_FireOnceEach_NotWhenSkipped()
+        {
+            int fired = 0;
+            show.VolleyFired += () => fired++;
+            show.Play();
+            for (int i = 0; i < 500; i++) { show.Advance(.01f); }
+            Assert.That(fired, Is.EqualTo(feel.WinConfettiVolleys));
+            fired = 0;
+            show.Hide();
+            show.Play();
+            show.Advance(feel.WinShowSkipAfter + .01f);
+            show.Skip();
+            show.Advance(1);
+            Assert.That(fired, Is.Zero);
         }
 
         [Test]

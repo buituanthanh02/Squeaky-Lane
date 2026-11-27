@@ -79,14 +79,14 @@ namespace SqueakyLane.EditorTools
         {
             var playing = Group(data, "playing");
             var blue = Load(Library + "bg_popup_blue.png");
-            var cardText = new SerializedObject(theme).FindProperty("cardText").objectReferenceValue as Material;
 
             var clock = Child(playing, "013 ClockPill");
             Place(clock, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -36), new Vector2(300, 108));
             var clockText = Child(clock, "ClockText").GetComponent<TMP_Text>();
             Stretch(clockText.rectTransform, new Vector2(78, 6), new Vector2(-14, -6));
             clockText.color = Ink;
-            if (cardText != null) { clockText.fontSharedMaterial = cardText; }
+            // Chữ tối trên pill sáng dùng material gốc của font (không viền).
+            clockText.fontSharedMaterial = clockText.font.material;
             var fill = Child(clock, "ClockFill").GetComponent<Image>();
             fill.sprite = Load(Pack + "bg_coin_holder.png");
             fill.type = Image.Type.Sliced;

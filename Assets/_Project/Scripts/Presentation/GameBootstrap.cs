@@ -191,6 +191,7 @@ namespace SqueakyLane.Presentation
             navigator = new Navigator(order.Length);
             navigationView.Initialize(order, progress, gameConfig.UnlockAll);
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
+            winShow.VolleyFired += () => feedback.Play(SoundCue.ConfettiPop);
             ApplyPlayGate();
             SetBoardVisible(false);
         }

@@ -75,7 +75,8 @@ namespace SqueakyLane.Presentation
         }
 
         // slideCells: số ô xe vừa trượt trước khi dừng; va mạnh hơn khi trượt dài (FeelConfig.ImpactScale).
-        public void Play(MoveEvent ev, int slideCells = 0)
+        // facing = -1 khi đầu xe quay ngược trục chạy: chiều chúi và lắc đảo theo.
+        public void Play(MoveEvent ev, int slideCells = 0, int facing = 1)
         {
             if (feel == null) { return; }
             switch (ev.Kind)
@@ -84,19 +85,19 @@ namespace SqueakyLane.Presentation
                     exiting = false;
                     braking = true;
                     impactScale = feel.ImpactScale(slideCells);
-                    pitchAmount = feel.BrakePitch * ev.Sign * impactScale;
+                    pitchAmount = feel.BrakePitch * ev.Sign * facing * impactScale;
                     pitchTime = 0;
                     pitchDuration = feel.BrakeSeconds;
                     squashTime = 0;
                     if (feel.CrashWobbleEnabled)
                     {
                         wobbleTime = 0;
-                        wobbleAmount = feel.CrashWobbleDegrees * impactScale * ev.Sign;
+                        wobbleAmount = feel.CrashWobbleDegrees * impactScale * ev.Sign * facing;
                     }
                     break;
                 case MoveEventKind.Exit:
                     exiting = true;
-                    exitSign = ev.Sign;
+                    exitSign = ev.Sign * facing;
                     break;
                 case MoveEventKind.Mud:
                     mudTime = 0;

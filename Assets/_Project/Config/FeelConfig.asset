@@ -155,6 +155,7 @@ MonoBehaviour:
   - {fileID: 5056864148731796829, guid: b0027dac2d5e26642b2b3fdbff971821, type: 3}
   - {fileID: 7974592799048176571, guid: 45bd058e78765df42a6d266f1fc62c0e, type: 3}
   - {fileID: 580561552060222473, guid: 8f29ed741dc1f3d4ba4d8fcb7e1ea13d, type: 3}
+  mudOverlayMaterial: {fileID: 2100000, guid: f7eba28626e7c1b4f84972c7961eb72f, type: 2}
   mudSplatScale: 1.5
   washCrawlSeconds: 0.7
   washMudDelaySeconds: 0.2
@@ -181,3 +182,18 @@ MonoBehaviour:
     size: 0.16
     speed: 1.6
     gravity: 1.2
+  winShowDelaySeconds: 0.45
+  winShowSeconds: 3.2
+  winShowSkipAfter: 0.4
+  winShowFadeSeconds: 0.25
+  winDimStart: 0.05
+  winDimSeconds: 0.5
+  winBackStart: 0.15
+  winBackSeconds: 0.3
+  winLetterStart: 0.3
+  winLetterStep: 0.08
+  winLetterSeconds: 0.24
+  winWordSeconds: 0.22
+  winConfettiStart: 0.9
+  winConfettiStep: 0.45
+  winConfettiVolleys: 3

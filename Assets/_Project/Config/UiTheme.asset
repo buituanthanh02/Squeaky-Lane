@@ -235,22 +235,29 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0e34a7fe6e0ff744e877844be6667aca, type: 3}
   - {fileID: 21300000, guid: 33ef8a06bf91d4a41b38823a0868096c, type: 3}
   - {fileID: 21300000, guid: 43fa7494f509826418d2896c09f95a01, type: 3}
-  winFxDot: {fileID: 21300000, guid: 3961f3fcd6aea4741b0be3a41bcd6326, type: 3}
-  winFxTrail: {fileID: 21300000, guid: 792bd9ceae73bca4495e2d8ad62478ce, type: 3}
+  winPopper: {fileID: 21300000, guid: 1860258cf9e1c334b8ecdfdfe47d9f7e, type: 3}
+  winConfettiSprites:
+  - {fileID: 21300000, guid: 34dab6167619394468fd6f247b5c3167, type: 3}
+  - {fileID: 21300000, guid: 9cd84bae1c012964fbe2f6fe7fc45120, type: 3}
+  - {fileID: 21300000, guid: eeacc335aee8d2a419166d560459f2fb, type: 3}
+  - {fileID: 21300000, guid: 59c91cb836e37d94fbd278ce9ee96605, type: 3}
+  - {fileID: 21300000, guid: 03b648136ea62a74c847a895c916acfb, type: 3}
+  - {fileID: 21300000, guid: d286b01ed2909a748becffb102ced2e0, type: 3}
   winDimColor: {r: 0.008, g: 0.006, b: 0.025, a: 0.985}
   winBackdropAlpha: 0.92
   winLogoWidth: 0.86
   winLogoLift: 0.08
-  winFireworkSpots:
-  - {x: -0.27, y: 0.27}
-  - {x: 0.26, y: 0.31}
-  - {x: 0.02, y: -0.17}
-  winFireworkColors:
-  - {r: 1, g: 0.84, b: 0.25, a: 1}
-  - {r: 0.37, g: 0.85, b: 0.94, a: 1}
-  - {r: 0.95, g: 0.34, b: 0.54, a: 1}
-  winBurstRadius: 400
-  winSparkDrop: 170
-  winSparkSize: 54
+  winConfettiColors:
+  - {r: 0.91, g: 0.29, b: 0.55, a: 1}
+  - {r: 0.21, g: 0.76, b: 1, a: 1}
+  - {r: 1, g: 0.82, b: 0.25, a: 1}
+  - {r: 0.39, g: 0.8, b: 0.25, a: 1}
+  - {r: 1, g: 0.59, b: 0.16, a: 1}
+  - {r: 0.57, g: 0.3, b: 1, a: 1}
+  winConfettiPerShot: 24
+  winConfettiRise: 1.08
+  winConfettiFall: 360
+  winConfettiSize: 68
+  winPopperSize: 270
   clockTextNormal: {r: 0.14901961, g: 0.12941177, b: 0.30588236, a: 1}
   clockTextLow: {r: 1, g: 1, b: 1, a: 1}

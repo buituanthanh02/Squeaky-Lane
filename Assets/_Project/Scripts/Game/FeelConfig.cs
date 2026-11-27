@@ -127,6 +127,8 @@ namespace SqueakyLane.Game
         [SerializeField, Tooltip("Material vệt bánh khi xe dính bùn (Art/VFX/Materials/M_MudTrail); trống = vệt trắng như thường.")] private Material mudTrailMaterial = null;
         [SerializeField, Tooltip("Các kiểu vẩy bùn (Prefabs/VFX/MudSplat_N), mỗi xe lấy theo chỉ số xe; có thì dùng thay cho Mud Blob Prefab.")] private GameObject[] mudSplatPrefabs = System.Array.Empty<GameObject>();
         private const float DefaultMudSplatScale = 1.5f;
+        [SerializeField, Tooltip("022: material lớp bùn phủ sát thân xe (Art/VFX/Mud). Có thì thay cho cục bùn khối; trống = kiểu cũ.")] private Material mudOverlayMaterial = null;
+        public Material MudOverlayMaterial => mudOverlayMaterial;
         [SerializeField, Range(.5f, 2.5f), Tooltip("Phóng to vẩy bùn trên mui (giữ nguyên bố cục); to hơn thì dễ thấy trên điện thoại, nhưng giọt chảy sẽ thòng ra ngoài thân.")] private float mudSplatScale = DefaultMudSplatScale;
         [Header("014 — Trạm rửa: xe bò chậm qua ô vòi xịt, chổi quay, xịt bọt")]
         [SerializeField, Range(0, 1.5f), Tooltip("Thời gian xe bò qua ô vòi xịt khi đang dính bùn, giây (bình thường 1 ô mất Step Seconds). 0 = tắt, chạy thường.")] private float washCrawlSeconds = .7f;
@@ -436,7 +438,7 @@ namespace SqueakyLane.Game
             return Mathf.Clamp(GameConfig.Clean(value, min, fallback), min, max);
         }
 
-        [Header("021 — Màn thắng: logo và pháo hoa (giây tính từ lúc lớp phủ bắt đầu)")]
+        [Header("021 — Màn thắng: logo và pháo giấy (giây tính từ lúc lớp phủ bắt đầu)")]
         [SerializeField, Range(0, 2), Tooltip("Chờ sau khi xe cuối ra hết (thấy pháo giấy trên bãi) rồi mới phủ tối.")] private float winShowDelaySeconds = .45f;
         [SerializeField, Range(1, 6), Tooltip("Hết ngần này thì mở bảng thắng.")] private float winShowSeconds = 3.2f;
         [SerializeField, Range(0, 2), Tooltip("Trước mốc này chạm không bỏ qua.")] private float winShowSkipAfter = .4f;
@@ -449,10 +451,9 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.02f, .3f), Tooltip("Cách nhau giữa hai chữ rời.")] private float winLetterStep = .08f;
         [SerializeField, Range(.05f, .8f)] private float winLetterSeconds = .24f;
         [SerializeField, Range(.05f, .8f)] private float winWordSeconds = .22f;
-        [SerializeField, Range(0, 3)] private float winFireworkStart = 1.2f;
-        [SerializeField, Range(.1f, 1)] private float winFireworkStep = .4f;
-        [SerializeField, Range(.1f, 1)] private float winRocketSeconds = .35f;
-        [SerializeField, Range(.2f, 2)] private float winSparkSeconds = .8f;
+        [SerializeField, Range(0, 3), Tooltip("Loạt pháo giấy đầu tiên.")] private float winConfettiStart = .9f;
+        [SerializeField, Range(.1f, 1), Tooltip("Cách nhau giữa hai loạt.")] private float winConfettiStep = .45f;
+        [SerializeField, Range(1, 4), Tooltip("Số loạt bắn; mỗi loạt cả hai ống cùng bắn.")] private int winConfettiVolleys = 3;
         public float WinShowDelaySeconds => winShowDelaySeconds;
         public float WinShowSeconds => winShowSeconds;
         public float WinShowSkipAfter => winShowSkipAfter;
@@ -465,10 +466,9 @@ namespace SqueakyLane.Game
         public float WinLetterStep => winLetterStep;
         public float WinLetterSeconds => winLetterSeconds;
         public float WinWordSeconds => winWordSeconds;
-        public float WinFireworkStart => winFireworkStart;
-        public float WinFireworkStep => winFireworkStep;
-        public float WinRocketSeconds => winRocketSeconds;
-        public float WinSparkSeconds => winSparkSeconds;
+        public float WinConfettiStart => winConfettiStart;
+        public float WinConfettiStep => winConfettiStep;
+        public int WinConfettiVolleys => winConfettiVolleys;
 
         [System.Serializable]
         public sealed class ParticleFeel

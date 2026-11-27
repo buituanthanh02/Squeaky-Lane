@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using SqueakyLane.Core.Model;
 using SqueakyLane.Core.Solver;
@@ -31,6 +32,9 @@ namespace SqueakyLane.Presentation
         // Xe thứ mấy trong chuỗi ra cổng liên tiếp (1 = xe đầu). Dùng đồng hồ của animator nên Pause không làm chuỗi hết hạn.
         public int ExitCombo { get; private set; }
         private float lastExitClock = float.NegativeInfinity;
+        // Luật chỉ lưu thân xe nằm ngang hay dọc; hình còn phải nhớ đầu xe đang quay ngược hay không sau khi xoay trên bàn.
+        // Gắn theo chính đối tượng trạng thái nên Hoàn tác (trả lại trạng thái cũ) tự trả đúng hướng đầu xe.
+        private ConditionalWeakTable<GameState, bool[]> headings = new ConditionalWeakTable<GameState, bool[]>();
         public bool IsBusy
         {
             get { if (lanes == null) return false; for (int i = 0; i < lanes.Length; i++) if (lanes[i].Head < lanes[i].Clips.Count) return true; return pylons.Count > 0; }
@@ -39,6 +43,7 @@ namespace SqueakyLane.Presentation
         {
             board = view; feel = config; clock = 0; draft.Clear(); pylons.Clear();
             lanes = new Lane[state.CarCount]; poses = new Pose[state.CarCount]; affected = new bool[state.CarCount];
+            headings = new ConditionalWeakTable<GameState, bool[]>();
             for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane();
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ConfigureFeel(config); }
             CancelAndSnap(state);
@@ -48,8 +53,10 @@ namespace SqueakyLane.Presentation
             if (lanes == null) return;
             draft.Clear(); pylons.Clear();
             ExitCombo = 0; LastSlideCells = 0; lastExitClock = float.NegativeInfinity;
-            for (int i = 0; i < lanes.Length; i++) { lanes[i].Clips.Clear(); lanes[i].Head = 0; poses[i] = FromState(state.CarAt(i), i); lanes[i].End = clock; board.Car(i).ResetFeel(); }
+            for (int i = 0; i < lanes.Length; i++) { lanes[i].Clips.Clear(); lanes[i].Head = 0; poses[i] = FromState(state.CarAt(i), i, Reversed(state, i)); lanes[i].End = clock; board.Car(i).ResetFeel(); }
             board.Snap(state);
+            // Snap đặt xe theo trục của luật; quay lại đúng hướng đầu xe.
+            for (int i = 0; i < lanes.Length; i++) { var p = poses[i]; board.Car(i).SetReversed(p.Reversed); board.Car(i).Show(p.Position, p.Visual, p.Color, p.Mud, p.Alive, p.Scale); }
             // Xe vừa nhảy về tư thế của Core: bỏ vệt cũ để không kéo vạch từ chỗ cũ tới chỗ mới; tắt trạm rửa đang chạy.
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ClearTrail(); }
             board.CancelWash();
@@ -58,13 +65,14 @@ namespace SqueakyLane.Presentation
         public void Enqueue(SolverMove command, GameState before, MoveResult result)
         {
             draft.Clear(); System.Array.Clear(affected, 0, affected.Length);
-            for (int i = 0; i < poses.Length; i++) poses[i] = FromState(before.CarAt(i), i);
+            for (int i = 0; i < poses.Length; i++) poses[i] = FromState(before.CarAt(i), i, Reversed(before, i));
             if (command.Kind == SolverMoveKind.RotatePylon)
             {
                 float begin = clock;
                 for (int i = 0; i < pylons.Count; i++) if (pylons[i].Index == command.Index) begin = Mathf.Max(begin, pylons[i].End);
                 pylons.Add(new PylonClip { Index = command.Index, Start = begin, End = begin + feel.RotateSeconds,
                     From = before.PylonTurnsAt(command.Index) * -90, To = before.PylonTurnsAt(command.Index) * -90 - 90 });
+                Remember(result.State);
                 return;
             }
             int selected = command.Index; float cursor = 0;
@@ -134,17 +142,18 @@ namespace SqueakyLane.Presentation
                         var lateral = alongX ? new Vector3(side, 0, 0) : new Vector3(0, 0, side);
                         float endYaw = YawOf(lateral);
                         var turnFrom = to; var centre = turnFrom.Position + lateral * radius;
+                        float fromHeading = turnFrom.Visual;
                         const int TurnSteps = 3;
                         for (int k = 1; k <= TurnSteps; k++)
                         {
                             float angle = k * 90f / TurnSteps * Mathf.Deg2Rad;
                             var arc = to;
                             arc.Position = centre - lateral * (radius * Mathf.Cos(angle)) + exitDir * (radius * Mathf.Sin(angle));
-                            arc.Yaw = Mathf.LerpAngle(turnFrom.Yaw, endYaw, (float)k / TurnSteps);
+                            arc.Yaw = Mathf.LerpAngle(fromHeading, endYaw, (float)k / TurnSteps); arc.Reversed = false;
                             Add(selected, cursor, feel.StreetTurnSeconds / TurnSteps, arc, true); OffBoard(); cursor += feel.StreetTurnSeconds / TurnSteps;
                             to = arc;
                         }
-                        to.Yaw = endYaw;
+                        to.Yaw = endYaw; to.Reversed = false;
                         to.Position += lateral * feel.StreetRunCells;
                         Add(selected, cursor, feel.StreetRunSeconds, to, true); OffBoard(); cursor += feel.StreetRunSeconds;
                         to.Scale = 0; to.Alive = false; Add(selected, cursor, 0, to); OffBoard();
@@ -187,15 +196,17 @@ namespace SqueakyLane.Presentation
                         break;
                     case MoveEventKind.Tele:
                         to.Scale = 0; Add(selected, cursor, feel.TeleSeconds * .5f, to); cursor += feel.TeleSeconds * .5f;
-                        to.Yaw = BoardView.Yaw(ev.Axis.Value); to.Position = Position(ev.R, ev.C, to.Yaw, selected);
+                        to.Yaw = BoardView.Yaw(ev.Axis.Value); to.Reversed = false; to.Position = Position(ev.R, ev.C, to.Yaw, selected);
                         Add(selected, cursor, 0, to); to.Scale = 1; Add(selected, cursor, feel.TeleSeconds * .5f, to); cursor += feel.TeleSeconds * .5f; break;
                     case MoveEventKind.Rotate:
-                        to = FromState(result.State.CarAt(selected), selected);
+                        to = FromState(result.State.CarAt(selected), selected, false);
+                        // Đầu xe quay thêm đúng 90° so với hướng đang thấy: xoay hai lần thì quay ngược hẳn lại.
+                        to.Reversed = Mathf.Abs(Mathf.DeltaAngle(to.Yaw, pose.Visual + 90)) > 90;
                         // Luật chỉ kiểm ô đích, không kiểm thân 3D quét lúc xoay: thu nhỏ giữa chừng để không quệt xe cạnh bàn.
                         var middle = pose; middle.Position = Vector3.Lerp(pose.Position, to.Position, .5f);
                         middle.Yaw = pose.Yaw + 45; middle.Scale = feel.RotateMidScale;
                         Add(selected, cursor, feel.RotateSeconds * .5f, middle); cursor += feel.RotateSeconds * .5f;
-                        to.Yaw = pose.Yaw + 90; Add(selected, cursor, feel.RotateSeconds * .5f, to); cursor += feel.RotateSeconds * .5f; break;
+                        Add(selected, cursor, feel.RotateSeconds * .5f, to); cursor += feel.RotateSeconds * .5f; break;
                 }
                 if (draft.Count > firstClip)
                 { var clip = draft[firstClip]; clip.HasEvent = true; clip.EventKind = ev.Kind; clip.Reason = ev.Reason; clip.EventData = ev; clip.Slide = slid; draft[firstClip] = clip; }
@@ -203,7 +214,8 @@ namespace SqueakyLane.Presentation
             if (command.Kind == SolverMoveKind.MoveCar && result.Moved)
                 for (int i = 0; i < draft.Count; i++) if (draft[i].Car == selected) { var clip = draft[i]; clip.StartsMove = true; clip.StartSign = command.Sign; draft[i] = clip; break; }
             // Tư thế cuối lấy từ Core; không tự suy luật dựa vào vị trí đang render.
-            for (int i = 0; i < affected.Length; i++) if (affected[i]) Add(i, cursor, 0, FromState(result.State.CarAt(i), i));
+            for (int i = 0; i < affected.Length; i++) if (affected[i]) Add(i, cursor, 0, FromState(result.State.CarAt(i), i, poses[i].Reversed));
+            Remember(result.State);
             float start = clock;
             for (int i = 0; i < affected.Length; i++) if (affected[i]) start = Mathf.Max(start, lanes[i].End);
             // Đặt chỗ theo bao quét XZ và thời gian. Bảo thủ: đường giao nhau chờ; đường riêng chạy song song.
@@ -279,7 +291,15 @@ namespace SqueakyLane.Presentation
             x *= pose.Scale; z *= pose.Scale;
             return new Rect(pose.Position.x - x * .5f, pose.Position.z - z * .5f, x, z);
         }
-        private Pose FromState(CarState state, int i) => new Pose { Position = board.Position(state, board.Car(i).Length), Yaw = BoardView.Yaw(state.Axis), Color = state.Color, Mud = state.Mud, Alive = state.Alive, Scale = state.Alive ? 1 : 0 };
+        private Pose FromState(CarState state, int i, bool reversed) => new Pose { Position = board.Position(state, board.Car(i).Length), Yaw = BoardView.Yaw(state.Axis), Reversed = reversed, Color = state.Color, Mud = state.Mud, Alive = state.Alive, Scale = state.Alive ? 1 : 0 };
+        private bool Reversed(GameState state, int car) => headings.TryGetValue(state, out var found) && found[car];
+        private void Remember(GameState state)
+        {
+            var saved = new bool[poses.Length];
+            for (int i = 0; i < poses.Length; i++) { saved[i] = poses[i].Reversed; }
+            headings.Remove(state);
+            headings.Add(state, saved);
+        }
         private Vector3 Position(int r, int c, float yaw, int i)
         {
             bool horizontal = Mathf.Abs(Mathf.Cos(yaw * Mathf.Deg2Rad)) > .5f;
@@ -345,7 +365,8 @@ namespace SqueakyLane.Presentation
                         travel = Mathf.Clamp01((cells - clip.CurveFrom) / (clip.CurveTo - clip.CurveFrom));
                     }
                     float shrink = clip.ShrinkStart > 0 ? Mathf.Clamp01((t - clip.ShrinkStart) / Mathf.Max(.0001f, 1 - clip.ShrinkStart)) : t;
-                    board.Car(i).Show(Vector3.Lerp(from.Position, to.Position, travel), Mathf.LerpAngle(from.Yaw, to.Yaw, t),
+                    board.Car(i).SetReversed(t >= 1 ? to.Reversed : from.Reversed);
+                    board.Car(i).Show(Vector3.Lerp(from.Position, to.Position, travel), Mathf.LerpAngle(from.Visual, to.Visual, t),
                         t >= 1 ? to.Color : from.Color, t >= 1 ? to.Mud : from.Mud, t >= 1 ? to.Alive : from.Alive, Mathf.Lerp(from.Scale, to.Scale, shrink));
                     board.Car(i).Roll(clip.RollDistance * (travel - clip.RollProgress));
                     clip.RollProgress = travel;
@@ -389,7 +410,8 @@ namespace SqueakyLane.Presentation
             Cancelled?.Invoke();
         }
         private sealed class Lane { public readonly List<Clip> Clips = new List<Clip>(64); public int Head; public float End; }
-        private struct Pose { public Vector3 Position; public float Yaw, Scale; public TileColor Color; public int Mud; public bool Alive; }
+        // Yaw là trục chạy theo luật (dùng tính đường đi); Visual là hướng đầu xe nhìn thấy.
+        private struct Pose { public Vector3 Position; public float Yaw, Scale; public TileColor Color; public int Mud; public bool Alive, Reversed; public float Visual => Reversed ? Yaw + 180 : Yaw; }
         private struct Clip { public int Car, ConsumedMud, StartSign, Slide; public bool Accelerate; public float ShrinkStart, CurveFrom, CurveTo; public float Start, Duration, RollDistance, RollProgress; public float End => Start + Duration; public Pose From, To; public Rect Swept; public bool Started, HasEvent, StartsMove, Crawl, WashGate, Washed; public MoveEventKind EventKind; public StopReason? Reason; public MoveEvent EventData; }
         private struct PylonClip { public int Index; public float Start, End, From, To; public bool Started; }
     }

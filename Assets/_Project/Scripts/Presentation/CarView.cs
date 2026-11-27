@@ -33,12 +33,24 @@ namespace SqueakyLane.Presentation
         private bool mudIsBlob;
         private Material mudSolid;
         private float fadeDuration = 1;
+        // 022: bùn dạng lớp phủ, vẽ lại đúng lưới xe nên dính sát thân. Mỗi phần lưới có một renderer phủ đi kèm.
+        private const string MudSkinName = "022 Mud";
+        private static readonly int MudAmountId = Shader.PropertyToID("_Amount"), MudSizeId = Shader.PropertyToID("_CarSize"),
+            MudSeedId = Shader.PropertyToID("_MudSeed"), MudRowXId = Shader.PropertyToID("_CarFromMesh0"),
+            MudRowYId = Shader.PropertyToID("_CarFromMesh1"), MudRowZId = Shader.PropertyToID("_CarFromMesh2");
+        private readonly System.Collections.Generic.List<Renderer> mudSkins = new System.Collections.Generic.List<Renderer>();
+        private float skinAmount = -1;
+        private bool UsesMudSkin => feel != null && feel.MudOverlayMaterial != null;
         public TileColor Color => lastColor;
         // Xe đang mang bùn (chưa rửa); FeelEffects dùng để thả giọt bùn khi chạy.
         public bool HasMud => lastDirt > 0 && !fadingMud;
         public int Index { get; private set; }
         public int Length { get; private set; }
-        public Vector3 PositiveDirection => transform.right;
+        // Đầu xe đang quay ngược trục dương (sau khi xoay trên bàn). Luật và thao tác chạm vẫn tính theo trục dương.
+        public bool Reversed { get; private set; }
+        public void SetReversed(bool value) { Reversed = value; }
+        private int Facing => Reversed ? -1 : 1;
+        public Vector3 PositiveDirection => transform.right * Facing;
         public void ConfigureShadow(UiTheme theme)
         {
             if (contactShadow != null) { return; }
@@ -52,12 +64,13 @@ namespace SqueakyLane.Presentation
             body = GetComponent<CarBody>();
             if (body == null) { body = gameObject.AddComponent<CarBody>(); }
             SwapMudBlob();
+            BuildMudSkins();
             BindBody();
             // Vệt bánh/đèn dựng một lần cho mỗi xe; thân dài Length - 0,2 ô như bao chiếm chỗ của ActionAnimator.
             if (roadFx == null && config != null) { roadFx = new CarRoadFx(transform, config, Length - .2f, LotSurfaceView.Top); }
         }
         // 014: tốc độ có dấu đã chuẩn hóa (+1 chạy tới hết tốc, -1 lùi hết tốc); ActionAnimator gọi mỗi frame.
-        public void Drive(float signedSpeed) { if (roadFx != null) { roadFx.Drive(signedSpeed); } }
+        public void Drive(float signedSpeed) { if (roadFx != null) { roadFx.Drive(signedSpeed * Facing); } }
         public void ClearTrail() { if (roadFx != null) { roadFx.Clear(); } }
         private void BindBody()
         {
@@ -66,14 +79,14 @@ namespace SqueakyLane.Presentation
                 body.Bind(feel, modelRoot, mudOverlay.transform);
             }
         }
-        public void StartMotion(int sign) { if (body != null) { body.StartMotion(sign); } }
+        public void StartMotion(int sign) { if (body != null) { body.StartMotion(sign * Facing); } }
         public void PlayFeel(MoveEvent ev, int slideCells = 0)
         {
-            if (body != null) { body.Play(ev, slideCells); }
+            if (body != null) { body.Play(ev, slideCells, Facing); }
             if (ev.Kind == MoveEventKind.Water || ev.Kind == MoveEventKind.Spray) { WashMud(); }
         }
         public void Hit(Vector3 worldDirection) { if (body != null) { body.Hit(worldDirection); } }
-        public void Roll(float distance) { if (body != null) { body.Roll(distance); } }
+        public void Roll(float distance) { if (body != null) { body.Roll(distance * Facing); } }
         public void AdvanceFeel(float seconds)
         {
             if (body != null) { body.Advance(seconds); }
@@ -111,6 +124,12 @@ namespace SqueakyLane.Presentation
         }
         private void ApplyMudAlpha()
         {
+            if (mudSkins.Count > 0)
+            {
+                ApplyMudSkins();
+                return;
+            }
+
             // Cục bùn khối dùng material đặc (Opaque) khi đủ bùn để không lỗi sắp xếp mặt trong suốt;
             // chỉ lúc đang rửa (mờ dần) mới đổi sang MudFade, cùng màu với material đặc.
             bool solid = mudSolid != null && mudAlpha >= .999f;
@@ -137,7 +156,7 @@ namespace SqueakyLane.Presentation
         // và giãn X/Z theo cỡ tấm cũ (Y giữ đơn vị thế giới). Chạy một lần mỗi lần dựng hình xe.
         private void SwapMudBlob()
         {
-            if (mudIsBlob || feel == null || mudOverlay == null) { return; }
+            if (mudIsBlob || feel == null || mudOverlay == null || UsesMudSkin) { return; }
             // Vẩy bùn (nhiều đảo rời nhau) theo chỉ số xe cho mỗi xe một kiểu; không có thì dùng cục bùn cũ.
             var splats = feel.MudSplatPrefabs;
             bool splat = splats != null && splats.Length > 0 && splats[Mathf.Abs(Index) % splats.Length] != null;
@@ -164,6 +183,96 @@ namespace SqueakyLane.Presentation
             mudOverlay = renderer;
             mudIsBlob = true;
         }
+        // Dựng một lần cho mỗi hình xe: renderer phủ dùng chung mesh, nhận ma trận đổi sang không gian xe và cỡ xe.
+        private void BuildMudSkins()
+        {
+            if (!UsesMudSkin || mudSkins.Count > 0 || modelRenderers == null) { return; }
+            var parts = new System.Collections.Generic.List<MeshFilter>();
+            var matrices = new System.Collections.Generic.List<Matrix4x4>();
+            Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
+            foreach (var renderer in modelRenderers)
+            {
+                if (renderer == null) { continue; }
+                var filter = renderer.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null) { continue; }
+                var toCar = ToCar(filter.transform);
+                var box = filter.sharedMesh.bounds;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var sign = new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1);
+                    var point = toCar.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, sign));
+                    low = Vector3.Min(low, point);
+                    high = Vector3.Max(high, point);
+                }
+
+                parts.Add(filter);
+                matrices.Add(toCar);
+            }
+
+            if (parts.Count == 0) { return; }
+            var size = new Vector4(Mathf.Max(Mathf.Abs(low.x), Mathf.Abs(high.x)), low.y, high.y, Mathf.Max(Mathf.Abs(low.z), Mathf.Abs(high.z)));
+            // Mỗi xe một kiểu loang, cố định theo chỉ số xe.
+            var seed = new Vector4(Mathf.Repeat(Index * .371f, 1), Mathf.Repeat(Index * .613f, 1), 0, 0);
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var item = new GameObject(MudSkinName, typeof(MeshFilter), typeof(MeshRenderer));
+                item.layer = parts[i].gameObject.layer;
+                item.transform.SetParent(parts[i].transform, false);
+                var mesh = parts[i].sharedMesh;
+                item.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var skin = item.GetComponent<MeshRenderer>();
+                var materials = new Material[Mathf.Max(1, mesh.subMeshCount)];
+                for (int m = 0; m < materials.Length; m++) { materials[m] = feel.MudOverlayMaterial; }
+                skin.sharedMaterials = materials;
+                skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                skin.receiveShadows = false;
+                var matrix = matrices[i];
+                block.Clear();
+                block.SetVector(MudRowXId, matrix.GetRow(0));
+                block.SetVector(MudRowYId, matrix.GetRow(1));
+                block.SetVector(MudRowZId, matrix.GetRow(2));
+                block.SetVector(MudSizeId, size);
+                block.SetVector(MudSeedId, seed);
+                block.SetFloat(MudAmountId, 0);
+                skin.SetPropertyBlock(block);
+                skin.enabled = false;
+                mudSkins.Add(skin);
+            }
+
+            if (mudOverlay != null) { mudOverlay.gameObject.SetActive(false); }
+            skinAmount = -1;
+            ApplyMudSkins();
+        }
+
+        private void ApplyMudSkins()
+        {
+            if (mudOverlay != null && mudOverlay.gameObject.activeSelf) { mudOverlay.gameObject.SetActive(false); }
+            float amount = Mathf.Clamp01(mudAlpha);
+            if (Mathf.Approximately(amount, skinAmount)) { return; }
+            skinAmount = amount;
+            for (int i = 0; i < mudSkins.Count; i++)
+            {
+                var skin = mudSkins[i];
+                if (skin == null) { continue; }
+                skin.enabled = amount > 0;
+                skin.GetPropertyBlock(block);
+                block.SetFloat(MudAmountId, amount);
+                skin.SetPropertyBlock(block);
+            }
+        }
+
+        // Ghép các phép biến đổi cục bộ từ phần lưới lên tới gốc xe (không phụ thuộc xe đang ở đâu hay đang co về 0).
+        private Matrix4x4 ToCar(Transform part)
+        {
+            var matrix = Matrix4x4.identity;
+            for (var node = part; node != null && node != transform; node = node.parent)
+            {
+                matrix = Matrix4x4.TRS(node.localPosition, node.localRotation, node.localScale) * matrix;
+            }
+
+            return matrix;
+        }
+
         public bool TryGetVisualBounds(out Bounds bounds)
         {
             bounds = default;
@@ -271,8 +380,8 @@ namespace SqueakyLane.Presentation
                 }
                 sourcePrefab = prefab;
             }
-            // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame.
-            modelRenderers = modelRoot.GetComponentsInChildren<Renderer>(true);
+            // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame. Bỏ qua renderer bùn do chính xe tạo.
+            modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true), item => item.name != MudSkinName);
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)
@@ -295,6 +404,7 @@ namespace SqueakyLane.Presentation
             }
             lastColor = color;
             appearanceReady = true;
+            BuildMudSkins();
             BindBody();
         }
 
@@ -329,6 +439,13 @@ namespace SqueakyLane.Presentation
         private void ReleaseVisual()
         {
             if (body != null) { body.ResetPose(); }
+            foreach (var skin in mudSkins)
+            {
+                if (skin != null) { Release(skin.gameObject); }
+            }
+
+            mudSkins.Clear();
+            skinAmount = -1;
             if (modelRoot != null)
             {
                 modelRoot.gameObject.SetActive(false);
