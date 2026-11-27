@@ -1,0 +1,72 @@
+
+## 021 · Apply Layout · 2026-11-27 11:24
+
+UiTheme · clockNormal/clockLow/hintOn/hintOff · sprite mới; clockTextNormal → indigo
+Playing/013 ClockPill · RectTransform · neo (0.00, 1.00) vị trí (40.00, -36.00) cỡ (300.00, 108.00)
+013 ClockPill/021 ClockIcon · GameObject · tạo mới
+013 ClockPill/021 ClockIcon · RectTransform · neo (0.00, 0.50) vị trí (32.00, 4.00) cỡ (112.00, 134.00)
+Playing/013 MovesPill · RectTransform · neo (0.00, 1.00) vị trí (78.00, -154.00) cỡ (210.00, 58.00)
+Playing/013 LevelPill · RectTransform · neo (0.50, 1.00) vị trí (0.00, -128.00) cỡ (360.00, 122.00)
+Playing/PauseButton · RectTransform · neo (1.00, 1.00) vị trí (-40.00, -36.00) cỡ (124.00, 124.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 0.00) cỡ (82.00, 82.00)
+Playing/UndoButton · RectTransform · neo (0.50, 0.00) vị trí (-130.00, 142.00) cỡ (188.00, 188.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 6.00) cỡ (112.00, 112.00)
+013 ButtonVisual/013 LabelPill · active · bật → tắt
+013 ButtonVisual/Text (TMP) · active · bật → tắt
+013 ButtonVisual/013 Badge · RectTransform · neo (1.00, 0.00) vị trí (-12.00, 22.00) cỡ (104.00, 68.00)
+Playing/HintButton · RectTransform · neo (0.50, 0.00) vị trí (130.00, 142.00) cỡ (188.00, 188.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 6.00) cỡ (116.00, 116.00)
+013 ButtonVisual/013 LabelPill · active · bật → tắt
+013 ButtonVisual/Text (TMP) · active · bật → tắt
+013 ButtonVisual/013 Badge · RectTransform · neo (1.00, 0.00) vị trí (-12.00, 22.00) cỡ (74.00, 68.00)
+Paused/013 Card · Frame, Header · khung xanh viền kem
+Paused/013 Toggles · thứ tự, Image · lên trên các nút, thêm ô nền
+Won/013 Card · Frame, Header · khung xanh viền kem
+Lost/013 Card · Frame, Header · khung xanh viền kem
+016 Panel/021 HeaderTab · GameObject · tạo mới
+016 Panel/021 HeaderTab · RectTransform · neo (0.50, 1.00) vị trí (0.00, -190.00) cỡ (560.00, 190.00)
+016 Panel/016 Header · RectTransform · neo (0.50, 1.00) vị trí (0.00, -232.00) cỡ (520.00, 100.00)
+016 Panel/016 Close · RectTransform · neo (1.00, 1.00) vị trí (-110.00, -285.00) cỡ (124.00, 124.00)
+016 Panel/021 ToggleBox · GameObject · tạo mới
+016 Panel/021 ToggleBox · RectTransform · neo (0.50, 1.00) vị trí (0.00, -470.00) cỡ (840.00, 380.00)
+016 Panel/016 SoundToggle · RectTransform · neo (0.50, 1.00) vị trí (-180.00, -560.00) cỡ (240.00, 184.00)
+016 Panel/016 HapticsToggle · RectTransform · neo (0.50, 1.00) vị trí (180.00, -560.00) cỡ (240.00, 184.00)
+016 Panel/019 ReplayTutorial · RectTransform · neo (0.50, 1.00) vị trí (0.00, -940.00) cỡ (640.00, 150.00)
+LevelSelect/SoundToggle · active · bật → tắt
+LevelSelect/HapticsToggle · active · bật → tắt
+016 MainMenu/016 Title · active · bật → tắt
+016 MainMenu/016 Subtitle · active · bật → tắt
+016 Hero · Image.sprite, màu sân · → menu_wash_exit
+016 Hero · Image.sprite, màu sân · → menu_wash_exit
+016 MainMenu/021 Logo · GameObject · tạo mới
+016 MainMenu/021 Logo · RectTransform · neo (0.50, 1.00) vị trí (0.00, -250.00) cỡ (760.00, 564.00)
+
+## 021 · Apply Layout · 2026-11-27 11:26
+
+UiTheme · clockNormal/clockLow/hintOn/hintOff · sprite mới; clockTextNormal → indigo
+Playing/013 ClockPill · RectTransform · neo (0.00, 1.00) vị trí (40.00, -36.00) cỡ (300.00, 108.00)
+013 ClockPill/021 ClockIcon · RectTransform · neo (0.00, 0.50) vị trí (32.00, 4.00) cỡ (112.00, 134.00)
+Playing/013 MovesPill · RectTransform · neo (0.00, 1.00) vị trí (78.00, -154.00) cỡ (210.00, 58.00)
+Playing/013 LevelPill · RectTransform · neo (0.50, 1.00) vị trí (0.00, -128.00) cỡ (360.00, 122.00)
+Playing/PauseButton · RectTransform · neo (1.00, 1.00) vị trí (-40.00, -36.00) cỡ (124.00, 124.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 0.00) cỡ (82.00, 82.00)
+Playing/UndoButton · RectTransform · neo (0.50, 0.00) vị trí (-130.00, 142.00) cỡ (188.00, 188.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 6.00) cỡ (112.00, 112.00)
+013 ButtonVisual/013 Badge · RectTransform · neo (1.00, 0.00) vị trí (-12.00, 22.00) cỡ (104.00, 68.00)
+Playing/HintButton · RectTransform · neo (0.50, 0.00) vị trí (130.00, 142.00) cỡ (188.00, 188.00)
+013 ButtonVisual/013 Icon · RectTransform · neo (0.50, 0.50) vị trí (0.00, 6.00) cỡ (116.00, 116.00)
+013 ButtonVisual/013 Badge · RectTransform · neo (1.00, 0.00) vị trí (-12.00, 22.00) cỡ (74.00, 68.00)
+Paused/013 Card · Frame, Header · khung xanh viền kem
+Paused/013 Toggles · thứ tự, Image · lên trên các nút, thêm ô nền
+Won/013 Card · Frame, Header · khung xanh viền kem
+Lost/013 Card · Frame, Header · khung xanh viền kem
+016 Panel/021 HeaderTab · RectTransform · neo (0.50, 1.00) vị trí (0.00, -190.00) cỡ (560.00, 190.00)
+016 Panel/016 Header · RectTransform · neo (0.50, 1.00) vị trí (0.00, -232.00) cỡ (520.00, 100.00)
+016 Panel/016 Close · RectTransform · neo (1.00, 1.00) vị trí (-110.00, -285.00) cỡ (124.00, 124.00)
+016 Panel/021 ToggleBox · RectTransform · neo (0.50, 1.00) vị trí (0.00, -470.00) cỡ (840.00, 380.00)
+016 Panel/016 SoundToggle · RectTransform · neo (0.50, 1.00) vị trí (-180.00, -560.00) cỡ (240.00, 184.00)
+016 Panel/016 HapticsToggle · RectTransform · neo (0.50, 1.00) vị trí (180.00, -560.00) cỡ (240.00, 184.00)
+016 Panel/019 ReplayTutorial · RectTransform · neo (0.50, 1.00) vị trí (0.00, -940.00) cỡ (640.00, 150.00)
+016 Hero · Image.sprite, màu sân · → menu_wash_exit
+016 Hero · Image.sprite, màu sân · → menu_wash_exit
+016 MainMenu/021 Logo · RectTransform · neo (0.50, 1.00) vị trí (0.00, -236.00) cỡ (620.00, 460.00)

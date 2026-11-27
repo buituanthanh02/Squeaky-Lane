@@ -660,18 +660,33 @@ namespace SqueakyLane.Presentation
                 feedback.StopAll();
             }
 
-            // Sau màn trình diễn thắng, bảng hiện thẳng trên nền tối: không chớp đen thêm lần nữa.
-            bool overShow = action == NavigationAction.Won && winShow != null && winShow.Visible;
-            transition = StartCoroutine(Transition(commands, overShow));
+            transition = StartCoroutine(Transition(commands));
         }
 
-        private IEnumerator Transition(IReadOnlyList<NavigationCommand> commands, bool overShow)
+        // Chỉ che đen khi bãi bị nạp lại hoặc gỡ đi. Hộp thoại (Tạm dừng, Tiếp tục, Thắng, Thua) mở và đóng ngay.
+        private static bool ReplacesBoard(IReadOnlyList<NavigationCommand> commands)
+        {
+            for (int i = 0; i < commands.Count; i++)
+            {
+                var kind = commands[i].Kind;
+                if (kind == NavigationCommandKind.StartLevel || kind == NavigationCommandKind.RestartLevel || kind == NavigationCommandKind.EndLevel)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private IEnumerator Transition(IReadOnlyList<NavigationCommand> commands)
         {
             transitioning = true;
-            if (!overShow)
+            bool cover = ReplacesBoard(commands);
+            if (cover)
             {
                 yield return Fade(0, 1);
             }
+
             for (int i = 0; i < commands.Count; i++)
             {
                 var command = commands[i];
@@ -719,13 +734,14 @@ namespace SqueakyLane.Presentation
                 }
             }
 
-            if (overShow)
-            {
-                winShow.Dismiss();
-            }
-            else
+            if (cover)
             {
                 yield return Fade(1, 0);
+            }
+            else if (winShow != null && navigator.Screen == ScreenState.Won)
+            {
+                // Bảng Thắng vừa mở trên màn trình diễn: logo và pháo tan, nền tối ở lại.
+                winShow.Dismiss();
             }
 
             transitioning = false;

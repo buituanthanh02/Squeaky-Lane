@@ -214,9 +214,12 @@ namespace SqueakyLane.Presentation
             {
                 // Không còn thanh chạy: giờ hiển thị dạng mm:ss trong một pill, sắp hết giờ thì đổi sang sprite pill đỏ.
                 // clockFill giờ là Image nền của pill (giữ nguyên tham chiếu Inspector).
-                var pill = timer.IsTimed && ratio < config.LowTimeRatio ? theme.ClockLow : theme.ClockNormal;
+                bool low = timer.IsTimed && ratio < config.LowTimeRatio;
+                var pill = low ? theme.ClockLow : theme.ClockNormal;
                 if (pill != null) { clockFill.sprite = pill; }
                 clockFill.color = Color.white;
+                // Pill thường nền sáng, pill sắp hết giờ nền đỏ nên màu chữ đổi theo.
+                clockText.color = low ? theme.ClockTextLow : theme.ClockTextNormal;
             }
             else
             {
@@ -244,10 +247,23 @@ namespace SqueakyLane.Presentation
             hintLabel.text = skinned ? "Gợi ý" : (theme != null ? "<sprite name=hint> " : "") + "Gợi ý (-" + config.HintPenalty + "s)";
             // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             int levelId = ids != null ? ids[index] : index + 1;
-            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + levelId + " · còn " + Mathf.CeilToInt(timer.Remaining) + " s"
-                : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + " · còn " + Mathf.CeilToInt(timer.Remaining) + " s";
+            // Màn không tính giờ thì không ghi giờ còn lại.
+            string left = timer.IsTimed ? " · còn " + Mathf.CeilToInt(timer.Remaining) + " s" : "";
+            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + levelId + left
+                : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + left;
             lostText.text = "Hết giờ";
-            nextLabel.text = index + 1 < totalLevels ? "Màn kế" : "Chọn màn";
+            bool last = index + 1 >= totalLevels;
+            nextLabel.text = last ? "Chọn màn" : "Màn kế";
+            ShowWonLevelSelect(!last);
+        }
+        // Màn cuối: nút "Màn kế" đã thành "Chọn màn" nên ẩn nút Chọn màn riêng của bảng Thắng.
+        private void ShowWonLevelSelect(bool visible)
+        {
+            if (won == null) { return; }
+            foreach (var button in levelSelectButtons)
+            {
+                if (button != null && button.transform.IsChildOf(won.transform)) { button.gameObject.SetActive(visible); }
+            }
         }
         private static string FormatClock(float seconds)
         {

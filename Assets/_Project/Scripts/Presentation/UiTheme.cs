@@ -248,7 +248,11 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(100, 800)] private float winBurstRadius = 400;
         [SerializeField, Range(0, 600), Tooltip("Tia pháo rơi xuống bao xa cuối đời.")] private float winSparkDrop = 170;
         [SerializeField, Range(8, 100)] private float winSparkSize = 54;
-        public bool HasWinShow => winLogoLayout != null && winLogoSprites != null && winLogoSprites.Length > 0;
+        [Header("021 · Bố cục HUD (menu '021 UI/Apply Layout' dựng)")]
+        [SerializeField, Tooltip("Màu chữ đồng hồ trên pill thường và pill sắp hết giờ.")] private Color clockTextNormal = Color.white, clockTextLow = Color.white;
+        public Color ClockTextNormal => clockTextNormal;
+        public Color ClockTextLow => clockTextLow;
+        public bool HasWinShow =>winLogoLayout != null && winLogoSprites != null && winLogoSprites.Length > 0;
         public TextAsset WinLogoLayout => winLogoLayout;
         public Sprite WinLogoSprite(string spriteName)
         {
