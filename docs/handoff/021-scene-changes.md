@@ -114,3 +114,31 @@ Won/013 Card: 780×880; chữ khen to, Phần thưởng, bệ xu, nút Tiếp t�
 ## 026 · Create Record Stamp · 2026-11-27 16:12
 
 Thẻ Thắng và thẻ Thất bại: object 025 Record Stamp + ComboSummary đã gán. Thẻ Hết giờ cũ: gỡ ComboSummary. ComboFeedback.lostSummary → thẻ Thất bại. NavigationView.failedMessage gán.
+
+## 027 · Apply Buttons · 2026-11-27 17:00
+
+016 MainMenu/016 PlayButton · Image, RectTransform · hình → btn_green, nới (-8.00, -16.00) (8.00, 4.00)
+016 Panel/019 ReplayTutorial · Image, RectTransform · hình → btn_green, nới (-8.00, -16.00) (8.00, 4.00)
+013 Buttons/ResumeButton · 013 Body · hình → btn_green
+013 Buttons/RestartButton · 013 Body · hình → btn_orange
+013 Buttons/SelectButton · 013 Body · hình → btn_blue
+013 Buttons/NextButton · 013 Body · hình → btn_green
+013 Buttons/RestartButton · 013 Body · hình → btn_orange
+013 Buttons/SelectButton · 013 Body · hình → btn_blue
+013 Buttons/RestartButton · 013 Body · hình → btn_orange
+013 Buttons/SelectButton · 013 Body · hình → btn_blue
+024 Card/024 Undo · 013 Body · hình → btn_green
+024 Card/024 Restart · 013 Body · hình → btn_red
+024 Card/024 Retry · 013 Body · hình → btn_green
+013 Card/023 Close · Image · hình → btn_close
+024 Card/024 Close · Image · hình → btn_close
+016 Panel/016 Close · Image · hình → btn_close
+013 Card/013 Close · RectTransform, hình · X đỏ ở góc (-8, -6) cỡ 130
+Playing/UndoButton · 013 Icon · hình → icon_undo
+013 Toggles/SoundToggle · Background, 013 IconOff, Checkmark, 013 Caption · công tắc ô vuông, chữ 50
+013 Toggles/HapticsToggle · Background, 013 IconOff, Checkmark, 013 Caption · công tắc ô vuông, chữ 50
+016 Panel/016 SoundToggle · Background, 013 IconOff, Checkmark, 013 Caption · công tắc ô vuông, chữ 50
+016 Panel/016 HapticsToggle · Background, 013 IconOff, Checkmark, 013 Caption · công tắc ô vuông, chữ 50
+Paused/013 Card · thẻ 780×930, ô công tắc cao 280, ba nút cao 130 cách 24
+SafeArea/Paused · RectTransform · lớp tối phủ quá vùng an toàn
+SafeArea/Won · RectTransform · lớp tối phủ quá vùng an toàn

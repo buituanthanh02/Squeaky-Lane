@@ -1,5 +1,5 @@
-# 027 — Bộ nút đồng bộ, bảng Tạm dừng, giới hạn hoàn tác     Cỡ: M     Trạng thái: Đang làm
-Đang cầm: Người làm (duyệt hình)        AI tham gia: Claude, Codex
+# 027 — Bộ nút đồng bộ, bảng Tạm dừng, giới hạn hoàn tác     Cỡ: M     Trạng thái: Chờ review
+Đang cầm: Người làm (chơi thử)        AI tham gia: Claude, Codex
 Liên quan: 024, 026. Nhánh `027-buttons-pause-undo` (từ `026-editable-ui`). Phiếu con: `027-a-button-art.md`.
 
 ## Mục tiêu
@@ -34,10 +34,14 @@ Icon Hoàn tác mới; phương án công tắc thanh gạt.
 - Scene `Play.unity`: `SafeArea/024 Stuck/024 Card/024 Undo/…/Text (TMP)` · TextMeshProUGUI · fontSize 52 → 46 (chữ dài hơn). Không đổi gì khác.
 - Test: `Undo027Tests` (7 bài), `UiHudTests` thêm 1 bài, sửa 1 dòng (huy hiệu không còn ghi "-3s").
 
-**Việc 1 và 2 (mới có bản nháp, chưa vào game):** `tools/make-button-art.py` (Codex, 027-a) vẽ vào `Logs/027-art/`. Ghép thử trong Play bằng sprite tạo trong bộ nhớ; ảnh `Logs/027/nhap-1-tam-dung.jpg`, `nhap-2-cac-hop.jpg`. Không đổi asset hay scene.
+**Việc 1 và 2 (người làm duyệt hình, công tắc A):**
+- `tools/make-button-art.py --game` xuất 11 sprite vào `Art/UI/Buttons` (trùng byte với bản duyệt; ảnh BẬT gộp sẵn ô và icon).
+- `ButtonArtTools` (menu `027 UI/Apply Buttons`): chỉ đổi object còn dùng ảnh cũ, chạy lại không đổi gì. Không dùng `KeepLayout` và không tick ghi đè.
+- Scene: danh sách từng object ở `021-scene-changes.md`, mục `027 · Apply Buttons`; đã đối chiếu theo fileID, không thêm hay bớt object, chỉ đổi đúng các object trong danh sách.
+- Test: `Buttons027Tests` (4 bài).
 
 ## Test và kết quả
-EditMode 629: 628 qua, 0 lỗi, 1 bỏ qua (bài đo Profiler thủ công). Console 0 lỗi, 0 cảnh báo. Play màn 5: HUD trừ 5 → 0, mỗi lần −3 s; hộp Kẹt xe trừ 1 lượt và 50% giờ; hết lượt nút khóa, lần hoàn tác sau bị từ chối; kẹt khi hết lượt mở hộp "Hết lượt hoàn tác!"; Chơi lại về 5. Màn 1 hiện ∞. Ảnh `Logs/027/ket-qua-hoan-tac.jpg`.
+Sau việc 1 và 2: EditMode 633: 632 qua, 0 lỗi, 1 bỏ qua. Play: bấm thật công tắc Rung tắt rồi bật (trả về giá trị cũ 1), X của Tạm dừng đóng hộp; ảnh `Logs/027/sau-1-tam-dung.jpg`, `sau-2-cac-hop.jpg` khớp bản nháp. Hộp Thất bại và Thắng trong ảnh được gọi riêng phần hiển thị. Sau việc 3: EditMode 629: 628 qua, 0 lỗi, 1 bỏ qua (bài đo Profiler thủ công). Console 0 lỗi, 0 cảnh báo. Play màn 5: HUD trừ 5 → 0, mỗi lần −3 s; hộp Kẹt xe trừ 1 lượt và 50% giờ; hết lượt nút khóa, lần hoàn tác sau bị từ chối; kẹt khi hết lượt mở hộp "Hết lượt hoàn tác!"; Chơi lại về 5. Màn 1 hiện ∞. Ảnh `Logs/027/ket-qua-hoan-tac.jpg`.
 
 ## Giả định · Chưa chắc / chưa kiểm
 - Chưa chơi bằng tay, chưa thử máy Android.
@@ -50,8 +54,8 @@ EditMode 629: 628 qua, 0 lỗi, 1 bỏ qua (bài đo Profiler thủ công). Cons
 
 ## Phát hiện ngoài phạm vi (ghi, không sửa)
 - Nút Gợi ý khi hết lượt đổi sang `Btn_square_grey_v1`, nhìn gần như ô đen không viền.
-- Lớp tối của Tạm dừng và Thắng không phủ hết hai dải trên dưới màn hình (Kẹt xe và Thất bại thì phủ). Bản nháp có sửa.
-- Icon Hoàn tác hiện tại là mũi tên theo chiều kim đồng hồ (giống "làm lại"). Bản nháp đổi chiều.
+- Năm ảnh `ButtonGreen/Orange/Blue`, `Close`, `Undo` trong `Art/UI/AssetCar` không còn được tham chiếu. Chưa xóa (xóa asset phải hỏi).
+- Các menu `016`/`021`/`023`/`024` vẫn tạo object bằng ảnh cũ; dựng mới hoặc tick ghi đè thì chạy lại `027 UI/Apply Buttons`.
 
 ## Bạn cần hiểu
 - Quỹ lượt nằm riêng (`UndoAllowance`), không nằm trong `GameSession`: session giữ lịch sử, quỹ giữ luật "được lùi mấy lần". `LoadLevel` tạo mới cả hai nên Chơi lại tự cấp lại.
@@ -61,9 +65,11 @@ EditMode 629: 628 qua, 0 lỗi, 1 bỏ qua (bài đo Profiler thủ công). Cons
 --- Người review điền ---
 
 ## Verdict
-027-a (Claude, 27/11): **APPROVE bản nháp**, chờ người làm duyệt. Đã soi: hai ảnh xem trước, script, ghép trong Play ở menu, Cài đặt, Tạm dừng, Thắng, Kẹt xe, Thất bại, HUD. Chưa soi: xuất vào Assets, nén texture, máy thật. [NÊN] viền công tắc đang tím sẫm trong khi viền nút nâu: chỉnh khi đưa vào game.
+027-a (Claude, 27/11): **APPROVE**, người làm duyệt và chọn công tắc A. Đã soi: hai ảnh xem trước, script, ghép trong Play ở menu, Cài đặt, Tạm dừng, Thắng, Kẹt xe, Thất bại, HUD. Chưa soi: xuất vào Assets, nén texture, máy thật. [GỢI Ý] viền công tắc tím sẫm trong khi viền nút nâu: giữ nguyên vì người làm duyệt đúng bản này.
 
 --- Trao đổi ---
 ## Trao đổi
 2026-11-27 16:51 · Người làm → Claude · [TRẢ LỜI]: chung một quỹ, 5 lần, kẹt khi hết lượt thì Thất bại, màn dễ không giới hạn, huy hiệu ghi số.
 2026-11-27 16:51 · Claude → người làm · [HỎI]: duyệt bộ nút nháp và chọn công tắc A (ô vuông) hay B (thanh gạt).
+2026-11-27 17:03 · Người làm → Claude · [TRẢ LỜI]: duyệt bộ nút, công tắc A.
+2026-11-27 17:03 · Claude → người làm · [BÁO]: đã đưa vào game, chờ chơi thử.

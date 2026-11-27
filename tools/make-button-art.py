@@ -1,4 +1,4 @@
-"""Vẽ bộ nút nháp 027-a. Chạy: python tools/make-button-art.py [--out THƯ_MỤC]."""
+"""Vẽ bộ nút 027-a. Bản duyệt: python tools/make-button-art.py [--out THƯ_MỤC]. Xuất vào game: thêm --game."""
 
 import argparse
 from math import cos, radians, sin
@@ -19,6 +19,12 @@ ICON_OUTLINE = "#3B3059"
 BLUE_PANEL = "#1A6CFF"
 BLUE_INSET = "#1257D8"
 PREVIEW_DIR = ROOT / "Logs/027-art"
+GAME_DIR = ROOT / "Assets/_Project/Art/UI/Buttons"
+# Người làm duyệt công tắc phương án A (ô vuông); thanh gạt chỉ còn trong bản nháp.
+GAME_SPRITES = (
+    "btn_green", "btn_red", "btn_orange", "btn_blue", "btn_close", "icon_undo",
+    "toggle_tile_off", "toggle_sound_on", "toggle_vibrate_on", "ic_sound_off", "ic_vibrate_off",
+)
 BUTTON_MARGINS = (16, 8, 16, 32)  # Trái, trên, phải, dưới (px ảnh nguồn).
 SPRITE_BORDER = (112, 128, 112, 104)  # Trái, dưới, phải, trên (thứ tự Unity).
 PREVIEW_PPU_MULTIPLIER = 2
@@ -234,6 +240,14 @@ def toggle_switch(enabled):
     return shrink(image)
 
 
+def toggle_on(tile, icon):
+    # Công tắc BẬT gộp sẵn ô xanh và icon thành một ảnh: Toggle chỉ có một "dấu tích" để bật/tắt,
+    # và ảnh này phải che kín ô TẮT cùng icon gạch chéo nằm bên dưới.
+    image = tile.copy()
+    paste_center(image, icon, 144, 137, (176, 176))
+    return image
+
+
 def nine_slice(sprite, size):
     left, bottom, right, top = SPRITE_BORDER
     width, height = size
@@ -314,7 +328,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=PREVIEW_DIR,
                         help="Thư mục xuất sprite. Ảnh duyệt luôn nằm ở Logs/027-art")
-    output = parser.parse_args().out
+    parser.add_argument("--game", action="store_true",
+                        help="Chỉ xuất các sprite game đang dùng vào Assets/_Project/Art/UI/Buttons")
+    options = parser.parse_args()
+    output = GAME_DIR if options.game else options.out
     output.mkdir(parents=True, exist_ok=True)
 
     size = 384, 320
@@ -331,8 +348,12 @@ def main():
         sprites[f"toggle_tile_{state}"] = toggle_tile(enabled)
         sprites[f"switch_{state}"] = toggle_switch(enabled)
 
+    for name in ("sound", "vibrate"):
+        sprites[f"toggle_{name}_on"] = toggle_on(sprites["toggle_tile_on"], sprites[f"ic_{name}"])
+
     for name, image in sprites.items():
-        image.save(output / f"{name}.png")
+        if not options.game or name in GAME_SPRITES:
+            image.save(output / f"{name}.png")
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     buttons_preview(sprites).save(PREVIEW_DIR / "preview_buttons.png")
     toggles_preview(sprites).save(PREVIEW_DIR / "preview_toggles.png")

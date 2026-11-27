@@ -1,4 +1,4 @@
-# 027-a — Bộ nút đồng bộ, nút X, công tắc Âm thanh/Rung — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Chờ review
+# 027-a — Bộ nút đồng bộ, nút X, công tắc Âm thanh/Rung — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Xong
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 027 (việc chính), 024-a (khung xanh viền kem). Nhánh `027-buttons-pause-undo`.
 
@@ -68,7 +68,7 @@ Phương án B (thanh gạt); icon Hoàn tác.
 
 --- Người review điền ---
 
-## Verdict (Claude, 27/11): APPROVE bản nháp, chờ người làm duyệt
+## Verdict (Claude, 27/11): APPROVE, người làm duyệt và chọn công tắc A
 Xem mục Verdict của `027-buttons-pause-undo.md`.
 
 ## Trao đổi
