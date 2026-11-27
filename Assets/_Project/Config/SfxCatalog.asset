@@ -201,3 +201,10 @@ MonoBehaviour:
     pitchMin: 0.94
     pitchMax: 1.06
     cooldown: 0.08
+  - cue: 27
+    clips:
+    - {fileID: 8300000, guid: 9152b552188d1a14d92987c1478b722a, type: 3}
+    volume: 0.55
+    pitchMin: 0.96
+    pitchMax: 1.08
+    cooldown: 0.04

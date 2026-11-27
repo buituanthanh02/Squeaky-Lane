@@ -42,6 +42,9 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("019: nút Xem lại hướng dẫn trong Cài đặt của main menu. Menu '019 UI/Build Tutorial' dựng và gán.")] private Button replayTutorialButton = null;
         [SerializeField] private TMP_Text replayTutorialLabel = null;
         private string replayTutorialText;
+        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ. Menu '023 UI/Build Reward' gán.")] private RewardView reward = null;
+        public RewardView Reward => reward;
+        private ScreenState shownScreen;
         // Lớp HUD lúc chơi: hiệu ứng chữ trên bãi vẽ ở đây, nằm dưới các hộp thoại.
         public RectTransform EffectsLayer => playing != null ? (RectTransform)playing.transform : null;
         // 019: đang ở bãi tập thì ô tên màn ghi chữ này thay cho "Màn N".
@@ -87,7 +90,9 @@ namespace SqueakyLane.Presentation
             if (undoLabel == null || hintLabel == null) throw new InvalidOperationException("Undo/Hint Button cần TextMeshPro con");
             pauseButton.onClick.AddListener(() => Send(NavigationAction.Pause));
             resumeButton.onClick.AddListener(() => Send(NavigationAction.Resume));
-            nextButton.onClick.AddListener(() => Send(NavigationAction.NextLevel));
+            // Bảng nhận thưởng dùng nút này làm "Tiếp tục" (về main menu) thay vì sang thẳng màn kế.
+            if (reward == null) { nextButton.onClick.AddListener(() => Send(NavigationAction.NextLevel)); }
+            else { reward.Initialize(); reward.Continue += () => Send(NavigationAction.LevelSelect); }
             foreach (var button in extraResumeButtons) { if (button == null) throw new InvalidOperationException("Extra Resume Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Resume)); }
             undoButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Undo?.Invoke(); });
             hintButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Hint?.Invoke(); });
@@ -154,6 +159,7 @@ namespace SqueakyLane.Presentation
                 if (unlocked && nextLevelIndex < 0 && progress.Stars(ids[i]) == 0) { nextLevelIndex = i; }
             }
             if (nextLevelIndex < 0) { nextLevelIndex = lastUnlocked; }
+            if (reward != null) { reward.SetTotal(progress.Coins); }
             if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + ids[nextLevelIndex]; }
             for (int i = 0; i < ids.Length; i++)
             {
@@ -174,6 +180,18 @@ namespace SqueakyLane.Presentation
             Group(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
             Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost);
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
+            if (reward != null)
+            {
+                if (state == ScreenState.Won && shownScreen != ScreenState.Won) { reward.PlayReveal(); }
+                // Rời bảng Thắng về danh sách (Tiếp tục, X hoặc nút Back): về thẳng main menu và cho xu bay vào ô tiền.
+                if (state == ScreenState.LevelSelect && shownScreen == ScreenState.Won)
+                {
+                    SetMainMenu(mainMenu != null);
+                    reward.Fly();
+                }
+            }
+
+            shownScreen = state;
         }
         private static void Group(CanvasGroup group, bool visible)
         { group.alpha = visible ? 1 : 0; group.interactable = visible; group.blocksRaycasts = visible; }
@@ -253,6 +271,15 @@ namespace SqueakyLane.Presentation
                 : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + left;
             lostText.text = "Hết giờ";
             bool last = index + 1 >= totalLevels;
+            if (reward != null)
+            {
+                // Bảng nhận thưởng: dải tiêu đề ghi màn, thân chỉ còn sao, phần thưởng và một nút.
+                wonText.text = theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao";
+                reward.SetWin(levelId, config.CoinsPerWin);
+                nextLabel.text = "Tiếp tục";
+                return;
+            }
+
             nextLabel.text = last ? "Chọn màn" : "Màn kế";
             ShowWonLevelSelect(!last);
         }

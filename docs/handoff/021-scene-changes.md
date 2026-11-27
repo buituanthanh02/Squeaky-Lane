@@ -70,3 +70,8 @@ Lost/013 Card · Frame, Header · khung xanh viền kem
 016 Hero · Image.sprite, màu sân · → menu_wash_exit
 016 Hero · Image.sprite, màu sân · → menu_wash_exit
 016 MainMenu/021 Logo · RectTransform · neo (0.50, 1.00) vị trí (0.00, -236.00) cỡ (620.00, 460.00)
+
+## 023 · Build Reward · 2026-11-27 13:40
+
+Won/013 Card: cao 1120; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật.
+016 MainMenu: thêm 023 CoinPill, 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.

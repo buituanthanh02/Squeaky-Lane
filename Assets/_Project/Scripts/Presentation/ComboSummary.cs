@@ -15,6 +15,7 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Cụm nút; khối combo được chèn ngay trên nó trong cùng cha.")] private RectTransform buttons = null;
         [SerializeField, Tooltip("Mẫu chữ cho dòng kỷ lục (font và material).")] private TMP_Text textTemplate = null;
         [SerializeField, Tooltip("Cả vùng giao diện rung khi đóng huy hiệu; trống thì chỉ rung thẻ.")] private RectTransform shakeRoot = null;
+        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng chỉ khoe khi phá kỷ lục.")] private bool recordOnly = false;
         private UiTheme theme;
         private FeelConfig feel;
         private Vector2 cardSize, cardAt;
@@ -53,7 +54,8 @@ namespace SqueakyLane.Presentation
             IsNewRecord = newRecord;
             Build();
             bool hasCombo = combo >= ProgressStore.MinCombo;
-            bool any = hasCombo || Record >= ProgressStore.MinCombo;
+            bool any = recordOnly ? newRecord : hasCombo || Record >= ProgressStore.MinCombo;
+            hasCombo &= any;
             float height = !any ? 0 : (hasCombo ? theme.SummaryComboHeight : 0) + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight);
             StopShake();
             area.gameObject.SetActive(any);

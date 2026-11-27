@@ -39,6 +39,9 @@ namespace SqueakyLane.Game
         private bool unlockAll = true;
         [SerializeField, Range(0, 1), Tooltip("Tỷ lệ giờ còn lại để đổi màu đồng hồ và báo tiếng đếm ngược.")]
         private float lowTimeRatio = .2f;
+        [SerializeField, Min(0), Tooltip("023: số xu thưởng mỗi lần thắng màn (chưa có chỗ tiêu).")]
+        private int coinsPerWin = 20;
+        public int CoinsPerWin => coinsPerWin;
         public float BaseSeconds => baseSeconds;
         public float SecondsPerMove => secondsPerMove;
         public float MaxTickSeconds => maxTickSeconds;
@@ -69,6 +72,7 @@ namespace SqueakyLane.Game
             hintsPerLevel = Mathf.Max(0, hintsPerLevel);
             targetFps = Mathf.Max(1, targetFps);
             tutorialLevelsUntimed = Mathf.Max(0, tutorialLevelsUntimed);
+            coinsPerWin = Mathf.Max(0, coinsPerWin);
             searchMilliseconds = Clean(searchMilliseconds, .1f, 2);
             searchMaxStates = Mathf.Max(1, searchMaxStates);
             unknownMinimumMoves = Mathf.Max(1, unknownMinimumMoves);

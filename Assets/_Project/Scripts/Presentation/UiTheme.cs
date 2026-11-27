@@ -253,6 +253,19 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Màu chữ đồng hồ trên pill thường và pill sắp hết giờ.")] private Color clockTextNormal = Color.white, clockTextLow = Color.white;
         public Color ClockTextNormal => clockTextNormal;
         public Color ClockTextLow => clockTextLow;
+        [Header("023 · Bảng nhận thưởng và xu bay")]
+        [SerializeField, Range(.1f, 1)] private float rewardBannerSeconds = .26f;
+        [SerializeField, Range(0, 180), Tooltip("Quầng sáng sau chồng xu xoay bao nhiêu độ mỗi giây.")] private float rewardGlowDegrees = 28;
+        [SerializeField, Range(.2f, 2), Tooltip("Một xu bay từ giữa màn tới ô tiền.")] private float coinFlySeconds = .75f;
+        [SerializeField, Range(0, .3f)] private float coinFlyStagger = .055f;
+        [SerializeField, Range(40, 220)] private float coinFlySize = 104;
+        [SerializeField, Range(0, 500), Tooltip("Xu nổ tung ra bao xa trước khi bay về.")] private float coinBurstRadius = 260;
+        public float RewardBannerSeconds => rewardBannerSeconds;
+        public float RewardGlowDegrees => rewardGlowDegrees;
+        public float CoinFlySeconds => coinFlySeconds;
+        public float CoinFlyStagger => coinFlyStagger;
+        public float CoinFlySize => coinFlySize;
+        public float CoinBurstRadius => coinBurstRadius;
         public bool HasWinShow =>winLogoLayout != null && winLogoSprites != null && winLogoSprites.Length > 0;
         public TextAsset WinLogoLayout => winLogoLayout;
         public Sprite WinLogoSprite(string spriteName)

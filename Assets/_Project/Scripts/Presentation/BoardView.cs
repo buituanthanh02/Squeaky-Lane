@@ -34,6 +34,23 @@ namespace SqueakyLane.Presentation
         // 014: trạm rửa theo ô (r * Cols + c); rỗng khi màn không có vòi xịt hoặc thiếu prefab (dùng khối dự phòng).
         private readonly Dictionary<int, WashStationView> washStations = new Dictionary<int, WashStationView>();
         public bool HasWashStations => washStations.Count > 0;
+        // 023: mái trạm nào đang có xe đứng yên bên dưới thì mờ đi. `parked` trả khung chiếm chỗ (mặt XZ) của xe đứng yên.
+        public void UpdateWashRoofs(System.Func<int, Rect?> parked, int carCount)
+        {
+            foreach (var station in washStations.Values)
+            {
+                if (station == null) { continue; }
+                var at = station.transform.localPosition;
+                bool covered = false;
+                for (int i = 0; i < carCount && !covered; i++)
+                {
+                    var area = parked(i);
+                    covered = area.HasValue && area.Value.Contains(new Vector2(at.x, at.z));
+                }
+
+                station.SetSeeThrough(covered);
+            }
+        }
         public WashStationView WashStationAt(int r, int c)
         {
             return level != null && washStations.TryGetValue(r * level.Cols + c, out var station) ? station : null;
@@ -292,7 +309,8 @@ namespace SqueakyLane.Presentation
                 }
             }
             var occlusion = instance.GetComponent<MechanicOcclusion>();
-            if (occlusion != null && occlusion.IsConfigured) { occluders.Add(occlusion); }
+            // Mái trạm rửa cố ý che xe đang chui qua; nó chỉ mờ khi xe đứng lại bên dưới (UpdateWashRoofs), không theo luật "vật che xe thì mờ".
+            if (occlusion != null && occlusion.IsConfigured && kind != MechanicKind.WashStation) { occluders.Add(occlusion); }
             return instance.GetComponent<MechanicView>();
         }
         private Renderer Box(string name, Vector3 position, Vector3 size, Color color, Transform parent = null, bool collider = false)

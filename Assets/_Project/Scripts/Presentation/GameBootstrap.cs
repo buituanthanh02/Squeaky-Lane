@@ -192,6 +192,7 @@ namespace SqueakyLane.Presentation
             navigationView.Initialize(order, progress, gameConfig.UnlockAll);
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
             winShow.VolleyFired += () => feedback.Play(SoundCue.ConfettiPop);
+            if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
             ApplyPlayGate();
             SetBoardVisible(false);
         }
@@ -422,6 +423,7 @@ namespace SqueakyLane.Presentation
                     if (!tutorial.Active)
                     {
                         progress.RecordWin(order[selected], timer.StarsOnWin());
+                        progress.AddCoins(gameConfig.CoinsPerWin);
                     }
 
                     feedback.Result(true);

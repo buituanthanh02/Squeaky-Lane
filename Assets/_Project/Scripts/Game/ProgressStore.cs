@@ -43,6 +43,13 @@ namespace SqueakyLane.Game
             if (stars < 1 || stars > 3) throw new ArgumentOutOfRangeException(nameof(stars));
             if (stars > Stars(levelId)) Write(Prefix + "stars." + levelId, stars);
         }
+        // 023: xu thưởng cộng dồn.
+        public int Coins => Math.Max(0, storage.GetInt(Prefix + "coins", 0));
+        public void AddCoins(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount > 0) Write(Prefix + "coins", (int)Math.Min(int.MaxValue, (long)Coins + amount));
+        }
         // Combo = số xe ra cổng liên tiếp; từ 2 xe mới gọi là combo. Kỷ lục lưu riêng từng màn.
         public const int MinCombo = 2;
         public int BestCombo(int levelId)

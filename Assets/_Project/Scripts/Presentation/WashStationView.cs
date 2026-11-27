@@ -22,6 +22,14 @@ namespace SqueakyLane.Presentation
         private bool built;
 
         public bool IsActive => remaining > 0;
+        // 023: mái che xe đang đi qua; xe đứng lại bên dưới thì mái mờ đi để không giấu mất thế cờ.
+        private MechanicOcclusion roof;
+        public bool SeeThrough => roof != null && roof.IsFaded;
+        public void SetSeeThrough(bool value)
+        {
+            Build();
+            if (roof != null) { roof.SetFaded(value); }
+        }
         public int RollerCount { get { Build(); return rollers.Count; } }
 
         private void Awake() { Build(); }
@@ -31,6 +39,7 @@ namespace SqueakyLane.Presentation
         {
             if (built) { return; }
             built = true;
+            roof = GetComponent<MechanicOcclusion>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
                 if (t.name != "Spin" || t.parent == null || !t.parent.name.StartsWith("Roller ", System.StringComparison.Ordinal)) { continue; }
@@ -49,7 +58,8 @@ namespace SqueakyLane.Presentation
                 }
                 rollers.Add(new Roller { Spin = t, Rest = t.localRotation, Axis = axis });
             }
-            sprays = GetComponentsInChildren<ParticleSystem>(true);
+            // "Idle Bubbles" của mái trạm tự chạy suốt, không thuộc nhóm vòi phun theo lượt rửa.
+            sprays = System.Array.FindAll(GetComponentsInChildren<ParticleSystem>(true), item => item.name != "Idle Bubbles");
             for (int i = 0; i < sprays.Length; i++)
             {
                 var main = sprays[i].main;

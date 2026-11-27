@@ -60,6 +60,7 @@ namespace SqueakyLane.Presentation
             // Xe vừa nhảy về tư thế của Core: bỏ vệt cũ để không kéo vạch từ chỗ cũ tới chỗ mới; tắt trạm rửa đang chạy.
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ClearTrail(); }
             board.CancelWash();
+            UpdateRoofs();
             Cancelled?.Invoke();
         }
         public void Enqueue(SolverMove command, GameState before, MoveResult result)
@@ -389,6 +390,7 @@ namespace SqueakyLane.Presentation
             {
                 if (board.Car(i).gameObject.activeSelf) { board.Car(i).AdvanceFeel(seconds); }
             }
+            UpdateRoofs();
             for (int i = 0; i < pylons.Count;)
             {
                 var p = pylons[i]; if (clock < p.Start) { i++; continue; }
@@ -396,6 +398,19 @@ namespace SqueakyLane.Presentation
                 float t = Mathf.Clamp01((clock - p.Start) / (p.End - p.Start)); board.SetPylon(p.Index, Mathf.Lerp(p.From, p.To, t));
                 if (t >= 1) pylons.RemoveAt(i); else i++;
             }
+        }
+        // Chỉ xe đã chạy xong mới tính là đứng dưới mái; xe đang đi qua vẫn được mái che.
+        private void UpdateRoofs()
+        {
+            if (board == null || !board.HasWashStations) { return; }
+            if (parkedArea == null) { parkedArea = ParkedArea; }
+            board.UpdateWashRoofs(parkedArea, lanes.Length);
+        }
+        private System.Func<int, Rect?> parkedArea;
+        private Rect? ParkedArea(int car)
+        {
+            if (lanes[car].Head < lanes[car].Clips.Count || !poses[car].Alive) { return null; }
+            return Bounds(poses[car], car);
         }
         private void OnDisable()
         {

@@ -312,6 +312,14 @@ def confetti():
     return finish(paper_pop(75), 0.6)
 
 
+def coin():
+    """Xu bay vào ô tiền: 'ting' ngắn hai nốt."""
+    x = np.zeros(int(SR * 0.16))
+    add(x, marimba(1975.5, 0.1, 0.035), 0.0, 0.8)
+    add(x, marimba(2637.0, 0.12, 0.045), 0.032, 0.9)
+    return finish(x, 0.4)
+
+
 SOUNDS = {
     'sfx_move': move(),
     'sfx_water_gate': water_gate(),
@@ -332,6 +340,7 @@ SOUNDS = {
     'sfx_ui': ui_pop(),
     'sfx_undo': undo(),
     'sfx_confetti': confetti(),
+    'sfx_coin': coin(),
 }
 
 if __name__ == '__main__':
