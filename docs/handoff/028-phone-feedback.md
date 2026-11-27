@@ -48,6 +48,9 @@ Hộp xác nhận mở mà bãi hoặc đồng hồ vẫn chạy; hủy hoạt h
 **Mốc B, bóng đổ (mục 11):** shader `SqueakyLane/Planar Shadow` vẽ lại lưới của xe và vật cản, ép phẳng xuống mặt bãi theo một hướng nắng (xuống-phải, cùng chiều bóng phố); stencil giữ không đậm chồng; phần sát đất không đổ bóng để màu cổng giữ nguyên. Material `Art/Shaders/M_PlanarShadow` (màu 0,06/0,07/0,2 alpha 0,42; đổ 0,7 × −0,6 ô trên mỗi ô cao). `UiTheme.planarShadowMaterial` mới, menu `028 Art/Setup Shadows`. Bóng mờ dưới gầm cũ giữ. Lúc lưu, Unity ghi lại `UiTheme.asset`: bỏ sáu field `summary*` không còn trong code, thêm các field xu và bảng thưởng đúng giá trị mặc định đang dùng.
 Kiểm: EditMode 643: 642 qua, 0 lỗi, 1 bỏ qua (lần đầu 3 bài khung camera đỏ vì bóng của thảm phẳng, đã bỏ bóng cho vật phẳng). Play màn 5 và 19, ảnh `Logs/028/12`, `13`. Chưa đo fps: mỗi lưới thêm một lượt vẽ, màn 19 cần đo trên máy.
 
+**Mốc C1, màn đang tải (mục 4):** `Canvas/028 Loading` (menu `028 UI/Build Loading`): tranh menu, logo, quầng xoay, thanh xanh, "Đang tải..."; `LoadingView`, `NavigationView.loading`. Hiện 1,4 s lúc mở game, 0,85 s khi vào màn hoặc rời màn, mờ đi 0,22 s (`FeelConfig`); Chơi lại cùng màn vẫn chớp đen. Việc nạp màn xảy ra ở 45% thanh. Thanh là trình diễn (màn nạp gần như tức thì). Logo "Made with Unity" lúc khởi động giữ nguyên.
+Kiểm: EditMode 644: 643 qua, 0 lỗi, 1 bỏ qua; Play vào màn 5, ảnh `Logs/028/15-loading.png`. Chưa xem lúc mở app trên máy.
+
 ## Bạn cần hiểu
 - Bóng không dùng đèn: shader đẩy từng đỉnh xuống mặt bãi theo độ cao của nó, nên không phải đổi Quality Settings.
 - Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.

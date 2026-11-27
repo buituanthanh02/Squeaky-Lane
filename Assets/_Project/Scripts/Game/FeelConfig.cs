@@ -144,6 +144,13 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.1f, 2), Tooltip("Cỡ bong bóng lúc rửa, so với cỡ trong prefab.")] private float washRainBubbleSize = 1.05f;
         [SerializeField, Range(0, 30), Tooltip("Số bong bóng bật ra ngay khi xe vào trạm.")] private int washRainBurst = 10;
         [SerializeField, Range(0, 2), Tooltip("Mưa bong bóng còn kéo dài bao lâu sau khi xe rửa xong, giây.")] private float washRainTailSeconds = .5f;
+        [Header("028 — Màn đang tải (mở game, vào màn, về menu); Chơi lại chỉ chớp đen")]
+        [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi mở game, giây. 0 = không hiện.")] private float startLoadingSeconds = 1.4f;
+        [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi vào màn hoặc về menu, giây. 0 = chỉ chớp đen như cũ.")] private float loadingSeconds = .85f;
+        [SerializeField, Range(0, 1), Tooltip("Thời gian màn đang tải mờ đi, giây.")] private float loadingFadeSeconds = .22f;
+        public float StartLoadingSeconds => startLoadingSeconds;
+        public float LoadingSeconds => loadingSeconds;
+        public float LoadingFadeSeconds => loadingFadeSeconds;
         public float WashIdleBubbleRate => washIdleBubbleRate;
         public float WashIdleBubbleSize => washIdleBubbleSize;
         public float WashRainBubbleRate => washRainBubbleRate;
@@ -433,6 +440,9 @@ namespace SqueakyLane.Game
             washMudDelaySeconds = Limit(washMudDelaySeconds, 0, 1, .2f);
             washMudFadeSeconds = Limit(washMudFadeSeconds, .05f, 1, .4f);
             washRollerSpinDegrees = Limit(washRollerSpinDegrees, 0, 1440, 720);
+            startLoadingSeconds = Limit(startLoadingSeconds, 0, 3, 1.4f);
+            loadingSeconds = Limit(loadingSeconds, 0, 3, .85f);
+            loadingFadeSeconds = Limit(loadingFadeSeconds, 0, 1, .22f);
             washIdleBubbleRate = Limit(washIdleBubbleRate, 0, 10, .8f);
             washIdleBubbleSize = Limit(washIdleBubbleSize, .1f, 1.5f, .45f);
             washRainBubbleRate = Limit(washRainBubbleRate, 0, 60, 26);

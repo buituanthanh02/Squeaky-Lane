@@ -151,6 +151,7 @@ namespace SqueakyLane.Presentation
             tutorial.SkipRequested -= SkipLesson;
             tutorial.Disconnect();
             navigationView.SetFade(0);
+            if (navigationView.Loading != null) { navigationView.Loading.Hide(); }
 
             if (transition != null)
             {
@@ -200,6 +201,60 @@ namespace SqueakyLane.Presentation
             if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
             ApplyPlayGate();
             SetBoardVisible(false);
+            if (navigationView.Loading != null && feelConfig.StartLoadingSeconds > 0)
+            {
+                // Menu đã sẵn phía sau; khóa điều hướng tới khi màn đang tải tan.
+                transitioning = true;
+                transition = StartCoroutine(Boot(navigationView.Loading));
+            }
+        }
+
+        private IEnumerator Boot(LoadingView loading)
+        {
+            loading.Show();
+            yield return Load(loading, 0, 1, feelConfig.StartLoadingSeconds);
+            yield return FadeLoading(loading);
+            transitioning = false;
+            transition = null;
+        }
+
+        private const float MaxLoadingStep = .05f;
+
+        // Thanh tải chạy mềm từ `from` tới `to` trong `seconds` giây.
+        private static IEnumerator Load(LoadingView loading, float from, float to, float seconds)
+        {
+            // Khung hình dựng bãi rất dài: chặn bước thời gian để thanh không nhảy thẳng tới cuối.
+            for (float elapsed = 0; elapsed < seconds; elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxLoadingStep))
+            {
+                loading.SetProgress(Mathf.Lerp(from, to, Mathf.SmoothStep(0, 1, elapsed / seconds)));
+                yield return null;
+            }
+
+            loading.SetProgress(to);
+        }
+
+        private IEnumerator FadeLoading(LoadingView loading)
+        {
+            float duration = feelConfig.LoadingFadeSeconds;
+            for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                loading.SetAlpha(1 - elapsed / duration);
+                yield return null;
+            }
+
+            loading.Hide();
+        }
+
+        // Vào màn hoặc rời màn thì hiện màn đang tải; chơi lại cùng màn thì không.
+        private static bool ChangesPlace(IReadOnlyList<NavigationCommand> commands)
+        {
+            for (int i = 0; i < commands.Count; i++)
+            {
+                var kind = commands[i].Kind;
+                if (kind == NavigationCommandKind.StartLevel || kind == NavigationCommandKind.EndLevel) { return true; }
+            }
+
+            return false;
         }
 
         private void LoadLevel(int position)
@@ -747,7 +802,13 @@ namespace SqueakyLane.Presentation
         {
             transitioning = true;
             bool cover = ReplacesBoard(commands);
-            if (cover)
+            var loading = navigationView.Loading != null && feelConfig.LoadingSeconds > 0 && ChangesPlace(commands) ? navigationView.Loading : null;
+            if (loading != null)
+            {
+                loading.Show();
+                yield return Load(loading, 0, .45f, feelConfig.LoadingSeconds * .45f);
+            }
+            else if (cover)
             {
                 yield return Fade(0, 1);
             }
@@ -803,7 +864,12 @@ namespace SqueakyLane.Presentation
                 }
             }
 
-            if (cover)
+            if (loading != null)
+            {
+                yield return Load(loading, .45f, 1, feelConfig.LoadingSeconds * .55f);
+                yield return FadeLoading(loading);
+            }
+            else if (cover)
             {
                 yield return Fade(1, 0);
             }

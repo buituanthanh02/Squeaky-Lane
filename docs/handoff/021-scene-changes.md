@@ -150,3 +150,7 @@ SafeArea/Won · RectTransform · lớp tối phủ quá vùng an toàn
 024 Card/028 Home · nút mới; 024 Stuck/024 Card cao thêm 154
 024 Card/028 Home · nút mới; 024 Failed/024 Card cao thêm 154
 SafeArea/028 Confirm · hộp mới (nhân từ 024 Failed)
+
+## 028 · Build Loading · 2026-11-27 20:42
+
+Canvas/028 Loading (trên cùng, ẩn sẵn): Nền, Tranh, Quầng, Logo, Thanh/Lòng/Ruột, Chữ; LoadingView; NavigationView.loading gán.

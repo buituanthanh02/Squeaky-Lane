@@ -246,6 +246,47 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void Loading_IsInTheSceneHiddenAndItsBarFollowsProgress()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !scene.isLoaded;
+            if (opened) { scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive); }
+            try
+            {
+                NavigationView nav = null;
+                foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
+                var loading = nav.Loading;
+                Assert.That(loading, Is.Not.Null, "chạy menu 028 UI/Build Loading");
+                Assert.That(loading.Visible, Is.False, "ẩn sẵn");
+                Assert.That(loading.transform.GetSiblingIndex(), Is.EqualTo(loading.transform.parent.childCount - 1), "nằm trên mọi lớp");
+                var copy = Object.Instantiate(loading.gameObject);
+                try
+                {
+                    var view = copy.GetComponent<LoadingView>();
+                    var fill = (RectTransform)new SerializedObject(view).FindProperty("fill").objectReferenceValue;
+                    view.Show();
+                    Assert.That(view.Visible, Is.True);
+                    float empty = fill.anchorMax.x;
+                    view.SetProgress(.5f);
+                    Assert.That(fill.anchorMax.x, Is.GreaterThan(empty));
+                    view.SetProgress(1);
+                    Assert.That(fill.anchorMax.x, Is.EqualTo(1).Within(.001f));
+                    view.Hide();
+                    Assert.That(view.Visible, Is.False);
+                    Assert.That(copy.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(copy);
+                }
+            }
+            finally
+            {
+                if (opened) { EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
         private static int Count(GameObject root, string name)
         {
             return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);

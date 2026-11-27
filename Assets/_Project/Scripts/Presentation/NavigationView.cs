@@ -57,6 +57,8 @@ namespace SqueakyLane.Presentation
         public bool HasConfirmDialog => confirmDialog != null;
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
         public NavigationAction LeaveAction { get; set; }
+        [SerializeField, Tooltip("028: màn đang tải; trống thì chỉ chớp đen. Menu '028 UI/Build Loading' dựng và gán.")] private LoadingView loading = null;
+        public LoadingView Loading => loading;
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
         public bool OutOfUndos { get; set; }
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
