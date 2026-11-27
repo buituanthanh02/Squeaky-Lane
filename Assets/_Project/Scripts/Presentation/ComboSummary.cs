@@ -7,6 +7,7 @@ namespace SqueakyLane.Presentation
 {
     // Khối combo trong bảng Thắng / Hết giờ. Chưa phá kỷ lục: số combo + dòng "Kỷ lục".
     // Phá kỷ lục: số combo, rồi huy hiệu rơi từ cao (whoosh), đóng "cộp" xuống (rung giao diện, vòng xung, sao bắn) và lấp lánh.
+    // recordOnly (bảng nhận thưởng): bản gọn, huy hiệu nhỏ đóng ngay bên phải số combo, cùng một hàng.
     // Thẻ hộp thoại tự cao thêm đúng phần khối này chiếm; không có gì để khoe thì giữ nguyên cỡ.
     public sealed class ComboSummary : MonoBehaviour
     {
@@ -15,7 +16,7 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Cụm nút; khối combo được chèn ngay trên nó trong cùng cha.")] private RectTransform buttons = null;
         [SerializeField, Tooltip("Mẫu chữ cho dòng kỷ lục (font và material).")] private TMP_Text textTemplate = null;
         [SerializeField, Tooltip("Cả vùng giao diện rung khi đóng huy hiệu; trống thì chỉ rung thẻ.")] private RectTransform shakeRoot = null;
-        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng chỉ khoe khi phá kỷ lục.")] private bool recordOnly = false;
+        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng chỉ khoe khi phá kỷ lục, huy hiệu nhỏ cạnh số combo.")] private bool recordOnly = false;
         private UiTheme theme;
         private FeelConfig feel;
         private Vector2 cardSize, cardAt;
@@ -28,7 +29,7 @@ namespace SqueakyLane.Presentation
         private Vector2 shakeAt;
         private bool shaking;
         private readonly Image[] sparks = new Image[Sparks];
-        private float age;
+        private float age, badgeSize;
         private bool playing, whooshed, slammed;
 
         public bool IsNewRecord { get; private set; }
@@ -56,7 +57,9 @@ namespace SqueakyLane.Presentation
             bool hasCombo = combo >= ProgressStore.MinCombo;
             bool any = recordOnly ? newRecord : hasCombo || Record >= ProgressStore.MinCombo;
             hasCombo &= any;
-            float height = !any ? 0 : (hasCombo ? theme.SummaryComboHeight : 0) + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight);
+            float height = !any ? 0 : recordOnly ? theme.RewardComboRowHeight
+                : (hasCombo ? theme.SummaryComboHeight : 0) + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight);
+            SizeBadge(recordOnly ? theme.RewardBadgeHeight : theme.SummaryBadgeHeight);
             StopShake();
             area.gameObject.SetActive(any);
             Layout(height);
@@ -69,7 +72,7 @@ namespace SqueakyLane.Presentation
             float top = height * .5f;
             if (hasCombo)
             {
-                label.Set(combo, theme.SummaryDigitHeight);
+                label.Set(combo, recordOnly ? theme.RewardComboDigitHeight : theme.SummaryDigitHeight);
                 label.Root.anchoredPosition = new Vector2(0, top - theme.SummaryComboHeight * .5f);
                 label.Root.localScale = Vector3.zero;
             }
@@ -78,6 +81,14 @@ namespace SqueakyLane.Presentation
             recordLine.rectTransform.anchoredPosition = new Vector2(0, lineY);
             recordLine.text = "Kỷ lục: Combo " + Record;
             badgeRoot.anchoredPosition = new Vector2(0, lineY);
+            if (recordOnly)
+            {
+                // [số combo] [huy hiệu] nằm giữa hàng.
+                float gap = theme.RewardBadgeGap, badgeWidth = badge.rectTransform.sizeDelta.x;
+                label.Root.anchoredPosition = new Vector2(-(gap + badgeWidth) * .5f, 0);
+                badgeRoot.anchoredPosition = new Vector2(hasCombo ? (label.Width + gap) * .5f : 0, 0);
+            }
+
             age = 0;
             playing = true;
             whooshed = slammed = false;
@@ -134,16 +145,18 @@ namespace SqueakyLane.Presentation
             recordLine.raycastTarget = false;
             badgeRoot = ComboLabel.Create("Kỷ lục mới", area);
             glow = ComboLabel.Picture("Quầng", badgeRoot, theme.ComboBurst);
-            glow.rectTransform.sizeDelta = Vector2.one * theme.SummaryBadgeHeight * 1.5f;
             ring = ComboLabel.Picture("Vòng đập", badgeRoot, theme.ComboRing);
             badge = ComboLabel.Picture("Huy hiệu", badgeRoot, theme.RecordBadge);
-            if (theme.RecordBadge != null)
-            {
-                float height = theme.SummaryBadgeHeight;
-                badge.rectTransform.sizeDelta = new Vector2(height * theme.RecordBadge.rect.width / theme.RecordBadge.rect.height, height);
-            }
-
             for (int i = 0; i < sparks.Length; i++) { sparks[i] = ComboLabel.Picture("Sao " + i, badgeRoot, theme.ComboSpark); }
+        }
+
+        // Huy hiệu, quầng, vòng xung và sao cùng tỉ lệ theo một chiều cao.
+        private void SizeBadge(float height)
+        {
+            badgeSize = height;
+            glow.rectTransform.sizeDelta = Vector2.one * height * 1.5f;
+            if (theme.RecordBadge == null) { return; }
+            badge.rectTransform.sizeDelta = new Vector2(height * theme.RecordBadge.rect.width / theme.RecordBadge.rect.height, height);
         }
 
         private void Update() { Advance(Time.unscaledDeltaTime); }
@@ -200,7 +213,7 @@ namespace SqueakyLane.Presentation
             }
 
             ring.enabled = hit < 1;
-            ring.rectTransform.sizeDelta = Vector2.one * theme.SummaryBadgeHeight * Mathf.Lerp(.7f, 2.6f, 1 - (1 - hit) * (1 - hit));
+            ring.rectTransform.sizeDelta = Vector2.one * badgeSize * Mathf.Lerp(.7f, 2.6f, 1 - (1 - hit) * (1 - hit));
             ring.color = new Color(1, 1, 1, 1 - hit);
             // Sau cú đóng: huy hiệu lún rồi nảy, phập phồng và chớp sáng; quầng xoay phía sau, sao lấp lánh quanh.
             float wave = .5f + .5f * Mathf.Sin(after / feel.RecordPulseSeconds * Mathf.PI * 2);
@@ -220,9 +233,9 @@ namespace SqueakyLane.Presentation
                 float reach = Mathf.Lerp(.3f, 1, 1 - (1 - hit) * (1 - hit));
                 float twinkle = Mathf.Abs(Mathf.Sin(after * 4 + i * 1.7f));
                 sparks[i].enabled = true;
-                sparks[i].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(angle) * theme.SummaryBadgeHeight * .75f * reach,
-                    Mathf.Sin(angle) * theme.SummaryBadgeHeight * .5f * reach);
-                sparks[i].rectTransform.sizeDelta = Vector2.one * theme.SummaryBadgeHeight * (.07f + .11f * twinkle);
+                sparks[i].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(angle) * badgeSize * .75f * reach,
+                    Mathf.Sin(angle) * badgeSize * .5f * reach);
+                sparks[i].rectTransform.sizeDelta = Vector2.one * badgeSize * (.07f + .11f * twinkle);
                 sparks[i].color = new Color(1, 1, 1, .35f + .65f * twinkle);
             }
         }

@@ -11,14 +11,19 @@ using Object = UnityEngine.Object;
 
 namespace SqueakyLane.EditorTools
 {
-    // 023: dựng bảng Thắng kiểu nhận thưởng (chữ khen, sao, chồng xu, một nút Tiếp tục, dấu X) và ô tiền ở main menu.
+    // 023: dựng bảng Thắng kiểu nhận thưởng (chữ khen, sao, chồng xu, một nút Tiếp tục, dấu X)
+    // và thanh trên main menu (ảnh đại diện, ô xu, ô mạng).
     // Chạy lại được. Chạy sau '021 UI/Apply Layout'. Gán luôn tiếng xu vào SfxCatalog.
     public static class RewardUiTools
     {
         private const string ScenePath = "Assets/_Project/Scenes/Play.unity";
         private const string Art = UiArt + "/Reward/";
         private const string Pack = UiArt + "/Sprites/Pack/";
-        private const float CardHeight = 1120;
+        private const string ProfileArt = UiArt + "/Profile/";
+        private const float CardWidth = 780;
+        private const float CardHeight = 950;
+        private const float PillY = -196;
+        private const float AvatarSize = 140;
 
         [MenuItem("Tools/Squeaky Lane/023 UI/Build Reward")]
         public static void Build()
@@ -40,9 +45,12 @@ namespace SqueakyLane.EditorTools
             var titleArt = Import("title_clean", Vector4.zero);
             var glowArt = Import("reward_glow", Vector4.zero);
             var holder = Import("coin_holder", new Vector4(70, 0, 70, 0));
+            var frame = Import("avatar_frame", Vector4.zero, ProfileArt);
+            var duck = Import("avatar_duck", Vector4.zero, ProfileArt);
+            var heart = Import("heart_infinite", Vector4.zero, ProfileArt);
 
             var card = Child(won, "013 Card");
-            card.sizeDelta = new Vector2(card.sizeDelta.x, CardHeight);
+            card.sizeDelta = new Vector2(CardWidth, CardHeight);
             var header = Child(card, "013 Header/013 Title").GetComponent<TMP_Text>();
             header.text = "Màn 1";
             var body = Child(card, "013 Body");
@@ -51,23 +59,30 @@ namespace SqueakyLane.EditorTools
             Hide(Child(buttons, "SelectButton"));
 
             // Thân bảng xếp dọc: chữ khen, sao, phần thưởng, (huy hiệu kỷ lục chen vào), nút.
-            var banner = Row(body, "023 Banner", 190);
-            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(700, 190));
+            var banner = Row(body, "023 Banner", 150);
+            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(580, 150));
             banner.SetSiblingIndex(0);
             wonText.transform.SetSiblingIndex(1);
+            // Hàng này giờ chỉ còn sao.
+            var starRow = Component<LayoutElement>(wonText.rectTransform);
+            starRow.minHeight = starRow.preferredHeight = 90;
+            wonText.enableAutoSizing = false;
+            wonText.fontSize = 50;
+            EditorUtility.SetDirty(wonText);
+            EditorUtility.SetDirty(starRow);
 
-            var reward = Row(body, "023 Reward", 390);
+            var reward = Row(body, "023 Reward", 300);
             reward.SetSiblingIndex(2);
-            var glow = Picture(reward, "Quầng", glowArt, new Vector2(520, 520));
+            var glow = Picture(reward, "Quầng", glowArt, new Vector2(400, 400));
             glow.color = new Color(1, 1, 1, .55f);
-            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(430, 340));
-            pile.rectTransform.anchoredPosition = new Vector2(0, 14);
-            var amount = Label(reward, "Số xu", "+20", theme, 96);
-            amount.rectTransform.sizeDelta = new Vector2(300, 120);
-            amount.rectTransform.anchoredPosition = new Vector2(120, -108);
+            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(330, 260));
+            pile.rectTransform.anchoredPosition = new Vector2(0, 10);
+            var amount = Label(reward, "Số xu", "+20", theme, 78);
+            amount.rectTransform.sizeDelta = new Vector2(240, 100);
+            amount.rectTransform.anchoredPosition = new Vector2(94, -82);
 
             // Nút X góc phải trên của thẻ, cùng hành vi với Tiếp tục.
-            var closeImage = Picture(card, "023 Close", RequireAsset<Sprite>(Pack + "ic_close.png"), new Vector2(150, 150));
+            var closeImage = Picture(card, "023 Close", RequireAsset<Sprite>(Pack + "ic_close.png"), new Vector2(130, 130));
             var closeRect = closeImage.rectTransform;
             closeRect.anchorMin = closeRect.anchorMax = Vector2.one;
             closeRect.anchoredPosition = new Vector2(-8, -6);
@@ -80,23 +95,25 @@ namespace SqueakyLane.EditorTools
             close.targetGraphic = closeImage;
             closeRect.SetAsLastSibling();
 
-            // Ô tiền ở main menu, giữa phía trên logo.
-            var pill = Fresh(menu, "023 CoinPill");
-            var pillImage = Component<Image>(pill);
-            pillImage.sprite = holder;
-            pillImage.type = Image.Type.Sliced;
-            pillImage.raycastTarget = false;
-            var top = new Vector2(.5f, 1);
-            pill.anchorMin = pill.anchorMax = pill.pivot = top;
-            pill.anchoredPosition = new Vector2(24, -196);
-            pill.sizeDelta = new Vector2(300, 104);
-            var icon = Picture(pill, "Xu", coin, new Vector2(132, 132));
-            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0, .5f);
-            icon.rectTransform.anchoredPosition = new Vector2(10, 0);
-            var total = Label(pill, "Số tiền", "0", theme, 62);
-            total.color = new Color32(38, 33, 78, 255);
-            total.fontSharedMaterial = total.font.material;
-            Stretch(total.rectTransform, new Vector2(70, 4), new Vector2(-20, -4));
+            // Thanh trên cùng của main menu: ảnh đại diện, ô xu, ô mạng. Ảnh và mạng chỉ để xem, chưa bấm được.
+            var avatar = Fresh(menu, "023 Avatar");
+            AnchorTop(avatar, new Vector2(-380, PillY + (AvatarSize - 104) * .5f), new Vector2(AvatarSize, AvatarSize));
+            Picture(avatar, "Ảnh", duck, new Vector2(AvatarSize - 20, AvatarSize - 20));
+            Picture(avatar, "Khung", frame, new Vector2(AvatarSize, AvatarSize));
+
+            var total = Pill(menu, "023 CoinPill", holder, -80, "Xu", coin, "Số tiền", "0", theme, 62, out var icon);
+            // Chưa có luật mạng: bản đang phát triển luôn hiện vô hạn.
+            Pill(menu, "023 LivesPill", holder, 300, "Tim", heart, "Số mạng", "Vô hạn", theme, 54, out _);
+
+            // Nằm dưới trang Cài đặt, nếu không các ô này vẽ đè lên trang đó.
+            var settings = Child(menu, "016 MenuSettings");
+            foreach (var name in new[] { "023 Avatar", "023 CoinPill", "023 LivesPill" })
+            {
+                var item = Child(menu, name);
+                int target = settings.GetSiblingIndex();
+                if (item.GetSiblingIndex() > target) { item.SetSiblingIndex(target); }
+            }
+
             var logo = menu.Find("021 Logo") as RectTransform;
             if (logo != null)
             {
@@ -142,9 +159,9 @@ namespace SqueakyLane.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText("docs/handoff/021-scene-changes.md", "\n## 023 · Build Reward · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") +
-                "\n\nWon/013 Card: cao " + CardHeight + "; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật." +
-                "\n016 MainMenu: thêm 023 CoinPill, 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.\n");
-            Debug.Log("023: đã dựng bảng nhận thưởng và ô tiền.");
+                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật." +
+                "\n016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.\n");
+            Debug.Log("023: đã dựng bảng nhận thưởng và thanh trên main menu.");
         }
 
         private static void AssignSound()
@@ -177,9 +194,36 @@ namespace SqueakyLane.EditorTools
             AssetDatabase.SaveAssetIfDirty(catalog);
         }
 
-        private static Sprite Import(string name, Vector4 border)
+        // Một ô kem có biểu tượng nhô ra bên trái và chữ ở giữa.
+        private static TMP_Text Pill(RectTransform menu, string name, Sprite holder, float x, string iconName, Sprite iconSprite,
+            string labelName, string value, UiTheme theme, float size, out Image icon)
         {
-            string path = Art + name + ".png";
+            var pill = Fresh(menu, name);
+            var image = Component<Image>(pill);
+            image.sprite = holder;
+            image.type = Image.Type.Sliced;
+            image.raycastTarget = false;
+            AnchorTop(pill, new Vector2(x, PillY), new Vector2(300, 104));
+            icon = Picture(pill, iconName, iconSprite, new Vector2(132, 132));
+            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0, .5f);
+            icon.rectTransform.anchoredPosition = new Vector2(10, 0);
+            var label = Label(pill, labelName, value, theme, size);
+            label.color = new Color32(38, 33, 78, 255);
+            label.fontSharedMaterial = label.font.material;
+            Stretch(label.rectTransform, new Vector2(70, 4), new Vector2(-20, -4));
+            return label;
+        }
+
+        private static void AnchorTop(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static Sprite Import(string name, Vector4 border, string folder = Art)
+        {
+            string path = folder + name + ".png";
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) { throw new InvalidOperationException("Thiếu hình " + path); }
             if (importer.textureType != TextureImporterType.Sprite || importer.mipmapEnabled || importer.spriteBorder != border

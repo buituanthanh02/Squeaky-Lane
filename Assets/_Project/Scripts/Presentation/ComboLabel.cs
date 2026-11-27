@@ -14,6 +14,7 @@ namespace SqueakyLane.Presentation
         public RectTransform Root => root;
         public RectTransform Burst => burst.rectTransform;
         public int Value { get; private set; }
+        public float Width { get; private set; }
 
         public ComboLabel(RectTransform parent, UiTheme art)
         {
@@ -38,7 +39,8 @@ namespace SqueakyLane.Presentation
             float numberWidth = 0;
             for (int i = 0, rest = Value; i < count; i++, rest /= 10) { numberWidth += theme.ComboDigit(rest % 10).rect.width * scale; }
             numberWidth -= overlap * (count - 1);
-            float left = -(wordWidth + numberWidth) * .5f;
+            Width = wordWidth + numberWidth;
+            float left = -Width * .5f;
             Place(word.rectTransform, left, wordWidth, theme.ComboWord.rect.height * scale, theme.ComboWordDrop * scale);
             float x = left + wordWidth;
             int divisor = count == 3 ? 100 : count == 2 ? 10 : 1;

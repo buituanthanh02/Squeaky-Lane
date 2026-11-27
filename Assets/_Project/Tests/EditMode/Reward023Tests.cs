@@ -87,6 +87,44 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(nav.MainMenuOpen, Is.True);
         }
 
+        [Test]
+        public void MenuTopBar_HasThreeSlots_UnderTheSettingsPage()
+        {
+            const string path = "Assets/_Project/Scenes/Play.unity";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            // Scene đang mở thì chỉ đọc; chưa mở thì mở kèm rồi đóng lại, không lưu.
+            bool opened = !scene.isLoaded;
+            if (opened)
+            {
+                scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            }
+
+            try
+            {
+                Transform menu = null;
+                foreach (var item in scene.GetRootGameObjects())
+                {
+                    foreach (var child in item.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (child.name == "016 MainMenu") { menu = child; }
+                    }
+                }
+
+                Assert.That(menu, Is.Not.Null);
+                int settings = menu.Find("016 MenuSettings").GetSiblingIndex();
+                foreach (var name in new[] { "023 Avatar", "023 CoinPill", "023 LivesPill" })
+                {
+                    var slot = menu.Find(name);
+                    Assert.That(slot, Is.Not.Null, name + ": chạy menu 023 UI/Build Reward");
+                    Assert.That(slot.GetSiblingIndex(), Is.LessThan(settings), name + " không được đè lên trang Cài đặt");
+                }
+            }
+            finally
+            {
+                if (opened) { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
         private RewardView MakeReward()
         {
             var host = new GameObject("reward", typeof(RectTransform));

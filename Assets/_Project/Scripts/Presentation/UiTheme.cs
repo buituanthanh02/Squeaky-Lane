@@ -260,6 +260,14 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(0, .3f)] private float coinFlyStagger = .055f;
         [SerializeField, Range(40, 220)] private float coinFlySize = 104;
         [SerializeField, Range(0, 500), Tooltip("Xu nổ tung ra bao xa trước khi bay về.")] private float coinBurstRadius = 260;
+        [SerializeField, Range(100, 320), Tooltip("Bảng nhận thưởng: cao hàng combo; huy hiệu kỷ lục nằm bên phải số combo.")] private float rewardComboRowHeight = 170;
+        [SerializeField, Range(60, 200)] private float rewardComboDigitHeight = 112;
+        [SerializeField, Range(100, 300)] private float rewardBadgeHeight = 190;
+        [SerializeField, Range(0, 80), Tooltip("Khoảng cách giữa số combo và huy hiệu.")] private float rewardBadgeGap = 16;
+        public float RewardComboRowHeight => rewardComboRowHeight;
+        public float RewardComboDigitHeight => rewardComboDigitHeight;
+        public float RewardBadgeHeight => rewardBadgeHeight;
+        public float RewardBadgeGap => rewardBadgeGap;
         public float RewardBannerSeconds => rewardBannerSeconds;
         public float RewardGlowDegrees => rewardGlowDegrees;
         public float CoinFlySeconds => coinFlySeconds;

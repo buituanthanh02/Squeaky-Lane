@@ -75,3 +75,8 @@ Lost/013 Card · Frame, Header · khung xanh viền kem
 
 Won/013 Card: cao 1120; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật.
 016 MainMenu: thêm 023 CoinPill, 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.
+
+## 023 · Build Reward · 2026-11-27 13:58
+
+Won/013 Card: 780×950; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật.
+016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.
