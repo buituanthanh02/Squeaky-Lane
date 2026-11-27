@@ -138,77 +138,41 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void RewardSummary_PutsASmallBadgeBesideTheCombo()
+        public void RewardSummary_StampsTheRecordOverTheCardCornerAndShowsNothingOtherwise()
         {
             var card = Make<RectTransform>("reward card");
-            card.sizeDelta = new Vector2(780, 950);
+            card.sizeDelta = new Vector2(780, 880);
             var buttons = Make<RectTransform>("reward buttons");
             buttons.SetParent(card, false);
-            buttons.sizeDelta = new Vector2(660, 130);
             var summary = card.gameObject.AddComponent<ComboSummary>();
             Set(summary, "card", card);
             Set(summary, "buttons", buttons);
             Set(summary, "compact", true);
             summary.Configure(theme, feel);
 
-            summary.Show(12, 5, true);
+            summary.Show(3, 2, true);
             for (int i = 0; i < 60; i++) { summary.Advance(.05f); }
 
-            Assert.That(card.sizeDelta.y, Is.EqualTo(950 + theme.RewardComboRowHeight).Within(.01f));
-            var row = card.Find("018 Combo kết quả");
-            var combo = (RectTransform)row.Find("Combo");
-            var badge = (RectTransform)row.Find("Kỷ lục mới");
+            Assert.That(card.sizeDelta.y, Is.EqualTo(880).Within(.01f), "dấu không làm thẻ cao thêm");
+            var area = (RectTransform)card.Find("018 Combo kết quả");
+            Assert.That(area, Is.Not.Null, "dấu neo vào thẻ, không nằm trong cụm nút");
+            Assert.That(area.anchorMin, Is.EqualTo(new Vector2(1, 0)));
+            Assert.That(area.anchorMax, Is.EqualTo(new Vector2(1, 0)));
+            var badge = (RectTransform)area.Find("Kỷ lục mới");
             var art = (RectTransform)badge.Find("Huy hiệu");
-            Assert.That(art.sizeDelta.y, Is.EqualTo(theme.RewardBadgeHeight).Within(.01f));
-            Assert.That(badge.anchoredPosition.y, Is.EqualTo(combo.anchoredPosition.y).Within(.01f), "cùng một hàng");
-            float comboRight = float.MinValue;
-            foreach (RectTransform part in combo)
-            {
-                if (part.name == "Burst" || !part.GetComponent<UnityEngine.UI.Image>().enabled) { continue; }
-                comboRight = Mathf.Max(comboRight, combo.anchoredPosition.x + part.anchoredPosition.x + part.sizeDelta.x * .5f);
-            }
-
-            float badgeLeft = badge.anchoredPosition.x - art.sizeDelta.x * .5f;
-            Assert.That(badgeLeft, Is.GreaterThanOrEqualTo(comboRight - .01f), "huy hiệu bên phải, không đè số");
-            Assert.That(badge.anchoredPosition.x + art.sizeDelta.x * .5f, Is.LessThanOrEqualTo(660 * .5f), "không tràn khỏi thẻ");
-        }
-
-        [Test]
-        public void RewardSummary_ShowsTheRecordNumberWhenItIsNotBeaten()
-        {
-            var card = Make<RectTransform>("keep card");
-            card.sizeDelta = new Vector2(780, 800);
-            var buttons = Make<RectTransform>("keep buttons");
-            buttons.SetParent(card, false);
-            buttons.sizeDelta = new Vector2(660, 130);
-            var summary = card.gameObject.AddComponent<ComboSummary>();
-            Set(summary, "card", card);
-            Set(summary, "buttons", buttons);
-            Set(summary, "compact", true);
-            summary.Configure(theme, feel);
+            Assert.That(art.sizeDelta.y, Is.EqualTo(theme.RewardStampHeight).Within(.01f));
+            var center = area.anchoredPosition + badge.anchoredPosition;
+            Assert.That(center.x + art.sizeDelta.x * .5f, Is.GreaterThan(0), "tràn ra ngoài mép phải");
+            Assert.That(center.y - art.sizeDelta.y * .5f, Is.LessThan(0), "tràn ra ngoài mép dưới");
+            var number = (RectTransform)area.Find("Combo");
+            Assert.That(number.anchoredPosition.y, Is.LessThan(badge.anchoredPosition.y), "con số nằm dưới dấu");
+            Assert.That(number.localScale.x, Is.EqualTo(1).Within(.001f));
+            Assert.That(number.Find("Word").GetComponent<UnityEngine.UI.Image>().enabled, Is.False, "không ghi chữ Combo");
+            Assert.That(number.Find("Digit 0").GetComponent<UnityEngine.UI.Image>().sprite, Is.SameAs(theme.ComboDigit(3)));
 
             summary.Show(2, 5, false);
-            for (int i = 0; i < 60; i++) { summary.Advance(.05f); }
-
-            Assert.That(summary.Visible, Is.True);
-            Assert.That(summary.BadgeShown, Is.False);
-            Assert.That(summary.RecordText, Does.StartWith("Kỷ lục"));
-            Assert.That(summary.RecordText, Does.Contain(">5<"));
-            Assert.That(summary.RecordText, Does.Not.Contain("Combo"));
-            Assert.That(card.sizeDelta.y, Is.EqualTo(800 + theme.RewardComboRowHeight).Within(.01f), "cùng chiều cao với khi phá kỷ lục");
-            var row = card.Find("018 Combo kết quả");
-            var combo = (RectTransform)row.Find("Combo");
-            var line = (RectTransform)row.Find("Dòng kỷ lục");
-            Assert.That(combo.gameObject.activeSelf, Is.True);
-            Assert.That(line.anchoredPosition.x - line.sizeDelta.x * .5f, Is.GreaterThan(combo.anchoredPosition.x), "kỷ lục nằm bên phải combo");
-
-            summary.Show(0, 4, false);
-            Assert.That(combo.gameObject.activeSelf, Is.False);
-            Assert.That(line.anchoredPosition.x, Is.Zero.Within(.01f), "không có combo thì kỷ lục đứng giữa");
-
-            summary.Show(1, 0, false);
-            Assert.That(summary.Visible, Is.False);
-            Assert.That(card.sizeDelta.y, Is.EqualTo(800).Within(.01f));
+            Assert.That(summary.Visible, Is.False, "chưa phá kỷ lục thì không hiện gì");
+            Assert.That(card.sizeDelta.y, Is.EqualTo(880).Within(.01f));
         }
 
         [Test]

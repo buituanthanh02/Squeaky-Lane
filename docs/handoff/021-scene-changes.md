@@ -105,3 +105,8 @@ SafeArea: thêm 024 Stuck, 024 Failed (sau Lost). NavigationView: gán stuckDial
 
 Won/013 Card: 780×800; thân sát dải tiêu đề, hàng sát nhau, hàng sao 70; xu và tim 3D mờ; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật.
 016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.
+
+## 023 · Build Reward · 2026-11-27 15:49
+
+Won/013 Card: 780×880; chữ khen to, Phần thưởng, bệ xu, nút Tiếp tục lớn, ẩn hàng sao; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật.
+016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.

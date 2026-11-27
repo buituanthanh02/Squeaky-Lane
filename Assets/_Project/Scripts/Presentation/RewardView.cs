@@ -58,7 +58,7 @@ namespace SqueakyLane.Presentation
             if (amount != null && written != reward)
             {
                 written = reward;
-                amount.text = "+" + reward;
+                amount.text = reward.ToString();
             }
         }
 

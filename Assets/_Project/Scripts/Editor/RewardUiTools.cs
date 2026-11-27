@@ -21,9 +21,9 @@ namespace SqueakyLane.EditorTools
         private const string Pack = UiArt + "/Sprites/Pack/";
         private const string ProfileArt = UiArt + "/Profile/";
         private const float CardWidth = 780;
-        private const float CardHeight = 800;
+        private const float CardHeight = 880;
         // Thân bảng bắt đầu ngay dưới dải tiêu đề, các hàng sát nhau cho gọn.
-        private const float BodyTop = 92, BodyBottom = 46, RowSpacing = 12;
+        private const float BodyTop = 92, BodyBottom = 54, RowSpacing = 12;
         private const float PillY = -196;
         private const float AvatarSize = 140;
 
@@ -47,6 +47,7 @@ namespace SqueakyLane.EditorTools
             var titleArt = Import("title_clean", Vector4.zero);
             var glowArt = Import("reward_glow", Vector4.zero);
             var holder = Import("coin_holder", new Vector4(70, 0, 70, 0));
+            var podiumArt = Import("podium_blue", Vector4.zero);
             var frame = Import("avatar_frame", Vector4.zero, ProfileArt);
             var duck = Import("avatar_duck", Vector4.zero, ProfileArt);
             var heart = Import("heart_infinite_3d", Vector4.zero, ProfileArt);
@@ -66,28 +67,46 @@ namespace SqueakyLane.EditorTools
             Hide(Child(buttons, "RestartButton"));
             Hide(Child(buttons, "SelectButton"));
 
-            // Thân bảng xếp dọc: chữ khen, sao, phần thưởng, (huy hiệu kỷ lục chen vào), nút.
-            var banner = Row(body, "023 Banner", 130);
-            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(600, 150));
+            // Thân bảng xếp dọc theo mẫu: chữ khen to, "Phần thưởng:", chồng xu trên bệ, một nút lớn.
+            var banner = Row(body, "023 Banner", 165);
+            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(680, 172));
             banner.SetSiblingIndex(0);
-            wonText.transform.SetSiblingIndex(1);
-            // Hàng này giờ chỉ còn sao.
-            var starRow = Component<LayoutElement>(wonText.rectTransform);
-            starRow.minHeight = starRow.preferredHeight = 70;
-            wonText.enableAutoSizing = false;
-            wonText.fontSize = 50;
-            EditorUtility.SetDirty(wonText);
-            EditorUtility.SetDirty(starRow);
 
-            var reward = Row(body, "023 Reward", 280);
+            var heading = Row(body, "025 RewardTitle", 62);
+            var headingText = Label(heading, "Chữ", "Phần thưởng:", theme, 54);
+            Stretch(headingText.rectTransform, Vector2.zero, Vector2.zero);
+            heading.SetSiblingIndex(1);
+
+            var reward = Row(body, "023 Reward", 330);
             reward.SetSiblingIndex(2);
-            var glow = Picture(reward, "Quầng", glowArt, new Vector2(420, 420));
+            var glow = Picture(reward, "Quầng", glowArt, new Vector2(460, 460));
             glow.color = new Color(1, 1, 1, .55f);
-            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(350, 275));
-            pile.rectTransform.anchoredPosition = new Vector2(-6, 2);
-            var amount = Label(reward, "Số xu", "+20", theme, 78);
-            amount.rectTransform.sizeDelta = new Vector2(240, 100);
-            amount.rectTransform.anchoredPosition = new Vector2(150, -80);
+            glow.transform.SetSiblingIndex(0);
+            var podium = Picture(reward, "Bệ", podiumArt, new Vector2(520, 211));
+            podium.rectTransform.anchoredPosition = new Vector2(0, -72);
+            podium.transform.SetSiblingIndex(1);
+            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(340, 268));
+            pile.rectTransform.anchoredPosition = new Vector2(-4, 18);
+            pile.transform.SetSiblingIndex(2);
+            var amount = Label(reward, "Số xu", "20", theme, 112);
+            amount.rectTransform.sizeDelta = new Vector2(240, 130);
+            amount.rectTransform.anchoredPosition = new Vector2(112, -70);
+            amount.transform.SetAsLastSibling();
+
+            // Sao vẫn được ghi và hiện ở Chọn màn; bảng nhận thưởng không vẽ.
+            Hide(wonText.rectTransform);
+            // Một nút lớn, hẹp hơn thân bảng để chừa góc cho con dấu kỷ lục.
+            var column = buttons.GetComponent<VerticalLayoutGroup>();
+            if (column == null) { throw new InvalidOperationException("013 Buttons thiếu VerticalLayoutGroup."); }
+            column.padding = new RectOffset(50, 50, 0, 0);
+            var nextSize = next.GetComponent<LayoutElement>();
+            nextSize.minHeight = nextSize.preferredHeight = 152;
+            var nextText = next.GetComponentInChildren<TMP_Text>(true);
+            nextText.enableAutoSizing = false;
+            nextText.fontSize = 70;
+            EditorUtility.SetDirty(column);
+            EditorUtility.SetDirty(nextSize);
+            EditorUtility.SetDirty(nextText);
 
             // Nút X góc phải trên của thẻ, cùng hành vi với Tiếp tục.
             var closeImage = Picture(card, "023 Close", RequireAsset<Sprite>(Pack + "ic_close.png"), new Vector2(130, 130));
@@ -167,7 +186,7 @@ namespace SqueakyLane.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText("docs/handoff/021-scene-changes.md", "\n## 023 · Build Reward · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") +
-                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; thân sát dải tiêu đề, hàng sát nhau, hàng sao 70; xu và tim 3D mờ; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật." +
+                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; chữ khen to, Phần thưởng, bệ xu, nút Tiếp tục lớn, ẩn hàng sao; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật." +
                 "\n016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.\n");
             Debug.Log("023: đã dựng bảng nhận thưởng và thanh trên main menu.");
         }
