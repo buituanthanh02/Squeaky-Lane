@@ -96,3 +96,7 @@ Won/013 Card: 780×950; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward
 
 Paused/Won/Lost 013 Frame và 013 Skin, Paused/013 Toggles, 016 MenuSettings, 016 Ribbon, LevelScroll: khung mới có bóng.
 SafeArea: thêm 024 Stuck, 024 Failed (sau Lost). NavigationView: gán stuckDialog, failedDialog, bốn nút và hai nhãn.
+
+## 025 · hình mới · 2026-11-27 15:03 (menu 024 UI/Build Stuck Dialogs)
+
+024 Stuck: Xe khóc · sprite → car_cry_3d, cỡ 550×378 → 580×399; Mất tim · sprite → heart_broken_3d. 024 Failed: Mất tim · sprite → heart_broken_3d.

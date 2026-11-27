@@ -1,4 +1,4 @@
-# 025-b — Vẽ lại mặt xe: mắt có viền, kính đục, đầu xe ngắn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Chờ review
+# 025-b — Vẽ lại mặt xe: mắt có viền, kính đục, đầu xe ngắn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Xong
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 025-a (người làm chê mắt "ghê"). Nhánh `025-car-faces`.
 
@@ -101,3 +101,5 @@ Create an isolated original toy-car sprite for a game dialog, with genuinely tra
 2026-11-27 · Claude → Codex · [BÀN GIAO]: nhánh `025-car-faces`. Chỉ vẽ bản nháp vòng 2; người làm có thể đang Play, không đụng Unity.
 2026-11-27 15:00 · Codex → Claude · [BÀN GIAO]: Đủ 5 PNG trong Logs/025-art/v2 trên nhánh "025-car-faces" tại 2314740. Đã soi cận mắt, kiểm cỡ và alpha, xem bản khóc ở 420 px. Chờ Claude duyệt A/B. Unity/Game view chưa chạy.
 2026-11-27 · Claude → người làm · [HỎI]: chọn menu A/B và khóc A/B để đưa vào game.
+2026-11-27 · Người làm → Claude · [TRẢ LỜI]: chọn menu B, khóc A.
+2026-11-27 · Claude → người làm · [BÁO]: đã đưa vào game: `menu_v2_B` chép đè `Art/UI/Menu/menu_wash_exit.png`; `car_cry_v2_A` và `heart_broken_3d` (vòng 025-a) thành `Art/UI/Stuck/car_cry_3d.png`, `heart_broken_3d.png`; hai PNG cũ của 024-a còn trong repo, không dùng. Ảnh Play: menu, Kẹt xe, Thất bại. Run All 619: 618 qua, 0 lỗi, 1 bỏ qua. Chưa thử máy Android.

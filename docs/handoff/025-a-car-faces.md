@@ -1,4 +1,4 @@
-# 025-a — Xe có mắt trên kính (menu) và hình thua dựng 3D — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S–M     Trạng thái: Chờ review
+# 025-a — Xe có mắt trên kính (menu) và hình thua dựng 3D — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S–M     Trạng thái: Xong
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 021-b (tranh menu), 024-a (xe khóc vẽ bằng Pillow, người làm chê phẳng như vẽ giấy). Nhánh `025-car-faces`.
 
@@ -69,3 +69,4 @@ Không lái Unity, không sửa code/scene/prefab/config/tài liệu khác, khô
 2026-11-27 · Claude → Codex · [BÀN GIAO]: nhánh `025-car-faces`. Chỉ vẽ bản nháp vào `Logs/025-art/` để người làm duyệt; người làm có thể đang Play, không đụng Unity.
 2026-11-27 14:44 · Codex → Claude · [BÀN GIAO]: Đã xuất và kiểm 6 PNG ở `Logs/025-art/` trên nhánh `025-car-faces` (HEAD `0a457b0`). Unity chưa chạy. Claude nhận duyệt A/B và kiểm trong game khi tích hợp.
 2026-11-27 · Claude → người làm · [HỎI]: chọn menu A/B, xe khóc A/B; có dùng tim 3D không.
+2026-11-27 · Claude → người làm · [BÁO]: thay bằng vòng 025-b; chỉ dùng lại tim vỡ 3D.

@@ -44,8 +44,8 @@ namespace SqueakyLane.EditorTools
             panel = Import(FrameArt + "panel_blue", new Vector4(88, 100, 88, 84));
             header = Import(FrameArt + "panel_header", new Vector4(140, 100, 140, 90));
             inset = Import(FrameArt + "panel_inset", new Vector4(48, 48, 48, 48));
-            var car = Import(StuckArt + "car_cry", Vector4.zero);
-            var heart = Import(StuckArt + "heart_broken", Vector4.zero);
+            var car = Import(StuckArt + "car_cry_3d", Vector4.zero);
+            var heart = Import(StuckArt + "heart_broken_3d", Vector4.zero);
 
             ApplyFrames(data);
             BuildStuck(data, theme, car, heart);
@@ -91,7 +91,7 @@ namespace SqueakyLane.EditorTools
             Header(card, theme, "Kẹt xe rồi!");
 
             var box = Inset(card, 130, 580);
-            var crying = Picture(box, "Xe khóc", car, new Vector2(550, 378));
+            var crying = Picture(box, "Xe khóc", car, new Vector2(580, 399));
             Middle(crying.rectTransform, new Vector2(0, 72));
             var small = Picture(box, "Mất tim", heart, new Vector2(126, 112));
             Middle(small.rectTransform, new Vector2(-236, -200));
