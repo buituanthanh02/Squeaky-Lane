@@ -287,6 +287,62 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void MenuPager_TurnsOnePageByDistanceOrFlick()
+        {
+            Assert.That(MenuPager.Settle(1, 1.05f, 0, .2f, .9f), Is.EqualTo(1), "kéo ngắn thì quay lại");
+            Assert.That(MenuPager.Settle(1, 1.3f, 0, .2f, .9f), Is.EqualTo(2));
+            Assert.That(MenuPager.Settle(1, .7f, 0, .2f, .9f), Is.EqualTo(0));
+            Assert.That(MenuPager.Settle(1, 1.02f, 2f, .2f, .9f), Is.EqualTo(2), "vuốt nhanh sang trang dù kéo ngắn");
+            Assert.That(MenuPager.Settle(1, 1.6f, -2f, .2f, .9f), Is.EqualTo(0), "cú vuốt cuối quyết định hướng");
+            Assert.That(MenuPager.Settle(2, 2.1f, 3f, .2f, .9f), Is.EqualTo(2), "hết trang");
+            Assert.That(MenuPager.Settle(0, -.1f, -3f, .2f, .9f), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void MenuPager_SlidesEveryPageAndMovesTheSelectedTab()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !scene.isLoaded;
+            if (opened) { scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive); }
+            GameObject copy = null;
+            try
+            {
+                NavigationView nav = null;
+                foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
+                Assert.That(nav.Pager, Is.Not.Null, "chạy menu 028 UI/Build Menu Pages");
+                // Chạy trên bản sao cả Canvas để không xê dịch scene thật.
+                copy = Object.Instantiate(nav.transform.root.gameObject);
+                var pager = copy.GetComponentInChildren<MenuPager>(true);
+                var data = new SerializedObject(pager);
+                RectTransform Item(int page) => (RectTransform)data.FindProperty("pages").GetArrayElementAtIndex(page).FindPropertyRelative("items").GetArrayElementAtIndex(0).objectReferenceValue;
+                RectTransform Tab(int page) => (RectTransform)data.FindProperty("tabs").GetArrayElementAtIndex(page).objectReferenceValue;
+                float home = Item(MenuPager.Home).anchoredPosition.x;
+                var chosen = Tab(MenuPager.Home).sizeDelta;
+                var plain = Tab(MenuPager.Levels).sizeDelta;
+
+                pager.Go(MenuPager.Settings, true);
+                Assert.That(Item(MenuPager.Home).anchoredPosition.x, Is.LessThan(home - 500), "trang chủ trượt sang trái");
+                Assert.That(Item(MenuPager.Settings).anchoredPosition.x, Is.EqualTo(0).Within(.01f));
+                Assert.That(Tab(MenuPager.Settings).sizeDelta, Is.EqualTo(chosen));
+                Assert.That(Tab(MenuPager.Home).sizeDelta, Is.EqualTo(plain));
+
+                pager.Go(MenuPager.Home);
+                for (int i = 0; i < 100; i++) { pager.Advance(.03f); }
+                Assert.That(Item(MenuPager.Home).anchoredPosition.x, Is.EqualTo(home).Within(.5f), "về đúng chỗ đặt trong Scene");
+
+                pager.BeginDrag();
+                pager.Drag(600);
+                pager.EndDrag(0);
+                Assert.That(pager.Current, Is.EqualTo(MenuPager.Levels), "kéo sang phải thì tới Chọn màn");
+            }
+            finally
+            {
+                if (copy != null) { Object.DestroyImmediate(copy); }
+                if (opened) { EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
         private static int Count(GameObject root, string name)
         {
             return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);

@@ -126,7 +126,7 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void MenuSettings_IsASmallPopup_ClosedByTheCrossOrOutside()
+        public void MenuSettings_IsAFullPageBesideTheHomePage()
         {
             const string path = "Assets/_Project/Scenes/Play.unity";
             var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
@@ -144,17 +144,14 @@ namespace SqueakyLane.Tests.EditMode
                 var data = new SerializedObject(nav);
                 var settings = ((CanvasGroup)data.FindProperty("menuSettings").objectReferenceValue).transform;
                 var panel = (RectTransform)settings.Find("016 Panel");
-                Assert.That(panel.anchorMin, Is.EqualTo(panel.anchorMax), "hộp không giãn đầy màn: chạy menu 023 UI/Settings Popup");
-                Assert.That(panel.sizeDelta.x, Is.LessThan(900));
-                Assert.That(panel.sizeDelta.y, Is.LessThan(900));
-
-                var closes = data.FindProperty("menuSettingsCloseButtons");
-                var buttons = new List<Object>();
-                for (int i = 0; i < closes.arraySize; i++) { buttons.Add(closes.GetArrayElementAtIndex(i).objectReferenceValue); }
-                var outside = settings.Find("016 Dim").GetComponent<Button>();
-                Assert.That(outside.enabled, Is.True);
-                Assert.That(buttons, Does.Contain(outside));
-                Assert.That(buttons, Does.Contain(panel.Find("016 Close").GetComponent<Button>()));
+                // 028 (người làm yêu cầu 27/11, thay hộp nhỏ 021): Cài đặt là một trang giãn kín màn, không có X.
+                Assert.That(panel.anchorMax.x - panel.anchorMin.x, Is.GreaterThan(.85f), "chạy menu 028 UI/Build Menu Pages");
+                Assert.That(panel.anchorMax.y - panel.anchorMin.y, Is.GreaterThan(.55f));
+                Assert.That(panel.Find("016 Close").gameObject.activeSelf, Is.False);
+                Assert.That(settings.Find("016 Dim").gameObject.activeSelf, Is.False);
+                Assert.That(nav.Pager, Is.Not.Null);
+                var bar = settings.parent.Find("016 NavBar");
+                Assert.That(bar.GetSiblingIndex(), Is.GreaterThan(settings.GetSiblingIndex()), "thanh tab nằm trên trang Cài đặt");
             }
             finally
             {

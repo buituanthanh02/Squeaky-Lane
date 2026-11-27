@@ -154,3 +154,13 @@ SafeArea/028 Confirm · hộp mới (nhân từ 024 Failed)
 ## 028 · Build Loading · 2026-11-27 20:42
 
 Canvas/028 Loading (trên cùng, ẩn sẵn): Nền, Tranh, Quầng, Logo, Thanh/Lòng/Ruột, Chữ; LoadingView; NavigationView.loading gán.
+
+## 028 · Build Menu Pages · 2026-11-27 20:46
+
+016 MainMenu: MenuPager, PagerDrag; 016 NavBar lên trên 016 MenuSettings; ba tab bấm được.
+016 MenuSettings: thêm 028 Backdrop, tắt 016 Dim và 016 Panel/016 Close; 016 Panel giãn neo (0,04; 0,205)–(0,96; 0,84); ToggleBox, hai công tắc, nút Xem lại hướng dẫn xếp lại; thêm 028 Version.
+LevelSelect: PagerDrag (cả LevelScroll); LevelScroll anchorMin.y 0,165; tắt 016 HomeButton. NavigationView.pager, menuHomeButton gán.
+
+## 028 · Build Menu Pages (nền trời) · 2026-11-27 20:48
+
+016 MainMenu: thêm 028 Sky (dưới cùng, trượt theo trang chủ) che dải hở phía trên tranh.

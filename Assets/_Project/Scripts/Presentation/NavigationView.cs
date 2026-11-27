@@ -57,6 +57,9 @@ namespace SqueakyLane.Presentation
         public bool HasConfirmDialog => confirmDialog != null;
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
         public NavigationAction LeaveAction { get; set; }
+        [SerializeField, Tooltip("028: ba trang menu trượt ngang; trống thì menu cũ (Chọn màn nằm dưới, Cài đặt là hộp). Menu '028 UI/Build Menu Pages'.")] private MenuPager pager = null;
+        [SerializeField, Tooltip("028: tab Trang chủ.")] private Button menuHomeButton = null;
+        public MenuPager Pager => pager;
         [SerializeField, Tooltip("028: màn đang tải; trống thì chỉ chớp đen. Menu '028 UI/Build Loading' dựng và gán.")] private LoadingView loading = null;
         public LoadingView Loading => loading;
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
@@ -140,6 +143,8 @@ namespace SqueakyLane.Presentation
             // 016: main menu nằm trên màn Chọn màn (cùng trạng thái LevelSelect của Navigator), nên không đổi luồng điều hướng tầng Game.
             if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, nextLevelIndex); }); }
             if (menuLevelsButton != null) { menuLevelsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(false); }); }
+            if (menuHomeButton != null) { menuHomeButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); }
+            if (pager != null) { pager.PageChanged += page => { if (page == MenuPager.Settings) { ResetReplayLabel(); } }; }
             if (menuSettingsButton != null) { menuSettingsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(true); }); }
             foreach (var button in homeButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); } }
             foreach (var button in menuSettingsCloseButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(false); }); } }
@@ -147,10 +152,16 @@ namespace SqueakyLane.Presentation
             RefreshLevels(progress, unlockAll); RefreshSettings(progress); SetFade(0); ShowScreen(ScreenState.LevelSelect); ShowStuck(false); RefreshSafeArea();
             SetMainMenu(mainMenu != null);
         }
-        public bool MainMenuOpen => mainMenu != null && mainMenu.alpha > .5f;
-        // Mở/đóng main menu; luôn đóng hộp Cài đặt của menu.
+        public bool MainMenuOpen => mainMenu != null && mainMenu.alpha > .5f && (pager == null || pager.Current != MenuPager.Levels);
+        // Mở/đóng main menu; luôn đóng hộp Cài đặt của menu. Menu ba trang: mở = trang chủ, đóng = trang Chọn màn.
         public void SetMainMenu(bool open)
         {
+            if (pager != null)
+            {
+                pager.Go(open ? MenuPager.Home : MenuPager.Levels, mainMenu.alpha < .5f);
+                return;
+            }
+
             if (mainMenu != null) { Group(mainMenu, open); }
             SetMenuSettings(false);
         }
@@ -161,8 +172,18 @@ namespace SqueakyLane.Presentation
         }
         private void SetMenuSettings(bool open)
         {
-            if (open && replayTutorialLabel != null && replayTutorialText != null) { replayTutorialLabel.text = replayTutorialText; }
+            if (pager != null)
+            {
+                pager.Go(open ? MenuPager.Settings : MenuPager.Home);
+                return;
+            }
+
+            if (open) { ResetReplayLabel(); }
             if (menuSettings != null) { Group(menuSettings, open && MainMenuOpen); }
+        }
+        private void ResetReplayLabel()
+        {
+            if (replayTutorialLabel != null && replayTutorialText != null) { replayTutorialLabel.text = replayTutorialText; }
         }
         // Ô màn đang chơi tới đổi sang sprite nổi bật; các ô khác giữ sprite gốc của prefab.
         private void HighlightLevel(Button button, bool current)
@@ -203,7 +224,15 @@ namespace SqueakyLane.Presentation
         public void ShowScreen(ScreenState state)
         {
             Group(levelSelect, state == ScreenState.LevelSelect);
-            if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
+            if (pager != null)
+            {
+                // Ba trang cùng sống trong trạng thái Chọn màn; rời đi thì lần sau về đứng ở trang Chọn màn.
+                bool menu = state == ScreenState.LevelSelect;
+                if (mainMenu != null) { Group(mainMenu, menu); }
+                if (menuSettings != null) { Group(menuSettings, menu); }
+                if (!menu) { pager.Go(MenuPager.Levels, true); }
+            }
+            else if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
             Group(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
             Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost && failedDialog == null);
             // 026: hết giờ dùng chung hộp Thất bại, chỉ khác dòng chữ.

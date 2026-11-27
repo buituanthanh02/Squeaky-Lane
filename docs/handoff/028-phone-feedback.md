@@ -51,6 +51,9 @@ Kiểm: EditMode 643: 642 qua, 0 lỗi, 1 bỏ qua (lần đầu 3 bài khung ca
 **Mốc C1, màn đang tải (mục 4):** `Canvas/028 Loading` (menu `028 UI/Build Loading`): tranh menu, logo, quầng xoay, thanh xanh, "Đang tải..."; `LoadingView`, `NavigationView.loading`. Hiện 1,4 s lúc mở game, 0,85 s khi vào màn hoặc rời màn, mờ đi 0,22 s (`FeelConfig`); Chơi lại cùng màn vẫn chớp đen. Việc nạp màn xảy ra ở 45% thanh. Thanh là trình diễn (màn nạp gần như tức thì). Logo "Made with Unity" lúc khởi động giữ nguyên.
 Kiểm: EditMode 644: 643 qua, 0 lỗi, 1 bỏ qua; Play vào màn 5, ảnh `Logs/028/15-loading.png`. Chưa xem lúc mở app trên máy.
 
+**Mốc C2, menu ba trang (mục 8):** `MenuPager` + `PagerDrag`: Chọn màn | Trang chủ | Cài đặt trượt ngang bằng tab hoặc vuốt; thanh tab đứng yên, ô đang chọn đổi theo; danh sách màn vẫn cuộn dọc. Cài đặt thành trang kín màn (thay hộp nhỏ chốt ở 021-01). Menu `028 UI/Build Menu Pages` (chi tiết scene ở `021-scene-changes.md`). Đổi test `Reward023Tests.MenuSettings_IsASmallPopup…` thành `…IsAFullPageBesideTheHomePage` vì yêu cầu đổi. Chạy lại `021 UI/Apply Layout` hoặc `023 UI/Settings Popup` kèm tick ghi đè sẽ phá trang Cài đặt.
+Kiểm: EditMode 646: 645 qua, 0 lỗi, 1 bỏ qua. Play: ảnh `Logs/028/20-menu-sheet.jpg`, `21-trang-chu.png`; vuốt được lái bằng code (`BeginDrag/Drag/EndDrag`). **Chưa vuốt tay** (cả trường hợp bắt đầu vuốt trên nút hoặc danh sách màn).
+
 ## Bạn cần hiểu
 - Bóng không dùng đèn: shader đẩy từng đỉnh xuống mặt bãi theo độ cao của nó, nên không phải đổi Quality Settings.
 - Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.
