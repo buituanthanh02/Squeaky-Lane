@@ -48,6 +48,15 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
         [SerializeField] private TMP_Text stuckUndoLabel = null, failedTitle = null;
         [SerializeField, Tooltip("026: dòng chữ trong hộp Thất bại; hết giờ thì đổi thành \"Hết giờ!\".")] private TMP_Text failedMessage = null;
+        [Header("028 · Nút Trang chủ và hộp mất tim (trống = rời màn không hỏi). Menu '028 UI/Build Home Buttons' dựng và gán.")]
+        [SerializeField, Tooltip("Nút Trang chủ trên các hộp thoại trong màn.")] private Button[] dialogHomeButtons = Array.Empty<Button>();
+        [SerializeField] private CanvasGroup confirmDialog = null;
+        [SerializeField, Tooltip("Nút chấp nhận mất tim; chữ đổi theo việc đang chờ.")] private Button confirmAcceptButton = null;
+        [SerializeField, Tooltip("Nút ở lại: Chơi tiếp và dấu X.")] private Button[] confirmStayButtons = Array.Empty<Button>();
+        [SerializeField] private TMP_Text confirmAcceptLabel = null;
+        public bool HasConfirmDialog => confirmDialog != null;
+        // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
+        public NavigationAction LeaveAction { get; set; }
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
         public bool OutOfUndos { get; set; }
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
@@ -111,6 +120,9 @@ namespace SqueakyLane.Presentation
             if (stuckRestartButton != null) { stuckRestartButton.onClick.AddListener(() => Send(NavigationAction.GiveUp)); }
             if (failedRetryButton != null) { failedRetryButton.onClick.AddListener(() => Send(NavigationAction.Restart)); }
             if (failedCloseButton != null) { failedCloseButton.onClick.AddListener(() => Send(NavigationAction.LevelSelect)); }
+            foreach (var button in dialogHomeButtons) { if (button == null) throw new InvalidOperationException("Dialog Home Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Home)); }
+            if (confirmAcceptButton != null) { confirmAcceptButton.onClick.AddListener(() => Send(NavigationAction.ConfirmLeave)); }
+            foreach (var button in confirmStayButtons) { if (button == null) throw new InvalidOperationException("Confirm Stay Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Resume)); }
             foreach (var toggle in soundToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => SoundChanged?.Invoke(value));
             foreach (var toggle in hapticsToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => HapticsChanged?.Invoke(value));
             levelButtons = new Button[ids.Length]; levelLabels = new TMP_Text[ids.Length];
@@ -201,6 +213,11 @@ namespace SqueakyLane.Presentation
             }
             if (stuckDialog != null) { Group(stuckDialog, state == ScreenState.Stuck); }
             if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed || timeUp); }
+            if (confirmDialog != null)
+            {
+                Group(confirmDialog, state == ScreenState.ConfirmLeave);
+                if (state == ScreenState.ConfirmLeave && confirmAcceptLabel != null) { confirmAcceptLabel.text = LeaveText(LeaveAction); }
+            }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
             // Đóng hộp Thất bại bằng X (hoặc nút Back): về main menu.
             if (state == ScreenState.LevelSelect && (shownScreen == ScreenState.Failed || shownScreen == ScreenState.Lost && failedDialog != null))
@@ -220,6 +237,13 @@ namespace SqueakyLane.Presentation
             }
 
             shownScreen = state;
+        }
+        // Về main menu từ một hộp thoại trong màn (lệnh ShowHome của Navigator).
+        public void ShowHome() { SetMainMenu(mainMenu != null); }
+        public static string LeaveText(NavigationAction action)
+        {
+            if (action == NavigationAction.Restart) { return "Chơi lại"; }
+            return action == NavigationAction.Home ? "Về trang chủ" : "Chọn màn";
         }
         private static void Group(CanvasGroup group, bool visible)
         { group.alpha = visible ? 1 : 0; group.interactable = visible; group.blocksRaycasts = visible; }

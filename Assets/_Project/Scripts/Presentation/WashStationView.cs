@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
@@ -20,7 +21,15 @@ namespace SqueakyLane.Presentation
         private ParticleSystem[] sprays = System.Array.Empty<ParticleSystem>();
         private float remaining, speed, angle, spinTarget;
         private bool built;
+        // 028: bong bóng bay lên từ mái. Lúc trống chỉ rỉ ít, có xe thì mưa bong bóng. Trạm không có hệ này (hầm rửa) thì bỏ qua.
+        private const int RainParticles = 48;
+        private ParticleSystem bubbles;
+        private ParticleSystem.MinMaxCurve bubbleSize;
+        private int bubbleLimit;
+        private FeelConfig feel;
+        private float rain;
 
+        public bool IsRaining => rain > 0;
         public bool IsActive => remaining > 0;
         // 023: mái che xe đang đi qua; xe đứng lại bên dưới thì mái mờ đi để không giấu mất thế cờ.
         private MechanicOcclusion roof;
@@ -59,6 +68,14 @@ namespace SqueakyLane.Presentation
                 rollers.Add(new Roller { Spin = t, Rest = t.localRotation, Axis = axis });
             }
             // "Idle Bubbles" của mái trạm tự chạy suốt, không thuộc nhóm vòi phun theo lượt rửa.
+            var idle = System.Array.Find(GetComponentsInChildren<ParticleSystem>(true), item => item.name == "Idle Bubbles");
+            if (idle != null)
+            {
+                bubbles = idle;
+                bubbleSize = idle.main.startSize;
+                bubbleLimit = idle.main.maxParticles;
+            }
+
             sprays = System.Array.FindAll(GetComponentsInChildren<ParticleSystem>(true), item => item.name != "Idle Bubbles");
             for (int i = 0; i < sprays.Length; i++)
             {
@@ -68,6 +85,26 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // Lớp nối đưa số cảm giác vào một lần khi dựng bãi; chưa gọi thì mái giữ nhịp bong bóng của prefab.
+        public void Configure(FeelConfig config)
+        {
+            Build();
+            feel = config;
+            rain = 0;
+            Bubble(false);
+        }
+
+        private void Bubble(bool raining)
+        {
+            if (bubbles == null || feel == null) { return; }
+            float scale = raining ? feel.WashRainBubbleSize : feel.WashIdleBubbleSize;
+            var main = bubbles.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(bubbleSize.constantMin * scale, bubbleSize.constantMax * scale);
+            main.maxParticles = raining ? Mathf.Max(bubbleLimit, RainParticles) : bubbleLimit;
+            var emission = bubbles.emission;
+            emission.rateOverTime = raining ? feel.WashRainBubbleRate : feel.WashIdleBubbleRate;
+        }
+
         // Xe bắt đầu bò qua ô: quay chổi và xịt trong `seconds` giây (hạt còn bay nốt sau đó).
         public void Begin(float seconds, float spinDegreesPerSecond)
         {
@@ -75,6 +112,14 @@ namespace SqueakyLane.Presentation
             remaining = Mathf.Max(0, seconds);
             spinTarget = spinDegreesPerSecond;
             for (int i = 0; i < sprays.Length; i++) { sprays[i].Play(true); }
+            if (bubbles != null && feel != null && remaining > 0)
+            {
+                rain = remaining + feel.WashRainTailSeconds;
+                Bubble(true);
+                bubbles.Play(false);
+                bubbles.Emit(feel.WashRainBurst);
+            }
+
             enabled = true;
         }
 
@@ -87,6 +132,7 @@ namespace SqueakyLane.Presentation
             angle = 0;
             spinTarget = 0;
             for (int i = 0; i < sprays.Length; i++) { sprays[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
+            Calm(true);
             Apply();
         }
 
@@ -106,11 +152,28 @@ namespace SqueakyLane.Presentation
                     for (int i = 0; i < sprays.Length; i++) { sprays[i].Stop(true, ParticleSystemStopBehavior.StopEmitting); }
                 }
             }
+            if (rain > 0)
+            {
+                rain -= seconds;
+                if (rain <= 0) { Calm(false); }
+            }
+
             float goal = remaining > 0 ? spinTarget : 0;
             speed = Mathf.MoveTowards(speed, goal, Mathf.Max(1, spinTarget) * 6 * seconds);
             angle = Mathf.Repeat(angle + speed * seconds, 360);
             Apply();
-            if (remaining <= 0 && speed <= 0.01f) { enabled = false; }
+            if (remaining <= 0 && speed <= 0.01f && rain <= 0) { enabled = false; }
+        }
+
+        // Về nhịp rỉ nhẹ; `clear` (Hoàn tác, Chơi lại) xóa luôn đám bong bóng đang bay.
+        private void Calm(bool clear)
+        {
+            rain = 0;
+            if (bubbles == null || feel == null) { return; }
+            Bubble(false);
+            if (!clear) { return; }
+            bubbles.Clear(false);
+            if (bubbles.gameObject.activeInHierarchy) { bubbles.Play(false); }
         }
 
         private void Apply()
@@ -128,6 +191,8 @@ namespace SqueakyLane.Presentation
             // Object bị tắt giữa lúc rửa (đổi màn/ẩn bãi): không để hạt phát tiếp.
             remaining = 0;
             speed = 0;
+            rain = 0;
+            Bubble(false);
         }
     }
 }

@@ -62,6 +62,11 @@ namespace SqueakyLane.Presentation
         {
             return washGates.TryGetValue(GateKey(gate.Edge, gate.Index), out var station) ? station : null;
         }
+        // 028: đưa nhịp bong bóng của mái trạm (FeelConfig) cho từng trạm vừa dựng.
+        public void ConfigureWash(FeelConfig feel)
+        {
+            foreach (var station in washStations.Values) { if (station != null) { station.Configure(feel); } }
+        }
         // Tắt mọi trạm đang chạy (Hoàn tác/Chơi lại/hủy hoạt hình).
         public void CancelWash()
         {

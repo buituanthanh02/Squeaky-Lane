@@ -1,0 +1,234 @@
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using SqueakyLane.Game;
+using SqueakyLane.Presentation;
+using Object = UnityEngine.Object;
+
+namespace SqueakyLane.Tests.EditMode
+{
+    // 028: nút Trang chủ trên mọi hộp trong màn; bỏ dở màn thì hỏi lại vì mất 1 tim; lượt thua không đóng dấu kỷ lục.
+    public sealed class Leave028Tests
+    {
+        private const string ScenePath = "Assets/_Project/Scenes/Play.unity";
+
+        [TestCase(NavigationAction.Restart)]
+        [TestCase(NavigationAction.LevelSelect)]
+        [TestCase(NavigationAction.Home)]
+        public void LeavingFromPause_AsksFirst_AndStayingKeepsTheAttempt(NavigationAction action)
+        {
+            var nav = Playing(true);
+            nav.Handle(NavigationAction.Pause);
+            var ask = nav.Handle(action);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.ConfirmLeave));
+            Assert.That(nav.PendingLeave, Is.EqualTo(action));
+            Assert.That(nav.Frozen, Is.True, "bãi vẫn đứng hình");
+            Assert.That(ask.Select(c => c.Kind), Is.EqualTo(new[] { NavigationCommandKind.ShowScreen }), "hỏi thì chưa đụng bãi");
+            Assert.That(nav.Handle(action), Is.Empty, "đang hỏi thì không bấm chồng");
+
+            nav.Handle(NavigationAction.Resume);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Paused));
+            Assert.That(nav.LevelIndex, Is.EqualTo(1));
+            nav.Handle(action);
+            nav.Handle(NavigationAction.Back);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Paused), "nút Back cũng là ở lại");
+        }
+
+        [Test]
+        public void Confirming_DoesTheThingThatWasAsked()
+        {
+            var nav = Asked(NavigationAction.Restart);
+            var commands = nav.Handle(NavigationAction.ConfirmLeave);
+            Assert.That(commands.Select(c => c.Kind), Does.Contain(NavigationCommandKind.RestartLevel));
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Playing));
+
+            nav = Asked(NavigationAction.Home);
+            commands = nav.Handle(NavigationAction.ConfirmLeave);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect));
+            Assert.That(commands.Select(c => c.Kind), Does.Contain(NavigationCommandKind.EndLevel));
+            Assert.That(commands[commands.Count - 1].Kind, Is.EqualTo(NavigationCommandKind.ShowHome), "mở main menu sau khi hiện màn chọn");
+
+            nav = Asked(NavigationAction.LevelSelect);
+            commands = nav.Handle(NavigationAction.ConfirmLeave);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect));
+            Assert.That(commands.Select(c => c.Kind), Has.None.EqualTo(NavigationCommandKind.ShowHome));
+            Assert.That(nav.Handle(NavigationAction.ConfirmLeave), Is.Empty);
+        }
+
+        [Test]
+        public void StuckDialog_HomeAsksAndStayingReturnsToTheStuckDialog()
+        {
+            var nav = Playing(true);
+            nav.SetStuck(true);
+            nav.Handle(NavigationAction.Stuck);
+            nav.Handle(NavigationAction.Home);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.ConfirmLeave));
+            Assert.That(nav.Frozen, Is.False);
+            nav.Handle(NavigationAction.Resume);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Stuck));
+        }
+
+        [Test]
+        public void NothingToLose_LeavesAtOnce()
+        {
+            // Bãi tập: rời không hỏi.
+            var nav = Playing(false);
+            nav.Handle(NavigationAction.Pause);
+            nav.Handle(NavigationAction.Home);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect));
+
+            // Lượt đã kết thúc (Thắng, Thất bại, Hết giờ): đi thẳng.
+            foreach (var end in new[] { NavigationAction.Won, NavigationAction.Lost })
+            {
+                nav = Playing(true);
+                nav.Handle(end);
+                var commands = nav.Handle(NavigationAction.Home);
+                Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect), end.ToString());
+                Assert.That(commands[commands.Count - 1].Kind, Is.EqualTo(NavigationCommandKind.ShowHome));
+            }
+
+            nav = Playing(true);
+            nav.SetStuck(true);
+            nav.Handle(NavigationAction.OutOfUndos);
+            nav.Handle(NavigationAction.Restart);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Playing), "Chơi lại ở hộp Thất bại không hỏi");
+        }
+
+        [Test]
+        public void ConfirmDialog_NamesTheActionAndHomeOpensTheMainMenu()
+        {
+            var root = new GameObject("nav", typeof(RectTransform));
+            try
+            {
+                var view = root.AddComponent<NavigationView>();
+                CanvasGroup Make(string field)
+                {
+                    var item = new GameObject(field, typeof(RectTransform), typeof(CanvasGroup));
+                    item.transform.SetParent(root.transform, false);
+                    var group = item.GetComponent<CanvasGroup>();
+                    group.alpha = 0;
+                    typeof(NavigationView).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(view, group);
+                    return group;
+                }
+
+                foreach (var field in new[] { "levelSelect", "playing", "won", "lost", "mainMenu" }) { Make(field); }
+                var paused = Make("paused");
+                var confirm = Make("confirmDialog");
+                view.ShowScreen(ScreenState.ConfirmLeave);
+                Assert.That(confirm.alpha, Is.EqualTo(1));
+                Assert.That(confirm.blocksRaycasts, Is.True);
+                Assert.That(paused.alpha, Is.Zero);
+                view.ShowScreen(ScreenState.LevelSelect);
+                Assert.That(confirm.alpha, Is.Zero);
+                Assert.That(view.MainMenuOpen, Is.False, "Chọn màn không mở main menu");
+                view.ShowHome();
+                Assert.That(view.MainMenuOpen, Is.True);
+                Assert.That(NavigationView.LeaveText(NavigationAction.Restart), Is.EqualTo("Chơi lại"));
+                Assert.That(NavigationView.LeaveText(NavigationAction.Home), Is.EqualTo("Về trang chủ"));
+                Assert.That(NavigationView.LeaveText(NavigationAction.LevelSelect), Is.EqualTo("Chọn màn"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void Scene_EveryInLevelDialogHasAWiredHomeButton()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !scene.isLoaded;
+            if (opened) { scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive); }
+            try
+            {
+                NavigationView nav = null;
+                foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
+                var data = new SerializedObject(nav);
+                var list = data.FindProperty("dialogHomeButtons");
+                var homes = Enumerable.Range(0, list.arraySize).Select(i => (Button)list.GetArrayElementAtIndex(i).objectReferenceValue).ToList();
+                foreach (var field in new[] { "paused", "won", "stuckDialog", "failedDialog" })
+                {
+                    var dialog = (CanvasGroup)data.FindProperty(field).objectReferenceValue;
+                    var home = homes.SingleOrDefault(b => b != null && b.transform.IsChildOf(dialog.transform));
+                    Assert.That(home, Is.Not.Null, field + ": chạy menu 028 UI/Build Home Buttons");
+                    Assert.That(home.gameObject.activeSelf, Is.True, field);
+                    var body = home.transform.Find("013 ButtonVisual/013 Body");
+                    Assert.That(body.GetComponent<Image>().sprite.name, Is.EqualTo("btn_blue"), field);
+                }
+
+                var confirm = (CanvasGroup)data.FindProperty("confirmDialog").objectReferenceValue;
+                Assert.That(confirm, Is.Not.Null);
+                Assert.That(confirm.alpha, Is.Zero, "hộp ẩn sẵn");
+                Assert.That(confirm.GetComponentInChildren<ComboSummary>(true), Is.Null);
+                var accept = (Button)data.FindProperty("confirmAcceptButton").objectReferenceValue;
+                Assert.That(accept.transform.IsChildOf(confirm.transform), Is.True);
+                var stays = data.FindProperty("confirmStayButtons");
+                Assert.That(stays.arraySize, Is.EqualTo(2));
+                for (int i = 0; i < stays.arraySize; i++)
+                {
+                    var button = (Button)stays.GetArrayElementAtIndex(i).objectReferenceValue;
+                    Assert.That(button.transform.IsChildOf(confirm.transform), Is.True);
+                    Assert.That(button, Is.Not.SameAs(accept));
+                }
+
+                Assert.That(data.FindProperty("confirmAcceptLabel").objectReferenceValue, Is.Not.Null);
+            }
+            finally
+            {
+                if (opened) { EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
+        [Test]
+        public void WashRoof_TricklesUntilACarIsInside_ThenRains()
+        {
+            var feel = AssetDatabase.LoadAssetAtPath<FeelConfig>("Assets/_Project/Config/FeelConfig.asset");
+            var catalog = AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
+            var station = Object.Instantiate(catalog.Prefab(MechanicKind.WashStation, 0));
+            try
+            {
+                var view = station.GetComponent<WashStationView>();
+                var bubbles = station.transform.Find("Idle Bubbles").GetComponent<ParticleSystem>();
+                float full = bubbles.main.startSize.constantMax;
+                view.Configure(feel);
+                Assert.That(bubbles.emission.rateOverTime.constant, Is.EqualTo(feel.WashIdleBubbleRate).Within(.001f));
+                Assert.That(bubbles.main.startSize.constantMax, Is.EqualTo(full * feel.WashIdleBubbleSize).Within(.001f));
+                Assert.That(feel.WashRainBubbleRate, Is.GreaterThan(feel.WashIdleBubbleRate * 5), "lúc rửa phải khác hẳn lúc trống");
+
+                view.Begin(.5f, 360);
+                Assert.That(view.IsRaining, Is.True);
+                Assert.That(bubbles.emission.rateOverTime.constant, Is.EqualTo(feel.WashRainBubbleRate).Within(.001f));
+                view.Advance(.5f + feel.WashRainTailSeconds + .05f);
+                Assert.That(view.IsRaining, Is.False);
+                Assert.That(bubbles.emission.rateOverTime.constant, Is.EqualTo(feel.WashIdleBubbleRate).Within(.001f));
+
+                view.Begin(.5f, 360);
+                view.Cancel();
+                Assert.That(view.IsRaining, Is.False, "Hoàn tác thì tắt mưa ngay");
+            }
+            finally
+            {
+                Object.DestroyImmediate(station);
+            }
+        }
+
+        private static Navigator Playing(bool costs)
+        {
+            var nav = new Navigator(3) { LeaveCostsLife = costs };
+            nav.Handle(NavigationAction.SelectLevel, 1);
+            return nav;
+        }
+
+        private static Navigator Asked(NavigationAction action)
+        {
+            var nav = Playing(true);
+            nav.Handle(NavigationAction.Pause);
+            nav.Handle(action);
+            return nav;
+        }
+    }
+}

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace SqueakyLane.Game
 {
-    public enum ScreenState { LevelSelect, Playing, Paused, Won, Lost, Stuck, Failed }
-    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect, Stuck, Rescue, GiveUp, OutOfUndos }
-    public enum NavigationCommandKind { StartLevel, RestartLevel, EndLevel, PauseClock, ResumeClock, ShowScreen, ShowStuck, HideStuck }
+    public enum ScreenState { LevelSelect, Playing, Paused, Won, Lost, Stuck, Failed, ConfirmLeave }
+    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect, Stuck, Rescue, GiveUp, OutOfUndos, Home, ConfirmLeave }
+    public enum NavigationCommandKind { StartLevel, RestartLevel, EndLevel, PauseClock, ResumeClock, ShowScreen, ShowStuck, HideStuck, ShowHome }
 
     public readonly struct NavigationCommand
     {
@@ -23,6 +23,13 @@ namespace SqueakyLane.Game
         public int LevelIndex { get; private set; } = -1;
         public int LevelCount { get; }
         public bool IsStuck { get; private set; }
+        // 028: lượt đang chơi mà bỏ giữa chừng thì mất 1 tim. Lớp nối đặt khi nạp bãi (bãi tập: false).
+        public bool LeaveCostsLife { get; set; }
+        // Việc đang chờ xác nhận ở hộp mất tim: Restart, LevelSelect hoặc Home.
+        public NavigationAction PendingLeave { get; private set; }
+        private ScreenState leaveFrom;
+        // Bãi đứng hình: đang Tạm dừng, kể cả khi hộp mất tim mở từ Tạm dừng.
+        public bool Frozen => Screen == ScreenState.Paused || Screen == ScreenState.ConfirmLeave && leaveFrom == ScreenState.Paused;
         public Navigator(int levelCount)
         {
             if (levelCount < 1) throw new ArgumentOutOfRangeException(nameof(levelCount));
@@ -39,13 +46,15 @@ namespace SqueakyLane.Game
                 case NavigationAction.Pause:
                     return Screen == ScreenState.Playing ? Dialog(ScreenState.Paused) : None();
                 case NavigationAction.Resume:
+                    // 028: ở hộp mất tim, "Chơi tiếp" và dấu X trả về đúng hộp vừa rời.
+                    if (Screen == ScreenState.ConfirmLeave) return ReturnFromConfirm();
                     if (Screen != ScreenState.Paused) return None();
                     Screen = ScreenState.Playing;
                     return new[] { new NavigationCommand(NavigationCommandKind.ResumeClock), Show(Screen) };
                 case NavigationAction.Back:
                     if (Screen == ScreenState.LevelSelect) return None();
                     if (Screen == ScreenState.Playing) return Dialog(ScreenState.Paused);
-                    if (Screen == ScreenState.Paused) return Handle(NavigationAction.Resume);
+                    if (Screen == ScreenState.Paused || Screen == ScreenState.ConfirmLeave) return Handle(NavigationAction.Resume);
                     if (Screen == ScreenState.Stuck) return None(); // Kẹt xe phải chọn Hoàn tác hoặc Chơi lại.
                     return Select(); // Won/Lost đã kết thúc; Back về chọn, không tiếp tục màn cũ.
                 case NavigationAction.Won:
@@ -65,12 +74,21 @@ namespace SqueakyLane.Game
                     // 027: kẹt mà đã hết lượt hoàn tác thì không còn gì để chọn, thua luôn.
                     return Screen == ScreenState.Playing && IsStuck ? Dialog(ScreenState.Failed) : None();
                 case NavigationAction.Restart:
-                    return Screen == ScreenState.LevelSelect ? None() : Start(LevelIndex, true);
+                    if (Screen == ScreenState.LevelSelect || Screen == ScreenState.ConfirmLeave) return None();
+                    return MustConfirm() ? Ask(action) : Start(LevelIndex, true);
                 case NavigationAction.NextLevel:
                     if (Screen != ScreenState.Won) return None();
                     return LevelIndex + 1 < LevelCount ? Start(LevelIndex + 1, false) : Select();
                 case NavigationAction.LevelSelect:
-                    return Screen == ScreenState.LevelSelect ? None() : Select();
+                    if (Screen == ScreenState.LevelSelect || Screen == ScreenState.ConfirmLeave) return None();
+                    return MustConfirm() ? Ask(action) : Select();
+                case NavigationAction.Home:
+                    if (Screen == ScreenState.LevelSelect || Screen == ScreenState.ConfirmLeave) return None();
+                    return MustConfirm() ? Ask(action) : Home();
+                case NavigationAction.ConfirmLeave:
+                    if (Screen != ScreenState.ConfirmLeave) return None();
+                    if (PendingLeave == NavigationAction.Restart) return Start(LevelIndex, true);
+                    return PendingLeave == NavigationAction.Home ? Home() : Select();
                 default: throw new ArgumentOutOfRangeException(nameof(action));
             }
         }
@@ -79,6 +97,25 @@ namespace SqueakyLane.Game
             if (Screen != ScreenState.Playing || IsStuck == stuck) return None();
             IsStuck = stuck;
             return new[] { new NavigationCommand(stuck ? NavigationCommandKind.ShowStuck : NavigationCommandKind.HideStuck) };
+        }
+        // Chỉ hỏi khi lượt còn dang dở: Tạm dừng hoặc hộp Kẹt xe. Hộp Thắng/Thua thì lượt đã xong.
+        private bool MustConfirm() => LeaveCostsLife && (Screen == ScreenState.Paused || Screen == ScreenState.Stuck);
+        private IReadOnlyList<NavigationCommand> Ask(NavigationAction action)
+        {
+            PendingLeave = action; leaveFrom = Screen; Screen = ScreenState.ConfirmLeave;
+            // Đồng hồ đã dừng từ hộp trước; giữ nguyên trạng thái kẹt để quay lại không mất.
+            return new[] { Show(Screen) };
+        }
+        private IReadOnlyList<NavigationCommand> ReturnFromConfirm()
+        {
+            Screen = leaveFrom;
+            return new[] { Show(Screen) };
+        }
+        // Về main menu: như rời màn, thêm lệnh mở main menu.
+        private IReadOnlyList<NavigationCommand> Home()
+        {
+            var commands = new List<NavigationCommand>(Select()) { new NavigationCommand(NavigationCommandKind.ShowHome) };
+            return commands;
         }
         private IReadOnlyList<NavigationCommand> Start(int index, bool restart)
         {

@@ -67,18 +67,19 @@ namespace SqueakyLane.Presentation
         public void BeginAttempt()
         {
             Best = 0;
+            resultIsNew = false;
             HidePopup();
             if (wonSummary != null) { wonSummary.Hide(); }
             if (lostSummary != null) { lostSummary.Hide(); }
         }
 
-        // Gọi một lần khi lượt kết thúc (thắng hoặc hết giờ).
-        public void FinishAttempt(ProgressStore progress, int levelId)
+        // Gọi một lần khi lượt kết thúc. 028: chỉ lượt thắng mới ghi kỷ lục và đóng dấu.
+        public void FinishAttempt(ProgressStore progress, int levelId, bool won)
         {
-            resultIsNew = progress.RecordCombo(levelId, Best);
+            resultIsNew = won && progress.RecordCombo(levelId, Best);
         }
 
-        // Gọi khi màn hình đã hiện; hộp Thắng và hộp Thất bại (kể cả hết giờ) có con dấu kỷ lục.
+        // Gọi khi màn hình đã hiện. Chỉ hộp Thắng có thể đóng dấu: lượt thua luôn nhận false nên dấu ẩn.
         public void ShowScreen(ScreenState screen)
         {
             if (screen == ScreenState.Won && wonSummary != null) { wonSummary.Show(resultIsNew); }

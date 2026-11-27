@@ -142,3 +142,11 @@ Playing/UndoButton · 013 Icon · hình → icon_undo
 Paused/013 Card · thẻ 780×930, ô công tắc cao 280, ba nút cao 130 cách 24
 SafeArea/Paused · RectTransform · lớp tối phủ quá vùng an toàn
 SafeArea/Won · RectTransform · lớp tối phủ quá vùng an toàn
+
+## 028 · Build Home Buttons · 2026-11-27 20:32
+
+013 Buttons/HomeButton · nút mới; Paused/013 Card cao thêm 154
+013 Buttons/HomeButton · nút mới; Won/013 Card cao thêm 141.6
+024 Card/028 Home · nút mới; 024 Stuck/024 Card cao thêm 154
+024 Card/028 Home · nút mới; 024 Failed/024 Card cao thêm 154
+SafeArea/028 Confirm · hộp mới (nhân từ 024 Failed)

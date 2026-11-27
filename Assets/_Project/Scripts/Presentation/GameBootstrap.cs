@@ -221,6 +221,8 @@ namespace SqueakyLane.Presentation
             timer = new LevelTimer(lesson != null ? 0 : setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
             undos = UndoAllowance.ForAttempt(timer.IsTimed, gameConfig.UndosPerAttempt);
             navigationView.OutOfUndos = false;
+            // 028: bỏ dở một màn thật thì mất 1 tim (chỉ là hình); bãi tập không tính.
+            navigator.LeaveCostsLife = lesson == null && navigationView.HasConfirmDialog;
             CreateSearch(lesson != null ? -1 : setup.Hints);
             navigationView.PracticeTitle = lesson != null ? "Bãi tập" : null;
             board.Build(session.Level, session.State, palette, configs.Cars, configs.Mechanics);
@@ -536,7 +538,7 @@ namespace SqueakyLane.Presentation
 
             if (comboFeedback != null)
             {
-                comboFeedback.FinishAttempt(progress, order[selected]);
+                comboFeedback.FinishAttempt(progress, order[selected], result == NavigationAction.Won);
             }
 
             Navigate(result, -1);
@@ -706,17 +708,18 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            // Bỏ cuộc vì kẹt cũng kết thúc lượt: chốt kỷ lục combo và phát tiếng thua.
+            // Bỏ cuộc vì kẹt cũng kết thúc lượt: phát tiếng thua, không ghi kỷ lục.
             if ((action == NavigationAction.GiveUp || action == NavigationAction.OutOfUndos) && session != null)
             {
-                if (comboFeedback != null) { comboFeedback.FinishAttempt(progress, order[selected]); }
+                if (comboFeedback != null) { comboFeedback.FinishAttempt(progress, order[selected], false); }
                 feedback.Result(false);
             }
 
             clockPaused = true;
             ApplyPlayGate();
-            animator.Paused = navigator.Screen == ScreenState.Paused;
-            if (session != null && (action == NavigationAction.Restart || action == NavigationAction.NextLevel || action == NavigationAction.LevelSelect || navigator.Screen == ScreenState.LevelSelect))
+            animator.Paused = navigator.Frozen;
+            // Chỉ dọn hoạt hình khi bãi thật sự bị nạp lại hoặc gỡ; mở hộp mất tim thì bãi còn nguyên.
+            if (session != null && ReplacesBoard(commands))
             {
                 animator.CancelAndSnap(session.State);
                 feedback.StopAll();
@@ -773,6 +776,7 @@ namespace SqueakyLane.Presentation
                         clockPaused = false;
                         break;
                     case NavigationCommandKind.ShowScreen:
+                        navigationView.LeaveAction = navigator.PendingLeave;
                         navigationView.ShowScreen(command.Screen);
                         // Nền tối của màn thắng chỉ ở lại phía sau bảng Thắng.
                         if (command.Screen != ScreenState.Won)
@@ -793,6 +797,9 @@ namespace SqueakyLane.Presentation
                     case NavigationCommandKind.HideStuck:
                         navigationView.ShowStuck(false);
                         break;
+                    case NavigationCommandKind.ShowHome:
+                        navigationView.ShowHome();
+                        break;
                 }
             }
 
@@ -808,7 +815,7 @@ namespace SqueakyLane.Presentation
 
             transitioning = false;
             transition = null;
-            animator.Paused = navigator.Screen == ScreenState.Paused;
+            animator.Paused = navigator.Frozen;
             ApplyPlayGate();
             RefreshHud();
         }

@@ -1,0 +1,56 @@
+# 028 — Sửa tổng hợp sau khi chơi trên điện thoại     Cỡ: L (nhiều mốc)     Trạng thái: Đang làm
+Đang cầm: Claude        AI tham gia: Claude, Codex
+Liên quan: 014, 021, 024, 026, 027. Nhánh `028-phone-feedback` (từ `027-buttons-pause-undo`). Phiếu con: `029-theme-concept.md` (tranh theme, đổi tên thành `028-a-…` khi Codex xong).
+
+## Người làm chốt (27/11)
+Triển khai hết 11 ghi chú; gộp một nhánh 028, không tách nhiều nhánh; không hỏi lại những điều đã rõ trong ghi chú; Codex vẽ tranh khung cảnh ngay.
+
+## Mục tiêu theo ghi chú (người chơi)
+1. Thua thì không hiện "Kỷ lục mới".
+2. Bấm Chơi lại giữa màn thì được báo sẽ mất 1 tim.
+3. Tạm dừng có nút Trang chủ; rời màn cũng báo mất 1 tim.
+4. Màn loading có logo game và thanh/vòng đang tải khi chuyển cảnh.
+5. Chụm hai ngón để phóng to; màn lớn phóng sát bãi, xe vơi dần thì cam lùi về khung hiện tại.
+6. Trạm rửa chỉ rỉ ít bong bóng; có xe trong trạm mới bùng bong bóng. VFX bớt nhạt.
+7. Hộp thua có nút về trang chủ.
+8. Main menu vuốt ngang giữa các trang; Cài đặt thành trang toàn màn.
+9. Nút dev: FPS, CPU, GPU, RAM; nhảy màn; xem model xe và vật (xoay, phóng to); đổi theme.
+10. Theme khung cảnh mới cùng phong cách xe (giữ theme cũ, đổi được trong nút dev).
+11. Xe và vật cản có bóng đổ nhìn thấy được.
+
+## Mốc và thứ tự (mỗi mốc một commit)
+A: 1, 2, 3, 7 · B: 6, 11 · C: 4, 8 · D: 9 · E: 5 · F: 10 (chờ người làm chọn tranh).
+Cắt nếu trễ (từ trước ra sau): F phần 3D → xem model → 8 → phần cam tự chỉnh của 5.
+
+## Quyết định mặc định của Claude (người làm đổi được)
+- 1: chỉ lượt thắng ghi kỷ lục combo và đóng dấu. Kỷ lục đã lưu giữ nguyên.
+- 2, 3: hỏi lại khi rời từ Tạm dừng hoặc hộp Kẹt xe (Chơi lại, Chọn màn, Trang chủ), kể cả chưa đi nước nào; bãi tập không hỏi. Tim vẫn chỉ là hình, chưa có luật mạng.
+- 3, 7: nút Trang chủ xanh dương ở Tạm dừng, Thắng, Kẹt xe, Thất bại. Cài đặt của main menu đang ở sẵn trang chủ nên không thêm.
+
+## Điều dễ làm sai
+Hộp xác nhận mở mà bãi hoặc đồng hồ vẫn chạy; hủy hoạt hình khi mới chỉ hỏi; menu dựng UI đè bố cục chỉnh tay; kỷ lục cũ làm dấu hiện ở lượt thua.
+
+--- AI làm điền khi xong ---
+## Đã làm · Tệp đổi · Test và kết quả
+**Mốc A (xong, đã chạy):**
+- `Navigator`: trạng thái `ConfirmLeave`, hành động `Home`, `ConfirmLeave`, lệnh `ShowHome`, cờ `LeaveCostsLife`, `Frozen`.
+- `NavigationView`: nút Trang chủ trên hộp thoại, hộp Rời màn. `GameBootstrap`: đặt cờ, chỉ hủy hoạt hình khi bãi bị nạp lại hoặc gỡ.
+- `ComboFeedback.FinishAttempt(…, won)`.
+- Menu mới `028 UI/Build Home Buttons` (`LeaveDialogTools.cs`). Test mới `Leave028Tests`, sửa `Combo018Tests`.
+- Scene `Play.unity` (qua menu, danh sách ở `021-scene-changes.md` mục 028): thêm `Paused/…/013 Buttons/HomeButton`, `Won/…/013 Buttons/HomeButton`, `024 Stuck/024 Card/028 Home`, `024 Failed/024 Card/028 Home`, `SafeArea/028 Confirm`; cao thẻ Paused 930→1084, Won 880→1021,6, Stuck 1100→1254, Failed 960→1114; chữ cảnh báo hộp Kẹt xe "Chơi lại sẽ mất 1 tim" → "Bỏ dở sẽ mất 1 tim"; gán `dialogHomeButtons`, `confirm*`. Ngoài danh sách chỉ có `LevelSelect/…/Scrollbar Horizontal` m_Size 1 → 0,99999994 (Unity tự tính).
+
+**Mục 6, phần bong bóng:** `WashStationView.Configure(FeelConfig)`; lúc trống 0,8 bong bóng/s cỡ ×0,45, xe dính bùn vào thì bật 10 hạt, 26/s cỡ ×1,05, kéo thêm 0,5 s; Hoàn tác/Chơi lại tắt ngay. Xe sạch đi ngang không rửa nên không mưa. Prefab không đổi.
+
+**Kiểm (27/11 20:32–20:40):** biên dịch sạch; Console không lỗi của dự án (một cảnh báo WebSocket của MCP). EditMode **642: 641 qua, 0 lỗi, 1 bỏ qua**. Play 1284×2778, bấm nút qua `onClick`: Tạm dừng → Trang chủ hỏi, Chơi tiếp về Tạm dừng, Chơi lại hỏi rồi nạp lại; Kẹt xe → Trang chủ hỏi, X về Kẹt xe, Chơi lại → Thất bại → Trang chủ mở main menu; màn 2 trạm đang rửa bùng bong bóng, trạm kia yên. PlayerPrefs trước và sau giống nhau. Ảnh `Logs/028/`.
+
+**Chưa kiểm:** chạm tay thật, máy Android, tỉ lệ màn khác. Dấu "Kỷ lục mới" đè một góc nút Trang chủ ở bảng Thắng (`Logs/028/8-thang-ky-luc.png`): bố cục chỉnh tay nên chưa dời. Bong bóng mưa còn tụm một cụm, sẽ tỏa rộng khi làm phần VFX còn lại.
+
+## Bạn cần hiểu
+- Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.
+
+--- Người review điền ---
+## Verdict
+
+--- Trao đổi ---
+## Trao đổi
+2026-11-27 20:29 · Người làm → Claude · [TRẢ LỜI]: làm hết 11 mục, một nhánh 028.

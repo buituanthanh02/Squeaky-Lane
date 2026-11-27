@@ -81,7 +81,9 @@ namespace SqueakyLane.Tests.EditMode
             combo.Advance(feel.ComboWindowSeconds + feel.ComboFadeSeconds + .01f);
             Assert.That(combo.Showing, Is.Zero);
             var store = new ProgressStore(new Memory());
-            combo.FinishAttempt(store, 7);
+            combo.FinishAttempt(store, 7, false);
+            Assert.That(store.BestCombo(7), Is.Zero, "thua thì không ghi kỷ lục");
+            combo.FinishAttempt(store, 7, true);
             Assert.That(store.BestCombo(7), Is.EqualTo(12));
             combo.BeginAttempt();
             Assert.That(combo.Best, Is.Zero);

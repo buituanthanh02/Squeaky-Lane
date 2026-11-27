@@ -46,6 +46,7 @@ namespace SqueakyLane.Presentation
             headings = new ConditionalWeakTable<GameState, bool[]>();
             for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane();
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ConfigureFeel(config); }
+            board.ConfigureWash(config);
             CancelAndSnap(state);
         }
         public void CancelAndSnap(GameState state)

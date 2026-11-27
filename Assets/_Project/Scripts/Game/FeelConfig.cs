@@ -137,6 +137,19 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 1), Tooltip("Bùn bắt đầu trôi sau bao nhiêu giây kể từ lúc xe vào ô rửa (chổi cần chạm xe trước).")] private float washMudDelaySeconds = .2f;
         [SerializeField, Range(.05f, 1), Tooltip("Bùn trôi hết trong bao nhiêu giây ở trạm rửa (cổng nước/lúc khác vẫn theo Mud Fade Seconds).")] private float washMudFadeSeconds = .4f;
         [SerializeField, Range(0, 1440), Tooltip("Tốc độ quay chổi lăn khi đang rửa, độ/giây.")] private float washRollerSpinDegrees = 720;
+        [Header("028 — Mái trạm rửa: lúc trống chỉ rỉ ít bong bóng, có xe mới bùng mưa bong bóng")]
+        [SerializeField, Range(0, 10), Tooltip("Số bong bóng mỗi giây khi trạm đang trống.")] private float washIdleBubbleRate = .8f;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Cỡ bong bóng lúc trống, so với cỡ trong prefab.")] private float washIdleBubbleSize = .45f;
+        [SerializeField, Range(0, 60), Tooltip("Số bong bóng mỗi giây khi xe đang trong trạm.")] private float washRainBubbleRate = 26;
+        [SerializeField, Range(.1f, 2), Tooltip("Cỡ bong bóng lúc rửa, so với cỡ trong prefab.")] private float washRainBubbleSize = 1.05f;
+        [SerializeField, Range(0, 30), Tooltip("Số bong bóng bật ra ngay khi xe vào trạm.")] private int washRainBurst = 10;
+        [SerializeField, Range(0, 2), Tooltip("Mưa bong bóng còn kéo dài bao lâu sau khi xe rửa xong, giây.")] private float washRainTailSeconds = .5f;
+        public float WashIdleBubbleRate => washIdleBubbleRate;
+        public float WashIdleBubbleSize => washIdleBubbleSize;
+        public float WashRainBubbleRate => washRainBubbleRate;
+        public float WashRainBubbleSize => washRainBubbleSize;
+        public int WashRainBurst => washRainBurst;
+        public float WashRainTailSeconds => washRainTailSeconds;
         [Header("015 — Cổng rửa: xe chạy xuyên qua hầm cổng nước rồi lùi vào bãi (lùi = bứt tốc từ chỗ đứng yên theo Accel Cells)")]
         [SerializeField, Range(0, 1.5f), Tooltip("Xe chạy ra quá mép bãi thêm bao nhiêu ô ngoài chiều dài thân (0 = đuôi xe vừa ra khỏi mép bãi, cả thân đã qua cổng).")] private float washGateExtraCells = .3f;
         [SerializeField, Range(.2f, 3), Tooltip("Thời gian xe bò từ mép bãi xuyên qua hầm ra thảm, giây (chổi quay + xịt bọt trong lúc này).")] private float washGateCrawlSeconds = 1.1f;
@@ -420,6 +433,12 @@ namespace SqueakyLane.Game
             washMudDelaySeconds = Limit(washMudDelaySeconds, 0, 1, .2f);
             washMudFadeSeconds = Limit(washMudFadeSeconds, .05f, 1, .4f);
             washRollerSpinDegrees = Limit(washRollerSpinDegrees, 0, 1440, 720);
+            washIdleBubbleRate = Limit(washIdleBubbleRate, 0, 10, .8f);
+            washIdleBubbleSize = Limit(washIdleBubbleSize, .1f, 1.5f, .45f);
+            washRainBubbleRate = Limit(washRainBubbleRate, 0, 60, 26);
+            washRainBubbleSize = Limit(washRainBubbleSize, .1f, 2, 1.05f);
+            washRainBurst = Mathf.Clamp(washRainBurst, 0, 30);
+            washRainTailSeconds = Limit(washRainTailSeconds, 0, 2, .5f);
             washGateExtraCells = Limit(washGateExtraCells, 0, 1.5f, .3f);
             streetTurnSeconds = Limit(streetTurnSeconds, .1f, 1, .22f);
             streetTurnRadius = Limit(streetTurnRadius, .2f, 1.5f, .5f);
