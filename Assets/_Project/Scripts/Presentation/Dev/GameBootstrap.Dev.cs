@@ -86,6 +86,17 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 028: đổi theme khung cảnh để so sánh; giữ qua các màn trong lần chạy này.
+        public SceneStyle DevStyle
+        {
+            get => board.Style;
+            set
+            {
+                board.SetStyle(value);
+                if (session != null) { boardCamera.backgroundColor = board.BackdropColor; }
+            }
+        }
+
         private void CreateDevPanel()
         {
             if (!gameConfig.DevTools) { return; }

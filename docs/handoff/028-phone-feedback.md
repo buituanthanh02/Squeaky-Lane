@@ -62,6 +62,10 @@ Kiểm: EditMode 649: 648 qua, 0 lỗi, 1 bỏ qua; Play màn 19, ảnh `Logs/02
 
 **Mốc F, VFX (mục 6, phần còn lại):** Codex vẽ giọt nước, bong bóng, sao (phiếu 028-b); Claude sửa màu tối do Linear, nối cú tóe nước ở cổng, rải hạt, thứ tự vẽ, dời chữ khen, trần hạt 120. Kiểm: EditMode 649: 648 qua, 0 lỗi, 1 bỏ qua; Play màn 2, ảnh `Logs/028/40-ra-cong-truoc-sau.png`. **Chưa đo fps trên máy.**
 
+**Mốc G, theme phố biển (mục 10):** `CityBeach.cs` dựng theo tranh concept A; `CityBuilder.Build(…, SceneStyle)`; `UiTheme.sceneStyle` (mặc định Town) và `beachSand`; bảng DEV → Hiển thị có nút "Khu phố" / "Phố biển". `city_palette.png` dựng lại (thêm 14 màu), chỉ gọi phần bảng màu của `016 Toy/City Setup` để không ghi đè material đã chỉnh. Test mới: theme biển dựng được ở màn 1, 5, 19 và không nặng hơn khu phố quá 15%. Kiểm: EditMode 650: 649 qua, 0 lỗi, 1 bỏ qua; PlayerPrefs không đổi; ảnh so sánh `Logs/028/46-theme-so-sanh.jpg`, nút dev `47-dev-theme.png`. **Khác tranh:** màu phẳng, không có biển bên phải (khung dọc của game không thấy tới đó), đá và lá dừa ít mịn hơn. Chưa xem trên máy.
+
+Sửa thêm: menu VFX ghi `FeelConfig` không qua Undo; trước đó Test Runner hoàn tác nhóm Undo đang mở nên trả bốn nhóm hạt về số cũ trên Editor (bản đã commit vẫn đúng).
+
 ## Bạn cần hiểu
 - Bóng không dùng đèn: shader đẩy từng đỉnh xuống mặt bãi theo độ cao của nó, nên không phải đổi Quality Settings.
 - Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.

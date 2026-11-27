@@ -13,7 +13,9 @@ namespace SqueakyLane.Presentation
             Teal, TealWall, TealDark, Coral, CoralWall, CoralDark, Yellow, YellowWall, YellowDark, White,
             Wood, WoodDark, Glass, Gray, GrayDark, Pot, Leaf, LeafLight, LeafDark, Pink, Flower, Soil,
             GatePink, GateBlue, GateYellow, GateGreen, GateOrange, GatePurple,
-            Lilac, LilacWall, Sky, SkyWall, Stone
+            Lilac, LilacWall, Sky, SkyWall, Stone,
+            BeachSand, BeachSandShade, BeachRoad, BeachCurb, BeachWater, BeachFoam, BeachWood, BeachWoodDark,
+            BeachApricot, BeachSage, BeachSageLight, BeachMauve, BeachCream, BeachRock
         }
         public static IReadOnlyList<string> PaletteHex => Hex;
         private static readonly string[] Hex =
@@ -22,7 +24,9 @@ namespace SqueakyLane.Presentation
             "52C7C0", "8FDCD3", "3BAAA6", "FF8F6C", "FFB896", "E9754F", "FFCB55", "FFE08F", "EFAE35", "FFF8EC",
             "D98A4B", "A9622F", "A6DDF2", "C9C4CC", "8E8A99", "D9824F", "6FB83A", "93D14A", "4E9A33", "FF7FA4", "FFE066", "8A5A3C",
             "E84A8C", "2F8CF0", "FFD23F", "35B45A", "FF8A26", "9B4FE0",
-            "B795E8", "D5C0F5", "6FB4F2", "B4D9FA", "CFC6BE"
+            "B795E8", "D5C0F5", "6FB4F2", "B4D9FA", "CFC6BE",
+            "EAD9B6", "D6C096", "667880", "DDD0C2", "76B9B0", "E4F3EC", "B98F70", "8E6A52",
+            "D98C74", "6F9682", "8FB39A", "A9879F", "F8EBD2", "B9ACA0"
         };
 
         // Bộ gom đỉnh: mọi tam giác dùng một ô màu của palette nên cả cụm chỉ cần một material.

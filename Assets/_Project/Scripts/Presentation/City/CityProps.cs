@@ -219,6 +219,7 @@ namespace SqueakyLane.Presentation
 
         private static void Greenery(Cluster c, Rect area, int seed)
         {
+            if (beach) { BeachScatter(c, area, seed); return; }
             var at = area.center + new Vector2((seed % 5 - 2) * .06f, (seed % 7 - 3) * .045f);
             float s = Mathf.Min(area.width, area.height) * (.85f + seed % 4 * .07f);
             if (seed % 3 == 0) { Tree(c, at.x, at.y, Mathf.Min(.85f, s * .8f), C.GrassShade); }
@@ -232,6 +233,7 @@ namespace SqueakyLane.Presentation
         }
         private static void Scene3D(Cluster target, Rect cell, int seed, bool south)
         {
+            if (beach) { BeachScene(target, cell, seed, south); return; }
             var item = new Cluster();
             int kind = seed % 8;
             if (kind <= 2) { House(item, seed, south ? 0 : kind); }

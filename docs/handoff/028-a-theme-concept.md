@@ -1,4 +1,4 @@
-# 028-a — Tranh concept khung cảnh quanh bãi (theme mới, để so với theme hiện tại)     Cỡ: M     Trạng thái: Xong (tranh); dựng 3D theo phiếu 028 mốc F
+# 028-a — Tranh concept khung cảnh quanh bãi (theme mới, để so với theme hiện tại)     Cỡ: M     Trạng thái: Xong (tranh); dựng 3D theo phiếu 028 mốc G (xong 27/11)
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 016-e (khu phố 3D hiện tại). Người làm yêu cầu 27/11. Phiếu con của 028, cùng nhánh `028-phone-feedback`.
 

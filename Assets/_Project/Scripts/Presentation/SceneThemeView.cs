@@ -46,11 +46,14 @@ namespace SqueakyLane.Presentation
         }
 
         // 016: khu phố hoạt hình thay toàn bộ nền/phố/props cũ. Nền dùng MeshFilter của chính object này.
+        // 028: bảng dev đổi theme tạm; null thì theo UiTheme.
+        public SceneStyle? StyleOverride { get; set; }
+
         private void ConfigureCity(LevelDef level, UiTheme theme)
         {
             for (int i = 0; i < props.Count; i++) { Release(props[i]); }
             props.Clear();
-            var city = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth);
+            var city = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, StyleOverride ?? theme.SceneStyle);
             ownedMesh = city.Ground;
             GetComponent<MeshFilter>().sharedMesh = ownedMesh;
             var ground = GetComponent<MeshRenderer>();

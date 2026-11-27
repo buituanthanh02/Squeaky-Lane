@@ -70,7 +70,8 @@ namespace SqueakyLane.Editor
                 {
                     throw new InvalidOperationException("Unity chưa lưu được CoreFeel. Chưa áp dụng FeelConfig.");
                 }
-                settings.ApplyModifiedProperties();
+                // Không ghi Undo: Test Runner hoàn tác nhóm Undo đang mở sau khi chạy và trả số cũ về asset.
+                settings.ApplyModifiedPropertiesWithoutUndo();
                 AssetDatabase.SaveAssetIfDirty(config);
             }
             finally

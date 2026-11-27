@@ -361,6 +361,8 @@ Assets/_Project/
 
 **028 — VFX hạt `[27/11, người làm: VFX còn nhạt; chờ chơi thử]`:** giọt nước, bong bóng viền và sao bốn cánh vẽ procedural (`Art/VFX`, menu `028 VFX/Apply Juicy Particles`, phiếu 028-b). Xe ra cổng nổ cú tóe nước + bong bóng + sao, phát cao hơn thanh cổng, rải rộng, to nhỏ khác nhau, bong bóng màu xe pha trắng (`FeelConfig` nhóm "028 — Cú nổ ra cổng"); chữ khen lùi vào bãi 1,9 ô (`praiseInset`) để không đè lên cú nổ. Trần hạt chung 60 → 120.
 
+**028 — Theme phố biển `[27/11, người làm yêu cầu để so sánh; chờ người làm chọn]`:** khung cảnh thứ hai quanh bãi (cát, quầy kem, dù, dừa, biển ở mép dưới) dựng 3D bằng code (`City/CityBeach.cs`) theo tranh concept A (phiếu 028-a), cùng lưới đường với khu phố. **Khu phố vẫn là mặc định** (`UiTheme.sceneStyle = Town`, màu nền `beachSand`); bảng DEV → Hiển thị đổi qua lại khi đang chơi, không lưu. Màu mới nối cuối bảng `CityMesh` nên sau khi thêm màu phải chạy lại `016 Toy/City Setup` để dựng lại `city_palette.png`.
+
 **028 — Màn đang tải `[27/11, người làm yêu cầu; chờ chơi thử]`:** mở game, vào màn và rời màn che bằng tranh menu, logo và thanh xanh (`LoadingView`, menu `028 UI/Build Loading`, thời gian ở `FeelConfig`); Chơi lại chỉ chớp đen.
 
 **028 — Menu ba trang `[27/11, người làm yêu cầu; chờ chơi thử]`:** Chọn màn | Trang chủ | Cài đặt nằm cạnh nhau, bấm tab hoặc vuốt ngang để trượt (`MenuPager`, `PagerDrag`, menu `028 UI/Build Menu Pages`, chạy sau mọi menu dựng UI cũ).

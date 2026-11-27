@@ -412,6 +412,34 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void BeachScenery_BuildsForEveryBoardSizeWithinTheSameBudget()
+        {
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
+            foreach (var id in new[] { 1, 5, 19 })
+            {
+                var file = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/Levels/level_" + id.ToString("00") + ".json");
+                var level = LevelJsonLoader.Load(file.text, file.name, out _);
+                var town = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, SceneStyle.Town);
+                var beach = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, SceneStyle.Beach);
+                try
+                {
+                    int Triangles(CityMeshes meshes) => (int)(new[] { meshes.Ground, meshes.Near, meshes.North, meshes.South, meshes.West, meshes.East }
+                        .Sum(mesh => (long)mesh.GetIndexCount(0)) / 3);
+                    TestContext.WriteLine(id + ": phố " + Triangles(town) + ", biển " + Triangles(beach));
+                    Assert.That(beach.Near.vertexCount, Is.GreaterThan(500), "có vật sát bãi, màn " + id);
+                    Assert.That(Triangles(beach), Is.LessThan(Triangles(town) * 1.15f), "không nặng hơn khu phố, màn " + id);
+                }
+                finally
+                {
+                    foreach (var meshes in new[] { town, beach })
+                    {
+                        foreach (var mesh in new[] { meshes.Ground, meshes.Near, meshes.North, meshes.South, meshes.West, meshes.East }) { Object.DestroyImmediate(mesh); }
+                    }
+                }
+            }
+        }
+
         private static int Count(GameObject root, string name)
         {
             return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);

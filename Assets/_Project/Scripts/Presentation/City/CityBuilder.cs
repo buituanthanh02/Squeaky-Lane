@@ -13,13 +13,18 @@ namespace SqueakyLane.Presentation
         // Lấy từ UiTheme mỗi lần dựng để tim phố trùng đường xe ra cổng.
         private static float StreetInner = .8f, StreetWidth = .95f;
 
-        // Dựng toàn bộ khu phố cho một màn; toạ độ theo BoardView. Người gọi sở hữu và huỷ các mesh.
-        public static CityMeshes Build(LevelDef level, float streetInner, float streetWidth)
+        // 028: đang dựng theme biển (đặt trong Build, các hàm sinh cảnh đọc lại).
+        private static bool beach;
+
+        // Dựng toàn bộ khung cảnh cho một màn; toạ độ theo BoardView. Người gọi sở hữu và huỷ các mesh.
+        public static CityMeshes Build(LevelDef level, float streetInner, float streetWidth, SceneStyle style = SceneStyle.Town)
         {
             StreetInner = streetInner; StreetWidth = streetWidth;
-            var clusters = new Dictionary<string, Cluster> { { "CityShops", Shops() }, { "CityPark", Park() }, { "CitySideTree", SideTree() }, { "CitySideFlowers", SideFlowers() } };
+            beach = style == SceneStyle.Beach;
+            var clusters = beach ? BeachClusters()
+                : new Dictionary<string, Cluster> { { "CityShops", Shops() }, { "CityPark", Park() }, { "CitySideTree", SideTree() }, { "CitySideFlowers", SideFlowers() } };
             var places = Layout(level);
-            var flat = BuildGround(level);
+            var flat = beach ? BuildBeachGround(level) : BuildGround(level);
             var fill = BuildFill(level, places, clusters);
             var near = new Mb();
             var down = Matrix4x4.Translate(new Vector3(0, -Ground, 0));
@@ -76,6 +81,7 @@ namespace SqueakyLane.Presentation
                 reserved.Add(horizontal ? Rect.MinMaxRect(along - .75f, Mathf.Min(near, far), along + .75f, Mathf.Max(near, far))
                     : Rect.MinMaxRect(Mathf.Min(near, far), along - .75f, Mathf.Max(near, far), along + .75f));
             }
+            if (beach) { ReserveSea(reserved, level); }
             float ix = x + StreetInner, ox = ix + StreetWidth, iz = z + StreetInner, oz = iz + StreetWidth;
             var spanX = new[] { new Vector2(-Far, -ox), new Vector2(-ix, ix), new Vector2(ox, Far) };
             var spanZ = new[] { new Vector2(-Far, -oz), new Vector2(-iz, iz), new Vector2(oz, Far) };
@@ -151,19 +157,7 @@ namespace SqueakyLane.Presentation
                     if (!centre) { Slab(g, cx, cz, w - .4f, d - .4f, .006f, R(.24f), C.Grass, .022f); }
                 }
             }
-            // Mạch gạch trên vỉa quanh bãi và quanh các ô phố trên/dưới.
-            for (float t = -ix + .5f; t < ix - .3f; t += .5f)
-            {
-                foreach (float side in new[] { -1f, 1f })
-                {
-                    Slab(g, t, side * (z + iz) * .5f + side * .06f, .025f, StreetInner - .22f, .008f, R(.008f), C.WalkSeam);
-                    Slab(g, t, side * (oz + .1f), .022f, .17f, .008f, R(.008f), C.WalkSeam);
-                }
-            }
-            for (float t = -iz + .5f; t < iz - .3f; t += .5f)
-            {
-                foreach (float side in new[] { -1f, 1f }) { Slab(g, side * (x + ix) * .5f + side * .06f, t, StreetInner - .22f, .025f, .008f, R(.008f), C.WalkSeam); }
-            }
+            Seams(g, level, C.WalkSeam);
             float mx = (ix + ox) * .5f, mz = (iz + oz) * .5f;
             for (float t = -18; t <= 18; t += .82f)
             {
@@ -178,7 +172,34 @@ namespace SqueakyLane.Presentation
                 if (!nearRoad && (Mathf.Abs(tx) > ox || Mathf.Abs(tz) > oz))
                 { Slab(g, tx, tz, .1f, .04f, .0065f, R(.02f), C.Tuft); Slab(g, tx + .05f, tz + .045f, .03f, .07f, .0065f, R(.015f), C.Tuft); }
             }
-            // Dải màu trước cổng như game đang dùng.
+            GateStrips(g, level);
+            return g;
+        }
+
+        // Mạch gạch trên vỉa quanh bãi và quanh các ô phố trên/dưới.
+        private static void Seams(Mb g, LevelDef level, C color)
+        {
+            float x = level.Cols * .5f, z = level.Rows * .5f;
+            float ix = x + StreetInner, iz = z + StreetInner, oz = iz + StreetWidth;
+            for (float t = -ix + .5f; t < ix - .3f; t += .5f)
+            {
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Slab(g, t, side * (z + iz) * .5f + side * .06f, .025f, StreetInner - .22f, .008f, R(.008f), color);
+                    Slab(g, t, side * (oz + .1f), .022f, .17f, .008f, R(.008f), color);
+                }
+            }
+
+            for (float t = -iz + .5f; t < iz - .3f; t += .5f)
+            {
+                foreach (float side in new[] { -1f, 1f }) { Slab(g, side * (x + ix) * .5f + side * .06f, t, StreetInner - .22f, .025f, .008f, R(.008f), color); }
+            }
+        }
+
+        // Dải màu trước cổng như game đang dùng.
+        private static void GateStrips(Mb g, LevelDef level)
+        {
+            float x = level.Cols * .5f, z = level.Rows * .5f;
             foreach (var gate in level.Gates)
             {
                 if (gate.Color == TileColor.Water) { continue; }
@@ -189,7 +210,6 @@ namespace SqueakyLane.Presentation
                 Slab(g, horizontal ? along : across, horizontal ? across : along, horizontal ? .8f : .5f, horizontal ? .5f : .8f,
                     .014f, R(.08f), (C)((int)C.GatePink + (int)gate.Color), .018f);
             }
-            return g;
         }
 
         private struct Place { public string Name; public Matrix4x4 Matrix; }

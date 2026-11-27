@@ -359,6 +359,10 @@ namespace SqueakyLane.Presentation
         public float ComboWordDrop => comboWordDrop;
         public float ComboBurstScale => comboBurstScale;
         public float PopupDigitHeight => popupDigitHeight;
+        [SerializeField, Tooltip("028: khung cảnh quanh bãi khi mở game. Bảng DEV đổi tạm được để so sánh.")] private SceneStyle sceneStyle = SceneStyle.Town;
+        [SerializeField, Tooltip("028: màu nền ngoài khung của theme biển.")] private Color beachSand = new Color32(234, 217, 182, 255);
+        public SceneStyle SceneStyle => sceneStyle;
+        public Color BeachSand => beachSand;
         public bool CityEnabled => cityEnabled && cityGroundMaterial != null && cityPropMaterial != null;
         public Material CityGroundMaterial => cityGroundMaterial;
         public Material CityPropMaterial => cityPropMaterial;

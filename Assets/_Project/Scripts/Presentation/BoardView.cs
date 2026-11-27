@@ -62,6 +62,18 @@ namespace SqueakyLane.Presentation
         {
             return washGates.TryGetValue(GateKey(gate.Edge, gate.Index), out var station) ? station : null;
         }
+        // 028: theme khung cảnh đang dùng; đặt từ bảng dev thì dựng lại ngay cảnh quanh bãi.
+        private SceneStyle? styleOverride;
+        public SceneStyle Style => styleOverride ?? (sceneTheme != null ? sceneTheme.SceneStyle : SceneStyle.Town);
+        public void SetStyle(SceneStyle style)
+        {
+            styleOverride = style;
+            if (environmentView == null || level == null) { return; }
+            environmentView.StyleOverride = styleOverride;
+            environmentView.Configure(level, sceneTheme, carCatalog);
+        }
+        public Color BackdropColor => sceneTheme == null ? palette.Background
+            : !sceneTheme.CityEnabled ? sceneTheme.CameraBackground : Style == SceneStyle.Beach ? sceneTheme.BeachSand : sceneTheme.CityGrass;
         // 028: đưa nhịp bong bóng của mái trạm (FeelConfig) cho từng trạm vừa dựng.
         public void ConfigureWash(FeelConfig feel)
         {
@@ -209,6 +221,7 @@ namespace SqueakyLane.Presentation
             {
                 var environment = Instantiate(sceneTheme.EnvironmentPrefab, content.transform, false);
                 environmentView = environment.GetComponent<SceneThemeView>();
+                environmentView.StyleOverride = styleOverride;
                 environmentView.Configure(level, sceneTheme, carCatalog);
             }
         }
@@ -418,7 +431,7 @@ namespace SqueakyLane.Presentation
             // Camera phải xóa nền cả màn: nếu chỉ vẽ vùng bãi, chữ HUD ngoài vùng đó có thể lưu vệt của frame cũ.
             // viewport chỉ dùng để chừa chỗ cho HUD, không giới hạn vùng camera vẽ.
             camera.orthographic = true; camera.rect = new Rect(0, 0, 1, 1);
-            camera.backgroundColor = sceneTheme == null ? palette.Background : sceneTheme.CityEnabled ? sceneTheme.CityGrass : sceneTheme.CameraBackground;
+            camera.backgroundColor = BackdropColor;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.transform.rotation = Quaternion.Euler(config.TiltDegrees, 0, 0);
             float aspect = camera.pixelRect.width / Mathf.Max(1, camera.pixelRect.height);
