@@ -51,10 +51,22 @@ namespace SqueakyLane.Presentation
         public void SetReversed(bool value) { Reversed = value; }
         private int Facing => Reversed ? -1 : 1;
         public Vector3 PositiveDirection => transform.right * Facing;
+        // 028: bóng đổ đúng dáng; gắn lại mỗi khi dựng hình xe mới (đổi màu đổi cả dáng).
+        private Material castMaterial;
+        private void CastShadow()
+        {
+            if (castMaterial == null || modelRenderers == null) { return; }
+            foreach (var renderer in modelRenderers)
+            {
+                if (renderer != null) { PlanarShadow.Cast(renderer.GetComponent<MeshFilter>(), castMaterial); }
+            }
+        }
         public void ConfigureShadow(UiTheme theme)
         {
-            if (contactShadow != null) { return; }
             if (theme == null) { return; }
+            castMaterial = theme.PlanarShadowMaterial;
+            CastShadow();
+            if (contactShadow != null) { return; }
             contactShadow = ContactShadowView.Attach(transform, theme,
                 new Vector2(Length * theme.CarShadowLengthRatio, theme.CarShadowWidth), LotSurfaceView.Top);
         }
@@ -381,7 +393,7 @@ namespace SqueakyLane.Presentation
                 sourcePrefab = prefab;
             }
             // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame. Bỏ qua renderer bùn do chính xe tạo.
-            modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true), item => item.name != MudSkinName);
+            modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true), item => item.name != MudSkinName && item.name != PlanarShadow.ChildName);
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)
@@ -405,6 +417,7 @@ namespace SqueakyLane.Presentation
             lastColor = color;
             appearanceReady = true;
             BuildMudSkins();
+            CastShadow();
             BindBody();
         }
 

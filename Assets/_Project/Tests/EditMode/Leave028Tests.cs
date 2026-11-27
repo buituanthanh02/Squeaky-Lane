@@ -216,6 +216,41 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void Shadows_FollowEveryCarModelAndNeverCountAsCarShape()
+        {
+            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
+            Assert.That(theme.PlanarShadowMaterial, Is.Not.Null, "chạy menu 028 Art/Setup Shadows");
+            var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");
+            var palette = AssetDatabase.LoadAssetAtPath<VisualPalette>("Assets/_Project/Config/VisualPalette.asset");
+            var car = Object.Instantiate(cars.Prefab(SqueakyLane.Core.Model.TileColor.Pink, false));
+            try
+            {
+                var view = car.GetComponent<CarView>();
+                view.Initialize(0, 2, palette, cars, false, SqueakyLane.Core.Model.TileColor.Pink, null);
+                view.ConfigureShadow(theme);
+                view.Show(Vector3.zero, 0, SqueakyLane.Core.Model.TileColor.Pink, 0, true);
+                int first = Count(car, PlanarShadow.ChildName);
+                Assert.That(first, Is.GreaterThan(0));
+                view.Show(Vector3.zero, 0, SqueakyLane.Core.Model.TileColor.Pink, 0, true);
+                Assert.That(Count(car, PlanarShadow.ChildName), Is.EqualTo(first), "không tạo trùng");
+                Assert.That(view.TryGetVisualBounds(out var bounds), Is.True);
+                foreach (var item in car.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (item.name == PlanarShadow.ChildName) { Assert.That(item.sharedMaterial, Is.SameAs(theme.PlanarShadowMaterial)); }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(car);
+            }
+        }
+
+        private static int Count(GameObject root, string name)
+        {
+            return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);
+        }
+
         private static Navigator Playing(bool costs)
         {
             var nav = new Navigator(3) { LeaveCostsLife = costs };

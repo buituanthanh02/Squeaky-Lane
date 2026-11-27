@@ -357,6 +357,8 @@ Assets/_Project/
 
 **Tạo tài nguyên:** asset và UI đã dựng nằm trong repo. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `016 Toy/…` (cơ chế, đạo cụ phố, mảng sơn xe, phố), `016 UI/…` (main menu, viền kẹt xe), `018 UI/Build Combo`, `019 UI/Build Tutorial`, `027 UI/Apply Buttons`, `028 UI/Build Home Buttons`. **017 dọn dự án `[CHỐT 26/11]`:** đã xóa 19 file tool dùng một lần (010–015, `BatchRunner`), HUD gỡ lỗi và Asset Lab; bản đầy đủ ở commit `c596a01` (`git checkout c596a01 -- <đường dẫn>` nếu cần lấy lại). Phần UI HUD/hộp thoại, VFX rửa/bùn, hầm rửa, xe Kenney muốn dựng lại thì phải khôi phục tool từ đó.
 
+**028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
+
 **013 S4 (đã đóng):** bóng xe dùng chung quad/material ở root, cập nhật theo `CarView.Show`; bãi giữ nguyên tọa độ ô. Cảnh Asset Lab và tool S4 đã gỡ ở 017.
 
 **009-01 ngày 24/11:** đã viết A–F/H–I, không đổi scene/prefab. Người làm yêu cầu bỏ bước Editor vì sát hạn nên **hoãn G**: chưa dùng `PlayArea`, giữ vùng camera cũ theo safe area; không cần gán ô mới. Level Editor dùng chung bảng `DesignKinds` cho schema/nhãn và lấy màu lưới từ `VisualPalette`. Chờ kiểm bản sau F/H/I trong Unity; chi tiết ở phiếu 009-01. `[FILE; CHỐT 24/11]`

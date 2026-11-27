@@ -45,7 +45,11 @@ Hộp xác nhận mở mà bãi hoặc đồng hồ vẫn chạy; hủy hoạt h
 
 **Chưa kiểm:** chạm tay thật, máy Android, tỉ lệ màn khác. Dấu "Kỷ lục mới" đè một góc nút Trang chủ ở bảng Thắng (`Logs/028/8-thang-ky-luc.png`): bố cục chỉnh tay nên chưa dời. Bong bóng mưa còn tụm một cụm, sẽ tỏa rộng khi làm phần VFX còn lại.
 
+**Mốc B, bóng đổ (mục 11):** shader `SqueakyLane/Planar Shadow` vẽ lại lưới của xe và vật cản, ép phẳng xuống mặt bãi theo một hướng nắng (xuống-phải, cùng chiều bóng phố); stencil giữ không đậm chồng; phần sát đất không đổ bóng để màu cổng giữ nguyên. Material `Art/Shaders/M_PlanarShadow` (màu 0,06/0,07/0,2 alpha 0,42; đổ 0,7 × −0,6 ô trên mỗi ô cao). `UiTheme.planarShadowMaterial` mới, menu `028 Art/Setup Shadows`. Bóng mờ dưới gầm cũ giữ. Lúc lưu, Unity ghi lại `UiTheme.asset`: bỏ sáu field `summary*` không còn trong code, thêm các field xu và bảng thưởng đúng giá trị mặc định đang dùng.
+Kiểm: EditMode 643: 642 qua, 0 lỗi, 1 bỏ qua (lần đầu 3 bài khung camera đỏ vì bóng của thảm phẳng, đã bỏ bóng cho vật phẳng). Play màn 5 và 19, ảnh `Logs/028/12`, `13`. Chưa đo fps: mỗi lưới thêm một lượt vẽ, màn 19 cần đo trên máy.
+
 ## Bạn cần hiểu
+- Bóng không dùng đèn: shader đẩy từng đỉnh xuống mặt bãi theo độ cao của nó, nên không phải đổi Quality Settings.
 - Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.
 
 --- Người review điền ---

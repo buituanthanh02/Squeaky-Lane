@@ -154,12 +154,6 @@ MonoBehaviour:
   comboWordDrop: 5
   comboBurstScale: 1.9
   popupDigitHeight: 175
-  summaryDigitHeight: 150
-  summaryComboHeight: 150
-  summaryBadgeHeight: 430
-  summaryLineHeight: 80
-  summaryLineFontSize: 52
-  summaryLineColor: {r: 1, g: 1, b: 1, a: 1}
   cityEnabled: 1
   cityGroundMaterial: {fileID: 2100000, guid: 01e00a64cee45fd469bbc9e7f2180754, type: 2}
   cityPropMaterial: {fileID: 2100000, guid: 6c94b9460241ab6488c2ccc95f15c684, type: 2}
@@ -261,3 +255,10 @@ MonoBehaviour:
   winPopperSize: 270
   clockTextNormal: {r: 0.14901961, g: 0.12941177, b: 0.30588236, a: 1}
   clockTextLow: {r: 1, g: 1, b: 1, a: 1}
+  rewardBannerSeconds: 0.26
+  rewardGlowDegrees: 28
+  coinFlySeconds: 0.75
+  coinFlyStagger: 0.055
+  coinFlySize: 104
+  coinBurstRadius: 260
+  planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}

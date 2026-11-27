@@ -96,6 +96,7 @@ namespace SqueakyLane.Presentation
             switchWalls.Clear(); switchWallCells.Clear();
             if (labelFont == null) labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Arial", "Roboto", "Droid Sans", "sans-serif" }, 24);
             content = new GameObject("Board Runtime"); content.transform.SetParent(transform, false);
+            PlanarShadow.SetPlane(transform.TransformPoint(new Vector3(0, LotSurfaceView.Top, 0)).y);
             var surface = SpawnMechanic(MechanicKind.Surface, Vector3.zero);
             hasSurface = surface != null;
             if (hasSurface)
@@ -312,6 +313,11 @@ namespace SqueakyLane.Presentation
                     ContactShadowView.Attach(instance.transform, sceneTheme, new Vector2(bounds.size.x, bounds.size.z), LotSurfaceView.Top,
                         new Vector2(bounds.center.x, bounds.center.z));
                 }
+            }
+            // 028: mọi vật dựng trên bãi đổ bóng (mặt bãi và vũng bùn nằm phẳng thì không).
+            if (sceneTheme != null && kind != MechanicKind.Surface && kind != MechanicKind.Mud)
+            {
+                PlanarShadow.CastChildren(instance.transform, sceneTheme.PlanarShadowMaterial);
             }
             var occlusion = instance.GetComponent<MechanicOcclusion>();
             // Mái trạm rửa cố ý che xe đang chui qua; nó chỉ mờ khi xe đứng lại bên dưới (UpdateWashRoofs), không theo luật "vật che xe thì mờ".

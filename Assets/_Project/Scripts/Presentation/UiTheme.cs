@@ -324,6 +324,8 @@ namespace SqueakyLane.Presentation
         public Vector3 LightAngles => lightAngles;
         public Color Ambient => ambient;
         public GameObject ContactShadowPrefab => contactShadowPrefab;
+        [SerializeField, Tooltip("028: material bóng đổ đúng dáng (menu '028 Art/Setup Shadows'); trống thì chỉ còn bóng mờ dưới gầm.")] private Material planarShadowMaterial = null;
+        public Material PlanarShadowMaterial => planarShadowMaterial;
         public GameObject ParkedCarPrefab => parkedCarPrefab;
         public GameObject[] SouthPropPrefabs => southPropPrefabs;
         public bool TrayEnabled => trayEnabled;
