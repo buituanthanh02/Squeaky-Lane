@@ -192,8 +192,8 @@ namespace SqueakyLane.Tests.EditMode
             effects.Initialize(animator, board, null, feel, palette);
             effects.Celebrate();
             Assert.That(effects.LiveCount, Is.EqualTo(feel.Confetti.Count), "Pool mới phải Emit được ngay trước frame mô phỏng đầu tiên.");
-            effects.Celebrate();
-            effects.Celebrate();
+            // Bắn thừa số lần để chắc chắn vượt trần dù trần hay số hạt mỗi đợt đổi.
+            for (int i = 0; i <= feel.MaxLiveParticles / feel.Confetti.Count + 1; i++) { effects.Celebrate(); }
             Assert.That(effects.LiveCount, Is.EqualTo(feel.MaxLiveParticles));
             Assert.That(root.GetComponentsInChildren<ParticleSystem>().Length, Is.EqualTo(5));
             animator.Paused = true;
@@ -239,7 +239,8 @@ namespace SqueakyLane.Tests.EditMode
             typeof(FeelConfig).GetMethod("OnValidate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(feel, null);
             Assert.That(feel.LaunchPitch, Is.EqualTo(-5));
             Assert.That(feel.BrakeSeconds, Is.GreaterThan(0));
-            Assert.That(feel.MaxLiveParticles, Is.EqualTo(60));
+            // 028: trần nâng 60 → 160 để cú ra cổng đủ hạt (người làm: VFX còn nhạt).
+            Assert.That(feel.MaxLiveParticles, Is.EqualTo(160));
             Assert.That(feel.ShakeDistance, Is.EqualTo(.04f));
             Assert.That(feel.StepSeconds, Is.EqualTo(step));
         }

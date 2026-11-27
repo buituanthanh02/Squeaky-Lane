@@ -60,6 +60,8 @@ Kiểm: EditMode 647: 646 qua, 0 lỗi, 1 bỏ qua. Play: ảnh `Logs/028/26-dev
 **Mốc E, phóng to (mục 5):** `CameraZoom` quanh khung `FitCamera`. Bãi từ 40 ô (hiện chỉ màn 19) tự phóng sát viền lúc đông xe (chừa 0,55 ô cho cổng, tối đa ×1,45; màn 19 khoảng ×1,16), lùi mượt theo số xe, còn ≤ 35% xe thì về khung thường. Chụm hai ngón phóng tới ×2,2 ở mọi màn, kéo hai ngón để dời trong phạm vi bãi; thu hết cỡ thì trả về tự động; bãi tập không phóng. Hai ngón thì không phát lệnh xe (riêng trụ xoay vẫn nhận ngay lúc ngón đầu chạm). Số ở `CameraConfig` nhóm 028. Editor thử bằng con lăn chuột.
 Kiểm: EditMode 649: 648 qua, 0 lỗi, 1 bỏ qua; Play màn 19, ảnh `Logs/028/27-zoom-man19.png` (chụp lúc chừa 0,45 ô; sau đó tăng lên 0,55 vì thẻ cổng hai bên bị cắt nửa). **Chưa thử hai ngón trên máy.**
 
+**Mốc F, VFX (mục 6, phần còn lại):** Codex vẽ giọt nước, bong bóng, sao (phiếu 028-b); Claude sửa màu tối do Linear, nối cú tóe nước ở cổng, rải hạt, thứ tự vẽ, dời chữ khen, trần hạt 120. Kiểm: EditMode 649: 648 qua, 0 lỗi, 1 bỏ qua; Play màn 2, ảnh `Logs/028/40-ra-cong-truoc-sau.png`. **Chưa đo fps trên máy.**
+
 ## Bạn cần hiểu
 - Bóng không dùng đèn: shader đẩy từng đỉnh xuống mặt bãi theo độ cao của nó, nên không phải đổi Quality Settings.
 - Navigator chỉ trả lệnh; "hỏi trước khi rời" là một trạng thái của nó nên test được không cần scene.

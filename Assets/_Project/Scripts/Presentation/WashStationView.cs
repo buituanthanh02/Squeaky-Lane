@@ -23,9 +23,11 @@ namespace SqueakyLane.Presentation
         private bool built;
         // 028: bong bóng bay lên từ mái. Lúc trống chỉ rỉ ít, có xe thì mưa bong bóng. Trạm không có hệ này (hầm rửa) thì bỏ qua.
         private const int RainParticles = 48;
+        private const float RainSpread = 3.2f;
         private ParticleSystem bubbles;
         private ParticleSystem.MinMaxCurve bubbleSize;
         private int bubbleLimit;
+        private float bubbleRadius, bubbleAngle;
         private FeelConfig feel;
         private float rain;
 
@@ -74,6 +76,8 @@ namespace SqueakyLane.Presentation
                 bubbles = idle;
                 bubbleSize = idle.main.startSize;
                 bubbleLimit = idle.main.maxParticles;
+                bubbleRadius = idle.shape.radius;
+                bubbleAngle = idle.shape.angle;
             }
 
             sprays = System.Array.FindAll(GetComponentsInChildren<ParticleSystem>(true), item => item.name != "Idle Bubbles");
@@ -103,6 +107,9 @@ namespace SqueakyLane.Presentation
             main.maxParticles = raining ? Mathf.Max(bubbleLimit, RainParticles) : bubbleLimit;
             var emission = bubbles.emission;
             emission.rateOverTime = raining ? feel.WashRainBubbleRate : feel.WashIdleBubbleRate;
+            var shape = bubbles.shape;
+            shape.radius = raining ? bubbleRadius * RainSpread : bubbleRadius;
+            shape.angle = raining ? Mathf.Min(60, bubbleAngle * 1.8f) : bubbleAngle;
         }
 
         // Xe bắt đầu bò qua ô: quay chổi và xịt trong `seconds` giây (hạt còn bay nốt sau đó).

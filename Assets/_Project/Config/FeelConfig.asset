@@ -22,6 +22,7 @@ MonoBehaviour:
   rotateMidScale: 0.65
   transitionSeconds: 0.2
   winDialogDelaySeconds: 0.9
+  stuckDialogDelaySeconds: 0.7
   sfxVolume: 0.7
   sfxVoices: 8
   sfxFadeSeconds: 0.05
@@ -60,7 +61,7 @@ MonoBehaviour:
   shakeDistance: 0.04
   shakeSeconds: 0.1
   shakeCycles: 3
-  maxLiveParticles: 60
+  maxLiveParticles: 120
   confettiHeight: 3
   particleSpread: 1.2
   confettiSpread: 0.4
@@ -71,28 +72,28 @@ MonoBehaviour:
   impactColor: {r: 0.8509804, g: 0.83137256, b: 0.78039217, a: 1}
   mudFadeMaterial: {fileID: 2100000, guid: ddf30a1af79db7b449cd2a81460b7203, type: 2}
   water:
-    count: 14
-    lifetime: 0.4
-    size: 0.25
-    speed: 1.8
+    count: 21
+    lifetime: 0.36
+    size: 0.33
+    speed: 2.65
     gravity: 0.2
   bubbles:
-    count: 12
-    lifetime: 0.5
-    size: 0.45
-    speed: 1.2
+    count: 18
+    lifetime: 0.43
+    size: 0.46
+    speed: 1.85
     gravity: 0.1
   sparkles:
-    count: 6
-    lifetime: 0.5
-    size: 0.55
-    speed: 1.4
+    count: 9
+    lifetime: 0.34
+    size: 0.46
+    speed: 2.25
     gravity: 0.1
   impact:
-    count: 6
-    lifetime: 0.25
-    size: 0.3
-    speed: 0.7
+    count: 8
+    lifetime: 0.21
+    size: 0.35
+    speed: 1.45
     gravity: 0.2
   confetti:
     count: 40
@@ -161,6 +162,21 @@ MonoBehaviour:
   washMudDelaySeconds: 0.2
   washMudFadeSeconds: 0.4
   washRollerSpinDegrees: 720
+  washIdleBubbleRate: 0.8
+  washIdleBubbleSize: 0.45
+  washRainBubbleRate: 26
+  washRainBubbleSize: 1.05
+  washRainBurst: 10
+  washRainTailSeconds: 0.5
+  startLoadingSeconds: 1.4
+  loadingSeconds: 0.85
+  loadingFadeSeconds: 0.22
+  exitBubbleWhiten: 0.55
+  exitSpread: 2.4
+  exitLift: 0.45
+  exitScale: 1.45
+  praiseInset: 1.9
+  exitJitter: 0.45
   washGateExtraCells: 0.3
   washGateCrawlSeconds: 1.1
   washGatePauseSeconds: 0.15

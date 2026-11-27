@@ -324,7 +324,7 @@ Assets/_Project/
 │  │  ├─ BoardView.cs
 │  │  ├─ CarView.cs
 │  │  ├─ CarBody.cs             # 012: nhún hình con, quay bánh; reset/Pause theo ActionAnimator
-│  │  ├─ FeelEffects.cs         # 012: hạt dùng chung, trần60; offset rung camera
+│  │  ├─ FeelEffects.cs         # 012: hạt dùng chung, trần 120 (028); offset rung camera
 │  │  ├─ InputController.cs     # chạm/vuốt → lệnh; ưu tiên raycast UI
 │  │  ├─ ActionAnimator.cs      # events, hàng đợi mỗi xe và đặt chỗ đường hình
 │  │  ├─ TableButtons.cs        # class thường, nút bàn xoay vẽ đè theo vị trí bàn
@@ -358,6 +358,8 @@ Assets/_Project/
 **Tạo tài nguyên:** asset và UI đã dựng nằm trong repo. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `016 Toy/…` (cơ chế, đạo cụ phố, mảng sơn xe, phố), `016 UI/…` (main menu, viền kẹt xe), `018 UI/Build Combo`, `019 UI/Build Tutorial`, `027 UI/Apply Buttons`, `028 UI/Build Home Buttons`. **017 dọn dự án `[CHỐT 26/11]`:** đã xóa 19 file tool dùng một lần (010–015, `BatchRunner`), HUD gỡ lỗi và Asset Lab; bản đầy đủ ở commit `c596a01` (`git checkout c596a01 -- <đường dẫn>` nếu cần lấy lại). Phần UI HUD/hộp thoại, VFX rửa/bùn, hầm rửa, xe Kenney muốn dựng lại thì phải khôi phục tool từ đó.
 
 **028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
+
+**028 — VFX hạt `[27/11, người làm: VFX còn nhạt; chờ chơi thử]`:** giọt nước, bong bóng viền và sao bốn cánh vẽ procedural (`Art/VFX`, menu `028 VFX/Apply Juicy Particles`, phiếu 028-b). Xe ra cổng nổ cú tóe nước + bong bóng + sao, phát cao hơn thanh cổng, rải rộng, to nhỏ khác nhau, bong bóng màu xe pha trắng (`FeelConfig` nhóm "028 — Cú nổ ra cổng"); chữ khen lùi vào bãi 1,9 ô (`praiseInset`) để không đè lên cú nổ. Trần hạt chung 60 → 120.
 
 **028 — Màn đang tải `[27/11, người làm yêu cầu; chờ chơi thử]`:** mở game, vào màn và rời màn che bằng tranh menu, logo và thanh xanh (`LoadingView`, menu `028 UI/Build Loading`, thời gian ở `FeelConfig`); Chơi lại chỉ chớp đen.
 

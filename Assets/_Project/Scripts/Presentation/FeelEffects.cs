@@ -22,6 +22,7 @@ namespace SqueakyLane.Presentation
         private Vector3 appliedCameraPosition;
         private float shakeTime = float.MaxValue;
         private float shakeScale = 1;
+        private const float JitterSizeMin = .5f, JitterSizeMax = 1.1f;
         private static readonly string[] Praise = { "Sạch bóng!", "Bóng loáng!", "Thơm tho!" };
         private PraisePopups praise;
         private RectTransform textLayer;
@@ -96,8 +97,13 @@ namespace SqueakyLane.Presentation
             {
                 if (feel.GateParticlesEnabled)
                 {
-                    Emit(bubbles, feel.Bubbles, position, palette.Car(car.Color), feel.Bubbles.Count);
-                    Emit(sparkles, feel.Sparkles, position, feel.SparkleColor, feel.Sparkles.Count);
+                    // 028: cú tóe nước ở cổng: phát trên thanh cổng, tỏa rộng, bong bóng pha trắng để nổi trên thẻ cùng màu.
+                    var burst = position + Vector3.up * feel.ExitLift;
+                    var foam = Color.Lerp(palette.Car(car.Color), Color.white, feel.ExitBubbleWhiten);
+                    float spread = feel.ExitSpread, scale = feel.ExitScale, jitter = feel.ExitJitter;
+                    Emit(jets, feel.Water, burst, feel.WaterColor, feel.Water.Count, true, spread, scale, jitter);
+                    Emit(bubbles, feel.Bubbles, burst, foam, feel.Bubbles.Count, false, spread, scale, jitter);
+                    Emit(sparkles, feel.Sparkles, burst, feel.SparkleColor, feel.Sparkles.Count, false, spread, scale, jitter);
                 }
                 if (feel.PopupTextEnabled) { ShowExitText(direction, position); }
             }
@@ -144,7 +150,7 @@ namespace SqueakyLane.Presentation
         private void ShowExitText(Vector3 exitDirection, Vector3 gatePoint)
         {
             if (textLayer == null || boardCamera == null || board == null || board.Level == null || board.Theme == null) { return; }
-            Vector3 local = board.transform.InverseTransformPoint(gatePoint - exitDirection * .9f);
+            Vector3 local = board.transform.InverseTransformPoint(gatePoint - exitDirection * feel.PraiseInset);
             float limitX = Mathf.Max(0, board.Level.Cols * .5f - 1.1f);
             float limitZ = Mathf.Max(0, board.Level.Rows * .5f - .6f);
             local.x = Mathf.Clamp(local.x, -limitX, limitX);
@@ -185,7 +191,7 @@ namespace SqueakyLane.Presentation
         }
 
         private void Emit(ParticleSystem system, FeelConfig.ParticleFeel settings, Vector3 position, Color color,
-            int requested, bool waterTint = false)
+            int requested, bool waterTint = false, float spread = 1, float scale = 1, float jitter = 0)
         {
             if (system == null) { return; }
             int count = Mathf.Min(requested, feel.MaxLiveParticles - LiveCount);
@@ -195,15 +201,22 @@ namespace SqueakyLane.Presentation
             {
                 position = position,
                 startLifetime = settings.Lifetime,
-                startSize = settings.Size,
+                startSize = settings.Size * scale,
                 applyShapeToPosition = false
             };
             for (int i = 0; i < count; i++)
             {
-                var horizontal = Random.insideUnitCircle * feel.ParticleSpread;
+                var horizontal = Random.insideUnitCircle * (feel.ParticleSpread * spread);
                 emit.velocity = new Vector3(horizontal.x, 1, horizontal.y).normalized * settings.Speed;
                 emit.startColor = waterTint && Random.value > feel.WaterTintRatio ? feel.SparkleColor : color;
                 emit.rotation = Random.Range(0, 360f);
+                if (jitter > 0)
+                {
+                    // Cú tóe: lệch chỗ sinh và to nhỏ khác nhau, nếu không mọi hạt chồng thành một quả cầu.
+                    var offset = Random.insideUnitCircle * jitter;
+                    emit.position = position + new Vector3(offset.x, 0, offset.y);
+                    emit.startSize = settings.Size * scale * Random.Range(JitterSizeMin, JitterSizeMax);
+                }
                 system.Emit(emit, 1);
             }
         }

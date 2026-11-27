@@ -56,7 +56,7 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, .15f), Tooltip("Biên độ rung camera, đơn vị thế giới.")] private float shakeDistance = .04f;
         [SerializeField, Range(.01f, .5f), Tooltip("Nhịp rung camera, giây.")] private float shakeSeconds = .1f;
         [SerializeField, Range(1, 12), Tooltip("Số dao động trong nhịp rung camera.")] private int shakeCycles = 3;
-        [SerializeField, Range(1, 60), Tooltip("Trần hạt sống chung cho cả bãi.")] private int maxLiveParticles = 60;
+        [SerializeField, Range(1, 160), Tooltip("Trần hạt sống chung cho cả bãi.")] private int maxLiveParticles = 120;
         [SerializeField, Range(0, 4), Tooltip("Độ cao phát pháo giấy trên bãi, ô.")] private float confettiHeight = 3;
         [SerializeField, Range(0, 2), Tooltip("Nửa góc nón phun; tỉ lệ vận tốc ngang / vận tốc lên.")] private float particleSpread = 1.2f;
         [SerializeField, Range(0, 2), Tooltip("Độ tản nguồn pháo giấy theo kích thước bãi.")] private float confettiSpread = .4f;
@@ -148,6 +148,19 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi mở game, giây. 0 = không hiện.")] private float startLoadingSeconds = 1.4f;
         [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi vào màn hoặc về menu, giây. 0 = chỉ chớp đen như cũ.")] private float loadingSeconds = .85f;
         [SerializeField, Range(0, 1), Tooltip("Thời gian màn đang tải mờ đi, giây.")] private float loadingFadeSeconds = .22f;
+        [Header("028 — Cú nổ ra cổng")]
+        [SerializeField, Range(0, 1), Tooltip("Pha trắng vào màu bong bóng ra cổng để không chìm vào thẻ cổng cùng màu.")] private float exitBubbleWhiten = .55f;
+        [SerializeField, Range(1, 4), Tooltip("Hạt ra cổng tỏa ngang rộng gấp mấy lần hạt thường.")] private float exitSpread = 2.4f;
+        [SerializeField, Range(0, 1.5f), Tooltip("Cao độ phát hạt ra cổng so với mặt xe, ô (trên thanh cổng).")] private float exitLift = .45f;
+        [SerializeField, Range(1, 3), Tooltip("Phóng to hạt ra cổng.")] private float exitScale = 1.45f;
+        [SerializeField, Range(.5f, 3), Tooltip("Chữ khen đặt lùi vào trong bãi bấy nhiêu ô tính từ cổng, để không đè lên cú nổ.")] private float praiseInset = 1.9f;
+        public float PraiseInset => praiseInset;
+        [SerializeField, Range(0, 1), Tooltip("Hạt ra cổng sinh rải trong bán kính này (ô) để thành cú tóe chứ không dồn một cục.")] private float exitJitter = .45f;
+        public float ExitJitter => exitJitter;
+        public float ExitBubbleWhiten => exitBubbleWhiten;
+        public float ExitSpread => exitSpread;
+        public float ExitLift => exitLift;
+        public float ExitScale => exitScale;
         public float StartLoadingSeconds => startLoadingSeconds;
         public float LoadingSeconds => loadingSeconds;
         public float LoadingFadeSeconds => loadingFadeSeconds;
@@ -382,7 +395,7 @@ namespace SqueakyLane.Game
             shakeDistance = Limit(shakeDistance, 0, .15f, .04f);
             shakeSeconds = Limit(shakeSeconds, .01f, .5f, .1f);
             shakeCycles = Mathf.Clamp(shakeCycles, 1, 12);
-            maxLiveParticles = Mathf.Clamp(maxLiveParticles, 1, 60);
+            maxLiveParticles = Mathf.Clamp(maxLiveParticles, 1, 160);
             confettiHeight = Limit(confettiHeight, 0, 4, 3);
             particleSpread = Limit(particleSpread, 0, 2, 1.2f);
             confettiSpread = Limit(confettiSpread, 0, 2, .4f);
@@ -440,6 +453,12 @@ namespace SqueakyLane.Game
             washMudDelaySeconds = Limit(washMudDelaySeconds, 0, 1, .2f);
             washMudFadeSeconds = Limit(washMudFadeSeconds, .05f, 1, .4f);
             washRollerSpinDegrees = Limit(washRollerSpinDegrees, 0, 1440, 720);
+            exitBubbleWhiten = Limit(exitBubbleWhiten, 0, 1, .55f);
+            exitSpread = Limit(exitSpread, 1, 4, 2.4f);
+            exitLift = Limit(exitLift, 0, 1.5f, .45f);
+            exitScale = Limit(exitScale, 1, 3, 1.45f);
+            praiseInset = Limit(praiseInset, .5f, 3, 1.9f);
+            exitJitter = Limit(exitJitter, 0, 1, .45f);
             startLoadingSeconds = Limit(startLoadingSeconds, 0, 3, 1.4f);
             loadingSeconds = Limit(loadingSeconds, 0, 3, .85f);
             loadingFadeSeconds = Limit(loadingFadeSeconds, 0, 1, .22f);
