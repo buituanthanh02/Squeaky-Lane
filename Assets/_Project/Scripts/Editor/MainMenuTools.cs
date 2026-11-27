@@ -28,6 +28,7 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var nav = UnityEngine.Object.FindObjectOfType<NavigationView>(true);
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(UiThemePath);
             if (nav == null || theme == null || theme.HudOutline == null || theme.TitleFont == null) { throw new InvalidOperationException("Thiếu NavigationView hoặc UiTheme/preset chữ 013."); }
@@ -107,6 +108,7 @@ namespace SqueakyLane.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             settingsGroup.alpha = 0; settingsGroup.interactable = false; settingsGroup.blocksRaycasts = false;
 
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             System.IO.File.AppendAllText("docs/handoff/016-scene-changes.md", report.ToString());

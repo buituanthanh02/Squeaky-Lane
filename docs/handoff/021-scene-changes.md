@@ -110,3 +110,7 @@ Won/013 Card: 780×800; thân sát dải tiêu đề, hàng sát nhau, hàng sao
 
 Won/013 Card: 780×880; chữ khen to, Phần thưởng, bệ xu, nút Tiếp tục lớn, ẩn hàng sao; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật.
 016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.
+
+## 026 · Create Record Stamp · 2026-11-27 16:12
+
+Thẻ Thắng và thẻ Thất bại: object 025 Record Stamp + ComboSummary đã gán. Thẻ Hết giờ cũ: gỡ ComboSummary. ComboFeedback.lostSummary → thẻ Thất bại. NavigationView.failedMessage gán.

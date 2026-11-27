@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace SqueakyLane.EditorTools
 {
-    // 018: đặt importer cho hình combo, gán vào UiTheme/SfxCatalog và gắn ComboFeedback + ComboSummary vào Play.unity.
+    // 018: đặt importer cho hình combo, gán vào UiTheme/SfxCatalog và gắn ComboFeedback vào Play.unity (con dấu kỷ lục do RecordStampTools lo).
     // Chạy lại được: dùng lại object/component đã có, giữ vị trí người làm đã chỉnh.
     public static class ComboUiTools
     {
@@ -23,6 +23,7 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var theme = RequireAsset<UiTheme>(UiThemePath);
             AssignArt(theme);
             AssignSounds();
@@ -31,9 +32,6 @@ namespace SqueakyLane.EditorTools
             if (bootstrap == null || navigation == null) { throw new InvalidOperationException("Thiếu GameBootstrap/NavigationView."); }
             var data = new SerializedObject(navigation);
             var playing = (CanvasGroup)data.FindProperty("playing").objectReferenceValue;
-            var won = (CanvasGroup)data.FindProperty("won").objectReferenceValue;
-            var lost = (CanvasGroup)data.FindProperty("lost").objectReferenceValue;
-            var template = (Component)data.FindProperty("wonText").objectReferenceValue;
 
             var anchor = playing.transform.Find("018 Combo") as RectTransform;
             if (anchor == null)
@@ -45,26 +43,14 @@ namespace SqueakyLane.EditorTools
 
             var feedback = anchor.GetComponent<ComboFeedback>();
             if (feedback == null) { feedback = anchor.gameObject.AddComponent<ComboFeedback>(); }
-            var safeArea = (RectTransform)data.FindProperty("safeAreaRoot").objectReferenceValue;
-            var wonSummary = Summary(won, template, safeArea);
-            var lostSummary = Summary(lost, template, safeArea);
-            Assign(feedback, ("theme", theme), ("popupAnchor", anchor), ("wonSummary", wonSummary), ("lostSummary", lostSummary));
+            Assign(feedback, ("theme", theme), ("popupAnchor", anchor));
+            RecordStampTools.Wire(navigation, feedback);
             Assign(bootstrap, ("comboFeedback", feedback));
             PrefabUtility.RecordPrefabInstancePropertyModifications(bootstrap);
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("018: đã gán hình/tiếng combo và gắn ComboFeedback, ComboSummary vào Play.unity.");
-        }
-
-        private static ComboSummary Summary(CanvasGroup dialog, Component template, RectTransform shakeRoot)
-        {
-            var card = dialog.transform.Find("013 Card") as RectTransform;
-            var buttons = card != null ? card.Find("013 Body/013 Buttons") as RectTransform : null;
-            if (buttons == null) { throw new InvalidOperationException(dialog.name + ": thiếu 013 Card/013 Body/013 Buttons."); }
-            var summary = card.GetComponent<ComboSummary>();
-            if (summary == null) { summary = card.gameObject.AddComponent<ComboSummary>(); }
-            Assign(summary, ("card", card), ("buttons", buttons), ("textTemplate", template), ("shakeRoot", shakeRoot));
-            return summary;
+            Debug.Log("018: đã gán hình/tiếng combo và gắn ComboFeedback vào Play.unity.");
         }
 
         private static void Assign(Object target, params (string name, Object value)[] fields)

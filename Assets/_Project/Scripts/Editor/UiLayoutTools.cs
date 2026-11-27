@@ -37,6 +37,7 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var nav = Object.FindObjectOfType<NavigationView>(true);
             if (nav == null) { throw new InvalidOperationException("Thiếu NavigationView."); }
             var theme = RequireAsset<UiTheme>(UiThemePath);
@@ -53,6 +54,7 @@ namespace SqueakyLane.EditorTools
             MainMenu(data);
             data.ApplyModifiedPropertiesWithoutUndo();
 
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText(ReportPath, report.ToString());
@@ -165,12 +167,14 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var nav = Object.FindObjectOfType<NavigationView>(true);
             if (nav == null) { throw new InvalidOperationException("Thiếu NavigationView."); }
             var data = new SerializedObject(nav);
             report = new StringBuilder("\n## 023 · Settings Popup · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n\n");
             SettingsPage(data, RequireAsset<UiTheme>(UiThemePath));
             data.ApplyModifiedPropertiesWithoutUndo();
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText(ReportPath, report.ToString());

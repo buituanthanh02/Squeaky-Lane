@@ -33,6 +33,7 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var nav = Object.FindObjectOfType<NavigationView>(true);
             if (nav == null) { throw new InvalidOperationException("Thiếu NavigationView."); }
             var theme = RequireAsset<UiTheme>(UiThemePath);
@@ -174,19 +175,12 @@ namespace SqueakyLane.EditorTools
             data.FindProperty("reward").objectReferenceValue = view;
             data.ApplyModifiedPropertiesWithoutUndo();
 
-            var summary = card.GetComponent<ComboSummary>();
-            if (summary != null)
-            {
-                var only = new SerializedObject(summary);
-                only.FindProperty("compact").boolValue = true;
-                only.ApplyModifiedPropertiesWithoutUndo();
-            }
-
             AssignSound();
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText("docs/handoff/021-scene-changes.md", "\n## 023 · Build Reward · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") +
-                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; chữ khen to, Phần thưởng, bệ xu, nút Tiếp tục lớn, ẩn hàng sao; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật." +
+                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; chữ khen to, Phần thưởng, bệ xu, nút Tiếp tục lớn, ẩn hàng sao; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton." +
                 "\n016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.\n");
             Debug.Log("023: đã dựng bảng nhận thưởng và thanh trên main menu.");
         }

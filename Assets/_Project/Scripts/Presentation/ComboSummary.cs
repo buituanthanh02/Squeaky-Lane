@@ -1,96 +1,51 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // Khối combo trong bảng Thắng / Hết giờ. Chưa phá kỷ lục: số combo + dòng "Kỷ lục".
-    // Phá kỷ lục: số combo, rồi huy hiệu rơi từ cao (whoosh), đóng "cộp" xuống (rung giao diện, vòng xung, sao bắn) và lấp lánh.
-    // compact (bảng nhận thưởng): chỉ khoe khi phá kỷ lục — con dấu đóng tràn ra góc dưới phải của thẻ, con số nằm
-    // dưới dấu; thẻ không cao thêm. Chưa phá thì không hiện gì.
-    // Thẻ hộp thoại tự cao thêm đúng phần khối này chiếm; không có gì để khoe thì giữ nguyên cỡ.
+    // 018/026: con dấu "KỶ LỤC MỚI!" đặt sẵn trên thẻ hộp thoại (object "025 Record Stamp").
+    // Vị trí, cỡ, hình, độ nghiêng: chỉnh bằng mắt trong Scene. Code chỉ bật tắt và diễn cú đóng dấu
+    // QUANH tư thế đặt sẵn: chờ → dấu rơi từ cao (whoosh) → đập (rung, vòng xung, sao) → phập phồng.
     public sealed class ComboSummary : MonoBehaviour
     {
-        private const int Sparks = 8;
-        [SerializeField, Tooltip("Thẻ hộp thoại sẽ cao thêm.")] private RectTransform card = null;
-        [SerializeField, Tooltip("Cụm nút; khối combo được chèn ngay trên nó trong cùng cha.")] private RectTransform buttons = null;
-        [SerializeField, Tooltip("Mẫu chữ cho dòng kỷ lục (font và material).")] private TMP_Text textTemplate = null;
-        [SerializeField, Tooltip("Cả vùng giao diện rung khi đóng huy hiệu; trống thì chỉ rung thẻ.")] private RectTransform shakeRoot = null;
-        [SerializeField, FormerlySerializedAs("recordOnly"), Tooltip("025: bảng nhận thưởng chỉ đóng dấu kỷ lục ở góc dưới phải thẻ.")] private bool compact = false;
+        [SerializeField, Tooltip("Gốc con dấu. Ẩn khi không phá kỷ lục.")] private RectTransform stamp = null;
+        [SerializeField, Tooltip("Hình con dấu; cỡ, chỗ đặt và độ nghiêng lấy đúng như trong Scene.")] private Image badge = null;
+        [SerializeField, Tooltip("Quầng sáng sau dấu; màu đặt trên Image.")] private Image glow = null;
+        [SerializeField] private Image ring = null;
+        [SerializeField, Tooltip("Sao lấp lánh quanh dấu; code tự xếp chỗ.")] private Image[] sparks = new Image[0];
+        [SerializeField, Tooltip("Cả vùng giao diện rung khi đóng dấu; trống thì không rung.")] private RectTransform shakeRoot = null;
+
         private UiTheme theme;
         private FeelConfig feel;
-        private Vector2 cardSize, cardAt;
-        private LayoutElement slot;
         private bool captured;
-        private RectTransform area, badgeRoot;
-        private ComboLabel label;
-        private TextMeshProUGUI recordLine;
-        private Image badge, glow, ring;
+        private Vector2 badgeAt;
+        private Vector3 badgeScale;
+        private Quaternion badgeTurn;
+        private Color glowColor;
         private Vector2 shakeAt;
         private bool shaking;
-        private readonly Image[] sparks = new Image[Sparks];
-        private float age, badgeSize;
+        private float age;
         private bool playing, whooshed, slammed;
 
         public bool IsNewRecord { get; private set; }
-        public int Combo { get; private set; }
-        public int Record { get; private set; }
-        public bool Visible => area != null && area.gameObject.activeSelf;
-        public string RecordText => recordLine != null && recordLine.gameObject.activeSelf ? recordLine.text : "";
-        public bool BadgeShown => badgeRoot != null && badgeRoot.gameObject.activeSelf;
+        public bool BadgeShown => stamp != null && stamp.gameObject.activeSelf;
         public event System.Action Whoosh, Slam;
 
         public void Configure(UiTheme art, FeelConfig config)
         {
             theme = art;
             feel = config;
+            Hide();
         }
 
-        // Đặt nội dung và bố cục cho lượt vừa kết thúc; hiệu ứng chạy từ đầu.
-        public void Show(int combo, int previousRecord, bool newRecord)
+        // Gọi khi hộp thoại kết thúc lượt hiện ra. Chỉ phá kỷ lục mới đóng dấu.
+        public void Show(bool newRecord)
         {
-            if (theme == null || feel == null) { return; }
-            Combo = combo;
-            Record = newRecord ? combo : previousRecord;
+            Hide();
             IsNewRecord = newRecord;
-            Build();
-            bool hasCombo = combo >= ProgressStore.MinCombo;
-            bool any = compact ? newRecord : hasCombo || Record >= ProgressStore.MinCombo;
-            hasCombo &= any;
-            float height = !any || compact ? 0
-                : (hasCombo ? theme.SummaryComboHeight : 0) + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight);
-            SizeBadge(compact ? theme.RewardStampHeight : theme.SummaryBadgeHeight);
-            StopShake();
-            area.gameObject.SetActive(any);
-            Layout(height);
-            label.Root.gameObject.SetActive(hasCombo);
-            recordLine.gameObject.SetActive(any && !newRecord);
-            badgeRoot.gameObject.SetActive(false);
-            ring.enabled = false;
-            foreach (var spark in sparks) { spark.enabled = false; }
-            if (!any) { playing = false; return; }
-            float top = height * .5f;
-            if (hasCombo)
-            {
-                label.Set(combo, compact ? theme.RewardStampDigitHeight : theme.SummaryDigitHeight, !compact);
-                label.Root.anchoredPosition = new Vector2(0, top - theme.SummaryComboHeight * .5f);
-                label.Root.localScale = Vector3.zero;
-            }
-
-            float lineY = -top + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight) * .5f;
-            recordLine.rectTransform.anchoredPosition = new Vector2(0, lineY);
-            recordLine.text = "Kỷ lục: " + Record;
-            badgeRoot.anchoredPosition = new Vector2(0, lineY);
-            if (compact)
-            {
-                badgeRoot.anchoredPosition = Vector2.zero;
-                label.Root.anchoredPosition = new Vector2(0, -badgeSize * .66f);
-                label.Root.SetAsLastSibling(); // quầng của dấu không phủ lên con số
-                area.SetAsLastSibling();
-            }
-
+            if (!newRecord || theme == null || feel == null || stamp == null || badge == null) { return; }
+            Capture();
             age = 0;
             playing = true;
             whooshed = slammed = false;
@@ -100,111 +55,59 @@ namespace SqueakyLane.Presentation
         {
             playing = false;
             StopShake();
-            if (area != null) { area.gameObject.SetActive(false); }
-            if (captured) { Layout(0); }
-        }
-
-        // Thân hộp thoại xếp con theo chiều dọc: khối combo là một hàng cao `height`, thẻ cao thêm đúng hàng đó.
-        private void Layout(float height)
-        {
-            if (compact || card == null || buttons == null) { return; }
-            if (!captured)
+            if (captured)
             {
-                captured = true;
-                cardSize = card.sizeDelta;
-                cardAt = card.anchoredPosition;
+                var rect = badge.rectTransform;
+                rect.anchoredPosition = badgeAt;
+                rect.localScale = badgeScale;
+                rect.localRotation = badgeTurn;
+                badge.color = Color.white;
+                if (glow != null) { glow.color = glowColor; }
             }
 
-            var group = buttons.parent.GetComponent<VerticalLayoutGroup>();
-            float gap = height > 0 && group != null ? group.spacing : 0;
-            card.sizeDelta = cardSize + new Vector2(0, height + gap);
-            card.anchoredPosition = cardAt;
-            if (area == null) { return; }
-            area.sizeDelta = new Vector2(buttons.sizeDelta.x, height);
-            slot.minHeight = slot.preferredHeight = height;
-            area.SetSiblingIndex(Mathf.Max(0, buttons.GetSiblingIndex() - (area.GetSiblingIndex() < buttons.GetSiblingIndex() ? 1 : 0)));
+            if (ring != null) { ring.enabled = false; }
+            foreach (var spark in sparks) { if (spark != null) { spark.enabled = false; } }
+            if (stamp != null) { stamp.gameObject.SetActive(false); }
         }
 
-        private void Build()
+        // Nhớ tư thế người làm đặt trong Scene, một lần, trước khi hoạt hình đụng vào.
+        private void Capture()
         {
-            if (area != null) { return; }
-            var parent = buttons != null ? (RectTransform)buttons.parent : (RectTransform)transform;
-            if (compact && card != null) { parent = card; }
-            area = ComboLabel.Create("018 Combo kết quả", parent);
-            slot = area.gameObject.AddComponent<LayoutElement>();
-            if (compact)
-            {
-                // Con dấu không nằm trong hàng nào của thẻ: neo vào góc dưới phải.
-                slot.ignoreLayout = true;
-                area.anchorMin = area.anchorMax = new Vector2(1, 0);
-                area.anchoredPosition = theme.RewardStampOffset;
-            }
-            label = new ComboLabel(area, theme);
-            var line = ComboLabel.Create("Dòng kỷ lục", area);
-            line.sizeDelta = new Vector2(700, theme.SummaryLineHeight);
-            recordLine = line.gameObject.AddComponent<TextMeshProUGUI>();
-            if (textTemplate != null)
-            {
-                recordLine.font = textTemplate.font;
-                recordLine.fontSharedMaterial = textTemplate.fontSharedMaterial;
-            }
-
-            recordLine.fontSize = theme.SummaryLineFontSize;
-            recordLine.alignment = TextAlignmentOptions.Center;
-            recordLine.color = theme.SummaryLineColor;
-            recordLine.raycastTarget = false;
-            badgeRoot = ComboLabel.Create("Kỷ lục mới", area);
-            glow = ComboLabel.Picture("Quầng", badgeRoot, theme.ComboBurst);
-            ring = ComboLabel.Picture("Vòng đập", badgeRoot, theme.ComboRing);
-            badge = ComboLabel.Picture("Huy hiệu", badgeRoot, theme.RecordBadge);
-            for (int i = 0; i < sparks.Length; i++) { sparks[i] = ComboLabel.Picture("Sao " + i, badgeRoot, theme.ComboSpark); }
-        }
-
-        // Huy hiệu, quầng, vòng xung và sao cùng tỉ lệ theo một chiều cao.
-        private void SizeBadge(float height)
-        {
-            badgeSize = height;
-            glow.rectTransform.sizeDelta = Vector2.one * height * 1.5f;
-            if (theme.RecordBadge == null) { return; }
-            badge.rectTransform.sizeDelta = new Vector2(height * theme.RecordBadge.rect.width / theme.RecordBadge.rect.height, height);
+            if (captured) { return; }
+            captured = true;
+            var rect = badge.rectTransform;
+            badgeAt = rect.anchoredPosition;
+            badgeScale = rect.localScale;
+            badgeTurn = rect.localRotation;
+            if (glow != null) { glowColor = glow.color; }
         }
 
         private void Update() { Advance(Time.unscaledDeltaTime); }
 
-        // Dòng thời gian tính từ lúc hộp thoại hiện: chờ → số bật ra → whoosh → đập → nhấp nháy mãi.
         public void Advance(float seconds)
         {
             if (!playing || seconds < 0) { return; }
             age += seconds;
             float intro = feel.RecordIntroSeconds;
-            if (label.Root.gameObject.activeSelf)
-            {
-                // Bảng nhận thưởng: đóng dấu xong con số mới bật ra dưới dấu.
-                float from = compact ? intro + feel.RecordWhooshSeconds : intro * .4f;
-                float pop = Mathf.Clamp01((age - from) / feel.ComboPopSeconds);
-                label.Root.localScale = Vector3.one * Overshoot(pop, feel.ComboPunchScale);
-                label.Burst.localRotation = Quaternion.Euler(0, 0, -age * feel.ComboBurstDegrees);
-            }
-
-            if (!IsNewRecord || age < intro) { return; }
-            badgeRoot.gameObject.SetActive(true);
+            if (age < intro) { return; }
+            stamp.gameObject.SetActive(true);
             if (!whooshed)
             {
                 whooshed = true;
                 Whoosh?.Invoke();
             }
 
-            var stamp = badge.rectTransform;
+            var rect = badge.rectTransform;
             float drop = Mathf.Clamp01((age - intro) / feel.RecordWhooshSeconds);
             if (drop < 1)
             {
-                // Rơi nhanh dần từ cao, to → đúng cỡ, xoay dần về độ nghiêng cuối: cảm giác đóng dấu.
+                // Rơi nhanh dần từ cao, to → đúng cỡ, xoay dần về độ nghiêng đã đặt: cảm giác đóng dấu.
                 float ease = drop * drop * drop;
-                stamp.anchoredPosition = new Vector2(0, Mathf.Lerp(feel.RecordDropDistance, 0, ease));
-                stamp.localScale = Vector3.one * Mathf.Lerp(feel.RecordSlamScale, 1, ease);
-                stamp.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(feel.RecordTiltDegrees * 3, feel.RecordTiltDegrees, ease));
+                rect.anchoredPosition = badgeAt + Vector2.up * Mathf.Lerp(feel.RecordDropDistance, 0, ease);
+                rect.localScale = badgeScale * Mathf.Lerp(feel.RecordSlamScale, 1, ease);
+                rect.localRotation = badgeTurn * Quaternion.Euler(0, 0, Mathf.Lerp(feel.RecordTiltDegrees * 2, 0, ease));
                 badge.color = new Color(1, 1, 1, Mathf.Clamp01(drop * 2.5f));
-                glow.enabled = false;
+                if (glow != null) { glow.enabled = false; }
                 return;
             }
 
@@ -220,51 +123,63 @@ namespace SqueakyLane.Presentation
             if (shaking)
             {
                 float power = feel.RecordShakeDistance * (1 - hit) * (1 - hit);
-                Shaken.anchoredPosition = shakeAt + new Vector2(Mathf.Sin(after * 83) * .6f, Mathf.Cos(after * 61)) * power;
+                shakeRoot.anchoredPosition = shakeAt + new Vector2(Mathf.Sin(after * 83) * .6f, Mathf.Cos(after * 61)) * power;
                 if (hit >= 1) { StopShake(); }
             }
 
-            ring.enabled = hit < 1;
-            ring.rectTransform.sizeDelta = Vector2.one * badgeSize * Mathf.Lerp(.7f, 2.6f, 1 - (1 - hit) * (1 - hit));
-            ring.color = new Color(1, 1, 1, 1 - hit);
-            // Sau cú đóng: huy hiệu lún rồi nảy, phập phồng và chớp sáng; quầng xoay phía sau, sao lấp lánh quanh.
+            float size = rect.rect.height;
+            float spread = 1 - (1 - hit) * (1 - hit);
+            if (ring != null)
+            {
+                ring.enabled = hit < 1;
+                ring.rectTransform.sizeDelta = Vector2.one * size * Mathf.Lerp(.7f, 2.6f, spread);
+                ring.color = new Color(1, 1, 1, 1 - hit);
+            }
+
+            // Sau cú đóng: dấu lún rồi nảy, phập phồng và chớp sáng; quầng xoay phía sau, sao lấp lánh quanh.
             float wave = .5f + .5f * Mathf.Sin(after / feel.RecordPulseSeconds * Mathf.PI * 2);
             float squash = hit < .35f ? Mathf.Sin(hit / .35f * Mathf.PI) * .16f : 0;
-            stamp.anchoredPosition = Vector2.zero;
-            stamp.localRotation = Quaternion.Euler(0, 0, feel.RecordTiltDegrees);
-            stamp.localScale = new Vector3(1 + squash, 1 - squash, 1) * (1 + feel.RecordPulseScale * wave);
+            rect.anchoredPosition = badgeAt;
+            rect.localRotation = badgeTurn;
+            rect.localScale = Vector3.Scale(badgeScale, new Vector3(1 + squash, 1 - squash, 1)) * (1 + feel.RecordPulseScale * wave);
             badge.color = Color.Lerp(Color.white, theme.RecordFlashColor, wave * .6f);
-            glow.enabled = true;
-            glow.rectTransform.localRotation = Quaternion.Euler(0, 0, -after * feel.ComboBurstDegrees);
-            var tint = theme.ComboBurstColor;
-            tint.a *= hit * (.6f + .4f * wave);
-            glow.color = tint;
+            if (glow != null)
+            {
+                glow.enabled = true;
+                glow.rectTransform.localRotation = Quaternion.Euler(0, 0, -after * feel.ComboBurstDegrees);
+                var tint = glowColor;
+                tint.a *= hit * (.6f + .4f * wave);
+                glow.color = tint;
+            }
+
+            float reach = Mathf.Lerp(.3f, 1, spread);
             for (int i = 0; i < sparks.Length; i++)
             {
+                if (sparks[i] == null) { continue; }
                 float angle = (i + .5f) / sparks.Length * Mathf.PI * 2;
-                float reach = Mathf.Lerp(.3f, 1, 1 - (1 - hit) * (1 - hit));
                 float twinkle = Mathf.Abs(Mathf.Sin(after * 4 + i * 1.7f));
                 sparks[i].enabled = true;
-                sparks[i].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(angle) * badgeSize * .75f * reach,
-                    Mathf.Sin(angle) * badgeSize * .5f * reach);
-                sparks[i].rectTransform.sizeDelta = Vector2.one * badgeSize * (.07f + .11f * twinkle);
+                sparks[i].rectTransform.anchoredPosition = badgeAt
+                    + new Vector2(Mathf.Cos(angle) * size * .75f * reach, Mathf.Sin(angle) * size * .5f * reach);
+                sparks[i].rectTransform.sizeDelta = Vector2.one * size * (.07f + .11f * twinkle);
                 sparks[i].color = new Color(1, 1, 1, .35f + .65f * twinkle);
             }
         }
 
-        private RectTransform Shaken => shakeRoot != null ? shakeRoot : card;
         private void StartShake()
         {
-            if (Shaken == null) { return; }
+            if (shakeRoot == null) { return; }
             shaking = true;
-            shakeAt = Shaken.anchoredPosition;
+            shakeAt = shakeRoot.anchoredPosition;
         }
+
         private void StopShake()
         {
             if (!shaking) { return; }
             shaking = false;
-            Shaken.anchoredPosition = shakeAt;
+            shakeRoot.anchoredPosition = shakeAt;
         }
+
         private void OnDisable() { StopShake(); }
 
         // 0 → vọt quá cỡ → về 1.

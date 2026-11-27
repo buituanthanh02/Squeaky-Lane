@@ -18,7 +18,6 @@ namespace SqueakyLane.Presentation
         private ComboLabel popup;
         private CanvasGroup popupGroup;
         private float age, hold;
-        private int resultCombo, resultRecord;
         private bool resultIsNew;
 
         public int Best { get; private set; }
@@ -76,16 +75,14 @@ namespace SqueakyLane.Presentation
         // Gọi một lần khi lượt kết thúc (thắng hoặc hết giờ).
         public void FinishAttempt(ProgressStore progress, int levelId)
         {
-            resultCombo = Best;
-            resultRecord = progress.BestCombo(levelId);
             resultIsNew = progress.RecordCombo(levelId, Best);
         }
 
-        // Gọi khi màn hình đã hiện; chỉ hộp Thắng / Hết giờ có khối combo.
+        // Gọi khi màn hình đã hiện; hộp Thắng và hộp Thất bại (kể cả hết giờ) có con dấu kỷ lục.
         public void ShowScreen(ScreenState screen)
         {
-            if (screen == ScreenState.Won && wonSummary != null) { wonSummary.Show(resultCombo, resultRecord, resultIsNew); }
-            if (screen == ScreenState.Lost && lostSummary != null) { lostSummary.Show(resultCombo, resultRecord, resultIsNew); }
+            if (screen == ScreenState.Won && wonSummary != null) { wonSummary.Show(resultIsNew); }
+            if ((screen == ScreenState.Lost || screen == ScreenState.Failed) && lostSummary != null) { lostSummary.Show(resultIsNew); }
             if (screen != ScreenState.Playing && screen != ScreenState.Paused) { HidePopup(); }
         }
 

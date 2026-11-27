@@ -31,7 +31,7 @@ Claude không phải người quyết định cuối (người làm quyết). Co
 
 - **Đọc được câu đố trước, đẹp sau.** Mỗi quyết định visual kèm lý do về khả năng đọc luật.
 - Đưa **số cụ thể** (ms, độ, tỉ lệ, màu hex) vào `GameConfig`/JSON, không chỉ nói "mượt hơn".
-- Giữ các quyết định đã `[CHỐT]`: xe là nhân vật bằng **ngôn ngữ cơ thể** (nhún, chúi, nảy, rũ bùn), **không vẽ mặt lên kính**, rung màn hình nhỏ, mỗi màu một dáng xe, tutorial bằng hình, camera ~65° trực giao, vật cao hạ thấp và tự mờ khi che xe.
+- Giữ các quyết định đã `[CHỐT]`: xe 3D trong bãi là nhân vật bằng **ngôn ngữ cơ thể** (nhún, chúi, nảy, rũ bùn); **tranh minh họa** (menu, hộp thua) được vẽ mắt trên kính chắn gió đục, có mí và viền (27/11, thay "không vẽ mặt lên kính"), rung màn hình nhỏ, mỗi màu một dáng xe, tutorial bằng hình, camera ~65° trực giao, vật cao hạ thấp và tự mờ khi che xe.
 - Ưu tiên hiệu ứng rẻ, nhìn rõ trên điện thoại ở góc camera đã chọn; nêu chi phí fps nếu đáng ngại.
 - Phân biệt **ý kiến thẩm mỹ** (nói là ý kiến) với **vấn đề đọc luật/hiệu năng** (có bằng chứng).
 

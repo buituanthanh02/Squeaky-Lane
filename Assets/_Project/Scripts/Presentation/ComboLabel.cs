@@ -14,7 +14,6 @@ namespace SqueakyLane.Presentation
         public RectTransform Root => root;
         public RectTransform Burst => burst.rectTransform;
         public int Value { get; private set; }
-        public float Width { get; private set; }
 
         public ComboLabel(RectTransform parent, UiTheme art)
         {
@@ -27,8 +26,7 @@ namespace SqueakyLane.Presentation
         }
 
         // digitHeight: cao của canvas chữ số, đơn vị Canvas; chữ "Combo" dùng cùng tỉ lệ pixel nên nhỏ hơn số.
-        // withWord = false: chỉ hiện con số (dùng dưới con dấu kỷ lục).
-        public void Set(int value, float digitHeight, bool withWord = true)
+        public void Set(int value, float digitHeight)
         {
             Value = Mathf.Clamp(value, 0, 999);
             var zero = theme.ComboDigit(0);
@@ -36,13 +34,11 @@ namespace SqueakyLane.Presentation
             float scale = digitHeight / zero.rect.height;
             float overlap = theme.ComboDigitOverlap * scale;
             int count = Value >= 100 ? 3 : Value >= 10 ? 2 : 1;
-            float wordWidth = withWord ? theme.ComboWord.rect.width * scale : 0;
-            word.enabled = withWord;
+            float wordWidth = theme.ComboWord.rect.width * scale;
             float numberWidth = 0;
             for (int i = 0, rest = Value; i < count; i++, rest /= 10) { numberWidth += theme.ComboDigit(rest % 10).rect.width * scale; }
             numberWidth -= overlap * (count - 1);
-            Width = wordWidth + numberWidth;
-            float left = -Width * .5f;
+            float left = -(wordWidth + numberWidth) * .5f;
             Place(word.rectTransform, left, wordWidth, theme.ComboWord.rect.height * scale, theme.ComboWordDrop * scale);
             float x = left + wordWidth;
             int divisor = count == 3 ? 100 : count == 2 ? 10 : 1;

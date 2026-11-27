@@ -103,11 +103,6 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(-40, 40), Tooltip("Hạ chữ Combo bao nhiêu pixel hình gốc để chân chữ ngang chân số.")] private float comboWordDrop = 5;
         [SerializeField, Range(1, 4), Tooltip("Cỡ quầng sáng theo chiều cao chữ số.")] private float comboBurstScale = 1.9f;
         [SerializeField, Range(60, 400)] private float popupDigitHeight = 175;
-        [SerializeField, Range(60, 300)] private float summaryDigitHeight = 150, summaryComboHeight = 150;
-        [SerializeField, Range(150, 500), Tooltip("Cao huy hiệu kỷ lục trong bảng kết quả.")] private float summaryBadgeHeight = 430;
-        [SerializeField, Range(40, 200)] private float summaryLineHeight = 80;
-        [SerializeField, Range(20, 90)] private float summaryLineFontSize = 52;
-        [SerializeField] private Color summaryLineColor = Color.white;
         [Header("016 · Khu phố hoạt hình sinh theo màn (khi bật thì thay nền, phố và props cũ; tạo asset bằng menu 016 Toy → City Setup)")]
         [SerializeField] private bool cityEnabled = false;
         [SerializeField, Tooltip("Unlit + palette cho nền/đường.")] private Material cityGroundMaterial = null;
@@ -260,12 +255,6 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(0, .3f)] private float coinFlyStagger = .055f;
         [SerializeField, Range(40, 220)] private float coinFlySize = 104;
         [SerializeField, Range(0, 500), Tooltip("Xu nổ tung ra bao xa trước khi bay về.")] private float coinBurstRadius = 260;
-        [SerializeField, Range(120, 340), Tooltip("025: cao con dấu kỷ lục đóng ở góc dưới phải bảng nhận thưởng.")] private float rewardStampHeight = 230;
-        [SerializeField, Tooltip("Tâm con dấu tính từ góc dưới phải của thẻ; x âm là lùi vào trong.")] private Vector2 rewardStampOffset = new Vector2(-62, 30);
-        [SerializeField, Range(60, 220), Tooltip("Cao chữ số kỷ lục nằm dưới con dấu.")] private float rewardStampDigitHeight = 112;
-        public float RewardStampHeight => rewardStampHeight;
-        public Vector2 RewardStampOffset => rewardStampOffset;
-        public float RewardStampDigitHeight => rewardStampDigitHeight;
         public float RewardBannerSeconds => rewardBannerSeconds;
         public float RewardGlowDegrees => rewardGlowDegrees;
         public float CoinFlySeconds => coinFlySeconds;
@@ -368,12 +357,6 @@ namespace SqueakyLane.Presentation
         public float ComboWordDrop => comboWordDrop;
         public float ComboBurstScale => comboBurstScale;
         public float PopupDigitHeight => popupDigitHeight;
-        public float SummaryDigitHeight => summaryDigitHeight;
-        public float SummaryComboHeight => summaryComboHeight;
-        public float SummaryBadgeHeight => summaryBadgeHeight;
-        public float SummaryLineHeight => summaryLineHeight;
-        public float SummaryLineFontSize => summaryLineFontSize;
-        public Color SummaryLineColor => summaryLineColor;
         public bool CityEnabled => cityEnabled && cityGroundMaterial != null && cityPropMaterial != null;
         public Material CityGroundMaterial => cityGroundMaterial;
         public Material CityPropMaterial => cityPropMaterial;

@@ -48,6 +48,7 @@ namespace SqueakyLane.Presentation
         [SerializeField] private CanvasGroup stuckDialog = null, failedDialog = null;
         [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
         [SerializeField] private TMP_Text stuckUndoLabel = null, failedTitle = null;
+        [SerializeField, Tooltip("026: dòng chữ trong hộp Thất bại; hết giờ thì đổi thành \"Hết giờ!\".")] private TMP_Text failedMessage = null;
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
         // Hoàn tác trong hộp Kẹt xe: lớp nối lùi nước và trừ giờ rồi mới đóng hộp.
         public event Action Rescue;
@@ -189,12 +190,19 @@ namespace SqueakyLane.Presentation
             Group(levelSelect, state == ScreenState.LevelSelect);
             if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
             Group(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
-            Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost);
+            Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost && failedDialog == null);
+            // 026: hết giờ dùng chung hộp Thất bại, chỉ khác dòng chữ.
+            bool timeUp = state == ScreenState.Lost && failedDialog != null;
+            if (failedMessage != null && (timeUp || state == ScreenState.Failed)) { failedMessage.text = timeUp ? "Hết giờ!" : "Thất bại!"; }
             if (stuckDialog != null) { Group(stuckDialog, state == ScreenState.Stuck); }
-            if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed); }
+            if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed || timeUp); }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
             // Đóng hộp Thất bại bằng X (hoặc nút Back): về main menu.
-            if (state == ScreenState.LevelSelect && shownScreen == ScreenState.Failed) { SetMainMenu(mainMenu != null); }
+            if (state == ScreenState.LevelSelect && (shownScreen == ScreenState.Failed || shownScreen == ScreenState.Lost && failedDialog != null))
+            {
+                SetMainMenu(mainMenu != null);
+            }
+
             if (reward != null)
             {
                 if (state == ScreenState.Won && shownScreen != ScreenState.Won) { reward.PlayReveal(); }

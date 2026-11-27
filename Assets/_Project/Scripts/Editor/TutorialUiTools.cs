@@ -29,6 +29,7 @@ namespace SqueakyLane.EditorTools
             RequireEditMode();
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            var keep = KeepLayout.Capture(scene);
             var theme = RequireAsset<UiTheme>(UiThemePath);
             AssignHands(theme);
             var bootstrap = Object.FindObjectOfType<GameBootstrap>(true);
@@ -41,6 +42,7 @@ namespace SqueakyLane.EditorTools
             data.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.RecordPrefabInstancePropertyModifications(bootstrap);
             SetUntimedLevels();
+            keep.Restore();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("019: đã dựng Canvas/" + RootName + ", nút xem lại hướng dẫn và đặt " + UntimedLevels + " màn đầu không tính giờ.");
