@@ -42,4 +42,32 @@ namespace SqueakyLane.Game
         public void Restart()
         { history.Clear(); State = GameState.Initial(Level); Changed?.Invoke(); }
     }
+
+    // 027: số lần hoàn tác của một lượt chơi; nút HUD và hộp Kẹt xe dùng chung. Mỗi lượt tạo một cái mới.
+    public sealed class UndoAllowance
+    {
+        public const int Unlimited = -1;
+        public int Remaining { get; private set; }
+        public bool CanUse => Remaining != 0;
+
+        public UndoAllowance(int limit)
+        {
+            Remaining = limit < 0 ? Unlimited : limit;
+        }
+
+        // Màn không tính giờ (màn học luật, bãi tập) thì không giới hạn.
+        public static UndoAllowance ForAttempt(bool timed, int limit) => new UndoAllowance(timed ? limit : Unlimited);
+
+        // Chỉ trừ lượt khi bãi thật sự lùi được.
+        public bool TryUndo(GameSession session) => CanUse && Spend(session.Undo());
+
+        // Hộp Kẹt xe có thể lùi nhiều nước một lần nhưng chỉ tính một lượt.
+        public bool TryRewind(GameSession session, int depth) => CanUse && Spend(session.RewindTo(depth));
+
+        private bool Spend(bool undone)
+        {
+            if (undone && Remaining > 0) Remaining--;
+            return undone;
+        }
+    }
 }

@@ -29,3 +29,6 @@ MonoBehaviour:
   tableTouchMillimeters: 9
   unlockAll: 1
   lowTimeRatio: 0.2
+  stuckUndoTimeFraction: 0.5
+  undosPerAttempt: 5
+  coinsPerWin: 20

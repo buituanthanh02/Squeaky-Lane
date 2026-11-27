@@ -110,7 +110,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(hint.interactable, Is.False);
                 Assert.That(GetText(nav, "hintBadge"), Is.EqualTo("0"));
                 Assert.That(GetText(nav, "levelTitle"), Is.EqualTo("Màn 30"), "ID màn không phải index+1, không hiện tên dài.");
-                Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("-" + config.UndoPenalty + "s"));
+                Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("∞"), "027: huy hiệu ghi số lượt hoàn tác, không giới hạn thì ∞.");
                 timer.Tick(1);
                 Refresh(nav, timer, 0);
                 Assert.That(GetText(nav, "clockText"), Is.EqualTo("00:00"));
@@ -171,6 +171,18 @@ namespace SqueakyLane.Tests.EditMode
             {
                 foreach (var item in made) { Object.DestroyImmediate(item); }
             }
+        }
+
+        [Test]
+        public void UndoBadgeShowsTheRemainingCount()
+        {
+            var nav = MakeHud();
+            var timer = new LevelTimer(60, 3, 5, .5f, .2f);
+            nav.RefreshHud("Màn", timer, 7, 3, "", true, true, 2, 1, config, 3);
+            Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("3"));
+            nav.RefreshHud("Màn", timer, 7, 3, "", false, true, 2, 1, config, 0);
+            Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("0"));
+            Assert.That(((Button)Field(nav, "undoButton").GetValue(nav)).interactable, Is.False);
         }
 
         private NavigationView MakeHud()

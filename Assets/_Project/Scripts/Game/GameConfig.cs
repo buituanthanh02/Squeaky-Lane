@@ -42,6 +42,9 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 1), Tooltip("024: hộp Kẹt xe, Hoàn tác mất bao nhiêu phần giờ đang còn (0,5 = một nửa).")]
         private float stuckUndoTimeFraction = .5f;
         public float StuckUndoTimeFraction => stuckUndoTimeFraction;
+        [SerializeField, Min(-1), Tooltip("027: số lần hoàn tác mỗi lượt chơi, nút HUD và hộp Kẹt xe dùng chung; -1 = không giới hạn. Màn không tính giờ và bãi tập luôn không giới hạn.")]
+        private int undosPerAttempt = 5;
+        public int UndosPerAttempt => undosPerAttempt;
         [SerializeField, Min(0), Tooltip("023: số xu thưởng mỗi lần thắng màn (chưa có chỗ tiêu).")]
         private int coinsPerWin = 20;
         public int CoinsPerWin => coinsPerWin;
@@ -76,6 +79,7 @@ namespace SqueakyLane.Game
             targetFps = Mathf.Max(1, targetFps);
             tutorialLevelsUntimed = Mathf.Max(0, tutorialLevelsUntimed);
             coinsPerWin = Mathf.Max(0, coinsPerWin);
+            undosPerAttempt = Mathf.Max(-1, undosPerAttempt);
             stuckUndoTimeFraction = Mathf.Clamp01(Clean(stuckUndoTimeFraction, 0, .5f));
             searchMilliseconds = Clean(searchMilliseconds, .1f, 2);
             searchMaxStates = Mathf.Max(1, searchMaxStates);

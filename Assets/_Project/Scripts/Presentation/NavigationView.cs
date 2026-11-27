@@ -27,8 +27,7 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Toggle[] soundToggles = Array.Empty<Toggle>(), hapticsToggles = Array.Empty<Toggle>();
         [Header("013 S2 · trang trí HUD; không phải control điều hướng")]
         [SerializeField] private TMP_Text undoBadge = null, hintBadge = null;
-        [SerializeField] private Image hintBadgePlate = null;
-        [SerializeField] private CanvasGroup messageBubble = null;
+        [SerializeField] private Image hintBadgePlate = null;        [SerializeField] private CanvasGroup messageBubble = null;
         [Header("013 S3 · nút phụ")]
         [SerializeField, Tooltip("Nút phụ cũng là Tiếp tục (vd dấu X ở góc hộp thoại Tạm dừng).")] private Button[] extraResumeButtons = Array.Empty<Button>();
         [Header("016 · Main menu (để trống = mở thẳng Chọn màn như trước). Menu Editor '016 UI/Build Main Menu' dựng và gán.")]
@@ -49,6 +48,8 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
         [SerializeField] private TMP_Text stuckUndoLabel = null, failedTitle = null;
         [SerializeField, Tooltip("026: dòng chữ trong hộp Thất bại; hết giờ thì đổi thành \"Hết giờ!\".")] private TMP_Text failedMessage = null;
+        // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
+        public bool OutOfUndos { get; set; }
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
         // Hoàn tác trong hộp Kẹt xe: lớp nối lùi nước và trừ giờ rồi mới đóng hộp.
         public event Action Rescue;
@@ -193,7 +194,11 @@ namespace SqueakyLane.Presentation
             Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost && failedDialog == null);
             // 026: hết giờ dùng chung hộp Thất bại, chỉ khác dòng chữ.
             bool timeUp = state == ScreenState.Lost && failedDialog != null;
-            if (failedMessage != null && (timeUp || state == ScreenState.Failed)) { failedMessage.text = timeUp ? "Hết giờ!" : "Thất bại!"; }
+            if (failedMessage != null && (timeUp || state == ScreenState.Failed))
+            {
+                // Câu dài hơn thu nhỏ để vẫn nằm một dòng trong ô.
+                failedMessage.text = timeUp ? "Hết giờ!" : OutOfUndos ? "<size=68%>Hết lượt hoàn tác!</size>" : "Thất bại!";
+            }
             if (stuckDialog != null) { Group(stuckDialog, state == ScreenState.Stuck); }
             if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed || timeUp); }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
@@ -244,7 +249,8 @@ namespace SqueakyLane.Presentation
         }
         public void SetFade(float alpha)
         { if (fadeOverlay == null) return; var color = fadeOverlay.color; color.a = alpha; fadeOverlay.color = color; fadeOverlay.raycastTarget = alpha > 0; }
-        public void RefreshHud(string title, LevelTimer timer, int moves, int hintCount, string message, bool canUndo, bool canPlay, int totalLevels, int index, GameConfig config)
+        public void RefreshHud(string title, LevelTimer timer, int moves, int hintCount, string message, bool canUndo, bool canPlay, int totalLevels, int index, GameConfig config,
+            int undoLeft = UndoAllowance.Unlimited)
         {
             bool skinned = theme != null && theme.HasHudSkin;
             levelTitle.text = PracticeTitle ?? (skinned && ids != null ? "Màn " + ids[index] : title);
@@ -273,7 +279,8 @@ namespace SqueakyLane.Presentation
             }
             else
             {
-                if (undoBadge != null) { undoBadge.text = "-" + config.UndoPenalty + "s"; }
+                // 027: huy hiệu Hoàn tác ghi số lượt còn lại. Hết lượt: huy hiệu vẫn đỏ để đọc rõ số 0, nút tối đi vì bị khóa.
+                if (undoBadge != null) { undoBadge.text = undoLeft < 0 ? "∞" : undoLeft.ToString(); }
                 if (hintBadge != null) { hintBadge.text = hintCount < 0 ? "∞" : hintCount.ToString(); }
                 // Sprite có sẵn màu + viền: đổi sprite chứ không tint (tint sẽ nhuộm cả viền).
                 var plate = hintCount == 0 ? theme.BadgeOff : theme.BadgeOn;
@@ -295,8 +302,7 @@ namespace SqueakyLane.Presentation
             lostText.text = "Hết giờ";
             if (stuckUndoLabel != null)
             {
-                int percent = Mathf.RoundToInt(config.StuckUndoTimeFraction * 100);
-                stuckUndoLabel.text = timer.IsTimed && percent > 0 ? "Hoàn tác (-" + percent + "% giờ)" : "Hoàn tác";
+                stuckUndoLabel.text = StuckUndoText(timer.IsTimed, Mathf.RoundToInt(config.StuckUndoTimeFraction * 100), undoLeft);
             }
 
             if (failedTitle != null) { failedTitle.text = "Màn " + levelId; }
@@ -312,6 +318,14 @@ namespace SqueakyLane.Presentation
 
             nextLabel.text = last ? "Chọn màn" : "Màn kế";
             ShowWonLevelSelect(!last);
+        }
+        // Chữ nút Hoàn tác trong hộp Kẹt xe: số lượt còn lại và phần giờ sẽ mất, cái nào không có thì bỏ.
+        public static string StuckUndoText(bool timed, int percent, int undoLeft)
+        {
+            string count = undoLeft < 0 ? "" : "còn " + undoLeft;
+            string cost = timed && percent > 0 ? "-" + percent + "% giờ" : "";
+            string detail = count.Length > 0 && cost.Length > 0 ? count + ", " + cost : count + cost;
+            return detail.Length > 0 ? "Hoàn tác (" + detail + ")" : "Hoàn tác";
         }
         // Màn cuối: nút "Màn kế" đã thành "Chọn màn" nên ẩn nút Chọn màn riêng của bảng Thắng.
         private void ShowWonLevelSelect(bool visible)

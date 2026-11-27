@@ -63,6 +63,7 @@ namespace SqueakyLane.Presentation
         private ConfigProvider configs;
         private GameSession session;
         private LevelTimer timer;
+        private UndoAllowance undos;
         private StuckDetector stuck;
         private HintProvider hints;
         private int[] order;
@@ -218,6 +219,8 @@ namespace SqueakyLane.Presentation
             var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves, gameConfig.HintsPerLevel);
             // Bãi tập: không đồng hồ, gợi ý không giới hạn.
             timer = new LevelTimer(lesson != null ? 0 : setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
+            undos = UndoAllowance.ForAttempt(timer.IsTimed, gameConfig.UndosPerAttempt);
+            navigationView.OutOfUndos = false;
             CreateSearch(lesson != null ? -1 : setup.Hints);
             navigationView.PracticeTitle = lesson != null ? "Bãi tập" : null;
             board.Build(session.Level, session.State, palette, configs.Cars, configs.Mechanics);
@@ -317,7 +320,7 @@ namespace SqueakyLane.Presentation
         public void Undo()
         {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
-            if (!CanPlay || DeadEnd || session == null || session.IsWin || !tutorial.AllowsUndo || !session.Undo())
+            if (!CanPlay || DeadEnd || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
                 return;
             }
@@ -335,7 +338,7 @@ namespace SqueakyLane.Presentation
         // 024: Hoàn tác trong hộp Kẹt xe — lùi về nước gần nhất còn giải được, mất một phần giờ đang còn.
         private void RescueFromStuck()
         {
-            if (transitioning || navigator == null || navigator.Screen != ScreenState.Stuck || session == null || !session.RewindTo(stuck.RescueDepth))
+            if (transitioning || navigator == null || navigator.Screen != ScreenState.Stuck || session == null || !undos.TryRewind(session, stuck.RescueDepth))
             {
                 return;
             }
@@ -367,7 +370,9 @@ namespace SqueakyLane.Presentation
             if (stuckWait >= feelConfig.StuckDialogDelaySeconds)
             {
                 stuckWait = 0;
-                Navigate(NavigationAction.Stuck, -1);
+                // 027: còn lượt thì cho chọn trong hộp Kẹt xe; hết lượt thì vào thẳng hộp Thất bại.
+                navigationView.OutOfUndos = !undos.CanUse;
+                Navigate(undos.CanUse ? NavigationAction.Stuck : NavigationAction.OutOfUndos, -1);
             }
         }
 
@@ -643,7 +648,8 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            navigationView.RefreshHud("Màn " + order[selected] + " · " + levelName, timer, session.State.Moves, hints.Remaining, message, CanPlay && !session.IsWin && session.UndoCount > 0, !timer.Paused, order.Length, selected, gameConfig);
+            bool canUndo = CanPlay && !session.IsWin && session.UndoCount > 0 && undos.CanUse;
+            navigationView.RefreshHud("Màn " + order[selected] + " · " + levelName, timer, session.State.Moves, hints.Remaining, message, canUndo, !timer.Paused, order.Length, selected, gameConfig, undos.Remaining);
         }
 
         private void ApplyPlayGate()
@@ -701,7 +707,7 @@ namespace SqueakyLane.Presentation
             }
 
             // Bỏ cuộc vì kẹt cũng kết thúc lượt: chốt kỷ lục combo và phát tiếng thua.
-            if (action == NavigationAction.GiveUp && session != null)
+            if ((action == NavigationAction.GiveUp || action == NavigationAction.OutOfUndos) && session != null)
             {
                 if (comboFeedback != null) { comboFeedback.FinishAttempt(progress, order[selected]); }
                 feedback.Result(false);

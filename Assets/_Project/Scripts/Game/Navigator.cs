@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace SqueakyLane.Game
 {
     public enum ScreenState { LevelSelect, Playing, Paused, Won, Lost, Stuck, Failed }
-    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect, Stuck, Rescue, GiveUp }
+    public enum NavigationAction { SelectLevel, Pause, Resume, Back, Won, Lost, Restart, NextLevel, LevelSelect, Stuck, Rescue, GiveUp, OutOfUndos }
     public enum NavigationCommandKind { StartLevel, RestartLevel, EndLevel, PauseClock, ResumeClock, ShowScreen, ShowStuck, HideStuck }
 
     public readonly struct NavigationCommand
@@ -61,6 +61,9 @@ namespace SqueakyLane.Game
                     return new[] { new NavigationCommand(NavigationCommandKind.ResumeClock), Show(Screen) };
                 case NavigationAction.GiveUp:
                     return Screen == ScreenState.Stuck ? Dialog(ScreenState.Failed) : None();
+                case NavigationAction.OutOfUndos:
+                    // 027: kẹt mà đã hết lượt hoàn tác thì không còn gì để chọn, thua luôn.
+                    return Screen == ScreenState.Playing && IsStuck ? Dialog(ScreenState.Failed) : None();
                 case NavigationAction.Restart:
                     return Screen == ScreenState.LevelSelect ? None() : Start(LevelIndex, true);
                 case NavigationAction.NextLevel:
