@@ -398,6 +398,20 @@ namespace SqueakyLane.Presentation
         public void SetPylon(int i, float yaw) { pylons[i].localRotation = Quaternion.Euler(0, yaw, 0); }
         public void ConsumeMud(int i) { if (i >= 0 && i < muds.Length) muds[i].SetActive(false); }
         public Vector3 PylonPosition(int i) { var p = level.Pylons[i]; return transform.TransformPoint(Cell(p.R, p.C, .22f)); }
+        // 028: khung thường vừa đặt, để CameraZoom phóng và dời quanh nó.
+        public float FrameSize { get; private set; }
+        public Vector2 FrameOffset { get; private set; }
+        public Vector2 FrameHalf { get; private set; }
+        // Mức phóng để bãi (chừa `margin` ô ngoài mép cho cổng) lấp đầy vùng chơi, so với khung thường.
+        public float EdgeZoom(Camera camera, CameraConfig config, Rect viewport, float margin)
+        {
+            if (level == null || FrameSize <= 0) { return 1; }
+            float aspect = camera.pixelRect.width / Mathf.Max(1, camera.pixelRect.height);
+            float halfWidth = level.Cols * .5f + margin;
+            float halfHeight = (level.Rows * .5f + margin) * Mathf.Sin(config.TiltDegrees * Mathf.Deg2Rad) + .35f;
+            float size = Mathf.Max(halfHeight / Mathf.Max(.001f, viewport.height), halfWidth / (aspect * Mathf.Max(.001f, viewport.width)));
+            return size > 0 ? Mathf.Max(1, FrameSize / size) : 1;
+        }
         public void FitCamera(Camera camera, CameraConfig config, Rect viewport)
         {
             occlusionCamera = camera;
@@ -421,6 +435,9 @@ namespace SqueakyLane.Presentation
             float offsetY = (center.y * 2 - 1) * camera.orthographicSize;
             camera.transform.position = transform.position - camera.transform.forward * 25
                 - camera.transform.right * offsetX - camera.transform.up * offsetY;
+            FrameSize = camera.orthographicSize;
+            FrameOffset = new Vector2(offsetX, offsetY);
+            FrameHalf = new Vector2(halfWidth, halfHeight);
             if (environmentView != null) { environmentView.EnsureGroundCoverage(camera); }
             RefreshOcclusion();
         }

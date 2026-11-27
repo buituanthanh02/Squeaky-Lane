@@ -61,6 +61,10 @@ namespace SqueakyLane.Presentation
         private bool winShowPending;
         private int lastCountdownSecond = -1;
         private ConfigProvider configs;
+        // 028: phóng to bãi.
+        private readonly CameraZoom zoom = new CameraZoom();
+        private float edgeZoom = 1;
+        public CameraZoom Zoom => zoom;
         private GameSession session;
         private LevelTimer timer;
         private UndoAllowance undos;
@@ -102,6 +106,8 @@ namespace SqueakyLane.Presentation
         private void OnEnable()
         {
             input.Command += Apply;
+            input.Pinched += OnPinch;
+            input.PinchEnded += zoom.EndPinch;
             tableButtons.Command += Apply;
             feedback.Connect(input, animator, navigationView);
             if (feelEffects != null)
@@ -133,6 +139,8 @@ namespace SqueakyLane.Presentation
         private void OnDisable()
         {
             input.Command -= Apply;
+            input.Pinched -= OnPinch;
+            input.PinchEnded -= zoom.EndPinch;
             tableButtons.Command -= Apply;
             feedback.Disconnect();
             if (comboFeedback != null)
@@ -295,6 +303,7 @@ namespace SqueakyLane.Presentation
             tableButtons.Bind(session, board, boardCamera, gameConfig);
             FitBoardCamera();
             tutorial.Begin(lesson, board, boardCamera, session);
+            zoom.Reset(AutoZoom());
             SetMessage("Chạm nửa xe để chạy");
             mechanicsDirty = false;
             lastCountdownSecond = -1;
@@ -479,6 +488,9 @@ namespace SqueakyLane.Presentation
             {
                 return;
             }
+
+            zoom.Follow(AutoZoom());
+            zoom.Advance(Time.unscaledDeltaTime, cameraConfig.AutoZoomSmoothSeconds);
 
             // Đồng hồ chọn unscaled có chủ đích; dừng ở hộp thoại, lúc thắng/thua và khi đã kẹt chờ mở hộp.
             timer.Tick(Time.unscaledDeltaTime);
@@ -699,7 +711,26 @@ namespace SqueakyLane.Presentation
 
         private void FitBoardCamera()
         {
-            board.FitCamera(boardCamera, cameraConfig, NavigationView.BoardViewport(cameraConfig.PlayingBottomInset));
+            var viewport = NavigationView.BoardViewport(cameraConfig.PlayingBottomInset);
+            board.FitCamera(boardCamera, cameraConfig, viewport);
+            bool big = board.Level.Cols * board.Level.Rows >= cameraConfig.AutoZoomFromCells;
+            edgeZoom = big ? Mathf.Min(cameraConfig.AutoZoomMax, board.EdgeZoom(boardCamera, cameraConfig, viewport, cameraConfig.AutoZoomEdge)) : 1;
+            zoom.Bind(boardCamera, board.transform.position, board.FrameSize, board.FrameOffset, new Vector2(viewport.width, viewport.height), board.FrameHalf);
+        }
+
+        // Mức tự phóng theo số xe còn trên bãi. Bãi tập giữ khung thường để vùng sáng và bàn tay khớp chỗ.
+        private float AutoZoom()
+        {
+            if (session == null || tutorial.Active) { return 1; }
+            int alive = 0, total = session.State.CarCount;
+            for (int i = 0; i < total; i++) { if (session.State.CarAt(i).Alive) { alive++; } }
+            return CameraZoom.AutoZoom(edgeZoom, alive, total, cameraConfig.AutoZoomReturnShare);
+        }
+
+        private void OnPinch(float factor, Vector2 middle, Vector2 moved)
+        {
+            if (session == null || tutorial.Active) { return; }
+            zoom.Pinch(factor, middle, moved, new Vector2(Screen.width, Screen.height), cameraConfig.PinchMaxZoom);
         }
 
         private void RefreshHud()
@@ -832,6 +863,7 @@ namespace SqueakyLane.Presentation
                         DisposeSearch();
                         session = null;
                         timer = null;
+                        zoom.Release();
                         SetBoardVisible(false);
                         break;
                     case NavigationCommandKind.PauseClock:

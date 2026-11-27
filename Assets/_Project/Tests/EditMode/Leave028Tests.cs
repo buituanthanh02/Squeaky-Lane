@@ -357,6 +357,61 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(average + low, Is.Zero);
         }
 
+        [Test]
+        public void AutoZoom_StartsAtTheBoardEdgeAndEasesBackAsCarsLeave()
+        {
+            Assert.That(CameraZoom.AutoZoom(1.3f, 13, 13, .35f), Is.EqualTo(1.3f).Within(.001f));
+            float half = CameraZoom.AutoZoom(1.3f, 9, 13, .35f);
+            Assert.That(half, Is.InRange(1.01f, 1.29f));
+            Assert.That(CameraZoom.AutoZoom(1.3f, 4, 13, .35f), Is.EqualTo(1), "xe thưa thì về khung thường");
+            Assert.That(CameraZoom.AutoZoom(1.3f, 0, 13, .35f), Is.EqualTo(1));
+            Assert.That(CameraZoom.AutoZoom(.8f, 13, 13, .35f), Is.EqualTo(1), "không bao giờ thu nhỏ hơn khung thường");
+        }
+
+        [Test]
+        public void Pinch_ZoomsAroundTheFingersStaysInsideTheBoardAndHandsBackToAuto()
+        {
+            var item = new GameObject("camera", typeof(Camera));
+            try
+            {
+                var camera = item.GetComponent<Camera>();
+                camera.orthographic = true;
+                camera.aspect = .5f;
+                camera.transform.rotation = Quaternion.Euler(58, 0, 0);
+                var zoom = new CameraZoom();
+                var screen = new Vector2(1000, 2000);
+                zoom.Bind(camera, Vector3.zero, 10, Vector2.zero, new Vector2(1, .7f), new Vector2(5, 7));
+                zoom.Reset(1.2f);
+                Assert.That(camera.orthographicSize, Is.EqualTo(10 / 1.2f).Within(.001f));
+
+                var finger = new Vector2(700, 1300);
+                Vector3 Under() => camera.transform.position + camera.transform.right * ((finger.x - 500) * 2 * camera.orthographicSize / 2000)
+                    + camera.transform.up * ((finger.y - 1000) * 2 * camera.orthographicSize / 2000);
+                var before = Under();
+                zoom.Pinch(1.5f, finger, Vector2.zero, screen, 2.2f);
+                Assert.That(zoom.Manual, Is.True);
+                Assert.That(zoom.Zoom, Is.EqualTo(1.8f).Within(.001f));
+                Assert.That(Vector3.Distance(Under(), before), Is.LessThan(.05f), "điểm dưới tay đứng yên");
+
+                zoom.Pinch(10, finger, new Vector2(-5000, 0), screen, 2.2f);
+                Assert.That(zoom.Zoom, Is.EqualTo(2.2f).Within(.001f));
+                float visible = camera.orthographicSize * .5f;
+                Assert.That(zoom.Pan.x, Is.LessThanOrEqualTo(5 - visible + .001f), "không dời quá mép bãi");
+
+                zoom.Follow(1);
+                zoom.Advance(1, .1f);
+                Assert.That(zoom.Zoom, Is.EqualTo(2.2f).Within(.001f), "đang chụm tay thì chế độ tự động không chen vào");
+                zoom.Pinch(.01f, finger, Vector2.zero, screen, 2.2f);
+                zoom.EndPinch();
+                Assert.That(zoom.Manual, Is.False);
+                Assert.That(zoom.Pan, Is.EqualTo(Vector2.zero));
+            }
+            finally
+            {
+                Object.DestroyImmediate(item);
+            }
+        }
+
         private static int Count(GameObject root, string name)
         {
             return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);

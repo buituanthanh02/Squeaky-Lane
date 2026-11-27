@@ -14,6 +14,19 @@ namespace SqueakyLane.Game
         public float TiltDegrees => tiltDegrees; public float Padding => padding;
         public float PlayingBottomInset => playingBottomInset;
         [SerializeField, Min(1.1f), Tooltip("Khoảng chừa tối đa cho hầm rửa ở bãi ít ô; xe chạy xa hơn thì cho ra ngoài khung để bãi không bé đi.")] private float washGateSceneryReach = 1.8f;
+        [Header("028 — Phóng to bãi")]
+        [SerializeField, Min(1), Tooltip("Bãi từ số ô này trở lên tự phóng sát viền chơi lúc đông xe.")] private int autoZoomFromCells = 40;
+        [SerializeField, Range(0, 1.5f), Tooltip("Khoảng chừa ngoài mép bãi khi phóng sát, theo ô; nhỏ quá thì mất cổng.")] private float autoZoomEdge = .55f;
+        [SerializeField, Range(1, 2), Tooltip("Mức tự phóng tối đa.")] private float autoZoomMax = 1.45f;
+        [SerializeField, Range(0, .9f), Tooltip("Còn từ phần này số xe trở xuống thì camera đã về khung thường.")] private float autoZoomReturnShare = .35f;
+        [SerializeField, Range(.05f, 2), Tooltip("Thời gian camera lùi dần theo số xe, giây.")] private float autoZoomSmoothSeconds = .7f;
+        [SerializeField, Range(1, 4), Tooltip("Mức phóng tối đa khi chụm hai ngón.")] private float pinchMaxZoom = 2.2f;
+        public int AutoZoomFromCells => autoZoomFromCells;
+        public float AutoZoomEdge => autoZoomEdge;
+        public float AutoZoomMax => autoZoomMax;
+        public float AutoZoomReturnShare => autoZoomReturnShare;
+        public float AutoZoomSmoothSeconds => autoZoomSmoothSeconds;
+        public float PinchMaxZoom => pinchMaxZoom;
         public float WashGateSceneryReach => washGateSceneryReach;
         public float WideBoardPadding => wideBoardPadding;
         public float WashGateFrameReach => washGateFrameReach;
@@ -29,6 +42,12 @@ namespace SqueakyLane.Game
             wideBoardCells = Mathf.Clamp(wideBoardCells, 1, int.MaxValue - 1);
             tightBoardCells = Mathf.Max(wideBoardCells + 1, tightBoardCells);
             wideBoardPadding = GameConfig.Clean(wideBoardPadding, 0, .32f);
+            autoZoomFromCells = Mathf.Max(1, autoZoomFromCells);
+            autoZoomEdge = Mathf.Clamp(GameConfig.Clean(autoZoomEdge, 0, .55f), 0, 1.5f);
+            autoZoomMax = Mathf.Clamp(GameConfig.Clean(autoZoomMax, 1, 1.45f), 1, 2);
+            autoZoomReturnShare = Mathf.Clamp(GameConfig.Clean(autoZoomReturnShare, 0, .35f), 0, .9f);
+            autoZoomSmoothSeconds = Mathf.Clamp(GameConfig.Clean(autoZoomSmoothSeconds, .05f, .7f), .05f, 2);
+            pinchMaxZoom = Mathf.Clamp(GameConfig.Clean(pinchMaxZoom, 1, 2.2f), 1, 4);
             washGateFrameReach = GameConfig.Clean(washGateFrameReach, 1.1f, 1.1f);
             washGateSceneryReach = Mathf.Max(washGateFrameReach, GameConfig.Clean(washGateSceneryReach, 1.1f, 1.8f));
         }

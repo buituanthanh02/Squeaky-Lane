@@ -22,6 +22,12 @@ namespace SqueakyLane.Presentation
         // Lệnh chạy xe vừa phát là do vuốt hay chạm; bài tập 019 dùng để dạy từng cách.
         public bool LastCommandWasSwipe { get; private set; }
         public event Action CarSelected;
+        // 028: chụm hai ngón (hoặc lăn chuột khi thử trong Editor): tỉ lệ đổi, điểm giữa, quãng dời (pixel).
+        public event Action<float, Vector2, Vector2> Pinched;
+        public event Action PinchEnded;
+        private bool pinching;
+        private float pinchApart;
+        private Vector2 pinchMiddle;
         public void Initialize(Camera camera, BoardView view, GameConfig settings)
         { boardCamera = camera; board = view; config = settings; CancelGesture(); }
         private bool OverUI(Vector2 position)
@@ -34,7 +40,8 @@ namespace SqueakyLane.Presentation
         }
         private void Update()
         {
-            if (!Accepting) { CancelGesture(); return; }
+            if (!Accepting) { CancelGesture(); EndPinch(); return; }
+            if (ReadPinch()) { return; }
             // Một con trỏ chính: chuột được Unity mô phỏng từ touch, không xử lý lại Input.touches.
             if (Input.GetMouseButtonDown(0))
             {
@@ -81,6 +88,47 @@ namespace SqueakyLane.Presentation
                 else if (released) CancelGesture();
             }
         }
+        // Có từ hai ngón thì đó là phóng to, không phải lệnh cho xe; chờ nhấc hết tay mới nhận chạm lại.
+        private bool ReadPinch()
+        {
+            if (Input.touchCount >= 2)
+            {
+                CancelGesture();
+                Vector2 first = Input.GetTouch(0).position, second = Input.GetTouch(1).position;
+                float apart = Vector2.Distance(first, second);
+                var middle = (first + second) * .5f;
+                if (pinching && pinchApart > 1 && apart > 1) { Pinched?.Invoke(apart / pinchApart, middle, middle - pinchMiddle); }
+                pinching = true;
+                pinchApart = apart;
+                pinchMiddle = middle;
+                return true;
+            }
+
+            if (pinching)
+            {
+                if (Input.touchCount > 0) { pinchApart = 0; return true; }
+                EndPinch();
+                return true;
+            }
+
+            float wheel = Input.mouseScrollDelta.y;
+            if (wheel != 0 && Input.touchCount == 0)
+            {
+                Pinched?.Invoke(1 + wheel * .1f, Input.mousePosition, Vector2.zero);
+                PinchEnded?.Invoke();
+            }
+
+            return false;
+        }
+
+        private void EndPinch()
+        {
+            if (!pinching) { return; }
+            pinching = false;
+            pinchApart = 0;
+            PinchEnded?.Invoke();
+        }
+
         public static float TouchDiameterPixels(float millimeters)
         {
             float dpi = Screen.dpi;

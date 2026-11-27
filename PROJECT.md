@@ -365,6 +365,8 @@ Assets/_Project/
 
 **028 — Nút DEV `[27/11, người làm yêu cầu]`:** bảng thử game (hiệu năng, nhảy màn, tự giải, xem model, bật tắt hiển thị) ở giữa mép trên; `GameConfig.devTools` tắt đi khi đưa bản cho người ngoài. Lệnh gian lận không ghi tiến trình. Code `Scripts/Presentation/Dev/`.
 
+**028 — Phóng to bãi `[27/11, người làm yêu cầu; chờ chơi thử]`:** bãi lớn tự phóng sát viền khi đông xe rồi lùi dần về khung thường khi xe vơi; chụm hai ngón phóng và dời ở mọi màn (`CameraZoom`, số ở `CameraConfig`).
+
 **013 S4 (đã đóng):** bóng xe dùng chung quad/material ở root, cập nhật theo `CarView.Show`; bãi giữ nguyên tọa độ ô. Cảnh Asset Lab và tool S4 đã gỡ ở 017.
 
 **009-01 ngày 24/11:** đã viết A–F/H–I, không đổi scene/prefab. Người làm yêu cầu bỏ bước Editor vì sát hạn nên **hoãn G**: chưa dùng `PlayArea`, giữ vùng camera cũ theo safe area; không cần gán ô mới. Level Editor dùng chung bảng `DesignKinds` cho schema/nhãn và lấy màu lưới từ `VisualPalette`. Chờ kiểm bản sau F/H/I trong Unity; chi tiết ở phiếu 009-01. `[FILE; CHỐT 24/11]`
