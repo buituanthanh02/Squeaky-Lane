@@ -343,6 +343,20 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        [Test]
+        public void DevStats_ReportsAverageAndTheSlowestOnePercent()
+        {
+            var frames = new float[200];
+            for (int i = 0; i < frames.Length; i++) { frames[i] = .01f; }
+            frames[17] = .1f;
+            frames[93] = .1f;
+            DevStats.Summarize(frames, frames.Length, out float average, out float low);
+            Assert.That(average, Is.EqualTo(200 / (198 * .01f + .2f)).Within(.01f));
+            Assert.That(low, Is.EqualTo(10).Within(.01f), "1% chậm nhất là hai khung 100 ms");
+            DevStats.Summarize(frames, 0, out average, out low);
+            Assert.That(average + low, Is.Zero);
+        }
+
         private static int Count(GameObject root, string name)
         {
             return root.GetComponentsInChildren<Transform>(true).Count(item => item.name == name);

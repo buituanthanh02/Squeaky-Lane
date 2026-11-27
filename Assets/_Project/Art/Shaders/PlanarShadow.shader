@@ -39,6 +39,8 @@ Shader "SqueakyLane/Planar Shadow"
             float _MinHeight;
             // Cao độ mặt bãi trong thế giới; BoardView đặt khi dựng bãi.
             float _SqlShadowY;
+            // Bảng dev tắt bóng để so sánh; mặc định 0 là bật.
+            float _SqlShadowOff;
 
             v2f vert(appdata v)
             {
@@ -58,6 +60,7 @@ Shader "SqueakyLane/Planar Shadow"
             {
                 // Phần sát mặt đất (thảm màu, vạch) không đổ bóng lên chính nó để màu cổng vẫn đọc đúng.
                 clip(i.height - _MinHeight);
+                clip(.5 - _SqlShadowOff);
                 return _Color;
             }
             ENDCG

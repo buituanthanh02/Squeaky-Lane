@@ -64,6 +64,9 @@ namespace SqueakyLane.Game
         public float SwipeShortSideRatio => swipeShortSideRatio;
         public float TableTouchMillimeters => tableTouchMillimeters;
         public bool UnlockAll => unlockAll;
+        [SerializeField, Tooltip("028: hiện nút DEV (đo hiệu năng, nhảy màn, xem model). Tắt trước khi đưa bản cho người ngoài.")]
+        private bool devTools = true;
+        public bool DevTools => devTools;
         public float LowTimeRatio => lowTimeRatio;
 
         private void OnValidate()

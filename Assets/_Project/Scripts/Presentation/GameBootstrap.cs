@@ -8,7 +8,7 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    public sealed class GameBootstrap : MonoBehaviour
+    public sealed partial class GameBootstrap : MonoBehaviour
     {
         [SerializeField]
         private GameConfig gameConfig;
@@ -92,6 +92,7 @@ namespace SqueakyLane.Presentation
             feedback = new FeedbackRouter(sfxPlayer, haptics, feelConfig, progress);
             tableButtons = new TableButtons();
             tutorial = new TutorialDirector(tutorialView, navigationView, tableButtons);
+            CreateDevPanel();
             if (feelEffectsPrefab != null)
             {
                 feelEffects = Instantiate(feelEffectsPrefab, transform, false);
@@ -195,7 +196,7 @@ namespace SqueakyLane.Presentation
 
             tableButtons.Initialize(canvas);
             navigator = new Navigator(order.Length);
-            navigationView.Initialize(order, progress, gameConfig.UnlockAll);
+            navigationView.Initialize(order, progress, UnlockAll);
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
             winShow.VolleyFired += () => feedback.Play(SoundCue.ConfettiPop);
             if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
@@ -274,11 +275,14 @@ namespace SqueakyLane.Presentation
             var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves, gameConfig.HintsPerLevel);
             // Bãi tập: không đồng hồ, gợi ý không giới hạn.
             timer = new LevelTimer(lesson != null ? 0 : setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
-            undos = UndoAllowance.ForAttempt(timer.IsTimed, gameConfig.UndosPerAttempt);
+            // 028: lệnh dev đang bật thì cả lượt không ghi tiến trình.
+            devTouched = devFreezeTime || DevUnlimited;
+            DevStatus = null;
+            undos = UndoAllowance.ForAttempt(timer.IsTimed, DevUnlimited ? UndoAllowance.Unlimited : gameConfig.UndosPerAttempt);
             navigationView.OutOfUndos = false;
             // 028: bỏ dở một màn thật thì mất 1 tim (chỉ là hình); bãi tập không tính.
             navigator.LeaveCostsLife = lesson == null && navigationView.HasConfirmDialog;
-            CreateSearch(lesson != null ? -1 : setup.Hints);
+            CreateSearch(lesson != null || DevUnlimited ? -1 : setup.Hints);
             navigationView.PracticeTitle = lesson != null ? "Bãi tập" : null;
             board.Build(session.Level, session.State, palette, configs.Cars, configs.Mechanics);
             animator.Initialize(board, feelConfig, session.State);
@@ -528,7 +532,7 @@ namespace SqueakyLane.Presentation
                     winShowPending = !tutorial.Active && winShow != null && winShow.Available;
                     winDelayRemaining = winShowPending ? feelConfig.WinShowDelaySeconds : feelConfig.WinDialogDelaySeconds;
                     // Ghi sao ngay khi thắng: thoát game giữa lúc trình diễn vẫn giữ kết quả.
-                    if (!tutorial.Active)
+                    if (!tutorial.Active && !devTouched)
                     {
                         progress.RecordWin(order[selected], timer.StarsOnWin());
                         progress.AddCoins(gameConfig.CoinsPerWin);
@@ -593,7 +597,7 @@ namespace SqueakyLane.Presentation
 
             if (comboFeedback != null)
             {
-                comboFeedback.FinishAttempt(progress, order[selected], result == NavigationAction.Won);
+                comboFeedback.FinishAttempt(progress, order[selected], result == NavigationAction.Won && !devTouched);
             }
 
             Navigate(result, -1);
@@ -711,13 +715,13 @@ namespace SqueakyLane.Presentation
 
         private void ApplyPlayGate()
         {
-            bool playing = CanPlay && !clockPaused && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver;
+            bool playing = CanPlay && !clockPaused && !devHold && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver;
             bool boardOpen = playing && (tutorial == null || tutorial.AcceptsBoard);
             input.Accepting = boardOpen;
             tableButtons.SetAccepting(boardOpen);
             if (timer != null)
             {
-                timer.Paused = !playing;
+                timer.Paused = !playing || devFreezeTime;
             }
         }
 
@@ -752,7 +756,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (action == NavigationAction.SelectLevel && !progress.IsUnlocked(order, index, gameConfig.UnlockAll))
+            if (action == NavigationAction.SelectLevel && !progress.IsUnlocked(order, index, UnlockAll))
             {
                 return;
             }
@@ -845,7 +849,7 @@ namespace SqueakyLane.Presentation
                             HideWinShow();
                         }
 
-                        navigationView.RefreshLevels(progress, gameConfig.UnlockAll);
+                        navigationView.RefreshLevels(progress, UnlockAll);
                         if (comboFeedback != null)
                         {
                             comboFeedback.ShowScreen(command.Screen);

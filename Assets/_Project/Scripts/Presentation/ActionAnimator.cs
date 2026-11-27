@@ -308,7 +308,9 @@ namespace SqueakyLane.Presentation
             return board.Cell(r + (horizontal ? 0 : (board.Car(i).Length - 1) * .5f), c + (horizontal ? (board.Car(i).Length - 1) * .5f : 0));
         }
         private static Vector3 Direction(float yaw) => Quaternion.Euler(0, yaw, 0) * Vector3.right;
-        private void Update() => Advance(Time.unscaledDeltaTime);
+        // 028: bảng dev chỉnh tốc độ diễn hoạt để soi; luật không đổi.
+        public float Speed { get; set; } = 1;
+        private void Update() => Advance(Time.unscaledDeltaTime * Speed);
         public void Advance(float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0) throw new System.ArgumentOutOfRangeException(nameof(seconds));
