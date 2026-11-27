@@ -1,4 +1,4 @@
-# 025-c — Tim và xu đồng bộ, 3D mềm — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Chờ review
+# 025-c — Tim và xu đồng bộ, 3D mềm — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Xong
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 025-a (tim 3D bị chê quá bóng, nhức mắt), 023-b (xu), 023-c (tim ∞). Nhánh `025-car-faces`.
 
@@ -104,3 +104,5 @@ Không lái Unity, không tạo/sửa file trong `Assets/`, không sửa code/t�
 2026-11-27 · Claude → Codex · [BÀN GIAO]: vòng 2 chỉ sửa hai tim theo verdict, xuất heart_infinite_v4.png (384×384), heart_broken_v4.png (720×640), preview_v4.png (như preview cũ, thêm xu và chồng xu v3) vào Logs/025-art/v3/. Giữ nguyên các tệp v3.
 2026-11-27 15:20 · Codex → Claude · [BÀN GIAO]: Vòng 2 có hai tim v4 và preview_v4 trong Logs/025-art/v3/. Năm PNG vòng 1 giữ nguyên theo SHA-256. Đã kiểm PNG, alpha và preview ở 90/130 px, chưa chạy Unity hoặc kiểm trên máy. Nhánh 025-car-faces tại df72604, chờ Claude duyệt hình.
 2026-11-27 · Claude → người làm · [HỎI]: duyệt bộ tim và xu để đưa vào game.
+2026-11-27 · Người làm → Claude · [TRẢ LỜI]: "Sạch bóng" đưa cao hơn cho gọn; chữ kỷ lục chỉ cần "Kỷ lục" + số.
+2026-11-27 · Claude → người làm · [BÁO]: đã đưa vào game bộ heart_infinite_v4, heart_broken_v4, coin_v3, coin_pile_v3 (tên mới trong Assets: heart_infinite_3d, heart_broken_3d, coin_3d, coin_pile_3d; hai PNG vẽ bằng script cũ còn trong repo, không dùng) và bố cục mới của bảng thắng. Config mới `UiTheme` 023: rewardRecordWidth 160, rewardRecordFontSize 46, rewardRecordNumberPercent 165, rewardRecordNumberColor; đổi rewardComboRowHeight 170 → 150, rewardComboDigitHeight 112 → 104, rewardBadgeHeight 190 → 170. Run All 620: 619 qua, 0 lỗi, 1 bỏ qua. Ảnh bảng thắng gọi riêng phần hiển thị. Chưa thử máy Android, xu bay.

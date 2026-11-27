@@ -100,3 +100,8 @@ SafeArea: thêm 024 Stuck, 024 Failed (sau Lost). NavigationView: gán stuckDial
 ## 025 · hình mới · 2026-11-27 15:03 (menu 024 UI/Build Stuck Dialogs)
 
 024 Stuck: Xe khóc · sprite → car_cry_3d, cỡ 550×378 → 580×399; Mất tim · sprite → heart_broken_3d. 024 Failed: Mất tim · sprite → heart_broken_3d.
+
+## 023 · Build Reward · 2026-11-27 15:33
+
+Won/013 Card: 780×800; thân sát dải tiêu đề, hàng sát nhau, hàng sao 70; xu và tim 3D mờ; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật.
+016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.

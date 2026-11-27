@@ -148,7 +148,7 @@ namespace SqueakyLane.Tests.EditMode
             var summary = card.gameObject.AddComponent<ComboSummary>();
             Set(summary, "card", card);
             Set(summary, "buttons", buttons);
-            Set(summary, "recordOnly", true);
+            Set(summary, "compact", true);
             summary.Configure(theme, feel);
 
             summary.Show(12, 5, true);
@@ -171,6 +171,44 @@ namespace SqueakyLane.Tests.EditMode
             float badgeLeft = badge.anchoredPosition.x - art.sizeDelta.x * .5f;
             Assert.That(badgeLeft, Is.GreaterThanOrEqualTo(comboRight - .01f), "huy hiệu bên phải, không đè số");
             Assert.That(badge.anchoredPosition.x + art.sizeDelta.x * .5f, Is.LessThanOrEqualTo(660 * .5f), "không tràn khỏi thẻ");
+        }
+
+        [Test]
+        public void RewardSummary_ShowsTheRecordNumberWhenItIsNotBeaten()
+        {
+            var card = Make<RectTransform>("keep card");
+            card.sizeDelta = new Vector2(780, 800);
+            var buttons = Make<RectTransform>("keep buttons");
+            buttons.SetParent(card, false);
+            buttons.sizeDelta = new Vector2(660, 130);
+            var summary = card.gameObject.AddComponent<ComboSummary>();
+            Set(summary, "card", card);
+            Set(summary, "buttons", buttons);
+            Set(summary, "compact", true);
+            summary.Configure(theme, feel);
+
+            summary.Show(2, 5, false);
+            for (int i = 0; i < 60; i++) { summary.Advance(.05f); }
+
+            Assert.That(summary.Visible, Is.True);
+            Assert.That(summary.BadgeShown, Is.False);
+            Assert.That(summary.RecordText, Does.StartWith("Kỷ lục"));
+            Assert.That(summary.RecordText, Does.Contain(">5<"));
+            Assert.That(summary.RecordText, Does.Not.Contain("Combo"));
+            Assert.That(card.sizeDelta.y, Is.EqualTo(800 + theme.RewardComboRowHeight).Within(.01f), "cùng chiều cao với khi phá kỷ lục");
+            var row = card.Find("018 Combo kết quả");
+            var combo = (RectTransform)row.Find("Combo");
+            var line = (RectTransform)row.Find("Dòng kỷ lục");
+            Assert.That(combo.gameObject.activeSelf, Is.True);
+            Assert.That(line.anchoredPosition.x - line.sizeDelta.x * .5f, Is.GreaterThan(combo.anchoredPosition.x), "kỷ lục nằm bên phải combo");
+
+            summary.Show(0, 4, false);
+            Assert.That(combo.gameObject.activeSelf, Is.False);
+            Assert.That(line.anchoredPosition.x, Is.Zero.Within(.01f), "không có combo thì kỷ lục đứng giữa");
+
+            summary.Show(1, 0, false);
+            Assert.That(summary.Visible, Is.False);
+            Assert.That(card.sizeDelta.y, Is.EqualTo(800).Within(.01f));
         }
 
         [Test]

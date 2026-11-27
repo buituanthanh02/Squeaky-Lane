@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SqueakyLane.Game;
 
@@ -7,7 +8,8 @@ namespace SqueakyLane.Presentation
 {
     // Khối combo trong bảng Thắng / Hết giờ. Chưa phá kỷ lục: số combo + dòng "Kỷ lục".
     // Phá kỷ lục: số combo, rồi huy hiệu rơi từ cao (whoosh), đóng "cộp" xuống (rung giao diện, vòng xung, sao bắn) và lấp lánh.
-    // recordOnly (bảng nhận thưởng): bản gọn, huy hiệu nhỏ đóng ngay bên phải số combo, cùng một hàng.
+    // compact (bảng nhận thưởng): một hàng gọn — số combo bên trái; bên phải là huy hiệu nhỏ khi phá kỷ lục,
+    // còn chưa phá thì "Kỷ lục" + số. Không có combo lẫn kỷ lục thì ẩn hàng.
     // Thẻ hộp thoại tự cao thêm đúng phần khối này chiếm; không có gì để khoe thì giữ nguyên cỡ.
     public sealed class ComboSummary : MonoBehaviour
     {
@@ -16,7 +18,7 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Cụm nút; khối combo được chèn ngay trên nó trong cùng cha.")] private RectTransform buttons = null;
         [SerializeField, Tooltip("Mẫu chữ cho dòng kỷ lục (font và material).")] private TMP_Text textTemplate = null;
         [SerializeField, Tooltip("Cả vùng giao diện rung khi đóng huy hiệu; trống thì chỉ rung thẻ.")] private RectTransform shakeRoot = null;
-        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng chỉ khoe khi phá kỷ lục, huy hiệu nhỏ cạnh số combo.")] private bool recordOnly = false;
+        [SerializeField, FormerlySerializedAs("recordOnly"), Tooltip("023/025: bảng nhận thưởng dùng hàng gọn, huy hiệu hoặc kỷ lục nằm cạnh số combo.")] private bool compact = false;
         private UiTheme theme;
         private FeelConfig feel;
         private Vector2 cardSize, cardAt;
@@ -55,11 +57,10 @@ namespace SqueakyLane.Presentation
             IsNewRecord = newRecord;
             Build();
             bool hasCombo = combo >= ProgressStore.MinCombo;
-            bool any = recordOnly ? newRecord : hasCombo || Record >= ProgressStore.MinCombo;
-            hasCombo &= any;
-            float height = !any ? 0 : recordOnly ? theme.RewardComboRowHeight
+            bool any = hasCombo || Record >= ProgressStore.MinCombo;
+            float height = !any ? 0 : compact ? theme.RewardComboRowHeight
                 : (hasCombo ? theme.SummaryComboHeight : 0) + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight);
-            SizeBadge(recordOnly ? theme.RewardBadgeHeight : theme.SummaryBadgeHeight);
+            SizeBadge(compact ? theme.RewardBadgeHeight : theme.SummaryBadgeHeight);
             StopShake();
             area.gameObject.SetActive(any);
             Layout(height);
@@ -72,26 +73,38 @@ namespace SqueakyLane.Presentation
             float top = height * .5f;
             if (hasCombo)
             {
-                label.Set(combo, recordOnly ? theme.RewardComboDigitHeight : theme.SummaryDigitHeight);
+                label.Set(combo, compact ? theme.RewardComboDigitHeight : theme.SummaryDigitHeight);
                 label.Root.anchoredPosition = new Vector2(0, top - theme.SummaryComboHeight * .5f);
                 label.Root.localScale = Vector3.zero;
             }
 
             float lineY = -top + (newRecord ? theme.SummaryBadgeHeight : theme.SummaryLineHeight) * .5f;
             recordLine.rectTransform.anchoredPosition = new Vector2(0, lineY);
-            recordLine.text = "Kỷ lục: Combo " + Record;
+            recordLine.text = "Kỷ lục: " + Record;
             badgeRoot.anchoredPosition = new Vector2(0, lineY);
-            if (recordOnly)
-            {
-                // [số combo] [huy hiệu] nằm giữa hàng.
-                float gap = theme.RewardBadgeGap, badgeWidth = badge.rectTransform.sizeDelta.x;
-                label.Root.anchoredPosition = new Vector2(-(gap + badgeWidth) * .5f, 0);
-                badgeRoot.anchoredPosition = new Vector2(hasCombo ? (label.Width + gap) * .5f : 0, 0);
-            }
+            if (compact) { ArrangeRow(hasCombo, newRecord); }
 
             age = 0;
             playing = true;
             whooshed = slammed = false;
+        }
+
+        // [số combo] [huy hiệu hoặc "Kỷ lục" + số] nằm giữa hàng; không có combo thì phần bên phải đứng giữa.
+        private void ArrangeRow(bool hasCombo, bool newRecord)
+        {
+            float gap = theme.RewardBadgeGap;
+            float side = newRecord ? badge.rectTransform.sizeDelta.x : theme.RewardRecordWidth;
+            label.Root.anchoredPosition = new Vector2(-(gap + side) * .5f, 0);
+            var at = new Vector2(hasCombo ? (label.Width + gap) * .5f : 0, 0);
+            badgeRoot.anchoredPosition = at;
+            var line = recordLine.rectTransform;
+            line.sizeDelta = new Vector2(theme.RewardRecordWidth, theme.RewardComboRowHeight);
+            line.anchoredPosition = at;
+            recordLine.enableWordWrapping = false;
+            recordLine.lineSpacing = -18;
+            recordLine.fontSize = theme.RewardRecordFontSize;
+            recordLine.text = "Kỷ lục\n<size=" + theme.RewardRecordNumberPercent + "%><color=#"
+                + ColorUtility.ToHtmlStringRGB(theme.RewardRecordNumberColor) + ">" + Record + "</color></size>";
         }
 
         public void Hide()

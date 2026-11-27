@@ -21,7 +21,9 @@ namespace SqueakyLane.EditorTools
         private const string Pack = UiArt + "/Sprites/Pack/";
         private const string ProfileArt = UiArt + "/Profile/";
         private const float CardWidth = 780;
-        private const float CardHeight = 950;
+        private const float CardHeight = 800;
+        // Thân bảng bắt đầu ngay dưới dải tiêu đề, các hàng sát nhau cho gọn.
+        private const float BodyTop = 92, BodyBottom = 46, RowSpacing = 12;
         private const float PillY = -196;
         private const float AvatarSize = 140;
 
@@ -40,14 +42,14 @@ namespace SqueakyLane.EditorTools
             var next = (Button)data.FindProperty("nextButton").objectReferenceValue;
             var wonText = (TMP_Text)data.FindProperty("wonText").objectReferenceValue;
 
-            var coin = Import("coin", Vector4.zero);
-            var pileArt = Import("coin_pile", Vector4.zero);
+            var coin = Import("coin_3d", Vector4.zero);
+            var pileArt = Import("coin_pile_3d", Vector4.zero);
             var titleArt = Import("title_clean", Vector4.zero);
             var glowArt = Import("reward_glow", Vector4.zero);
             var holder = Import("coin_holder", new Vector4(70, 0, 70, 0));
             var frame = Import("avatar_frame", Vector4.zero, ProfileArt);
             var duck = Import("avatar_duck", Vector4.zero, ProfileArt);
-            var heart = Import("heart_infinite", Vector4.zero, ProfileArt);
+            var heart = Import("heart_infinite_3d", Vector4.zero, ProfileArt);
 
             var card = Child(won, "013 Card");
             card.sizeDelta = new Vector2(CardWidth, CardHeight);
@@ -55,31 +57,37 @@ namespace SqueakyLane.EditorTools
             header.text = "Màn 1";
             var body = Child(card, "013 Body");
             var buttons = Child(body, "013 Buttons");
+            body.offsetMin = new Vector2(body.offsetMin.x, BodyBottom);
+            body.offsetMax = new Vector2(body.offsetMax.x, -BodyTop);
+            var rows = body.GetComponent<VerticalLayoutGroup>();
+            if (rows == null) { throw new InvalidOperationException("013 Body thiếu VerticalLayoutGroup."); }
+            rows.spacing = RowSpacing;
+            EditorUtility.SetDirty(rows);
             Hide(Child(buttons, "RestartButton"));
             Hide(Child(buttons, "SelectButton"));
 
             // Thân bảng xếp dọc: chữ khen, sao, phần thưởng, (huy hiệu kỷ lục chen vào), nút.
-            var banner = Row(body, "023 Banner", 150);
-            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(580, 150));
+            var banner = Row(body, "023 Banner", 130);
+            var bannerImage = Picture(banner, "Chữ khen", titleArt, new Vector2(600, 150));
             banner.SetSiblingIndex(0);
             wonText.transform.SetSiblingIndex(1);
             // Hàng này giờ chỉ còn sao.
             var starRow = Component<LayoutElement>(wonText.rectTransform);
-            starRow.minHeight = starRow.preferredHeight = 90;
+            starRow.minHeight = starRow.preferredHeight = 70;
             wonText.enableAutoSizing = false;
             wonText.fontSize = 50;
             EditorUtility.SetDirty(wonText);
             EditorUtility.SetDirty(starRow);
 
-            var reward = Row(body, "023 Reward", 300);
+            var reward = Row(body, "023 Reward", 280);
             reward.SetSiblingIndex(2);
-            var glow = Picture(reward, "Quầng", glowArt, new Vector2(400, 400));
+            var glow = Picture(reward, "Quầng", glowArt, new Vector2(420, 420));
             glow.color = new Color(1, 1, 1, .55f);
-            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(330, 260));
-            pile.rectTransform.anchoredPosition = new Vector2(0, 10);
+            var pile = Picture(reward, "Chồng xu", pileArt, new Vector2(350, 275));
+            pile.rectTransform.anchoredPosition = new Vector2(-6, 2);
             var amount = Label(reward, "Số xu", "+20", theme, 78);
             amount.rectTransform.sizeDelta = new Vector2(240, 100);
-            amount.rectTransform.anchoredPosition = new Vector2(94, -82);
+            amount.rectTransform.anchoredPosition = new Vector2(150, -80);
 
             // Nút X góc phải trên của thẻ, cùng hành vi với Tiếp tục.
             var closeImage = Picture(card, "023 Close", RequireAsset<Sprite>(Pack + "ic_close.png"), new Vector2(130, 130));
@@ -151,7 +159,7 @@ namespace SqueakyLane.EditorTools
             if (summary != null)
             {
                 var only = new SerializedObject(summary);
-                only.FindProperty("recordOnly").boolValue = true;
+                only.FindProperty("compact").boolValue = true;
                 only.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -159,7 +167,7 @@ namespace SqueakyLane.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText("docs/handoff/021-scene-changes.md", "\n## 023 · Build Reward · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") +
-                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; hàng sao cao 90, chữ 50; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.recordOnly bật." +
+                "\n\nWon/013 Card: " + CardWidth + "×" + CardHeight + "; thân sát dải tiêu đề, hàng sát nhau, hàng sao 70; xu và tim 3D mờ; thêm 023 Banner, 023 Reward, 023 Close; ẩn RestartButton, SelectButton; ComboSummary.compact bật." +
                 "\n016 MainMenu: 023 Avatar, 023 CoinPill, 023 LivesPill (dưới 016 MenuSettings), 023 CoinFly; 021 Logo xuống -304, cỡ 560×415. UIRoot: thêm RewardView; NavigationView.reward gán.\n");
             Debug.Log("023: đã dựng bảng nhận thưởng và thanh trên main menu.");
         }
