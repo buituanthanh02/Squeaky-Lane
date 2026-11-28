@@ -166,6 +166,18 @@ namespace SqueakyLane.Game
         public float CraneLiftCells => craneLiftCells;
         public float CraneSwayDegrees => craneSwayDegrees;
 
+        [Header("029 — Vệt lóa kéo ngang nút màn ở trang chủ")]
+        [SerializeField, Range(.5f, 10), Tooltip("Hai lần lóa cách nhau, giây.")] private float shinePeriodSeconds = 3.3f;
+        [SerializeField, Range(.1f, 3), Tooltip("Một vệt đi hết nút trong bao lâu, giây.")] private float shineSweepSeconds = .8f;
+        [SerializeField, Range(.05f, 1), Tooltip("Bề rộng vệt so với bề ngang nút.")] private float shineWidth = .34f;
+        [SerializeField, Range(0, 1), Tooltip("Độ đậm ở giữa vệt.")] private float shineAlpha = .55f;
+        [SerializeField, Range(-60, 60), Tooltip("Độ nghiêng của vệt, độ.")] private float shineTilt = -22;
+        public float ShinePeriodSeconds => shinePeriodSeconds;
+        public float ShineSweepSeconds => shineSweepSeconds;
+        public float ShineWidth => shineWidth;
+        public float ShineAlpha => shineAlpha;
+        public float ShineTilt => shineTilt;
+
         [Header("029 — Đóng băng giờ")]
         [SerializeField, Range(.05f, 2), Tooltip("Lớp băng hiện lên và tan đi, giây.")] private float frostFadeSeconds = .35f;
         [SerializeField, Range(.05f, 3), Tooltip("Tinh thể ở bốn góc mọc ra, giây.")] private float frostGrowSeconds = .6f;

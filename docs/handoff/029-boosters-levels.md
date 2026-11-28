@@ -156,3 +156,4 @@ Duyệt hình; cho xóa `Resources/Tutorial/lesson_*.json` và `HintProvider` kh
 2026-11-28 20:52 · Claude → Người làm · [BÁO]: người làm duyệt mắt xe và lớp đóng băng, đã đưa vào game (`029-c`, `029-d`). Còn chờ duyệt: hình booster (`029-a`).
 2026-11-28 21:24 · Người làm → Claude · [TRẢ LỜI]: xem ảnh giải thích, duyệt bộ hình booster, đưa vào.
 2026-11-28 21:24 · Claude → Người làm · [BÁO]: đã vào game, EditMode 737 qua / 0 lỗi / 1 bỏ qua; ảnh `Logs/029-04/`. Chưa thử máy Android.
+2026-11-29 02:05 · Claude → Người làm · [BÁO]: sửa xong ba yêu cầu 29/11: thắng/thua khi đang đóng băng thì băng tan ngay (đã tái hiện lỗi trước khi sửa, chơi thử lại trên màn 9); nút màn có vệt lóa (menu `029 UI/Build Button Shine`, scene chỉ thêm `016 PlayButton/029 Lóa`); chọn màn đưa lên trang chủ. EditMode 741 qua / 0 lỗi / 1 bỏ qua; ảnh `Logs/029-05/`. Bốn kiểu theme ở `029-e` chờ chọn, chưa dựng. Chưa thử máy Android.

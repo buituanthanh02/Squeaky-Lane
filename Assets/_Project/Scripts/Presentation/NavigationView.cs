@@ -98,6 +98,13 @@ namespace SqueakyLane.Presentation
         private bool stuckPulsing;
         private float stuckAge;
         private int nextLevelIndex;
+        // 029: màn người chơi tự chọn ở trang Chọn màn (-1 = theo tiến trình). Giữ đến khi thắng một màn.
+        private int chosenIndex = -1;
+        private int homeIndex;
+        private ProgressStore shownProgress;
+        private bool shownUnlockAll;
+        // Màn đang hiện trên nút ở trang chủ.
+        public int HomeLevelIndex => homeIndex;
         private Sprite levelNormalSprite;
         private float messageAge;
         private Button[] levelButtons;
@@ -150,10 +157,10 @@ namespace SqueakyLane.Presentation
                 var button = Instantiate(levelButtonPrefab, levelButtonContent); button.name = "Level " + ids[i];
                 levelButtons[i] = button; levelLabels[i] = button.GetComponentInChildren<TMP_Text>(true);
                 if (levelLabels[i] == null) throw new InvalidOperationException("Level Button Prefab phải có TextMeshPro con.");
-                button.onClick.AddListener(() => { ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, index); });
+                button.onClick.AddListener(() => PickLevel(index));
             }
             // 016: main menu nằm trên màn Chọn màn (cùng trạng thái LevelSelect của Navigator), nên không đổi luồng điều hướng tầng Game.
-            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, nextLevelIndex); }); }
+            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
             if (menuLevelsButton != null) { menuLevelsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(false); }); }
             if (menuHomeButton != null) { menuHomeButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); }
             if (pager != null) { pager.PageChanged += page => { if (page == MenuPager.Settings) { ResetReplayLabel(); } }; }
@@ -207,8 +214,25 @@ namespace SqueakyLane.Presentation
             image.sprite = current ? levelCurrentSprite : levelNormalSprite;
         }
         private void Send(NavigationAction action) { ButtonClicked?.Invoke(); Navigate?.Invoke(action, -1); }
+        // 029: có nút màn ở trang chủ thì chọn một màn là đưa màn đó lên nút rồi về trang chủ, bấm nút mới vào chơi.
+        private void PickLevel(int index)
+        {
+            ButtonClicked?.Invoke();
+            if (mainMenu == null || menuPlayButton == null || difficultyView == null)
+            {
+                Navigate?.Invoke(NavigationAction.SelectLevel, index);
+                return;
+            }
+
+            if (shownProgress == null || !shownProgress.IsUnlocked(ids, index, shownUnlockAll)) { return; }
+            chosenIndex = index;
+            RefreshLevels(shownProgress, shownUnlockAll);
+            SetMainMenu(true);
+        }
         public void RefreshLevels(ProgressStore progress, bool unlockAll)
         {
+            shownProgress = progress;
+            shownUnlockAll = unlockAll;
             // Màn "chơi tiếp" = màn mở khóa đầu tiên chưa có sao; hết thì màn mở khóa cuối cùng.
             nextLevelIndex = -1;
             int lastUnlocked = 0;
@@ -219,15 +243,17 @@ namespace SqueakyLane.Presentation
                 if (unlocked && nextLevelIndex < 0 && progress.Stars(ids[i]) == 0) { nextLevelIndex = i; }
             }
             if (nextLevelIndex < 0) { nextLevelIndex = lastUnlocked; }
+            bool chosen = chosenIndex >= 0 && chosenIndex < ids.Length && progress.IsUnlocked(ids, chosenIndex, unlockAll);
+            homeIndex = chosen ? chosenIndex : nextLevelIndex;
             if (reward != null) { reward.SetTotal(progress.Coins); }
             // 029: số hiển thị là vị trí trong danh sách (1–25), không phải id của file màn.
             // Có DifficultyView thì chính nó ghi số màn, độ khó và đổi hình nút.
-            if (difficultyView != null && ids.Length > 0) { difficultyView.ShowHome(nextLevelIndex + 1, DifficultyAt(nextLevelIndex)); }
-            else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + (nextLevelIndex + 1); }
+            if (difficultyView != null && ids.Length > 0) { difficultyView.ShowHome(homeIndex + 1, DifficultyAt(homeIndex)); }
+            else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + (homeIndex + 1); }
             for (int i = 0; i < ids.Length; i++)
             {
-                HighlightLevel(levelButtons[i], i == nextLevelIndex);
-                PaintDifficulty(levelButtons[i], i, i == nextLevelIndex);
+                HighlightLevel(levelButtons[i], i == homeIndex);
+                PaintDifficulty(levelButtons[i], i, i == homeIndex);
                 levelButtons[i].interactable = progress.IsUnlocked(ids, i, unlockAll);
                 levelLabels[i].text = "Màn " + (i + 1) + "\n" + (theme != null ? theme.Stars(progress.Stars(ids[i])) : progress.Stars(ids[i]) + "/3 sao");
             }
@@ -249,6 +275,8 @@ namespace SqueakyLane.Presentation
         }
         public void ShowScreen(ScreenState state)
         {
+            // Thắng rồi thì trang chủ trở lại theo tiến trình.
+            if (state == ScreenState.Won) { chosenIndex = -1; }
             Group(levelSelect, state == ScreenState.LevelSelect);
             if (pager != null)
             {

@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using SqueakyLane.Game;
 using SqueakyLane.Presentation;
 using static SqueakyLane.EditorTools.EditorAssets;
 using Object = UnityEngine.Object;
@@ -123,6 +124,62 @@ namespace SqueakyLane.EditorTools
             EditorSceneManager.SaveScene(scene);
             File.AppendAllText(ReportPath, "\n## 029 · Apply Level Button Art · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n\n" + report);
             Debug.Log("029: đã thay hình nút màn.");
+        }
+
+        // Vệt lóa kéo ngang nút màn: một lớp phủ cùng hình nút, dùng shader UI Shine, nằm dưới chữ và huy hiệu.
+        [MenuItem("Tools/Squeaky Lane/029 UI/Build Button Shine")]
+        public static void BuildShine()
+        {
+            RequireEditMode();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            if (scene.isDirty) { throw new InvalidOperationException("Play.unity còn thay đổi chưa lưu: lưu hoặc bỏ rồi chạy lại."); }
+            var nav = Object.FindObjectOfType<NavigationView>(true);
+            if (nav == null || nav.Difficulty == null) { throw new InvalidOperationException("Chạy '029 UI/Build Boosters' trước."); }
+            var view = new SerializedObject(nav.Difficulty);
+            var button = (Image)view.FindProperty("homeButton").objectReferenceValue;
+            if (button.transform.Find("029 Lóa") != null)
+            {
+                Debug.Log("029: nút màn đã có vệt lóa, không đổi gì.");
+                return;
+            }
+
+            var shader = Shader.Find("SqueakyLane/UI Shine");
+            if (shader == null) { throw new InvalidOperationException("Thiếu shader SqueakyLane/UI Shine"); }
+            var materialPath = Art + "UiShine.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+
+            var holder = new GameObject("029 Lóa", typeof(RectTransform), typeof(Image), typeof(ButtonShine));
+            holder.layer = button.gameObject.layer;
+            var area = (RectTransform)holder.transform;
+            area.SetParent(button.transform, false);
+            area.SetAsFirstSibling();
+            area.anchorMin = Vector2.zero;
+            area.anchorMax = Vector2.one;
+            area.offsetMin = area.offsetMax = Vector2.zero;
+            var overlay = holder.GetComponent<Image>();
+            overlay.sprite = button.sprite;
+            overlay.material = material;
+            overlay.raycastTarget = false;
+            overlay.enabled = false;
+
+            var shine = new SerializedObject(holder.GetComponent<ButtonShine>());
+            shine.FindProperty("source").objectReferenceValue = button;
+            shine.FindProperty("overlay").objectReferenceValue = overlay;
+            shine.FindProperty("feel").objectReferenceValue = RequireAsset<FeelConfig>("Assets/_Project/Config/FeelConfig.asset");
+            shine.ApplyModifiedPropertiesWithoutUndo();
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            File.AppendAllText(ReportPath, "\n## 029 · Build Button Shine · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+                + "\n\n016 PlayButton/029 Lóa (Image dùng material UiShine, ButtonShine): vệt lóa kéo ngang nút màn\n");
+            Debug.Log("029: đã gắn vệt lóa cho nút màn.");
         }
 
         private static void Place(Component part, Vector2 position, StringBuilder report)

@@ -241,3 +241,7 @@ SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
 Playing/029 Aim · hình → banner_tip
 Card/Ruy băng · hình → ribbon_hard
 UiTheme · bàn tay hướng dẫn đổi sang Art/UI/Booster/hand
+
+## 029 · Build Button Shine · 2026-11-29 02:00
+
+016 PlayButton/029 Lóa (Image dùng material UiShine, ButtonShine): vệt lóa kéo ngang nút màn

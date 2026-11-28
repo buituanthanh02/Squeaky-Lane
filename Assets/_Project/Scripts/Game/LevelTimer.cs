@@ -66,6 +66,9 @@ namespace SqueakyLane.Game
             return true;
         }
 
+        // Lượt đã ngã ngũ (thắng hoặc thua): bỏ phần băng còn lại để lớp băng tan, không che màn ăn mừng.
+        public void Thaw() => FreezeRemaining = 0;
+
         // Phạt là hành động tường minh, không phụ thuộc trạng thái pause của đồng hồ.
         public void ChargeUndo()
         {

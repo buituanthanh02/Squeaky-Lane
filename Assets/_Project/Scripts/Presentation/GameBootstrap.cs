@@ -527,6 +527,8 @@ namespace SqueakyLane.Presentation
 
             if (session.IsWin)
             {
+                // 029: Đóng băng chỉ giữ đồng hồ trong lúc chơi; thắng là băng tan ngay.
+                timer.Thaw();
                 // Core thắng trước hình. Đợi mọi xe chạy hết rồi mới chúc mừng, không cắt xe cuối bằng lớp mờ.
                 if (animator.IsBusy || BoosterBusy)
                 {
@@ -773,6 +775,7 @@ namespace SqueakyLane.Presentation
             // Bỏ cuộc vì kẹt cũng kết thúc lượt: phát tiếng thua, không ghi kỷ lục.
             if ((action == NavigationAction.GiveUp || action == NavigationAction.OutOfUndos) && session != null)
             {
+                timer.Thaw();
                 if (comboFeedback != null) { comboFeedback.FinishAttempt(progress, order[selected], false); }
                 feedback.Result(false);
             }
