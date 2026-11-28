@@ -153,3 +153,4 @@ Duyệt hình; cho xóa `Resources/Tutorial/lesson_*.json` và `HintProvider` kh
 2026-11-28 18:00 · Người làm → Claude · [TRẢ LỜI]: duyệt cả 5 khuyến nghị, làm luôn.
 2026-11-28 18:50 · Claude → Người làm · [BÁO]: xong luật, 25 màn, giao diện với hình tạm; chờ duyệt hình ở `Logs/029/duyet-*.jpg` và chơi thử. Nhánh `029-boosters-levels`, chưa push/merge.
 2026-11-28 20:30 · Claude → Người làm · [BÁO]: gộp xong nút màn (một nút, đổi theo độ khó), EditMode 728 qua / 0 lỗi / 1 bỏ qua; đang làm bản xem thử đóng băng và mắt xe.
+2026-11-28 20:52 · Claude → Người làm · [BÁO]: người làm duyệt mắt xe và lớp đóng băng, đã đưa vào game (`029-c`, `029-d`). Còn chờ duyệt: hình booster (`029-a`).

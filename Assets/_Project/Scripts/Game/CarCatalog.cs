@@ -7,6 +7,16 @@ namespace SqueakyLane.Game
     [CreateAssetMenu(menuName = "Squeaky Lane/Car Catalog")]
     public sealed class CarCatalog : ScriptableObject
     {
+        // 029: ô kính chắn gió của một dáng xe, đo trong không gian gốc prefab (đầu xe là +x, bên phải là +z).
+        [Serializable]
+        public struct Windshield
+        {
+            [Tooltip("Điểm giữa mép trên và mép dưới vùng đặt mắt.")] public Vector3 top, bottom;
+            [Tooltip("Nửa bề ngang ở mép trên và mép dưới.")] public float topHalf, bottomHalf;
+            [Tooltip("Màu mí (màu sơn quanh kính).")] public Color lid;
+            public bool IsSet => topHalf > 0 && bottomHalf > 0 && (bottom - top).sqrMagnitude > 0;
+        }
+
         [Serializable]
         public sealed class Entry
         {
@@ -14,6 +24,14 @@ namespace SqueakyLane.Game
             public GameObject carPrefab;
             public GameObject truckPrefab;
             public Material material;
+            [Header("029 — Mắt trên kính (lưới dựng bằng menu 029 Art/Apply Car Eyes)")]
+            public Windshield carGlass;
+            public Windshield truckGlass;
+            public Mesh carEyes;
+            public Mesh truckEyes;
+
+            public Mesh Eyes(bool truck) => truck ? truckEyes : carEyes;
+            public Color Lid(bool truck) => truck ? truckGlass.lid : carGlass.lid;
         }
 
         [SerializeField, Tooltip("Mỗi màu một dòng; hai prefab cùng dùng material/colormap của màu đó.")]

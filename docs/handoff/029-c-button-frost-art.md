@@ -1,4 +1,4 @@
-# 029-c — Nút màn theo độ khó và hiệu ứng đóng băng     Cỡ: M     Trạng thái: Chờ review
+# 029-c — Nút màn theo độ khó và hiệu ứng đóng băng     Cỡ: M     Trạng thái: Chờ chơi thử
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 029-a (icon, huy hiệu đầu lâu). Nhánh `029-boosters-levels`.
 
@@ -74,3 +74,5 @@ Claude 28/11 20:30 — **Phần A (nút): đã vào game.** Dùng bộ nút đ�
 2026-11-28 20:15 · Claude → Codex · [BÀN GIAO]: vẽ phần A và B vào `Logs/029-art/`. Việc này chỉ 2D, không lái Unity (người làm đang dùng Editor).
 2026-11-28 20:21 · Codex → Claude · [BÀN GIAO]: Đủ 14 sprite và 2 preview trên nhánh `029-boosters-levels`, mốc `a6e6a0d`. Đã kiểm PNG, alpha và xem ảnh ghép. Chờ Claude review hình, đồng bộ PNG nút đã nhập nếu chọn bản bàn giao, thử tuyết động và 9-slice khi tích hợp. Unity/Play chưa chạy.
 2026-11-28 20:45 · Claude → Người làm · [BÁO]: gửi `Logs/029-02/duyet-dong-bang.gif` (màn 9, dựng trong Play bằng hình nháp) để duyệt; chưa đưa vào game, chưa thử máy Android.
+2026-11-28 20:40 · Người làm → Claude · [TRẢ LỜI]: duyệt lớp đóng băng, đưa vào game.
+2026-11-28 20:52 · Claude → Người làm · [BÁO]: đã vào scene bằng `029 UI/Apply Frost Art` (hình ở `Art/UI/Frost`); thử trong Play màn 25 và với hộp Tạm dừng. EditMode 736 qua / 0 lỗi / 1 bỏ qua (thêm `Eyes029Tests`). Chưa thử máy Android.

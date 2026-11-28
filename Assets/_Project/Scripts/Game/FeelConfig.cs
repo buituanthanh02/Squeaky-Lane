@@ -187,6 +187,10 @@ namespace SqueakyLane.Game
         public float FrostCenterAlpha => frostCenterAlpha;
 
         [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
+        [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
+        [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;
+        public bool CarEyesEnabled => carEyesEnabled;
+        public Material CarEyesMaterial => carEyesMaterial;
         [SerializeField, Tooltip("Đứng yên: mỗi lần liếc cách nhau ngắn nhất và lâu nhất, giây.")] private Vector2 eyeLookInterval = new Vector2(.7f, 2.2f);
         [SerializeField, Range(.02f, 1), Tooltip("Thời gian đưa tròng sang hướng mới, giây.")] private float eyeLookSeconds = .12f;
         [SerializeField, Tooltip("Hai lần chớp cách nhau ngắn nhất và lâu nhất, giây.")] private Vector2 eyeBlinkInterval = new Vector2(2f, 4.5f);

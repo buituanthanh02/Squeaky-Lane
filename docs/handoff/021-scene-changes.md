@@ -210,3 +210,7 @@ SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
 016 PlayButton/016 PlayLabel · vị trí (0.00, 34.00) → (0.00, 32.00)
 016 PlayButton/029 Độ khó · vị trí (0.00, -56.00) → (0.00, -40.00)
 016 PlayButton/029 Huy hiệu · vị trí (0.00, 140.00) → (0.00, 146.00)
+
+## 029 · Apply Frost Art · 2026-11-28 20:46
+
+013 Playing/029 Frost · FrostView: mũ băng đồng hồ, thẻ đếm ngược; 029 Frost Back: viền, nhũ đá, bốn góc, tuyết

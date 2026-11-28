@@ -234,7 +234,9 @@ namespace SqueakyLane.EditorTools
             }
 
             hud.FindProperty("frost").objectReferenceValue = frost.GetComponent<CanvasGroup>();
-            hud.FindProperty("frostText").objectReferenceValue = frost.Find("Giây").GetComponent<TMP_Text>();
+            // Đã dựng lớp băng đầy đủ (029 Apply Frost Art) thì chữ đếm do FrostView giữ.
+            var simple = frost.Find("Giây");
+            hud.FindProperty("frostText").objectReferenceValue = simple != null ? simple.GetComponent<TMP_Text>() : null;
         }
 
         // Hai hộp nhân từ hộp "Rời màn?" để cùng khung, nút và chữ.

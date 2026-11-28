@@ -171,6 +171,31 @@ MonoBehaviour:
   startLoadingSeconds: 1.4
   loadingSeconds: 0.85
   loadingFadeSeconds: 0.22
+  solveStepPauseSeconds: 0.18
+  craneEnterSeconds: 0.32
+  craneLowerSeconds: 0.3
+  craneGripSeconds: 0.18
+  craneLiftSeconds: 0.34
+  craneCarrySeconds: 0.55
+  craneLiftCells: 0.95
+  craneSwayDegrees: 8
+  frostFadeSeconds: 0.35
+  frostGrowSeconds: 0.6
+  frostCornerStartScale: 0.45
+  frostFlakeCount: 34
+  frostFlakeSize: {x: 30, y: 96}
+  frostFlakeFall: {x: 55, y: 150}
+  frostFlakeSway: 46
+  frostFlakeSpin: 45
+  frostCenterAlpha: 0.55
+  carEyesEnabled: 1
+  carEyesMaterial: {fileID: 2100000, guid: 2b112dfed921b72468f075c56a4b8772, type: 2}
+  eyeLookInterval: {x: 0.7, y: 2.2}
+  eyeLookSeconds: 0.12
+  eyeBlinkInterval: {x: 2, y: 4.5}
+  eyeBlinkSeconds: 0.18
+  eyeSquintSeconds: 0.1
+  eyeSquintHoldSeconds: 0.22
   exitBubbleWhiten: 0.55
   exitSpread: 2.4
   exitLift: 0.45

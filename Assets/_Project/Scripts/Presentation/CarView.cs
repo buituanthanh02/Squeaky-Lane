@@ -29,6 +29,9 @@ namespace SqueakyLane.Presentation
         private bool fadingMud;
         private ContactShadowView contactShadow;
         private CarRoadFx roadFx;
+        // 029: mắt trên kính, con của lưới thân nên nhún nghiêng theo xe và mất theo hình xe khi đổi màu.
+        private CarEyes eyes;
+        public CarEyes Eyes => eyes;
         // 014 bùn kiểu D: mudOverlay có thể là cục bùn khối (prefab FeelConfig) thay cho tấm phẳng của prefab xe.
         private bool mudIsBlob;
         private Material mudSolid;
@@ -77,6 +80,7 @@ namespace SqueakyLane.Presentation
             if (body == null) { body = gameObject.AddComponent<CarBody>(); }
             SwapMudBlob();
             BuildMudSkins();
+            BuildEyes();
             BindBody();
             // Vệt bánh/đèn dựng một lần cho mỗi xe; thân dài Length - 0,2 ô như bao chiếm chỗ của ActionAnimator.
             if (roadFx == null && config != null) { roadFx = new CarRoadFx(transform, config, Length - .2f, LotSurfaceView.Top); }
@@ -393,7 +397,8 @@ namespace SqueakyLane.Presentation
                 sourcePrefab = prefab;
             }
             // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame. Bỏ qua renderer bùn do chính xe tạo.
-            modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true), item => item.name != MudSkinName && item.name != PlanarShadow.ChildName);
+            modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true),
+                item => item.name != MudSkinName && item.name != PlanarShadow.ChildName && item.name != CarEyes.ChildName);
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)
@@ -418,7 +423,26 @@ namespace SqueakyLane.Presentation
             appearanceReady = true;
             BuildMudSkins();
             CastShadow();
+            BuildEyes();
             BindBody();
+        }
+
+        // 029: gắn mắt một lần cho mỗi hình xe; thiếu lưới, material hoặc đang là xe khối dự phòng thì thôi.
+        private void BuildEyes()
+        {
+            if (eyes != null || !appearanceReady || sourcePrefab == null || modelRenderers == null) { return; }
+            if (feel == null || !feel.CarEyesEnabled || feel.CarEyesMaterial == null) { return; }
+            var entry = catalog.Find(lastColor);
+            var shape = entry != null ? entry.Eyes(truck) : null;
+            if (shape == null) { return; }
+            foreach (var renderer in modelRenderers)
+            {
+                if (renderer != null && renderer.name == "body")
+                {
+                    eyes = CarEyes.Attach(transform, renderer.transform, shape, feel.CarEyesMaterial, entry.Lid(truck), feel, Index);
+                    return;
+                }
+            }
         }
 
         private void CreateBlock(TileColor color)
@@ -458,6 +482,7 @@ namespace SqueakyLane.Presentation
             }
 
             mudSkins.Clear();
+            eyes = null;
             skinAmount = -1;
             if (modelRoot != null)
             {

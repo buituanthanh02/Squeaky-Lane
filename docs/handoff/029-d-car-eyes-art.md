@@ -1,4 +1,4 @@
-# 029-d — Mắt trên kính xe trong bãi: các lớp 2D để dựng animation — BẢN NHÁP ĐỂ DUYỆT     Cỡ: S     Trạng thái: Chờ review
+# 029-d — Mắt trên kính xe trong bãi: các lớp 2D để dựng animation     Cỡ: S     Trạng thái: Chờ chơi thử
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 025-b (cấu tạo mắt của xe ở main menu). Nhánh `029-boosters-levels`.
 
@@ -75,3 +75,5 @@ Claude 28/11: lớp hình đạt, đã gắn thử trong Play (màn 25) và trì
 2026-11-28 20:15 · Claude → Codex · [BÀN GIAO]: vẽ các lớp mắt vào `Logs/029-art/eyes/`. Việc này chỉ 2D, không lái Unity (người làm đang dùng Editor).
 2026-11-28 20:17 · Codex → Claude · [BÀN GIAO]: đã vẽ 7 lớp và 1 preview, kiểm ghép 2D ở 110 px; còn gắn thử và kiểm Game view. Nhánh 029-boosters-levels, HEAD a6e6a0d.
 2026-11-28 20:45 · Claude → Người làm · [BÁO]: gắn thử xong, gửi `Logs/029-02/duyet-mat-xe.gif` (màn 25, năm nước của lời giải, tự bơm 0,05 s/khung) và `duyet-mat-6-mau.png`. EditMode 728 qua / 0 lỗi / 1 bỏ qua. Chưa đưa vào game, chưa đo hiệu năng, chưa thử máy Android.
+2026-11-28 20:40 · Người làm → Claude · [TRẢ LỜI]: duyệt mắt xe, đưa vào game.
+2026-11-28 20:52 · Claude → Người làm · [BÁO]: đã vào game cho xe 2 ô và xe tải (12 lưới dựng sẵn ở `Art/Cars/Eyes`, ô kính trong `CarCatalog`, `CarView` gắn khi dựng hình). Phần "Còn nếu duyệt" ở trên đã làm xong; số xem thử trong Verdict được thay bằng số trong `CarEyesTools` (xe xanh lá và tím thu mép dưới −6%). Thêm một lượt vẽ cho mỗi xe quay mặt ra; chưa đo khung hình trên điện thoại.

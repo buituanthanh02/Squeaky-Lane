@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CarEyes
+  m_Shader: {fileID: 4800000, guid: d16b9061a9555af42ad2165e02ebe5e1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Iris:
+        m_Texture: {fileID: 2800000, guid: ef3df65779e727d4bbc03c770a70cc0d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LidClosed:
+        m_Texture: {fileID: 2800000, guid: 58640b25ce19b05459d600a9a877e799, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LidLower:
+        m_Texture: {fileID: 2800000, guid: 41f92337266ac2d4d9ad8ef4445e2e3e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LidOpen:
+        m_Texture: {fileID: 2800000, guid: 571a962ecbb53234a929b462232ee1fd, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LidSquint:
+        m_Texture: {fileID: 2800000, guid: 5f03f320336385e4684448e620058a56, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask:
+        m_Texture: {fileID: 2800000, guid: f9395b1ea06c87044a6396f264599c68, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _White:
+        m_Texture: {fileID: 2800000, guid: 67c47f85d0f2db649aa06429ebdc3cb7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Fade: 1
+    m_Colors:
+    - _Lid: {r: 0, g: 0, b: 20, a: 0}
+    - _Look: {r: 0, g: 0, b: 0, a: 0}
+    - _Paint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []

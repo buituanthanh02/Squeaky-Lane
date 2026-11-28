@@ -47,13 +47,16 @@ Shader "SqueakyLane/Car Eyes"
                 return o;
             }
 
+            // Mắt trên màn nhỏ hơn hình gốc nhiều lần: dùng mipmap để không răng cưa, kéo nét lên một chút.
+            #define Sharpen -0.5
+
             // Một tròng 192×224 đặt tâm (96,112) vào `center` trên khung chung.
             fixed4 Iris(float2 p, float2 center)
             {
                 float2 local = p - (center + _Look.xy - float2(96, 112));
                 float2 uv = float2(local.x / 192.0, 1 - local.y / 224.0);
                 float inside = step(0, uv.x) * step(uv.x, 1) * step(0, uv.y) * step(uv.y, 1);
-                fixed4 c = tex2Dlod(_Iris, float4(uv, 0, 0));
+                fixed4 c = tex2Dbias(_Iris, float4(uv, 0, Sharpen));
                 c.a *= inside;
                 return c;
             }
@@ -76,12 +79,12 @@ Shader "SqueakyLane/Car Eyes"
                 fixed4 right = Iris(p, float2(333, 150));
                 color = lerp(color, right.rgb, right.a * inside);
 
-                fixed4 lower = tex2Dlod(_LidLower, float4(Slid(i.uv, p.y, _Lid.z), 0, 0));
+                fixed4 lower = tex2Dbias(_LidLower, float4(Slid(i.uv, p.y, _Lid.z), 0, Sharpen));
                 float lowerShown = step(p.y - _Lid.z, 255.5);
                 color = lerp(color, lower.rgb * _Paint.rgb, lower.a * inside * lowerShown);
 
-                float4 at = float4(Slid(i.uv, p.y, _Lid.x), 0, 0);
-                fixed4 upper = _Lid.y > 1.5 ? tex2Dlod(_LidClosed, at) : _Lid.y > 0.5 ? tex2Dlod(_LidSquint, at) : tex2Dlod(_LidOpen, at);
+                float4 at = float4(Slid(i.uv, p.y, _Lid.x), 0, Sharpen);
+                fixed4 upper = _Lid.y > 1.5 ? tex2Dbias(_LidClosed, at) : _Lid.y > 0.5 ? tex2Dbias(_LidSquint, at) : tex2Dbias(_LidOpen, at);
                 color = lerp(color, upper.rgb * _Paint.rgb, upper.a * inside);
 
                 return fixed4(color, white.a * _Fade);
