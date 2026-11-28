@@ -1,0 +1,130 @@
+{
+  "id": 106,
+  "name": "Vũng bùn",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "r",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 4,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 3,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 4,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 2,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    }
+  ],
+  "cones": [],
+  "muds": [
+    {
+      "r": 2,
+      "c": 1
+    }
+  ],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 90,
+  "minMoves": 6,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l106",
+    "order": 6,
+    "teaches": [
+      "puddle"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Vũng bùn làm bẩn xe chạy qua",
+        "focus": [
+          "cell:2,1"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Bẩn thì phải rửa mới ra được"
+      }
+    ]
+  }
+}

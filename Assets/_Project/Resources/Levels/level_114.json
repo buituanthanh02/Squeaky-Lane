@@ -1,0 +1,125 @@
+{
+  "id": 114,
+  "name": "Chờ đèn",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "l",
+      "i": 5,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 3,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 3,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [
+    {
+      "r": 1,
+      "c": 2,
+      "phase": 1
+    },
+    {
+      "r": 1,
+      "c": 1,
+      "phase": 0
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 95,
+  "minMoves": 7,
+  "solveExhausted": true
+}

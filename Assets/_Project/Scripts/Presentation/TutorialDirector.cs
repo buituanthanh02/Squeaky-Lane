@@ -20,15 +20,14 @@ namespace SqueakyLane.Presentation
         private GameSession session;
         private TutorialRunner runner;
         private TutorialStep shown;
-        private SolverMove hint;
-        private float hintLeft;
-        private bool hintShown;
 
         public event Action SkipRequested;
         // Không có view trong scene thì bỏ hẳn hướng dẫn, game chạy như trước.
         public bool Available => view != null;
         public bool Active => runner != null;
         public bool Finished => runner != null && runner.IsDone;
+        // 029: đang dắt tay từng bước: đồng hồ đứng, bãi chỉ nhận đúng thao tác đang dạy.
+        public bool IsGuiding => runner != null && runner.IsGuiding;
         public TutorialLesson Lesson => runner == null ? null : runner.Lesson;
 
         public TutorialDirector(TutorialView view, NavigationView navigation, TableButtons tableButtons)
@@ -66,19 +65,17 @@ namespace SqueakyLane.Presentation
         public void End()
         {
             runner = null;
-            hintLeft = 0;
             Hide();
         }
 
         public void Hide()
         {
             shown = null;
-            hintShown = false;
             if (view != null) { view.Hide(); }
         }
 
-        // Bãi nhận lệnh khi không có bài, hoặc bước đang hiện cần người chơi thao tác.
-        public bool AcceptsBoard => runner == null || (shown != null && shown.Action != TutorialAction.Next);
+        // Bãi nhận lệnh khi không có bài, hoặc bước đang hiện cần người chơi thao tác trên bãi.
+        public bool AcceptsBoard => runner == null || (shown != null && shown.Action != TutorialAction.Next && shown.Action != TutorialAction.Booster);
 
         public bool Allows(SolverMove command, bool swipe)
         {
@@ -90,60 +87,34 @@ namespace SqueakyLane.Presentation
         }
 
         public bool AllowsUndo => runner == null || (shown != null && runner.AllowsUndo);
-        public bool AllowsHint => runner == null || (shown != null && runner.AllowsHint);
+        public bool AllowsBooster(BoosterKind kind) => runner == null || (shown != null && runner.AllowsBooster(kind));
 
-        public void Moved()
+        public bool AllowsCrane(int car)
         {
-            Advance(() => runner.Moved());
+            if (runner == null) { return true; }
+            if (shown != null && runner.AllowsCrane(car)) { return true; }
+            view.Nudge();
+            return false;
         }
 
-        public void Undone()
-        {
-            Advance(() => runner.Undone());
-        }
-
-        // Gợi ý hiện bằng bàn tay trên đúng xe/nút (số trên nóc xe đã tắt nên chữ "xe 3" không đọc được).
-        public bool ShowHint(SolverMove move)
-        {
-            if (view == null) { return false; }
-            hint = move;
-            hintLeft = view.HintSeconds;
-            hintShown = false;
-            return true;
-        }
+        public void Moved() { Advance(() => runner.Moved()); }
+        public void Undone() { Advance(() => runner.Undone()); }
+        public void BoosterUsed(BoosterKind kind) { Advance(() => runner.BoosterUsed(kind)); }
+        public void Craned() { Advance(() => runner.Craned()); }
 
         // Gọi trong LateUpdate, sau khi nút bàn xoay đã cập nhật vị trí. visible = đang chơi và không che bởi hộp thoại.
-        public void Tick(bool visible, bool busy, float deltaTime)
+        public void Tick(bool visible, bool busy)
         {
             if (view == null || board == null) { return; }
-            if (hintLeft > 0 && visible) { hintLeft -= deltaTime; }
             // Bước tự chơi giữ nguyên dòng chữ khi xe đang chạy; các bước khác đợi xe dừng để chiếu đúng chỗ.
             bool freePlay = shown != null && shown.Action == TutorialAction.Win;
-            if (!visible || (busy && !freePlay))
+            if (!visible || (busy && !freePlay) || runner == null || runner.IsDone)
             {
                 Hide();
                 return;
             }
 
-            if (runner != null && !runner.IsDone)
-            {
-                TickStep();
-                return;
-            }
-
-            if (runner == null && hintLeft > 0)
-            {
-                if (!hintShown)
-                {
-                    hintShown = true;
-                    view.ShowPointerOnly();
-                }
-
-                TrackHint(hint);
-                return;
-            }
-
-            Hide();
+            TickStep();
         }
 
         private void TickStep()
@@ -152,14 +123,7 @@ namespace SqueakyLane.Presentation
             if (shown != step)
             {
                 shown = step;
-                hintShown = false;
                 view.ShowStep(step.Text, step.Action == TutorialAction.Next, navigation.PauseRect);
-            }
-
-            if (step.Action == TutorialAction.Win && hintLeft > 0)
-            {
-                TrackHint(hint);
-                return;
             }
 
             holes.Clear();
@@ -170,35 +134,6 @@ namespace SqueakyLane.Presentation
 
             // Bước tự chơi không phủ tối: người chơi cần nhìn cả bãi.
             view.Track(holes, step.Action != TutorialAction.Win, EdgeInset(), Guide(step));
-        }
-
-        private void TrackHint(SolverMove move)
-        {
-            holes.Clear();
-            var guide = default(TutorialPointer);
-            switch (move.Kind)
-            {
-                case SolverMoveKind.MoveCar:
-                    holes.Add(CarRect(move.Index));
-                    guide = DragGuide(move.Index, move.Sign);
-                    break;
-                case SolverMoveKind.RotateTable:
-                    int table = TableOf(move.Index);
-                    if (table >= 0 && tableButtons.TryGetButtonRect(table, out var button))
-                    {
-                        holes.Add(button);
-                        guide = TutorialPointer.Tap(button.center);
-                    }
-
-                    break;
-                default:
-                    var pylon = PylonRect(move.Index);
-                    holes.Add(pylon);
-                    guide = TutorialPointer.Tap(Screen(board.PylonPosition(move.Index)));
-                    break;
-            }
-
-            view.Track(holes, false, 0, guide);
         }
 
         private TutorialPointer Guide(TutorialStep step)
@@ -213,6 +148,10 @@ namespace SqueakyLane.Presentation
                     return table >= 0 && tableButtons.TryGetButtonRect(table, out var button) ? TutorialPointer.Tap(button.center) : default;
                 case TutorialAction.RotatePylon: return TutorialPointer.Tap(Screen(board.PylonPosition(step.Target)));
                 case TutorialAction.Undo: return TutorialPointer.Tap(RectOf(navigation.UndoRect).center);
+                case TutorialAction.Crane: return TutorialPointer.Tap(CarRect(step.Target).center);
+                case TutorialAction.Booster:
+                    var slot = navigation.BoosterRect((BoosterKind)step.Target);
+                    return slot != null ? TutorialPointer.Tap(RectOf(slot).center) : default;
                 default: return default;
             }
         }
@@ -256,9 +195,10 @@ namespace SqueakyLane.Presentation
                 case TutorialTargetKind.Undo:
                     rect = RectOf(navigation.UndoRect);
                     return true;
-                case TutorialTargetKind.Hint:
-                    rect = RectOf(navigation.HintRect);
-                    return true;
+                case TutorialTargetKind.Booster:
+                    var slot = navigation.BoosterRect((BoosterKind)target.A);
+                    rect = slot != null ? RectOf(slot) : default;
+                    return slot != null;
                 default:
                     rect = RectOf(navigation.ClockRect);
                     return true;
@@ -347,7 +287,6 @@ namespace SqueakyLane.Presentation
 
         private void Advance(Action step)
         {
-            hintLeft = 0;
             if (runner != null) { step(); }
             // Bước tự chơi không đổi sau một nước: không tắt rồi hiện lại.
             if (shown == null || runner == null || runner.Current != shown) { Hide(); }

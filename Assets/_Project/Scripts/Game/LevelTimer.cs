@@ -37,8 +37,33 @@ namespace SqueakyLane.Game
 
             if (!Paused && IsTimed)
             {
-                Remaining = Math.Max(0, Remaining - Math.Min(dt, maxTickSeconds));
+                float step = Math.Min(dt, maxTickSeconds);
+                // 029: đang đóng băng thì thời gian trôi trừ vào phần băng trước.
+                if (FreezeRemaining > 0)
+                {
+                    float used = Math.Min(FreezeRemaining, step);
+                    FreezeRemaining -= used;
+                    step -= used;
+                }
+
+                Remaining = Math.Max(0, Remaining - step);
             }
+        }
+
+        // 029: số giây đồng hồ còn đứng yên. Tạm dừng thì phần này cũng đứng.
+        public float FreezeRemaining { get; private set; }
+        public bool IsFrozen => FreezeRemaining > 0;
+
+        // Chỉ đóng băng được đồng hồ đang đếm và chưa đóng băng (không chồng lượt).
+        public bool Freeze(float seconds)
+        {
+            if (!Finite(seconds) || seconds <= 0 || !IsTimed || IsOver || IsFrozen)
+            {
+                return false;
+            }
+
+            FreezeRemaining = seconds;
+            return true;
         }
 
         // Phạt là hành động tường minh, không phụ thuộc trạng thái pause của đồng hồ.

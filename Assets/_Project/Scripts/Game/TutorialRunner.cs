@@ -41,7 +41,27 @@ namespace SqueakyLane.Game
         }
 
         public bool AllowsUndo => Current != null && (Current.Action == TutorialAction.Undo || Current.Action == TutorialAction.Win);
-        public bool AllowsHint => Current != null && Current.Action == TutorialAction.Win;
+        // Đang dắt tay từng bước (không phải chơi tự do): đồng hồ đứng, booster khác bị khóa.
+        public bool IsGuiding => Current != null && Current.Action != TutorialAction.Win;
+
+        // 029: ô booster nào được bấm lúc này.
+        public bool AllowsBooster(BoosterKind kind) => Current != null && (Current.Action == TutorialAction.Win
+            || Current.Action == TutorialAction.Booster && Current.Target == (int)kind);
+
+        // 029: xe nào được cẩu lúc này (đã bấm ô Xe cẩu).
+        public bool AllowsCrane(int car) => Current != null && (Current.Action == TutorialAction.Win
+            || Current.Action == TutorialAction.Crane && Current.Target == car);
+
+        // Gọi khi người chơi vừa dùng booster được phép.
+        public void BoosterUsed(BoosterKind kind)
+        {
+            if (Current != null && Current.Action == TutorialAction.Booster && Current.Target == (int)kind)
+            {
+                Index++;
+            }
+        }
+
+        public void Craned() => Advance(TutorialAction.Crane);
 
         // Gọi sau khi lệnh được phép đã làm bãi thay đổi.
         public void Moved()

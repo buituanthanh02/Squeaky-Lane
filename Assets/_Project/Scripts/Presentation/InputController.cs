@@ -22,6 +22,9 @@ namespace SqueakyLane.Presentation
         // Lệnh chạy xe vừa phát là do vuốt hay chạm; bài tập 019 dùng để dạy từng cách.
         public bool LastCommandWasSwipe { get; private set; }
         public event Action CarSelected;
+        // 029: đang chọn xe cho booster — chạm vào xe chỉ chọn xe đó, không ra lệnh chạy hay xoay.
+        public bool Picking { get; set; }
+        public event Action<int> Picked;
         // 028: chụm hai ngón (hoặc lăn chuột khi thử trong Editor): tỉ lệ đổi, điểm giữa, quãng dời (pixel).
         public event Action<float, Vector2, Vector2> Pinched;
         public event Action PinchEnded;
@@ -50,6 +53,14 @@ namespace SqueakyLane.Presentation
                 if (Physics.Raycast(boardCamera.ScreenPointToRay(down), out var hit, 100))
                 {
                     selected = hit.collider.GetComponentInParent<CarView>();
+                    if (Picking)
+                    {
+                        var target = selected;
+                        CancelGesture();
+                        if (target != null) { Picked?.Invoke(target.Index); }
+                        return;
+                    }
+
                     if (selected != null)
                     {
                         var positive = selected.PositiveDirection;
@@ -60,7 +71,7 @@ namespace SqueakyLane.Presentation
                         CarSelected?.Invoke();
                     }
                 }
-                if (selected == null)
+                if (selected == null && !Picking)
                 {
                     LastCommandWasSwipe = false;
                     // Trụ là nút riêng; không đoán luật từ collider của khối trang trí.

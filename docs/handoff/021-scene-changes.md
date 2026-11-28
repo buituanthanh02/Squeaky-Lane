@@ -164,3 +164,28 @@ LevelSelect: PagerDrag (cả LevelScroll); LevelScroll anchorMin.y 0,165; tắt 
 ## 028 · Build Menu Pages (nền trời) · 2026-11-27 20:48
 
 016 MainMenu: thêm 028 Sky (dưới cùng, trượt theo trang chủ) che dải hở phía trên tranh.
+
+## 029 · Build Boosters · 2026-11-28 18:18
+
+Playing/UndoButton · dời sang ô thứ nhất (-336.00, 142.00)
+Playing/029 Solve · đổi tên từ HintButton, dời sang ô thứ tư (336.00, 142.00)
+Playing/029 Freeze · ô mới (nhân từ 029 Solve) (-112.00, 142.00)
+Playing/029 Crane · ô mới (nhân từ 029 Solve) (112.00, 142.00)
+013 ButtonVisual/029 Lock · ổ khóa + thẻ màn mở khóa
+013 ButtonVisual/029 Plus · dấu + khi hết lượt
+013 ButtonVisual/029 Lock · ổ khóa + thẻ màn mở khóa
+013 ButtonVisual/029 Plus · dấu + khi hết lượt
+013 ButtonVisual/029 Lock · ổ khóa + thẻ màn mở khóa
+013 ButtonVisual/029 Plus · dấu + khi hết lượt
+SafeArea/Playing · thêm component BoosterHud
+Playing/029 Aim · băng chọn xe cho Xe cẩu
+Playing/029 Frost · lớp phủ băng và số giây đóng băng
+SafeArea/029 Booster Dialogs · gốc hai hộp booster
+029 Booster Dialogs/Unlock · hộp Tính năng mới
+029 Booster Dialogs/Buy · hộp Mua 1 lượt
+SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
+016 MainMenu/029 Tray · khay số màn; 016 PlayButton dời xuống (0.00, 580.00) cỡ (520.00, 180.00)
+
+## 029 · chỉnh vị trí sau khi xem Game view
+
+016 PlayButton (0.00, 580.00) (520.00, 180.00) -> (0.00, 478.00) (440.00, 150.00); 029 Tray (0.00, 862.00) (600.00, 350.00) -> (0.00, 690.00) (470.00, 274.00); Màn (0.00, 34.00) (420.00, 100.00) -> (0.00, 26.00) (360.00, 76.00); Độ khó (0.00, -36.00) (420.00, 60.00) -> (0.00, -30.00) (360.00, 44.00); Huy hiệu (0.00, 140.00) (160.00, 160.00) -> (0.00, 112.00) (124.00, 124.00); Frost: xếp cuối HUD, Giây -> (80.00, -232.00); Thôi (-8.00, 0.00) (100.00, 100.00) -> (-24.00, 0.00) (100.00, 100.00); 

@@ -1,0 +1,83 @@
+{
+  "id": 108,
+  "name": "Bàn xoay",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "t",
+      "i": 3,
+      "color": "yellow"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 2,
+      "c": 2
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 65,
+  "minMoves": 3,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l108",
+    "order": 8,
+    "teaches": [
+      "table"
+    ],
+    "steps": [
+      {
+        "action": "rotate",
+        "text": "Xe nằm trọn trên bàn: bấm nút xoay",
+        "car": 0,
+        "focus": [
+          "table:0"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Xoay xong, cho xe ra cổng",
+        "focus": [
+          "car:0",
+          "gate:t,3"
+        ]
+      }
+    ]
+  }
+}

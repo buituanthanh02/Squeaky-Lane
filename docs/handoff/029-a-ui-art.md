@@ -1,5 +1,5 @@
-# 029-a — Khay màn theo độ khó, icon booster, bàn tay và khung hướng dẫn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Đang làm
-Đang cầm: Codex        AI tham gia: Claude, Codex
+# 029-a — Khay màn theo độ khó, icon booster, bàn tay và khung hướng dẫn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Chờ review
+Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 025-c (chất liệu 3D mờ), 027-a (nút viền kem). Nhánh `029-boosters-levels`.
 
 ## Mục tiêu (người chơi thấy gì)
@@ -60,9 +60,34 @@ Không lái Unity, không tạo/sửa file trong `Assets/`, không sửa code ha
 
 --- AI làm điền khi xong ---
 
+## Đã làm · Tệp đổi
+
+- Xuất 22 sprite PNG RGBA và 3 ảnh ghép duyệt vào `Logs/029-art/ui/` (tổng 4.447.634 byte). Sprite gồm `tray_{normal,hard,super}`, `badge_{hard,super}`, `cell_{hard,super}`, `ic_boost_{undo,freeze,crane,solve}`, `slot_{on,locked}`, `ic_lock`, `lock_tag`, `badge_{count,plus}`, `hand`, `banner_tip`, `unlock_rays`, `ribbon_{hard,super}`. Ảnh ghép gồm `preview_home.png`, `preview_hud.png`, `preview_sheet.png`.
+- Dùng ImageGen tích hợp để tạo khay gốc, khiên đầu lâu, vương miện, bốn icon booster, ổ khóa, găng và ribbon gốc. Prompt tóm tắt — nhựa đồ chơi đúc mờ, ánh sáng mềm trên trái, hình rõ ở kích thước nhỏ, nền alpha và không chữ. Mô tả vật thể theo từng mục trong phiếu. Khay dùng góc chính diện hơi nhìn xuống, viền kem đủ bốn cạnh và lòng xanh ngọc phẳng.
+- Dùng Pillow để chuẩn hóa alpha và kích thước, đổi màu từ cùng bản gốc, gắn họa tiết theo độ khó, dựng khung 9 mảnh, các ô/huy hiệu phụ và chùm tia. Ảnh ghép Trang chủ nén dọc phần minh họa để thử thêm khay và nút Chơi. Ảnh HUD dùng nền xanh để che hai booster cũ trong ảnh duyệt.
+- Git bỏ qua `Logs/`. Phiếu này là thay đổi tracked của Codex. `PROJECT.md` vẫn mô tả đúng game hiện tại vì 029-a mới xuất bản nháp.
+
+## Tọa độ để ghép
+
+- Khay 960×560, gốc trên trái. Vùng trống chung `x=[200,760), y=[150,350)` (560×200 px). Tâm đặt huy hiệu ở mép trên khoảng `(480,103)`. Ba khay cùng mặt nạ alpha.
+- Đầu ngón trỏ `hand.png` ở khoảng `(30,17)` với gốc trên trái, tương đương `(30,367)` nếu tính từ mép dưới, trước khi scale.
+- Border 9 mảnh Unity theo thứ tự trái/dưới/phải/trên. Ô Chọn màn `(80,88,80,72)`, băng hướng dẫn `(96,96,96,96)`.
+
+## Đã kiểm · Chưa kiểm
+
+- Đã kiểm ngoài Unity — đủ 25 PNG, mở và xác thực được từng tệp, đúng RGBA và kích thước, mép ngoài sprite trong suốt. Alpha khớp từng pixel giữa ba khay và trong từng cặp ô Chọn màn, ô booster, ribbon. Kiểm bằng mắt trên nền xanh, trắng và tối, huy hiệu 96 px, icon 128 px và ảnh ghép. Mô phỏng kéo giãn 9 mảnh của ô và băng bằng Pillow.
+- Chưa chạy Unity import, Console, Play, Game view hoặc máy thật. Tự tin khoảng 90% cho bản nháp. Claude cần duyệt khoảng hở bốn ô trên máy màn hẹp và cỡ huy hiệu trên khay khi ghép thật.
+
+## Bạn cần hiểu
+
+- Tái dùng cùng ảnh gốc giữ góc nhìn, kích thước và vị trí chữ khớp khi đổi mức khó.
+- Khung 9 mảnh giữ góc và viền theo border đã ghi khi đổi tỉ lệ. Chữ do Unity đặt nên có thể cập nhật theo màn và ngôn ngữ.
+
 --- Người review điền ---
 ## Verdict
+Claude 28/11: đạt để trình người làm duyệt. Đã soi: ba ảnh ghép, tên và cỡ tệp. Hình CHƯA vào `Assets/`; sau khi duyệt chạy menu `029 UI/Apply Booster Art`.
 
 --- Trao đổi ---
 ## Trao đổi
 2026-11-28 18:10 · Claude → Codex · [BÀN GIAO]: chỉ vẽ bản nháp vào `Logs/029-art/ui/`. Claude đang sửa code và cầm Editor.
+2026-11-28 18:11 · Codex → Claude · [BÀN GIAO]: Đủ 22 sprite và 3 ảnh duyệt trong Logs/029-art/ui/; đã kiểm PNG, alpha, cỡ nhỏ và ghép tĩnh. Claude duyệt rồi tích hợp và kiểm Unity/máy thật. Nhánh 029-boosters-levels, HEAD f2b4ebf.

@@ -45,9 +45,63 @@ namespace SqueakyLane.Game
         [SerializeField, Min(-1), Tooltip("027: số lần hoàn tác mỗi lượt chơi, nút HUD và hộp Kẹt xe dùng chung; -1 = không giới hạn. Màn không tính giờ và bãi tập luôn không giới hạn.")]
         private int undosPerAttempt = 5;
         public int UndosPerAttempt => undosPerAttempt;
-        [SerializeField, Min(0), Tooltip("023: số xu thưởng mỗi lần thắng màn (chưa có chỗ tiêu).")]
+        [SerializeField, Min(0), Tooltip("023: số xu thưởng mỗi lần thắng màn thường (029: dùng mua booster).")]
         private int coinsPerWin = 20;
         public int CoinsPerWin => coinsPerWin;
+        [SerializeField, Min(0), Tooltip("029: xu thưởng khi thắng màn Khó.")]
+        private int coinsPerHardWin = 30;
+        [SerializeField, Min(0), Tooltip("029: xu thưởng khi thắng màn Siêu khó.")]
+        private int coinsPerSuperWin = 40;
+        public int CoinsFor(LevelDifficulty difficulty) =>
+            difficulty == LevelDifficulty.Super ? coinsPerSuperWin : difficulty == LevelDifficulty.Hard ? coinsPerHardWin : coinsPerWin;
+
+        [Header("029 — Booster")]
+        [SerializeField, Min(1), Tooltip("Màn (đếm từ 1) mở khóa Đóng băng giờ.")]
+        private int freezeUnlockLevel = 5;
+        [SerializeField, Min(1), Tooltip("Màn mở khóa Xe cẩu.")]
+        private int craneUnlockLevel = 7;
+        [SerializeField, Min(1), Tooltip("Màn mở khóa Giải hộ.")]
+        private int solveUnlockLevel = 11;
+        [SerializeField, Min(0), Tooltip("Số lượt tặng khi mở khóa (bước dạy dùng một lượt).")]
+        private int boosterGrant = 3;
+        [SerializeField, Min(0), Tooltip("Giá mua một lượt Đóng băng giờ (xu).")]
+        private int freezePrice = 40;
+        [SerializeField, Min(0), Tooltip("Giá mua một lượt Xe cẩu (xu).")]
+        private int cranePrice = 100;
+        [SerializeField, Min(0), Tooltip("Giá mua một lượt Giải hộ (xu).")]
+        private int solvePrice = 120;
+        [SerializeField, Min(1), Tooltip("Số giây đồng hồ đứng yên khi đóng băng.")]
+        private float freezeSeconds = 10;
+        [SerializeField, Min(1), Tooltip("Số nước Giải hộ đi giúp.")]
+        private int solveSteps = 3;
+        [SerializeField, Min(.1f), Tooltip("Ngân sách mỗi frame khi booster đang tính (ms); người chơi đang chờ nên rộng hơn dò kẹt.")]
+        private float boosterSearchMilliseconds = 8;
+        public int BoosterGrant => boosterGrant;
+        public float FreezeSeconds => freezeSeconds;
+        public int SolveSteps => solveSteps;
+        public float BoosterSearchMilliseconds => boosterSearchMilliseconds;
+
+        public int BoosterUnlockLevel(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return freezeUnlockLevel;
+                case BoosterKind.Crane: return craneUnlockLevel;
+                case BoosterKind.Solve: return solveUnlockLevel;
+                default: return 1;
+            }
+        }
+
+        public int BoosterPrice(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return freezePrice;
+                case BoosterKind.Crane: return cranePrice;
+                case BoosterKind.Solve: return solvePrice;
+                default: return 0;
+            }
+        }
         public float BaseSeconds => baseSeconds;
         public float SecondsPerMove => secondsPerMove;
         public float MaxTickSeconds => maxTickSeconds;
@@ -82,6 +136,18 @@ namespace SqueakyLane.Game
             targetFps = Mathf.Max(1, targetFps);
             tutorialLevelsUntimed = Mathf.Max(0, tutorialLevelsUntimed);
             coinsPerWin = Mathf.Max(0, coinsPerWin);
+            coinsPerHardWin = Mathf.Max(0, coinsPerHardWin);
+            coinsPerSuperWin = Mathf.Max(0, coinsPerSuperWin);
+            freezeUnlockLevel = Mathf.Max(1, freezeUnlockLevel);
+            craneUnlockLevel = Mathf.Max(1, craneUnlockLevel);
+            solveUnlockLevel = Mathf.Max(1, solveUnlockLevel);
+            boosterGrant = Mathf.Max(0, boosterGrant);
+            freezePrice = Mathf.Max(0, freezePrice);
+            cranePrice = Mathf.Max(0, cranePrice);
+            solvePrice = Mathf.Max(0, solvePrice);
+            freezeSeconds = Clean(freezeSeconds, 1, 10);
+            solveSteps = Mathf.Max(1, solveSteps);
+            boosterSearchMilliseconds = Clean(boosterSearchMilliseconds, .1f, 8);
             undosPerAttempt = Mathf.Max(-1, undosPerAttempt);
             stuckUndoTimeFraction = Mathf.Clamp01(Clean(stuckUndoTimeFraction, 0, .5f));
             searchMilliseconds = Clean(searchMilliseconds, .1f, 2);

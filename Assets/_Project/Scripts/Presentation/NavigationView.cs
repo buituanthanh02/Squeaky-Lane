@@ -21,13 +21,13 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Color normalClock = new Color(.3f, .8f, 1), lowClock = new Color(1, .3f, .35f);
         [SerializeField, Tooltip("Skin013; thiếu giữ hiển thị cũ. Không sở hữu điều hướng.")] private UiTheme theme = null;
         [Header("Nút — không cần gán On Click thủ công")]
-        [SerializeField] private Button pauseButton, resumeButton, nextButton, undoButton, hintButton;
+        [SerializeField] private Button pauseButton, resumeButton, nextButton, undoButton;
         [SerializeField] private Button[] restartButtons = Array.Empty<Button>();
         [SerializeField] private Button[] levelSelectButtons = Array.Empty<Button>();
         [SerializeField] private Toggle[] soundToggles = Array.Empty<Toggle>(), hapticsToggles = Array.Empty<Toggle>();
         [Header("013 S2 · trang trí HUD; không phải control điều hướng")]
-        [SerializeField] private TMP_Text undoBadge = null, hintBadge = null;
-        [SerializeField] private Image hintBadgePlate = null;        [SerializeField] private CanvasGroup messageBubble = null;
+        [SerializeField] private TMP_Text undoBadge = null;
+        [SerializeField] private CanvasGroup messageBubble = null;
         [Header("013 S3 · nút phụ")]
         [SerializeField, Tooltip("Nút phụ cũng là Tiếp tục (vd dấu X ở góc hộp thoại Tạm dừng).")] private Button[] extraResumeButtons = Array.Empty<Button>();
         [Header("016 · Main menu (để trống = mở thẳng Chọn màn như trước). Menu Editor '016 UI/Build Main Menu' dựng và gán.")]
@@ -62,6 +62,14 @@ namespace SqueakyLane.Presentation
         public MenuPager Pager => pager;
         [SerializeField, Tooltip("028: màn đang tải; trống thì chỉ chớp đen. Menu '028 UI/Build Loading' dựng và gán.")] private LoadingView loading = null;
         public LoadingView Loading => loading;
+        [Header("029 · Booster và độ khó (menu '029 UI/Build Boosters' dựng và gán)")]
+        [SerializeField] private BoosterHud boosterHud = null;
+        [SerializeField] private BoosterDialogs boosterDialogs = null;
+        [SerializeField] private DifficultyView difficultyView = null;
+        public BoosterHud Boosters => boosterHud;
+        public BoosterDialogs Dialogs => boosterDialogs;
+        public DifficultyView Difficulty => difficultyView;
+        private LevelDifficulty[] difficulties;
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
         public bool OutOfUndos { get; set; }
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
@@ -70,15 +78,19 @@ namespace SqueakyLane.Presentation
         private ScreenState shownScreen;
         // Lớp HUD lúc chơi: hiệu ứng chữ trên bãi vẽ ở đây, nằm dưới các hộp thoại.
         public RectTransform EffectsLayer => playing != null ? (RectTransform)playing.transform : null;
-        // 019: đang ở bãi tập thì ô tên màn ghi chữ này thay cho "Màn N".
-        public string PracticeTitle { get; set; }
         // 021: màn trình diễn thắng chèn ngay dưới bảng Thắng để bảng hiện đè lên nền tối.
         public UiTheme Theme => theme;
         public RectTransform DialogLayer => won != null ? (RectTransform)won.transform.parent : null;
         public int DialogIndex => won != null ? won.transform.GetSiblingIndex() : 0;
         public RectTransform PauseRect => pauseButton != null ? (RectTransform)pauseButton.transform : null;
         public RectTransform UndoRect => (RectTransform)undoButton.transform;
-        public RectTransform HintRect => (RectTransform)hintButton.transform;
+        // 029: vùng của một ô booster để lớp hướng dẫn chiếu sáng.
+        public RectTransform BoosterRect(BoosterKind kind)
+        {
+            if (kind == BoosterKind.Undo) { return UndoRect; }
+            var slot = boosterHud != null ? boosterHud.Slot(kind) : null;
+            return slot != null ? slot.Rect : null;
+        }
         public RectTransform ClockRect => clockFill.rectTransform;
         public bool StuckEdgeShowing => stuckEdge != null && stuckPulsing;
         public float StuckEdgeWidth => theme != null ? theme.StuckEdgeWidth : 0;
@@ -94,23 +106,24 @@ namespace SqueakyLane.Presentation
         private Rect lastSafe;
         private int lastWidth, lastHeight;
         private bool initialized;
-        private TMP_Text nextLabel, undoLabel, hintLabel;
+        private TMP_Text nextLabel, undoLabel;
         public event Action<NavigationAction, int> Navigate;
-        public event Action Undo, Hint, ButtonClicked;
+        public event Action Undo, ButtonClicked;
         public event Action<bool> SoundChanged, HapticsChanged;
 
-        public void Initialize(int[] order, ProgressStore progress, bool unlockAll)
+        public void Initialize(int[] order, ProgressStore progress, bool unlockAll, LevelDifficulty[] levelDifficulties = null)
         {
             if (initialized) return;
+            difficulties = levelDifficulties;
             if (safeAreaRoot == null || levelSelect == null || playing == null || paused == null || won == null || lost == null || stuckBanner == null ||
                 fadeOverlay == null || levelButtonContent == null || levelButtonPrefab == null || levelTitle == null || clockText == null || movesText == null ||
-                messageText == null || wonText == null || lostText == null || clockFill == null || pauseButton == null || resumeButton == null || nextButton == null || undoButton == null || hintButton == null)
+                messageText == null || wonText == null || lostText == null || clockFill == null || pauseButton == null || resumeButton == null || nextButton == null || undoButton == null)
                 throw new InvalidOperationException("NavigationView còn thiếu ô Inspector. Xem bảng gán trong hướng dẫn 009; chưa cần sửa scene bằng code.");
             initialized = true; ids = order;
             nextLabel = nextButton.GetComponentInChildren<TMP_Text>(true);
             if (nextLabel == null) throw new InvalidOperationException("Next Button cần TextMeshPro con");
-            undoLabel = undoButton.GetComponentInChildren<TMP_Text>(true); hintLabel = hintButton.GetComponentInChildren<TMP_Text>(true);
-            if (undoLabel == null || hintLabel == null) throw new InvalidOperationException("Undo/Hint Button cần TextMeshPro con");
+            undoLabel = undoButton.GetComponentInChildren<TMP_Text>(true);
+            if (undoLabel == null) throw new InvalidOperationException("Undo Button cần TextMeshPro con");
             pauseButton.onClick.AddListener(() => Send(NavigationAction.Pause));
             resumeButton.onClick.AddListener(() => Send(NavigationAction.Resume));
             // Bảng nhận thưởng dùng nút này làm "Tiếp tục" (về main menu) thay vì sang thẳng màn kế.
@@ -118,7 +131,6 @@ namespace SqueakyLane.Presentation
             else { reward.Initialize(); reward.Continue += () => Send(NavigationAction.LevelSelect); }
             foreach (var button in extraResumeButtons) { if (button == null) throw new InvalidOperationException("Extra Resume Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Resume)); }
             undoButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Undo?.Invoke(); });
-            hintButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Hint?.Invoke(); });
             foreach (var button in restartButtons) { if (button == null) throw new InvalidOperationException("Restart Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Restart)); }
             foreach (var button in levelSelectButtons) { if (button == null) throw new InvalidOperationException("Level Select Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.LevelSelect)); }
             if (stuckUndoButton != null) { stuckUndoButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Rescue?.Invoke(); }); }
@@ -208,13 +220,26 @@ namespace SqueakyLane.Presentation
             }
             if (nextLevelIndex < 0) { nextLevelIndex = lastUnlocked; }
             if (reward != null) { reward.SetTotal(progress.Coins); }
-            if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + ids[nextLevelIndex]; }
+            // 029: số hiển thị là vị trí trong danh sách (1–25), không phải id của file màn.
+            if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = difficultyView != null ? "CHƠI" : "MÀN " + (nextLevelIndex + 1); }
+            if (difficultyView != null && ids.Length > 0) { difficultyView.ShowHome(nextLevelIndex + 1, DifficultyAt(nextLevelIndex)); }
             for (int i = 0; i < ids.Length; i++)
             {
                 HighlightLevel(levelButtons[i], i == nextLevelIndex);
+                PaintDifficulty(levelButtons[i], i, i == nextLevelIndex);
                 levelButtons[i].interactable = progress.IsUnlocked(ids, i, unlockAll);
-                levelLabels[i].text = "Màn " + ids[i] + "\n" + (theme != null ? theme.Stars(progress.Stars(ids[i])) : progress.Stars(ids[i]) + "/3 sao");
+                levelLabels[i].text = "Màn " + (i + 1) + "\n" + (theme != null ? theme.Stars(progress.Stars(ids[i])) : progress.Stars(ids[i]) + "/3 sao");
             }
+        }
+        public LevelDifficulty DifficultyAt(int index) =>
+            difficulties != null && index >= 0 && index < difficulties.Length ? difficulties[index] : LevelDifficulty.Normal;
+        // Ô Khó/Siêu khó đổi hình; màn đang chơi tới vẫn giữ hình nổi bật.
+        private void PaintDifficulty(Button button, int index, bool current)
+        {
+            if (difficultyView == null || current) { return; }
+            var image = button.targetGraphic as Image;
+            var sprite = difficultyView.Cell(DifficultyAt(index));
+            if (image != null && sprite != null) { image.sprite = sprite; }
         }
         public void RefreshSettings(ProgressStore progress)
         {
@@ -304,11 +329,13 @@ namespace SqueakyLane.Presentation
         }
         public void SetFade(float alpha)
         { if (fadeOverlay == null) return; var color = fadeOverlay.color; color.a = alpha; fadeOverlay.color = color; fadeOverlay.raycastTarget = alpha > 0; }
-        public void RefreshHud(string title, LevelTimer timer, int moves, int hintCount, string message, bool canUndo, bool canPlay, int totalLevels, int index, GameConfig config,
-            int undoLeft = UndoAllowance.Unlimited)
+        // levelIndex đếm từ 0 theo level_order; rewardCoins = xu thưởng của màn này.
+        public void RefreshHud(LevelTimer timer, int moves, bool canUndo, bool canPlay, int totalLevels, int levelIndex, GameConfig config,
+            int undoLeft = UndoAllowance.Unlimited, int rewardCoins = 0)
         {
+            int number = levelIndex + 1;
             bool skinned = theme != null && theme.HasHudSkin;
-            levelTitle.text = PracticeTitle ?? (skinned && ids != null ? "Màn " + ids[index] : title);
+            levelTitle.text = "Màn " + number;
             movesText.text = moves + " nước";
             clockText.text = timer.IsTimed ? (skinned ? FormatClock(timer.Remaining) : Mathf.CeilToInt(timer.Remaining) + " s") : skinned ? "∞" : "Không tính giờ";
             float ratio = timer.IsTimed ? timer.Remaining / timer.TimeLimit : 1;
@@ -328,31 +355,16 @@ namespace SqueakyLane.Presentation
                 clockFill.fillAmount = ratio;
                 clockFill.color = ratio < config.LowTimeRatio ? lowClock : normalClock;
             }
-            if (!skinned)
-            {
-                messageText.text = message + "\nGợi ý: " + (hintCount < 0 ? "không giới hạn" : hintCount.ToString()) + " · phạt " + config.HintPenalty + " s";
-            }
-            else
-            {
-                // 027: huy hiệu Hoàn tác ghi số lượt còn lại. Hết lượt: huy hiệu vẫn đỏ để đọc rõ số 0, nút tối đi vì bị khóa.
-                if (undoBadge != null) { undoBadge.text = undoLeft < 0 ? "∞" : undoLeft.ToString(); }
-                if (hintBadge != null) { hintBadge.text = hintCount < 0 ? "∞" : hintCount.ToString(); }
-                // Sprite có sẵn màu + viền: đổi sprite chứ không tint (tint sẽ nhuộm cả viền).
-                var plate = hintCount == 0 ? theme.BadgeOff : theme.BadgeOn;
-                if (hintBadgePlate != null && plate != null) { hintBadgePlate.sprite = plate; }
-                var square = hintCount == 0 ? theme.HintOff : theme.HintOn;
-                if (hintButton.targetGraphic is Image hintImage && square != null) { hintImage.sprite = square; }
-            }
-            undoButton.interactable = canUndo; hintButton.interactable = canPlay && hintCount != 0;
+            // 027: huy hiệu Hoàn tác ghi số lượt còn lại. Hết lượt: huy hiệu vẫn đỏ để đọc rõ số 0, nút tối đi vì bị khóa.
+            if (skinned && undoBadge != null) { undoBadge.text = undoLeft < 0 ? "∞" : undoLeft.ToString(); }
+            undoButton.interactable = canUndo;
             // Giữ HUD hiện nhưng khóa các nút khi chờ hoạt hình/chúc mừng kết thúc màn.
             playing.interactable = canPlay;
             undoLabel.text = skinned ? "Hoàn tác" : (theme != null ? "<sprite name=undo> " : "") + "Hoàn tác (-" + config.UndoPenalty + "s)";
-            hintLabel.text = skinned ? "Gợi ý" : (theme != null ? "<sprite name=hint> " : "") + "Gợi ý (-" + config.HintPenalty + "s)";
-            int levelId = ids != null ? ids[index] : index + 1;
             // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             // Màn không tính giờ thì không ghi giờ còn lại.
             string left = timer.IsTimed ? " · còn " + Mathf.CeilToInt(timer.Remaining) + " s" : "";
-            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + levelId + left
+            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + number + left
                 : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + left;
             lostText.text = "Hết giờ";
             if (stuckUndoLabel != null)
@@ -360,13 +372,13 @@ namespace SqueakyLane.Presentation
                 stuckUndoLabel.text = StuckUndoText(timer.IsTimed, Mathf.RoundToInt(config.StuckUndoTimeFraction * 100), undoLeft);
             }
 
-            if (failedTitle != null) { failedTitle.text = "Màn " + levelId; }
-            bool last = index + 1 >= totalLevels;
+            if (failedTitle != null) { failedTitle.text = "Màn " + number; }
+            bool last = levelIndex + 1 >= totalLevels;
             if (reward != null)
             {
                 // Bảng nhận thưởng: dải tiêu đề ghi màn, thân chỉ còn sao, phần thưởng và một nút.
                 wonText.text = theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao";
-                reward.SetWin(levelId, config.CoinsPerWin);
+                reward.SetWin(number, rewardCoins);
                 nextLabel.text = "Tiếp tục";
                 return;
             }
@@ -396,6 +408,8 @@ namespace SqueakyLane.Presentation
             int total = Mathf.Max(0, Mathf.CeilToInt(seconds));
             return (total / 60).ToString("00") + ":" + (total % 60).ToString("00");
         }
+        // 029: ô xu ở menu cập nhật ngay sau khi mua booster.
+        public void RefreshCoins(int coins) { if (reward != null) { reward.SetTotal(coins); } }
         public void ShowMessage(string message)
         {
             if (theme == null || !theme.HasHudSkin || messageBubble == null) { return; }

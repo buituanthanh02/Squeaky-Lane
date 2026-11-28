@@ -1,0 +1,113 @@
+{
+  "id": 123,
+  "name": "Trụ và cổng",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "b",
+      "i": 3,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "yellow"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 4,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 1,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 3,
+        "c": 4,
+        "side": "E"
+      },
+      "b": {
+        "r": 0,
+        "c": 4,
+        "side": "E"
+      }
+    }
+  ],
+  "pylons": [
+    {
+      "r": 1,
+      "c": 3,
+      "o": "h",
+      "fixed": false,
+      "to": [
+        {
+          "r": 2,
+          "c": 0,
+          "side": "W"
+        },
+        {
+          "r": 0,
+          "c": 3,
+          "side": "N"
+        }
+      ]
+    }
+  ],
+  "switches": [],
+  "timeLimit": 95,
+  "minMoves": 7,
+  "solveExhausted": true
+}

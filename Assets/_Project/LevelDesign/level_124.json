@@ -1,0 +1,123 @@
+{
+  "id": 124,
+  "name": "Mê cung nước",
+  "difficulty": "hard",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "b",
+      "i": 3,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "yellow"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 2,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 4,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 2,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 1,
+      "c": 2
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 0,
+        "c": 3,
+        "side": "N"
+      },
+      "b": {
+        "r": 3,
+        "c": 4,
+        "side": "E"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 140,
+  "minMoves": 11,
+  "solveExhausted": true
+}

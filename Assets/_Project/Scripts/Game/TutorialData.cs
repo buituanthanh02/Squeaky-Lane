@@ -6,10 +6,10 @@ using SqueakyLane.Core.Model;
 namespace SqueakyLane.Game
 {
     // Việc người chơi phải làm để qua một bước.
-    public enum TutorialAction { Next, Move, RotateTable, RotatePylon, Undo, Win }
+    public enum TutorialAction { Next, Move, RotateTable, RotatePylon, Undo, Win, Booster, Crane }
     public enum TutorialGesture { Any, Tap, Swipe }
     // Thứ được chiếu sáng. Gate dùng Edge + A (hàng/cột); Cell dùng A,B = hàng,cột; còn lại A = chỉ số.
-    public enum TutorialTargetKind { Car, Cell, Gate, Table, Pylon, Undo, Hint, Clock }
+    public enum TutorialTargetKind { Car, Cell, Gate, Table, Pylon, Undo, Clock, Booster }
 
     public readonly struct TutorialTarget
     {
@@ -31,7 +31,7 @@ namespace SqueakyLane.Game
     {
         public string Text { get; }
         public TutorialAction Action { get; }
-        // Chỉ số xe (Move, RotateTable) hoặc trụ (RotatePylon).
+        // Chỉ số xe (Move, RotateTable, Crane), trụ (RotatePylon) hoặc BoosterKind (Booster).
         public int Target { get; }
         // -1 trái/lên, +1 phải/xuống, 0 = hướng nào cũng được.
         public int Sign { get; }
@@ -49,7 +49,7 @@ namespace SqueakyLane.Game
         }
     }
 
-    // Một bài tập: bãi riêng (không nằm trong level_order) và các bước theo thứ tự.
+    // Một bài dạy: bãi (từ 029 là chính màn đang chơi) và các bước theo thứ tự.
     public sealed class TutorialLesson
     {
         public string Key { get; }
@@ -65,6 +65,15 @@ namespace SqueakyLane.Game
             Teaches = teaches;
             Board = board;
             Steps = steps;
+        }
+
+        // 029: màn có thể kèm object "lesson" để dạy ngay trên màn; không có thì trả null.
+        public static TutorialLesson FromLevel(string json, string sourceName)
+        {
+            // JsonUtility luôn dựng object con rỗng khi file không có, nên nhìn vào key.
+            var data = JsonUtility.FromJson<Root>(json).lesson;
+            bool empty = data == null || (string.IsNullOrEmpty(data.key) && (data.steps == null || data.steps.Length == 0));
+            return empty ? null : Parse(json, sourceName);
         }
 
         // Bài nằm cùng file với bãi: các field màn ở gốc như level_NN.json, thêm object "lesson".
@@ -110,6 +119,8 @@ namespace SqueakyLane.Game
                 case "pylon": action = TutorialAction.RotatePylon; break;
                 case "undo": action = TutorialAction.Undo; break;
                 case "win": action = TutorialAction.Win; break;
+                case "booster": action = TutorialAction.Booster; break;
+                case "crane": action = TutorialAction.Crane; break;
                 default: throw Bad(source, field + ".action", "không biết " + data.action);
             }
 
@@ -124,7 +135,7 @@ namespace SqueakyLane.Game
                 default: throw Bad(source, field + ".input", "không biết " + data.input);
             }
 
-            if ((action == TutorialAction.Move || action == TutorialAction.RotateTable) && (data.car < 0 || data.car >= board.Cars.Count))
+            if ((action == TutorialAction.Move || action == TutorialAction.RotateTable || action == TutorialAction.Crane) && (data.car < 0 || data.car >= board.Cars.Count))
             {
                 throw Bad(source, field + ".car", "ngoài danh sách xe");
             }
@@ -152,10 +163,26 @@ namespace SqueakyLane.Game
             }
 
             int index = action == TutorialAction.RotatePylon ? data.pylon : data.car;
+            if (action == TutorialAction.Booster)
+            {
+                index = (int)ReadBooster(data.booster, source, field + ".booster");
+            }
+
             return new TutorialStep(data.text, action, index, data.sign, gesture, targets);
         }
 
-        // Dạng chuỗi ngắn: "car:0", "cell:1,2", "gate:r,1", "table:0", "pylon:0", "undo", "hint", "clock".
+        private static BoosterKind ReadBooster(string key, string source, string field)
+        {
+            switch (key)
+            {
+                case "freeze": return BoosterKind.Freeze;
+                case "crane": return BoosterKind.Crane;
+                case "solve": return BoosterKind.Solve;
+                default: throw Bad(source, field, "chỉ nhận freeze, crane, solve");
+            }
+        }
+
+        // Dạng chuỗi ngắn: "car:0", "cell:1,2", "gate:r,1", "table:0", "pylon:0", "undo", "clock", "booster:crane".
         private static TutorialTarget ReadTarget(string value, LevelDef board, string source, string field)
         {
             var parts = (value ?? "").Split(':');
@@ -163,8 +190,8 @@ namespace SqueakyLane.Game
             switch (parts[0])
             {
                 case "undo": return new TutorialTarget(TutorialTargetKind.Undo);
-                case "hint": return new TutorialTarget(TutorialTargetKind.Hint);
                 case "clock": return new TutorialTarget(TutorialTargetKind.Clock);
+                case "booster": return new TutorialTarget(TutorialTargetKind.Booster, (int)ReadBooster(args.Length > 0 ? args[0] : "", source, field));
                 case "car": return new TutorialTarget(TutorialTargetKind.Car, Index(args, 0, board.Cars.Count, source, field));
                 case "table": return new TutorialTarget(TutorialTargetKind.Table, Index(args, 0, board.Tables.Count, source, field));
                 case "pylon": return new TutorialTarget(TutorialTargetKind.Pylon, Index(args, 0, board.Pylons.Count, source, field));
@@ -228,17 +255,18 @@ namespace SqueakyLane.Game
             public int pylon = -1;
             public int sign = 0;
             public string input = null;
+            public string booster = null;
             public string[] focus = null;
         }
     }
 
-    // Màn nào có cơ chế nào: bài tập tự hiện trước màn đầu tiên cần nó, kể cả khi đổi thứ tự hoặc thêm màn.
+    // Màn nào có cơ chế nào: test kiểm mỗi cơ chế được dạy ở màn đầu tiên dùng nó.
     public static class TutorialMechanics
     {
         public const string Always = "always";
         private static readonly string[] Names =
         {
-            Always, "mud", "water", "spray", "puddle", "splash", "paint", "table", "light", "truck", "portal", "pylon"
+            Always, "booster", "mud", "water", "spray", "puddle", "splash", "paint", "table", "light", "truck", "portal", "pylon"
         };
 
         public static bool IsKnown(string name) => Array.IndexOf(Names, name) >= 0;
@@ -279,31 +307,6 @@ namespace SqueakyLane.Game
                 case "pylon": return level.Pylons.Count > 0;
                 default: return false;
             }
-        }
-
-        // Bài chưa học đầu tiên (theo order) mà màn này cần; null = vào thẳng màn.
-        public static TutorialLesson Pending(IReadOnlyList<TutorialLesson> lessons, LevelDef level, Func<string, bool> seen)
-        {
-            TutorialLesson best = null;
-            for (int i = 0; i < lessons.Count; i++)
-            {
-                var lesson = lessons[i];
-                if ((best != null && best.Order <= lesson.Order) || seen(lesson.Key))
-                {
-                    continue;
-                }
-
-                for (int k = 0; k < lesson.Teaches.Count; k++)
-                {
-                    if (Has(level, lesson.Teaches[k]))
-                    {
-                        best = lesson;
-                        break;
-                    }
-                }
-            }
-
-            return best;
         }
     }
 }

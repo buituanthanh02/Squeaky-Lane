@@ -148,6 +148,23 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi mở game, giây. 0 = không hiện.")] private float startLoadingSeconds = 1.4f;
         [SerializeField, Range(0, 3), Tooltip("Thời gian màn đang tải khi vào màn hoặc về menu, giây. 0 = chỉ chớp đen như cũ.")] private float loadingSeconds = .85f;
         [SerializeField, Range(0, 1), Tooltip("Thời gian màn đang tải mờ đi, giây.")] private float loadingFadeSeconds = .22f;
+        [Header("029 — Booster")]
+        [SerializeField, Range(0, 1), Tooltip("Giải hộ: nghỉ giữa hai nước máy đi, giây (để người chơi kịp thấy).")] private float solveStepPauseSeconds = .18f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: cần cẩu chạy vào, giây.")] private float craneEnterSeconds = .32f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: thả đầu gắp xuống xe, giây.")] private float craneLowerSeconds = .3f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: càng kẹp lại, xe nhún, giây.")] private float craneGripSeconds = .18f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: nhấc xe lên, giây.")] private float craneLiftSeconds = .34f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: đưa xe ra khỏi bãi, giây.")] private float craneCarrySeconds = .55f;
+        [SerializeField, Range(0, 3), Tooltip("Xe cẩu: đáy xe được nhấc cao bao nhiêu ô.")] private float craneLiftCells = .95f;
+        [SerializeField, Range(0, 30), Tooltip("Xe cẩu: xe đung đưa khi được đưa đi, độ.")] private float craneSwayDegrees = 8;
+        public float SolveStepPauseSeconds => solveStepPauseSeconds;
+        public float CraneEnterSeconds => craneEnterSeconds;
+        public float CraneLowerSeconds => craneLowerSeconds;
+        public float CraneGripSeconds => craneGripSeconds;
+        public float CraneLiftSeconds => craneLiftSeconds;
+        public float CraneCarrySeconds => craneCarrySeconds;
+        public float CraneLiftCells => craneLiftCells;
+        public float CraneSwayDegrees => craneSwayDegrees;
         [Header("028 — Cú nổ ra cổng")]
         [SerializeField, Range(0, 1), Tooltip("Pha trắng vào màu bong bóng ra cổng để không chìm vào thẻ cổng cùng màu.")] private float exitBubbleWhiten = .55f;
         [SerializeField, Range(1, 4), Tooltip("Hạt ra cổng tỏa ngang rộng gấp mấy lần hạt thường.")] private float exitSpread = 2.4f;

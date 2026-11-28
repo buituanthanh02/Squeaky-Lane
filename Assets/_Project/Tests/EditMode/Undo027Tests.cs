@@ -141,14 +141,11 @@ namespace SqueakyLane.Tests.EditMode
 
         private static FieldInfo Field(string name) => typeof(NavigationView).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
 
-        // Bãi tập bùn lây, đã đi nước đầu của bài; trả về chính nước đó để đi lại sau khi lùi.
+        // Bãi bùn lây đã đi một nước; trả về chính nước đó để đi lại sau khi lùi.
         private static GameSession Practised(out SolverMove move)
         {
-            var file = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/Tutorial/lesson_20_splash.json");
-            var lesson = TutorialLesson.Parse(file.text, file.name);
-            var step = lesson.Steps.First(s => s.Action == TutorialAction.Move);
-            move = new SolverMove(SolverMoveKind.MoveCar, step.Target, step.Sign);
-            var session = new GameSession(lesson.Board);
+            move = SplashLot.Trap;
+            var session = new GameSession(SplashLot.Level);
             Assert.That(session.Apply(move).Moved, Is.True);
             return session;
         }

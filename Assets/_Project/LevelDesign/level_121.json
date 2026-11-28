@@ -1,0 +1,94 @@
+{
+  "id": 121,
+  "name": "Đường tắt",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "b",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 0,
+        "c": 4,
+        "side": "E"
+      },
+      "b": {
+        "r": 4,
+        "c": 1,
+        "side": "S"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 80,
+  "minMoves": 5,
+  "solveExhausted": true
+}

@@ -4,19 +4,24 @@ using SqueakyLane.Core.Model;
 
 namespace SqueakyLane.Game
 {
+    // 029: độ khó chỉ đổi cách trình bày và xu thưởng, không đổi luật.
+    public enum LevelDifficulty { Normal = 0, Hard = 1, Super = 2 }
+
     public readonly struct LevelInfo
     {
         public string Name { get; }
         public int MinMoves { get; }
         public float? TimeLimit { get; }
         public int? Hints { get; }
+        public LevelDifficulty Difficulty { get; }
 
-        public LevelInfo(string name, int minMoves, float? timeLimit = null, int? hints = null)
+        public LevelInfo(string name, int minMoves, float? timeLimit = null, int? hints = null, LevelDifficulty difficulty = LevelDifficulty.Normal)
         {
             Name = name;
             MinMoves = minMoves;
             TimeLimit = timeLimit;
             Hints = hints;
+            Difficulty = difficulty;
         }
     }
 
@@ -44,7 +49,24 @@ namespace SqueakyLane.Game
 
         private static LevelInfo Info(LevelData data)
         {
-            return new LevelInfo(data.name, data.minMoves, data.timeLimit == -1 ? (float? )null : data.timeLimit, data.hints == int.MinValue ? (int? )null : data.hints);
+            return new LevelInfo(data.name, data.minMoves, data.timeLimit == -1 ? (float? )null : data.timeLimit, data.hints == int.MinValue ? (int? )null : data.hints, ReadDifficulty(data.difficulty));
+        }
+
+        private static LevelDifficulty ReadDifficulty(string key)
+        {
+            switch (key)
+            {
+                case null:
+                case "":
+                case "normal":
+                    return LevelDifficulty.Normal;
+                case "hard":
+                    return LevelDifficulty.Hard;
+                case "super":
+                    return LevelDifficulty.Super;
+                default:
+                    throw Bad("difficulty", $"chỉ nhận normal, hard, super (đọc được '{key}')");
+            }
         }
 
         // Gameplay lấy luật và metadata từ cùng một lần parse.
@@ -274,6 +296,7 @@ namespace SqueakyLane.Game
             public int minMoves = -1;
             public float timeLimit = -1;
             public int hints = int.MinValue;
+            public string difficulty = "";
             public int cols = 0, rows = 0;
             public bool splash = false;
             public CarData[] cars = null;

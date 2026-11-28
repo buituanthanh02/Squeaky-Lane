@@ -45,7 +45,6 @@ namespace SqueakyLane.Presentation
         private Vector2 bubbleHome;
 
         public event Action Continue, Skip;
-        public float HintSeconds => theme.TutorialHintSeconds;
 
         private void Awake()
         {
@@ -74,18 +73,6 @@ namespace SqueakyLane.Presentation
             shade.raycastTarget = waitTap;
             shade.SetPassThrough(passThrough);
             placeBubble = true;
-        }
-
-        // Chỉ bàn tay và viền sáng (gợi ý trong màn chơi), không chữ và không chặn chạm.
-        public void ShowPointerOnly()
-        {
-            Open();
-            waitingTap = false;
-            bubble.alpha = 0;
-            bubble.interactable = false;
-            bubble.blocksRaycasts = false;
-            shade.raycastTarget = false;
-            placeBubble = false;
         }
 
         // Gọi mỗi frame khi đang hiện: vùng sáng (pixel màn hình), có phủ tối không, chừa mép cho viền đỏ.
@@ -201,6 +188,8 @@ namespace SqueakyLane.Presentation
                 rect.sizeDelta = theme.TutorialTapSize;
                 float approach = t < .3f ? 1 - t / .3f : 0;
                 rect.anchoredPosition = Local(root, pointer.From) + new Vector2(1, -1) * (approach * theme.TutorialTapApproach);
+                // Co lại quanh đầu ngón khi ấn: bộ hình một khung vẫn đọc ra cú chạm.
+                rect.localScale = Vector3.one * (1 - .1f * press);
             }
             else
             {
@@ -209,6 +198,7 @@ namespace SqueakyLane.Presentation
                 float move = Mathf.Clamp01(t / .5f);
                 alpha = t < .075f ? t / .075f : t < .625f ? 1 : t < .75f ? 1 - (t - .625f) / .125f : 0;
                 hand.sprite = theme.TutorialDragHand;
+                rect.localScale = Vector3.one;
                 rect.pivot = theme.TutorialDragPivot;
                 rect.sizeDelta = theme.TutorialDragSize;
                 rect.anchoredPosition = Vector2.Lerp(Local(root, pointer.From), Local(root, pointer.To), move);

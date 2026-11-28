@@ -1,0 +1,119 @@
+{
+  "id": 118,
+  "name": "Dồn toa",
+  "difficulty": "hard",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "t",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "yellow"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 1,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 2,
+      "color": "green",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 1,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 3,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 3,
+      "c": 2
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 130,
+  "minMoves": 10,
+  "solveExhausted": true
+}

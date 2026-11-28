@@ -1,0 +1,94 @@
+{
+  "id": 112,
+  "name": "Đèn giao thông",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "r",
+      "i": 1,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "green"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [
+    {
+      "r": 1,
+      "c": 2,
+      "phase": 1
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 65,
+  "minMoves": 3,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l112",
+    "order": 12,
+    "teaches": [
+      "light"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Đèn đỏ chặn đường, đèn xanh cho qua",
+        "focus": [
+          "car:0",
+          "cell:1,2"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Mỗi lượt đi, đèn đổi màu",
+        "car": 1,
+        "sign": -1,
+        "focus": [
+          "car:1",
+          "cell:1,2"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Đèn xanh rồi: cho xe qua",
+        "focus": [
+          "car:0",
+          "cell:1,2"
+        ]
+      }
+    ]
+  }
+}

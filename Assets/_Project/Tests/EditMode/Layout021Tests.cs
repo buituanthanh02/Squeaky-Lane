@@ -29,9 +29,8 @@ namespace SqueakyLane.Tests.EditMode
             pauseSelect = Child("pauseSelect", root.transform).AddComponent<Button>();
             Set("levelSelectButtons", new[] { wonSelect, pauseSelect });
             Set("clockFill", Child("fill", root.transform).AddComponent<Image>());
-            Set("hintButton", Child("hint", root.transform).AddComponent<Button>());
             Set("undoButton", Child("undo", root.transform).AddComponent<Button>());
-            foreach (var name in new[] { "clockText", "levelTitle", "movesText", "messageText", "wonText", "lostText", "undoLabel", "hintLabel", "nextLabel" })
+            foreach (var name in new[] { "clockText", "levelTitle", "movesText", "messageText", "wonText", "lostText", "undoLabel", "nextLabel" })
             {
                 var type = Field(name).FieldType.Assembly.GetType("TMPro.TextMeshProUGUI");
                 Set(name, Child(name, root.transform).AddComponent(type));
@@ -68,7 +67,7 @@ namespace SqueakyLane.Tests.EditMode
 
         private void Refresh(LevelTimer timer, int index)
         {
-            nav.RefreshHud("Màn", timer, 0, 3, "", false, true, 2, index, config);
+            nav.RefreshHud(timer, 0, false, true, 2, index, config);
         }
 
         private static GameObject Child(string name, Transform parent)

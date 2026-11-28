@@ -1,0 +1,104 @@
+{
+  "id": 119,
+  "name": "Cổng trên tường",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "l",
+      "i": 3,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "pink"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 1,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 2,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 1,
+        "c": 0,
+        "side": "W"
+      },
+      "b": {
+        "r": 3,
+        "c": 4,
+        "side": "E"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 55,
+  "minMoves": 2,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l119",
+    "order": 19,
+    "teaches": [
+      "portal"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Hai cổng cùng màu trên tường thông với nhau",
+        "focus": [
+          "cell:1,0",
+          "cell:3,4"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Dọn đường ở hàng cổng bên kia",
+        "car": 1,
+        "sign": 1,
+        "focus": [
+          "car:1",
+          "gate:b,2"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Chui vào cổng này, trồi ra ở cổng kia",
+        "car": 0,
+        "sign": -1,
+        "focus": [
+          "car:0",
+          "cell:1,0",
+          "cell:3,4"
+        ]
+      }
+    ]
+  }
+}

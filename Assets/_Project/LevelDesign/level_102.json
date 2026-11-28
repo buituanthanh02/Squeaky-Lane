@@ -1,0 +1,87 @@
+{
+  "id": 102,
+  "name": "Xe chắn xe",
+  "difficulty": "normal",
+  "cols": 4,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "r",
+      "i": 0,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 1,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 65,
+  "minMoves": 3,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l102",
+    "order": 2,
+    "teaches": [
+      "always"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Đi nhầm? Bấm Hoàn tác để lùi một nước",
+        "focus": [
+          "undo"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Chọn thứ tự cho khéo"
+      }
+    ]
+  }
+}

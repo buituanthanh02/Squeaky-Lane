@@ -29,6 +29,17 @@ namespace SqueakyLane.Core.Solver
         public bool Step(int budget) => search.Step(budget);
     }
 
+    // 029: tìm đường ít nước nhất nhưng chia theo frame, cho booster Giải hộ (đi đúng, không đi vòng).
+    public sealed class ShortestSearch
+    {
+        private readonly SearchEngine search;
+        public ShortestSearch(LevelDef level, GameState state, int maxStates) { search = new SearchEngine(level, state, maxStates, true, true); }
+        public bool IsDone => search.IsDone;
+        public int Explored => search.Explored;
+        public SolveResult Result => search.Result;
+        public bool Step(int budget) => search.Step(budget);
+    }
+
     internal sealed class SearchEngine
     {
         private readonly LevelDef level;

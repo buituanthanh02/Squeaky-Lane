@@ -16,7 +16,7 @@ Dòng nào không có nhãn là mô tả, không phải quyết định.
 - **Mục đích:** bài kiểm tra để qua vòng thực tập. Không kiếm tiền, không phát hành. Mục tiêu chính: cho các anh lead thấy **game này làm được gì và thắng người chơi bằng cái gì**. `[CHỐT]`
 - **Người duyệt:** anh lead của công ty game puzzle. Góp ý đã có: mỗi màu xe một dáng riêng, thao tác chạm mượt hơn vuốt, nên làm 3D để xe là nhân vật IP, level design cần hấp dẫn hơn, **ít blocker hơn**, cơ chế phải ghép được với nhau. `[CHỐT]`
 - **Hạn chót: 30/11/2026** (tính từ 22/11 còn 8 ngày). `[CHỐT]`
-- **Phạm vi bản này:** lõi chơi + visual + VFX + SFX + cảm giác (feeling). **Chưa làm:** menu, cài đặt, shop, meta, quảng cáo, analytics. `[CHỐT]` (Menu và Cài đặt đã được thêm sau đó theo yêu cầu người làm. Từ 023 có **số xu** thưởng khi thắng, chỉ cộng dồn và hiển thị, **chưa có chỗ tiêu**.)
+- **Phạm vi bản này:** lõi chơi + visual + VFX + SFX + cảm giác (feeling). **Chưa làm:** menu, cài đặt, shop, meta, quảng cáo, analytics. `[CHỐT]` (Menu và Cài đặt đã được thêm sau đó theo yêu cầu người làm. Từ 023 có **số xu** thưởng khi thắng; từ 029 xu **dùng mua lượt booster** ngay tại ô, không có shop `[CHỐT 28/11, thay "chưa có chỗ tiêu"]`.)
 - **Nội dung:** **25 màn** (gồm tutorial), làm thủ công từng màn (không sinh ngẫu nhiên lúc chạy). **Cập nhật 23/11:** người làm duyệt thêm trình sửa màn/config ngoài Play vào **009-D**, làm sau khi sửa lỗi chữ UI; thay ưu tiên cũ "25 màn trước, tool sau". Tool hỗ trợ xe/cổng/cơ chế, xem trước và lưu/xuất JSON; phạm vi chi tiết và giới hạn một ngày ở phiếu 009. Màn định nghĩa bằng JSON + file config (mục 7.5). `[CHỐT]`
 
 ---
@@ -178,7 +178,8 @@ Raycast vào xe → lấy điểm trúng → chiếu lên **trục thân xe tron
 - `[ĐỀ XUẤT]` ban đầu: `Tổng giờ = 20 s + 5 s × (số nước ngắn nhất do solver tính)`, tinh chỉnh sau playtest. Mỗi lần hoàn tác trừ ~3 s. 3★ nếu thắng khi còn ≥ 50% giờ, 2★ nếu còn ≥ 20%, 1★ nếu thắng. Các màn tutorial (vài màn đầu) **không tính giờ**. Đồng hồ **tạm dừng** khi hiện hộp thoại (thắng, thua, tutorial).
 - **Ghi chú tranh luận:** nguyên tắc cũ của người làm là "khó do luật, không do giờ". Bản này đổi sang có giờ. Rủi ro: câu đố cần nghĩ (cổng tường, trụ xoay) sẽ bị áp lực giờ làm mất vui. Cách giảm: giờ rộng, không tính giờ ở màn học cơ chế mới, chỉnh theo thời gian người thật chơi chứ không theo số nước.
 - **Chấp nhận thua khi hết giờ** (đã xác nhận lại). `[CHỐT]`
-- **Gợi ý: có**, và phải tốn kém: trừ giờ **hoặc** giới hạn số lần như booster. `[CHỐT]` `[ĐỀ XUẤT]` mặc định nhẹ cả hai: tối đa 3 lần/màn, mỗi lần trừ ~5 s; cả hai là biến trong file config (7.5) để chỉnh hoặc tắt. Dùng solver sẵn có. Màn tutorial không giới hạn.
+- **Gợi ý: đã thay bằng booster Giải hộ `[CHỐT 28/11]`** (6.6); quyết định cũ: phải tốn kém: trừ giờ **hoặc** giới hạn số lần như booster. `[CHỐT]` `[ĐỀ XUẤT]` mặc định nhẹ cả hai: tối đa 3 lần/màn, mỗi lần trừ ~5 s; cả hai là biến trong file config (7.5) để chỉnh hoặc tắt. Dùng solver sẵn có. Màn tutorial không giới hạn.
+- **029 — Độ khó `[CHỐT 28/11; chờ chơi thử]`:** màn Khó/Siêu khó đổi khay số màn ở trang chủ, ô ở Chọn màn, ô tên màn lúc chơi và có băng "MÀN KHÓ / SIÊU KHÓ" khi vào màn (`DifficultyView`).
 - **028 — Rời màn và nút Trang chủ `[CHỐT 27/11, người làm yêu cầu; chờ chơi thử]`:** Tạm dừng, Thắng, Kẹt xe, Thất bại đều có nút **Trang chủ** (về main menu). Rời một lượt còn dang dở (Chơi lại, Chọn màn, Trang chủ ở Tạm dừng; Trang chủ ở hộp Kẹt xe) thì mở hộp **"Rời màn?"** (tim vỡ, "Bạn sẽ mất 1 tim"): **Chơi tiếp** hoặc X quay lại, nút đỏ thì rời. Bãi tập không hỏi; hộp Thắng, Thất bại đi thẳng. Tim vẫn chỉ là hình. Dựng bằng menu `028 UI/Build Home Buttons` (chạy sau các menu `024`, `027 UI`). Phiếu `docs/handoff/028-phone-feedback.md`.
 - **"Kẹt xe"** (hết đường thắng): vẫn dò và có tiếng kẹt `[CHỐT 22/11]`. **Cách xử lý `[27/11, người làm yêu cầu; thay viền đỏ + đồng hồ vẫn chạy chốt 26/11; chờ chơi thử]`:** xe dừng hẳn, chờ `FeelConfig.stuckDialogDelaySeconds` 0,7 s rồi mở hộp **"Kẹt xe rồi!"** (xe khóc, mắt có mí trên kính đục, hình `car_cry_3d` 025); đồng hồ dừng, bãi và nút HUD khóa, phải chọn (027: chỉ khi còn lượt hoàn tác, hết lượt thì vào thẳng hộp Thất bại): **Hoàn tác** (tốn 1 lượt, mất `GameConfig.stuckUndoTimeFraction` = 50% giờ đang còn; lùi về nước sâu nhất đã chứng minh còn giải được, thường là 1 nước) hoặc **Chơi lại** → hộp **"Thất bại"** (tim vỡ −1) có nút Chơi lại và X về main menu. **Tim −1 chỉ là hình: chưa có luật mạng**, mạng vẫn vô hạn. Bãi tập không mở hộp, vẫn dùng viền đỏ nhấp nháy (`UiTheme.stuck*`, menu `016 UI/Build Stuck Edge`).
 - **Combo `[CHỐT 26/11]`:** xe ra cổng cách xe trước không quá 3 giây (`FeelConfig.comboWindowSeconds`) nối thành chuỗi; từ 2 xe hiện hình "Combo N" dưới ô số nước (thay chữ "Liên tiếp xN"). **Kỷ lục lưu riêng từng màn** (`ProgressStore.BestCombo`), **chỉ chốt khi thắng** `[CHỐT 27/11, người làm: thua không được khoe kỷ lục; thay "chốt khi thắng hoặc hết giờ"]`; bảng kết quả `[27/11, người làm yêu cầu]` **không ghi số combo hay kỷ lục**, chỉ khi phá kỷ lục thì **huy hiệu "KỶ LỤC MỚI!" đóng xuống** `[CHỐT 26/11, thay dải chữ]`: rung cả giao diện và camera bãi, kèm tiếng đập, vòng xung, sao lấp lánh. Hoàn tác không xóa combo đã đạt trong lượt; combo không đổi sao hay luật. **Tiếng theo combo `[26/11, chờ người làm nghe]`:** tiếng ra cổng cao và to dần (tới xe thứ 8), từ combo 2 chồng lớp "tưng", từ combo 4 đổi sang lớp lớn có tiếng trầm và chuông (`FeelConfig.comboVolumeStep`, `comboBigFrom`, `comboLayerGain…`; đỉnh trộn đo 0,92). Hình `Art/UI/Combo` (Codex, `tools/make-combo-art.py`), số chỉnh trong `UiTheme`/`FeelConfig`, gắn scene bằng menu `018 UI/Build Combo`.
@@ -193,17 +194,33 @@ Raycast vào xe → lấy điểm trúng → chiếu lên **trục thân xe tron
 - **027 — Bộ nút đồng bộ và bảng Tạm dừng `[CHỐT 27/11 người làm duyệt hình, công tắc phương án A; chờ chơi thử]`:** mọi nút chữ (xanh lá, đỏ, cam, xanh dương) cùng một hình 9 mảnh viền kem, có bóng, mờ lì; mọi hộp đóng bằng cùng một X đỏ ở góc (-8, -6) cỡ 130; icon Hoàn tác là mũi tên ngược chiều kim đồng hồ. Công tắc Âm thanh/Rung (Tạm dừng và Cài đặt) là ô vuông: bật = xanh lá, tắt = xám xanh có gạch đỏ, chú thích cỡ 50. Tạm dừng: thẻ 780×930, ba nút cao 130 cách đều; lớp tối của Tạm dừng và Thắng phủ hết màn. Hình `Art/UI/Buttons` (Codex vẽ, `python tools/make-button-art.py --game`, phiếu 027-a), thay vào scene bằng menu `027 UI/Apply Buttons` (chỉ đổi object còn dùng ảnh cũ; chạy sau các menu `021`/`023`/`024 UI`). Nút "Bỏ qua" ở bãi tập và nút tròn Trang chủ ở Chọn màn giữ hình cũ.
 - **021-01 — Bố cục theo game mẫu `[27/11, người làm yêu cầu; chờ chơi thử]`:** HUD: đồng hồ (pill kem, icon đồng hồ) góc trái trên, số nước ngay dưới, "Màn N" ở giữa thấp hơn một hàng, bánh răng vuông góc phải, hai booster vuông viền kem ở đáy với số ở góc dưới phải, không nhãn chữ. Khung hộp thoại xanh viền kem. Tạm dừng: công tắc âm/rung trong ô riêng phía trên các nút. Cài đặt ở menu là **một trang kín màn** trong menu ba trang `[CHỐT 27/11, người làm yêu cầu ở 028, thay hộp thoại nhỏ; xem mục 028 dưới]`. Bỏ công tắc lặp ở Chọn màn. **Hộp thoại mở và đóng ngay, chỉ che đen khi nạp hoặc gỡ bãi.** Bảng Thắng: màn cuối chỉ còn một nút "Chọn màn", màn không tính giờ không ghi giờ còn. Main menu: logo thay chữ tên game, tranh xe hồng lao ra khỏi trạm rửa `menu_wash_exit` (Codex; từ 025 xe có **mắt trên kính đục**, bản không mặt cũ còn trong lịch sử Git). Dựng bằng menu `021 UI/Apply Layout` (chạy lại sau `016 UI/Build Main Menu` và `019 UI/Build Tutorial`). Phiếu `docs/handoff/021-01-ui-layout.md`.
 
-### 6.5. Hướng dẫn `[CHỐT 26/11]`
-- **Bãi tập:** màn cần cơ chế chưa học thì người chơi vào một bãi nhỏ trước, học xong (hoặc Bỏ qua) mới vào màn. Bài bám theo **cơ chế** (`lesson.teaches`), không bám số màn: đổi thứ tự hay thêm màn không phải sửa bài.
-- Bãi đầu dạy **chạm** và **vuốt** (bước nào nhận đúng thao tác đó), rồi cổng cùng màu và cách thắng. Các bãi sau: rửa bùn (vòi xịt, vũng bùn, cổng nước), bùn lây + viền đỏ + Hoàn tác + đồng hồ + Gợi ý, vũng sơn, bàn xoay, đèn, xe tải, cổng tường, trụ xoay. Cọc, barie, chốt chưa có bài (chưa màn nào dùng; thêm màn dùng chúng thì phải thêm bài, test sẽ báo).
-- Hình: lớp tối khoét lỗ + viền vàng, bàn tay chạm/kéo (từ bộ Sand Puzzle Clone), một dòng chữ. Bước tự chơi không phủ tối.
-- Bãi tập không đồng hồ, không ghi sao/kỷ lục. **Màn 1–3 không tính giờ** (`GameConfig.tutorialLevelsUntimed = 3`, luôn 3 sao, gợi ý và hoàn tác không giới hạn). "Xem lại hướng dẫn" ở Cài đặt của main menu.
-- **Gợi ý** chỉ bằng bàn tay trên đúng xe/nút (số trên xe đã tắt nên chữ "xe 3" không dùng nữa).
-- Dữ liệu `Resources/Tutorial/lesson_*.json`; số hình ở `UiTheme` nhóm 019; dựng UI bằng menu `019 UI/Build Tutorial` (chạy lại sau `016 UI/Build Main Menu`). Phiếu `docs/handoff/019-tutorial.md`. `[FILE; chờ người làm chơi thử]`
+### 6.5. Hướng dẫn `[CHỐT 28/11, thay bãi tập riêng chốt 26/11]`
+- **Dạy ngay trên màn thật:** file màn có thêm object `lesson` thì các bước chiếu trên chính bãi đó (lớp tối, bàn tay, một dòng chữ); đồng hồ đứng khi đang dắt tay, xong các bước thì chơi tiếp. Bỏ qua và "Xem lại hướng dẫn" giữ nguyên. `Resources/Tutorial/lesson_*.json` (bãi tập cũ) không còn được game nạp, chờ người làm cho xóa.
+- Cơ chế phải được dạy ở màn đầu tiên dùng nó (test `Tutorial019Tests`). Bước mới: `booster` (bấm ô booster) và `crane` (chọn xe để cẩu).
+- Số hình ở `UiTheme` nhóm 019; dựng UI bằng menu `019 UI/Build Tutorial`. Phiếu `docs/handoff/019-tutorial.md`, `029-boosters-levels.md`.
+
+### 6.6. Booster `[CHỐT 28/11, người làm duyệt; chờ chơi thử]`
+Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **Nút Gợi ý đã bỏ khỏi HUD** (code `HintProvider` còn ở tầng Game, chờ dọn).
+
+| Booster | Mở | Tác dụng |
+|---|---|---|
+| Hoàn tác | màn 1 | Giữ luật 027: 5 lượt mỗi lượt chơi; màn không tính giờ không giới hạn |
+| Đóng băng giờ | màn 5 | Đồng hồ đứng 10 s; tạm dừng thì băng cũng đứng; không chồng lượt |
+| Xe cẩu | màn 7 | Chọn một xe, cẩu nhấc ra khỏi bãi. Solver kiểm trước: sẽ kẹt (hoặc chưa chắc) thì báo, không trừ lượt. Không tính là một nước (đèn không đổi); Hoàn tác không lùi qua lần cẩu |
+| Giải hộ | màn 11 | Tìm đường ít nước nhất rồi đi giúp 3 nước; không tìm được thì không trừ lượt |
+
+- Mở khóa tặng 3 lượt (bước dạy dùng 1). Lượt lưu chung mọi màn. Hết lượt: mua 1 lượt bằng xu (băng 40, cẩu 100, giải hộ 120). Dùng booster vẫn tính sao. Đã kẹt (hộp Kẹt xe) thì không dùng booster cứu.
+- Số ở `GameConfig` nhóm 029; nhịp cẩu ở `FeelConfig` nhóm 029; UI dựng bằng menu `029 UI/Build Boosters` (chạy sau mọi menu UI cũ), hình duyệt xong đưa vào bằng `029 UI/Apply Booster Art`.
 
 ---
 
 ## 7. Level
+
+### 7.0. Bộ 25 màn 029 `[CHỐT 28/11 nhịp và id; nội dung chờ chơi thử]`
+- `level_order` chạy **id 101–125** (id mới để sao đã lưu của bộ cũ không gán nhầm); số màn hiển thị là **vị trí** 1–25. Màn 1–34 cũ vẫn nằm trong repo cho test và đối chiếu.
+- Nhịp: 1–3 học chạm/vuốt (không giờ) · 4 bùn + cổng nước · 5 Đóng băng · 6 vũng bùn · 7 Xe cẩu · 8 bàn xoay · 10 KHÓ · 11 Giải hộ · 12 đèn · 15 SIÊU KHÓ · 16 xe tải · 18 KHÓ · 19 cổng tường · 20 SIÊU KHÓ · 22 trụ xoay · 24 KHÓ · 25 SIÊU KHÓ. Sau màn khó là màn thường. Không dùng cọc, barie, chốt, vòi xịt trong bãi, bùn văng, vũng sơn.
+- File màn có `difficulty` (`normal`/`hard`/`super`, chỉ đổi hình và xu thưởng 20/30/40) và `timeLimit` riêng (rộng hơn công thức 6.4).
+- Tạo màn: `tools/levelgen/` (Node, dùng `logic.js`): `handmade.js` (màn dạy), `specs.js` + `run.js` (máy sinh), `build.js --write` ghi JSON. Test `Levels029Tests` kiểm bằng solver C#.
 
 ### 7.1. Số lượng và cách làm `[CHỐT]`
 - **25 màn**, gồm tutorial. Ít màn khó; chủ yếu để chơi và giới thiệu cơ chế bằng cảm giác. Làm thủ công từng màn.
@@ -533,6 +550,7 @@ namespace SqueakyLane.Game
 | 025 | Xe có mắt trên kính ở main menu và hộp Kẹt xe; tim và xu 3D mờ; bảng thắng theo mẫu, dấu kỷ lục ở góc thẻ | `025-car-faces` (mở 27/11 từ `024-stuck-popup`) | Claude, Codex | Đã vào game, chờ người làm chơi thử | Người làm chọn menu B, khóc A; APPROVE 025-b (Claude 27/11) | 021, 024 |
 | 026 | Con dấu kỷ lục đặt sẵn trong scene, menu dựng UI không ghi đè chỉnh tay, hết giờ dùng hộp Thất bại | `026-editable-ui` (mở 27/11 từ `025-car-faces`) | Claude | Chờ người làm chơi thử | — | 018, 024, 025 |
 | 027 | Bộ nút đồng bộ, bảng Tạm dừng và công tắc mới; giới hạn hoàn tác 5 lần mỗi lượt | `027-buttons-pause-undo` (mở 27/11 từ `026-editable-ui`) | Claude, Codex | Đã vào game, chờ người làm chơi thử | Người làm duyệt hình, công tắc A; APPROVE 027-a (Claude 27/11) | 024, 026 |
+| 029 | Booster mở dần, dạy ngay trên màn, 25 màn có Khó/Siêu khó, cần cẩu 3D | `029-boosters-levels` (mở 28/11 từ `028-phone-feedback`) | Claude, Codex | Đang làm | — | 019, 023, 027, 028 |
 | 028 | Sửa tổng hợp 11 ghi chú sau khi chơi trên điện thoại (một nhánh) | `028-phone-feedback` (mở 27/11 từ `027-buttons-pause-undo`) | Claude, Codex | Đang làm: xong mục 1, 2, 3, 7 và phần bong bóng của mục 6 | — | 021, 027 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`

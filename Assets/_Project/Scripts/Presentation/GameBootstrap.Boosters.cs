@@ -1,0 +1,447 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using SqueakyLane.Core.Solver;
+using SqueakyLane.Game;
+
+namespace SqueakyLane.Presentation
+{
+    // 029: phần nối của booster — mở khóa khi vào màn, đóng băng giờ, xe cẩu, giải hộ, mua bằng xu.
+    // Luật nằm ở tầng Game (BoosterInventory, CraneCheck, SolvePlan); ở đây chỉ điều phối hình và thời điểm.
+    public sealed partial class GameBootstrap
+    {
+        // Aiming = đang chọn xe (đồng hồ vẫn chạy); Busy = máy đang tính hoặc đang diễn (người chơi chờ).
+        private enum BoosterStage { Idle, Aiming, Busy }
+
+        private BoosterInventory inventory;
+        private readonly Queue<BoosterKind> unlocks = new Queue<BoosterKind>();
+        private BoosterStage stage;
+        private Coroutine boosterRoutine;
+        private CraneShow craneShow;
+
+        private BoosterHud Hud => navigationView.Boosters;
+        private BoosterDialogs Popups => navigationView.Dialogs;
+        private bool Aiming => stage == BoosterStage.Aiming;
+        private bool BoosterBusy => stage == BoosterStage.Busy;
+
+        // Đang có băng "Màn khó", bảng "Tính năng mới" hoặc bảng mua: bãi và đồng hồ chờ.
+        private bool IntroOpen => unlocks.Count > 0 || Popups != null && Popups.IsOpen
+            || navigationView.Difficulty != null && navigationView.Difficulty.SplashPlaying;
+
+        private void InitializeBoosters()
+        {
+            inventory = new BoosterInventory(progress, gameConfig);
+        }
+
+        private void ConnectBoosters()
+        {
+            input.Picked += PickCar;
+            if (Hud != null)
+            {
+                Hud.Pressed += UseBooster;
+                Hud.AimCancelled += CancelAim;
+            }
+
+            if (Popups != null)
+            {
+                Popups.ButtonClicked += PlayClick;
+            }
+        }
+
+        private void DisconnectBoosters()
+        {
+            input.Picked -= PickCar;
+            if (Hud != null)
+            {
+                Hud.Pressed -= UseBooster;
+                Hud.AimCancelled -= CancelAim;
+            }
+
+            if (Popups != null)
+            {
+                Popups.ButtonClicked -= PlayClick;
+            }
+
+            ResetBoosters();
+        }
+
+        private void PlayClick() => feedback.Play(SoundCue.Ui);
+
+        // Rời bãi hoặc nạp lại: dừng mọi việc dở, dọn băng chữ, hộp và hình cẩu. Lượt chỉ bị trừ khi việc đã bắt đầu diễn.
+        private void ResetBoosters()
+        {
+            if (boosterRoutine != null)
+            {
+                StopCoroutine(boosterRoutine);
+                boosterRoutine = null;
+            }
+
+            stage = BoosterStage.Idle;
+            unlocks.Clear();
+            if (craneShow != null)
+            {
+                craneShow.Stop();
+            }
+
+            if (Hud != null)
+            {
+                Hud.ShowAim(false, null);
+                Hud.ClearFrost();
+            }
+
+            if (Popups != null)
+            {
+                Popups.Hide();
+            }
+
+            if (navigationView.Difficulty != null)
+            {
+                navigationView.Difficulty.StopSplash();
+            }
+        }
+
+        // Gọi cuối LoadLevel: tặng booster vừa tới màn mở khóa rồi xếp băng "Màn khó" và các bảng giới thiệu.
+        private void BeginIntro()
+        {
+            ResetBoosters();
+            if (navigationView.Difficulty != null)
+            {
+                navigationView.Difficulty.ShowHud(difficulty);
+                navigationView.Difficulty.PlaySplash(difficulty);
+            }
+
+            if (Hud == null)
+            {
+                return;
+            }
+
+            for (var kind = BoosterKind.Freeze; kind <= BoosterKind.Solve; kind++)
+            {
+                if (inventory.TryUnlock(kind, selected + 1) && Popups != null)
+                {
+                    unlocks.Enqueue(kind);
+                }
+            }
+        }
+
+        private void TickIntro(float deltaTime)
+        {
+            var view = navigationView.Difficulty;
+            if (!CanPlay || clockPaused)
+            {
+                return;
+            }
+
+            if (view != null && view.SplashPlaying)
+            {
+                view.Tick(deltaTime);
+                return;
+            }
+
+            if (unlocks.Count > 0 && Popups != null && !Popups.IsOpen)
+            {
+                var kind = unlocks.Peek();
+                var slot = Hud.Slot(kind);
+                feedback.Play(SoundCue.Coin);
+                Popups.ShowUnlock(slot != null ? slot.Icon : null, BoosterName(kind), BoosterText(kind), () => unlocks.Dequeue());
+            }
+        }
+
+        private string BoosterName(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return "Đóng băng giờ";
+                case BoosterKind.Crane: return "Xe cẩu";
+                case BoosterKind.Solve: return "Giải hộ";
+                default: return "Hoàn tác";
+            }
+        }
+
+        private string BoosterText(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return "Đồng hồ đứng yên " + Mathf.RoundToInt(gameConfig.FreezeSeconds) + " giây.";
+                case BoosterKind.Crane: return "Chọn một xe, cẩu nhấc ra khỏi bãi.";
+                case BoosterKind.Solve: return "Xe tự chạy " + gameConfig.SolveSteps + " nước đúng.";
+                default: return "Lùi lại một nước.";
+            }
+        }
+
+        private void RefreshBoosters()
+        {
+            if (Hud == null || session == null)
+            {
+                return;
+            }
+
+            for (var kind = BoosterKind.Freeze; kind <= BoosterKind.Solve; kind++)
+            {
+                var slot = Hud.Slot(kind);
+                if (slot == null)
+                {
+                    continue;
+                }
+
+                bool open = DevUnlimited || inventory.IsUnlocked(kind);
+                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind) && (!Aiming || kind == BoosterKind.Crane);
+                if (kind == BoosterKind.Freeze)
+                {
+                    usable &= timer.IsTimed && !timer.IsFrozen;
+                }
+
+                slot.Show(open, DevUnlimited ? -1 : inventory.Count(kind), gameConfig.BoosterUnlockLevel(kind), usable);
+            }
+        }
+
+        private void TickBoosterView(float deltaTime)
+        {
+            if (Hud != null)
+            {
+                Hud.TickFrost(timer.FreezeRemaining, deltaTime);
+            }
+        }
+
+        // Trong lúc dạy mà hết lượt (bật lại hướng dẫn) thì cho dùng thử miễn phí.
+        private bool Free => DevUnlimited || tutorial.Active && tutorial.IsGuiding;
+
+        private bool Pay(BoosterKind kind)
+        {
+            return DevUnlimited || inventory.Consume(kind) || Free;
+        }
+
+        private void UseBooster(BoosterKind kind)
+        {
+            if (!HudOpen || IntroOpen || BoosterBusy || !tutorial.AllowsBooster(kind))
+            {
+                return;
+            }
+
+            if (Aiming)
+            {
+                CancelAim();
+                return;
+            }
+
+            if (!DevUnlimited && !inventory.IsUnlocked(kind))
+            {
+                return;
+            }
+
+            if (!Free && inventory.Count(kind) == 0)
+            {
+                OfferPurchase(kind);
+                return;
+            }
+
+            feedback.Play(SoundCue.Hint);
+            if (kind == BoosterKind.Freeze)
+            {
+                UseFreeze();
+            }
+            else if (kind == BoosterKind.Crane)
+            {
+                stage = BoosterStage.Aiming;
+                SetMessage("");
+                tutorial.BoosterUsed(kind);
+                // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe.
+                Hud.ShowAim(!tutorial.IsGuiding, "Chạm vào xe cần cẩu");
+            }
+            else
+            {
+                stage = BoosterStage.Busy;
+                boosterRoutine = StartCoroutine(SolveForPlayer(session));
+            }
+
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        private void UseFreeze()
+        {
+            if (timer.Freeze(gameConfig.FreezeSeconds) && Pay(BoosterKind.Freeze))
+            {
+                tutorial.BoosterUsed(BoosterKind.Freeze);
+            }
+        }
+
+        private void OfferPurchase(BoosterKind kind)
+        {
+            if (Popups == null)
+            {
+                return;
+            }
+
+            var slot = Hud.Slot(kind);
+            Popups.ShowBuy(slot != null ? slot.Icon : null, BoosterName(kind), BoosterText(kind), gameConfig.BoosterPrice(kind), progress.Coins, () =>
+            {
+                if (inventory.TryBuy(kind))
+                {
+                    feedback.Play(SoundCue.Coin);
+                    navigationView.RefreshCoins(progress.Coins);
+                }
+
+                RefreshHud();
+            }, null);
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        private void CancelAim()
+        {
+            if (!Aiming || tutorial.IsGuiding)
+            {
+                return;
+            }
+
+            stage = BoosterStage.Idle;
+            Hud.ShowAim(false, null);
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        // Nút Back của Android khi đang mở hộp booster hoặc đang chọn xe.
+        private bool BackFromBooster()
+        {
+            if (Popups != null && Popups.IsOpen && CanPlay)
+            {
+                Popups.Back();
+                return true;
+            }
+
+            if (Aiming && CanPlay && !tutorial.IsGuiding)
+            {
+                CancelAim();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void PickCar(int car)
+        {
+            if (!Aiming || !HudOpen || !tutorial.AllowsCrane(car))
+            {
+                return;
+            }
+
+            stage = BoosterStage.Busy;
+            Hud.ShowAim(false, null);
+            ApplyPlayGate();
+            boosterRoutine = StartCoroutine(Crane(session, car));
+        }
+
+        private IEnumerator Crane(GameSession target, int car)
+        {
+            // Đợi xe đang chạy dừng hẳn để cẩu đúng chỗ.
+            while (animator.IsBusy)
+            {
+                yield return null;
+            }
+
+            var check = new CraneCheck(target, car, gameConfig.SearchMaxStates);
+            while (check.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds)) == BoosterSearchStatus.Searching)
+            {
+                yield return null;
+            }
+
+            if (check.Status != BoosterSearchStatus.Ready)
+            {
+                // Chưa trừ lượt; cho chọn xe khác.
+                feedback.Play(SoundCue.StopWall);
+                stage = BoosterStage.Aiming;
+                boosterRoutine = null;
+                Hud.ShowAim(true, check.WouldStick ? "Cẩu xe này sẽ kẹt! Chọn xe khác" : "Chưa chắc an toàn, chọn xe khác");
+                ApplyPlayGate();
+                yield break;
+            }
+
+            Pay(BoosterKind.Crane);
+            if (craneShow == null)
+            {
+                craneShow = new CraneShow(transform, feelConfig, palette);
+            }
+
+            // Tạm dừng hoặc rời lượt giữa chừng thì cẩu đứng yên.
+            yield return craneShow.Play(board, car, () => CanPlay && !clockPaused && !devHold, () => feedback.Play(SoundCue.SelectCar));
+            target.Crane(car);
+            animator.CancelAndSnap(target.State);
+            craneShow.Stop();
+            board.RefreshMechanics(target.State);
+            tableButtons.Refresh();
+            mechanicsDirty = false;
+            stuckWait = 0;
+            stage = BoosterStage.Idle;
+            boosterRoutine = null;
+            SetStuck(false);
+            tutorial.Craned();
+            SetMessage("Đã cẩu xe ra");
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        private IEnumerator SolveForPlayer(GameSession target)
+        {
+            while (animator.IsBusy)
+            {
+                yield return null;
+            }
+
+            SetMessage("Đang tìm đường…");
+            var plan = new SolvePlan(target, gameConfig.SolveSteps, gameConfig.SearchMaxStates);
+            while (plan.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds)) == BoosterSearchStatus.Searching)
+            {
+                yield return null;
+            }
+
+            if (plan.Status != BoosterSearchStatus.Ready)
+            {
+                SetMessage("Chưa tìm được đường, không trừ lượt");
+                feedback.Play(SoundCue.StopWall);
+            }
+            else
+            {
+                Pay(BoosterKind.Solve);
+                SetMessage("");
+                foreach (var move in plan.Moves)
+                {
+                    // Tạm dừng thì chờ; không đi tiếp khi người chơi chưa quay lại màn.
+                    while (!CanPlay || clockPaused || devHold)
+                    {
+                        yield return null;
+                    }
+
+                    PlayMove(target, move);
+                    while (animator.IsBusy)
+                    {
+                        yield return null;
+                    }
+
+                    board.RefreshMechanics(target.State);
+                    mechanicsDirty = false;
+                    yield return new WaitForSecondsRealtime(feelConfig.SolveStepPauseSeconds);
+                }
+
+                tutorial.BoosterUsed(BoosterKind.Solve);
+            }
+
+            stage = BoosterStage.Idle;
+            boosterRoutine = null;
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        // Một nước do máy đi: cùng đường diễn như người chơi, bỏ qua giới hạn của bài dạy.
+        private void PlayMove(GameSession target, SolverMove move)
+        {
+            var before = target.State;
+            var result = target.Apply(move);
+            if (result.Moved)
+            {
+                animator.Enqueue(move, before, result);
+                tableButtons.Refresh();
+            }
+        }
+    }
+}

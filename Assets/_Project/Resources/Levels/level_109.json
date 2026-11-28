@@ -1,0 +1,110 @@
+{
+  "id": 109,
+  "name": "Xoay và rửa",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "l",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 3,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 3,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "purple"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 1,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 2,
+      "c": 1
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 95,
+  "minMoves": 7,
+  "solveExhausted": true
+}

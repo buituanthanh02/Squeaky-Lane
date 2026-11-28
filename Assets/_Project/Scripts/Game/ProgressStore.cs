@@ -50,6 +50,24 @@ namespace SqueakyLane.Game
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
             if (amount > 0) Write(Prefix + "coins", (int)Math.Min(int.MaxValue, (long)Coins + amount));
         }
+        // 029: tiêu xu mua booster; không đủ thì giữ nguyên.
+        public bool SpendCoins(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount > Coins) return false;
+            if (amount > 0) Write(Prefix + "coins", Coins - amount);
+            return true;
+        }
+        // 029: số lượt booster và cờ đã mở khóa.
+        public int BoosterCount(BoosterKind kind) => Math.Max(0, storage.GetInt(BoosterKey(kind, "count"), 0));
+        public void SetBoosterCount(BoosterKind kind, int count)
+        {
+            if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+            if (count != BoosterCount(kind)) Write(BoosterKey(kind, "count"), count);
+        }
+        public bool BoosterGranted(BoosterKind kind) => storage.GetInt(BoosterKey(kind, "granted"), 0) != 0;
+        public void MarkBoosterGranted(BoosterKind kind) { if (!BoosterGranted(kind)) Write(BoosterKey(kind, "granted"), 1); }
+        private static string BoosterKey(BoosterKind kind, string field) => Prefix + "booster." + kind.ToString().ToLowerInvariant() + "." + field;
         // Combo = số xe ra cổng liên tiếp; từ 2 xe mới gọi là combo. Kỷ lục lưu riêng từng màn.
         public const int MinCombo = 2;
         public int BestCombo(int levelId)

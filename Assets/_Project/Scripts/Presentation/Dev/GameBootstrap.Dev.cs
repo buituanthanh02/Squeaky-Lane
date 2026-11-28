@@ -20,7 +20,7 @@ namespace SqueakyLane.Presentation
         public string DevStatus { get; private set; }
         public IReadOnlyList<int> DevOrder => order;
         public int DevIndex => selected;
-        public string DevLevelName => session == null ? "đang ở menu" : "Màn " + order[selected] + " · " + levelName;
+        public string DevLevelName => session == null ? "đang ở menu" : "Màn " + (selected + 1) + " · " + levelName;
         public CarCatalog DevCars => configs.Cars;
         public MechanicCatalog DevMechanics => configs.Mechanics;
         public UiTheme DevTheme => navigationView.Theme;
@@ -159,8 +159,10 @@ namespace SqueakyLane.Presentation
 
         public void DevSolve()
         {
-            if (session == null || tutorial.Active) { DevStatus = "Vào một màn thật trước (không phải bãi tập)."; return; }
+            if (session == null) { DevStatus = "Vào một màn trước."; return; }
             devTouched = true;
+            // Bỏ phần dạy để lệnh tự giải không bị chặn.
+            tutorial.End();
             StartCoroutine(Solve(session));
         }
 

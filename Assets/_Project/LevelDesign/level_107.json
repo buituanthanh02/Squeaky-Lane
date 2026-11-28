@@ -1,0 +1,139 @@
+{
+  "id": 107,
+  "name": "Cẩu xe",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "l",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "b",
+      "i": 3,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 2,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 0,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 105,
+  "minMoves": 8,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l107",
+    "order": 7,
+    "teaches": [
+      "booster"
+    ],
+    "steps": [
+      {
+        "action": "booster",
+        "booster": "crane",
+        "text": "Chạm vào Xe cẩu",
+        "focus": [
+          "booster:crane"
+        ]
+      },
+      {
+        "action": "crane",
+        "text": "Chọn chiếc xe này để cẩu đi",
+        "car": 2,
+        "focus": [
+          "car:2"
+        ]
+      }
+    ]
+  }
+}

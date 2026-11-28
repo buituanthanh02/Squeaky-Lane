@@ -202,7 +202,7 @@ namespace SqueakyLane.Presentation
                 for (int k = i; k < i + 4; k++)
                 {
                     if (k >= order.Count) { GUILayout.Label("", GUILayout.Width(230)); continue; }
-                    if (Button("Màn " + order[k]))
+                    if (Button("Màn " + (k + 1)))
                     {
                         Close();
                         game.DevJump(k);
@@ -223,7 +223,7 @@ namespace SqueakyLane.Presentation
             GUILayout.EndHorizontal();
             if (Button("Tự giải màn này")) { Close(); game.DevSolve(); }
             game.DevFreezeTime = Switch("Giờ đứng yên", game.DevFreezeTime);
-            game.DevUnlimited = Switch("Hoàn tác và gợi ý không giới hạn (từ lượt nạp sau)", game.DevUnlimited);
+            game.DevUnlimited = Switch("Hoàn tác và booster không giới hạn (từ lượt nạp sau)", game.DevUnlimited);
             game.DevUnlockAll = Switch("Mở mọi màn", game.DevUnlockAll);
             GUILayout.Label("Lượt đã dùng lệnh ở trang này không ghi sao, xu hay kỷ lục.", label);
         }

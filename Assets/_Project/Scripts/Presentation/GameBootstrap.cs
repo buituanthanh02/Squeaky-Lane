@@ -41,7 +41,7 @@ namespace SqueakyLane.Presentation
         private Haptics haptics;
         [SerializeField, Tooltip("018: chữ Combo và bảng kỷ lục; trống thì không hiện.")]
         private ComboFeedback comboFeedback;
-        [SerializeField, Tooltip("019: lớp hướng dẫn; trống thì không có bãi tập, vào thẳng màn.")]
+        [SerializeField, Tooltip("019: lớp hướng dẫn; trống thì màn không dạy từng bước.")]
         private TutorialView tutorialView = null;
         [SerializeField, Tooltip("Prefab hạt dùng chung tạo bởi Tools/Squeaky Lane/Core Feel.")]
         private FeelEffects feelEffectsPrefab = null;
@@ -50,7 +50,10 @@ namespace SqueakyLane.Presentation
         private FeedbackRouter feedback;
         private TableButtons tableButtons;
         private TutorialDirector tutorial;
+        // 029: bài dạy và độ khó của từng màn, xếp theo level_order.
         private TutorialLesson[] lessons = Array.Empty<TutorialLesson>();
+        private LevelDifficulty[] difficulties = Array.Empty<LevelDifficulty>();
+        private LevelDifficulty difficulty;
         private ProgressStore progress;
         private Coroutine transition;
         private bool transitioning, clockPaused;
@@ -69,17 +72,15 @@ namespace SqueakyLane.Presentation
         private LevelTimer timer;
         private UndoAllowance undos;
         private StuckDetector stuck;
-        private HintProvider hints;
         private int[] order;
         private int selected;
         private string levelName, message = "";
         private float hudIn, stuckWait;
         private bool mechanicsDirty;
-        private int savedHints;
         public GameSession Session => session;
         private bool CanPlay => !transitioning && navigator != null && navigator.Screen == ScreenState.Playing;
-        // 024: đã biết hết đường thắng và có hộp Kẹt xe: khóa bãi, dừng đồng hồ chờ mở hộp. Bãi tập chỉ dùng viền đỏ.
-        private bool DeadEnd => navigator != null && navigator.IsStuck && navigationView.HasStuckDialog && (tutorial == null || !tutorial.Active);
+        // 024: đã biết hết đường thắng và có hộp Kẹt xe: khóa bãi, dừng đồng hồ chờ mở hộp.
+        private bool DeadEnd => navigator != null && navigator.IsStuck && navigationView.HasStuckDialog && (tutorial == null || !tutorial.IsGuiding);
 
         private void Awake()
         {
@@ -123,14 +124,14 @@ namespace SqueakyLane.Presentation
 
             navigationView.Navigate += Navigate;
             navigationView.Undo += Undo;
-            navigationView.Hint += RequestHint;
             navigationView.Rescue += RescueFromStuck;
             navigationView.ReplayTutorial += ResetTutorials;
             tutorial.SkipRequested += SkipLesson;
             tutorial.Connect();
+            ConnectBoosters();
             if (session != null)
             {
-                CreateSearch(savedHints);
+                CreateSearch();
                 animator.CancelAndSnap(session.State);
                 mechanicsDirty = false;
             }
@@ -154,11 +155,11 @@ namespace SqueakyLane.Presentation
             }
             navigationView.Navigate -= Navigate;
             navigationView.Undo -= Undo;
-            navigationView.Hint -= RequestHint;
             navigationView.Rescue -= RescueFromStuck;
             navigationView.ReplayTutorial -= ResetTutorials;
             tutorial.SkipRequested -= SkipLesson;
             tutorial.Disconnect();
+            DisconnectBoosters();
             navigationView.SetFade(0);
             if (navigationView.Loading != null) { navigationView.Loading.Hide(); }
 
@@ -175,11 +176,6 @@ namespace SqueakyLane.Presentation
             HideWinShow();
             input.Accepting = false;
             tableButtons.SetAccepting(false);
-            if (hints != null)
-            {
-                savedHints = hints.Remaining;
-            }
-
             DisposeSearch();
         }
 
@@ -192,19 +188,11 @@ namespace SqueakyLane.Presentation
             }
 
             order = data.ids;
-            if (tutorial.Available)
-            {
-                var files = configs.TutorialLessons();
-                lessons = new TutorialLesson[files.Length];
-                for (int i = 0; i < files.Length; i++)
-                {
-                    lessons[i] = TutorialLesson.Parse(files[i].text, files[i].name);
-                }
-            }
-
+            ReadLevelList();
             tableButtons.Initialize(canvas);
             navigator = new Navigator(order.Length);
-            navigationView.Initialize(order, progress, UnlockAll);
+            navigationView.Initialize(order, progress, UnlockAll, difficulties);
+            InitializeBoosters();
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
             winShow.VolleyFired += () => feedback.Play(SoundCue.ConfettiPop);
             if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
@@ -215,6 +203,22 @@ namespace SqueakyLane.Presentation
                 // Menu đã sẵn phía sau; khóa điều hướng tới khi màn đang tải tan.
                 transitioning = true;
                 transition = StartCoroutine(Boot(navigationView.Loading));
+            }
+        }
+
+        // Đọc trước độ khó (cho menu) và bài dạy (cho "Xem lại hướng dẫn") của mọi màn trong danh sách.
+        private void ReadLevelList()
+        {
+            difficulties = new LevelDifficulty[order.Length];
+            lessons = new TutorialLesson[order.Length];
+            for (int i = 0; i < order.Length; i++)
+            {
+                var json = configs.Level(order[i]);
+                difficulties[i] = LevelJsonLoader.LoadInfo(json.text).Difficulty;
+                if (tutorial.Available)
+                {
+                    lessons[i] = TutorialLesson.FromLevel(json.text, json.name);
+                }
             }
         }
 
@@ -277,21 +281,20 @@ namespace SqueakyLane.Presentation
             var json = configs.Level(order[selected]);
             var level = LevelJsonLoader.Load(json.text, json.name, out var metadata);
             levelName = metadata.Name;
-            // Màn cần cơ chế chưa học thì vào bãi tập trước; xong bài sẽ nạp lại đúng vị trí này.
-            var lesson = TutorialMechanics.Pending(lessons, level, progress.TutorialSeen);
-            session = new GameSession(lesson != null ? lesson.Board : level);
+            difficulty = metadata.Difficulty;
+            // 029: dạy ngay trên màn thật; bài đã học (hoặc đã Bỏ qua) thì không dạy lại.
+            var lesson = lessons[selected] != null && !progress.TutorialSeen(lessons[selected].Key) ? lessons[selected] : null;
+            session = new GameSession(level);
             var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves, gameConfig.HintsPerLevel);
-            // Bãi tập: không đồng hồ, gợi ý không giới hạn.
-            timer = new LevelTimer(lesson != null ? 0 : setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
+            timer = new LevelTimer(setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
             // 028: lệnh dev đang bật thì cả lượt không ghi tiến trình.
             devTouched = devFreezeTime || DevUnlimited;
             DevStatus = null;
             undos = UndoAllowance.ForAttempt(timer.IsTimed, DevUnlimited ? UndoAllowance.Unlimited : gameConfig.UndosPerAttempt);
             navigationView.OutOfUndos = false;
-            // 028: bỏ dở một màn thật thì mất 1 tim (chỉ là hình); bãi tập không tính.
-            navigator.LeaveCostsLife = lesson == null && navigationView.HasConfirmDialog;
-            CreateSearch(lesson != null || DevUnlimited ? -1 : setup.Hints);
-            navigationView.PracticeTitle = lesson != null ? "Bãi tập" : null;
+            // 028: bỏ dở một màn thì mất 1 tim (chỉ là hình).
+            navigator.LeaveCostsLife = navigationView.HasConfirmDialog;
+            CreateSearch();
             board.Build(session.Level, session.State, palette, configs.Cars, configs.Mechanics);
             animator.Initialize(board, feelConfig, session.State);
             if (comboFeedback != null)
@@ -310,6 +313,7 @@ namespace SqueakyLane.Presentation
             stuckWait = 0;
             animator.Paused = false;
             SetBoardVisible(true);
+            BeginIntro();
             ApplyPlayGate();
             RefreshHud();
         }
@@ -320,11 +324,10 @@ namespace SqueakyLane.Presentation
             tableButtons.SetVisible(visible);
         }
 
-        // Dò kẹt và tìm gợi ý bám theo một phiên chơi; tạo và hủy cùng nhau.
-        private void CreateSearch(int hintCount)
+        // Dò kẹt bám theo một phiên chơi; tạo và hủy cùng nhau.
+        private void CreateSearch()
         {
             stuck = new StuckDetector(session, gameConfig.SearchMaxStates);
-            hints = new HintProvider(session, timer, hintCount, gameConfig.SearchMaxStates);
         }
 
         private void DisposeSearch()
@@ -334,13 +337,7 @@ namespace SqueakyLane.Presentation
                 stuck.Dispose();
             }
 
-            if (hints != null)
-            {
-                hints.Dispose();
-            }
-
             stuck = null;
-            hints = null;
         }
 
         public void Apply(SolverMove command)
@@ -390,7 +387,7 @@ namespace SqueakyLane.Presentation
         public void Undo()
         {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
-            if (!CanPlay || DeadEnd || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
+            if (!CanPlay || DeadEnd || IntroOpen || BoosterBusy || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
                 return;
             }
@@ -431,7 +428,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (!CanPlay || clockPaused || session.IsWin || animator.IsBusy || mechanicsDirty)
+            if (!CanPlay || clockPaused || session.IsWin || animator.IsBusy || mechanicsDirty || BoosterBusy)
             {
                 return;
             }
@@ -444,18 +441,6 @@ namespace SqueakyLane.Presentation
                 navigationView.OutOfUndos = !undos.CanUse;
                 Navigate(undos.CanUse ? NavigationAction.Stuck : NavigationAction.OutOfUndos, -1);
             }
-        }
-
-        private void RequestHint()
-        {
-            if (!CanPlay || DeadEnd || session == null || timer.IsOver || session.IsWin || !tutorial.AllowsHint)
-            {
-                return;
-            }
-
-            SetMessage(hints.Request() ? "Đang tìm gợi ý…" : "Đã hết gợi ý");
-            RefreshHud();
-            feedback.Play(SoundCue.Hint);
         }
 
         private void Update()
@@ -477,6 +462,9 @@ namespace SqueakyLane.Presentation
                 {
                     winShow.Skip();
                 }
+                else if (BackFromBooster())
+                {
+                }
                 else
                 {
                     Navigate(NavigationAction.Back, -1);
@@ -492,8 +480,10 @@ namespace SqueakyLane.Presentation
             zoom.Follow(AutoZoom());
             zoom.Advance(Time.unscaledDeltaTime, cameraConfig.AutoZoomSmoothSeconds);
 
+            TickIntro(Time.unscaledDeltaTime);
             // Đồng hồ chọn unscaled có chủ đích; dừng ở hộp thoại, lúc thắng/thua và khi đã kẹt chờ mở hộp.
             timer.Tick(Time.unscaledDeltaTime);
+            TickBoosterView(Time.unscaledDeltaTime);
             ApplyPlayGate();
             if (CanPlay)
             {
@@ -501,7 +491,7 @@ namespace SqueakyLane.Presentation
             }
 
             // Bước giải thích không nhận lệnh nhưng vẫn dò kẹt để viền đỏ hiện đúng lúc.
-            if (input.Accepting || tutorial.Active && CanPlay)
+            if (!BoosterBusy && (input.Accepting || tutorial.Active && CanPlay))
             {
                 PollSearch();
             }
@@ -529,25 +519,31 @@ namespace SqueakyLane.Presentation
 
         private void CheckLevelEnd()
         {
-            // Bài tập kết thúc khi bãi tập thắng hoặc hết bước.
-            if (session.IsWin || tutorial.Finished)
+            // 029: dạy xong các bước thì bỏ lớp hướng dẫn, màn chơi tiếp như thường.
+            if (tutorial.Finished && !session.IsWin)
+            {
+                CompleteLesson();
+            }
+
+            if (session.IsWin)
             {
                 // Core thắng trước hình. Đợi mọi xe chạy hết rồi mới chúc mừng, không cắt xe cuối bằng lớp mờ.
-                if (animator.IsBusy)
+                if (animator.IsBusy || BoosterBusy)
                 {
                     return;
                 }
 
-                if (session.IsWin && !winCelebrating)
+                if (!winCelebrating)
                 {
                     winCelebrating = true;
-                    winShowPending = !tutorial.Active && winShow != null && winShow.Available;
+                    CompleteLesson();
+                    winShowPending = winShow != null && winShow.Available;
                     winDelayRemaining = winShowPending ? feelConfig.WinShowDelaySeconds : feelConfig.WinDialogDelaySeconds;
                     // Ghi sao ngay khi thắng: thoát game giữa lúc trình diễn vẫn giữ kết quả.
-                    if (!tutorial.Active && !devTouched)
+                    if (!devTouched)
                     {
                         progress.RecordWin(order[selected], timer.StarsOnWin());
-                        progress.AddCoins(gameConfig.CoinsPerWin);
+                        progress.AddCoins(gameConfig.CoinsFor(difficulty));
                     }
 
                     feedback.Result(true);
@@ -563,12 +559,6 @@ namespace SqueakyLane.Presentation
 
                 if (winDelayRemaining <= 0)
                 {
-                    if (tutorial.Active)
-                    {
-                        CompleteLesson();
-                        return;
-                    }
-
                     if (winShowPending)
                     {
                         winShowPending = false;
@@ -615,17 +605,16 @@ namespace SqueakyLane.Presentation
             Navigate(result, -1);
         }
 
-        // Đánh dấu đã học rồi nạp lại vị trí đang chọn: còn bài thì vào bài kế, hết thì vào màn.
+        // Đánh dấu đã học và gỡ lớp hướng dẫn.
         private void CompleteLesson()
         {
-            if (!CanPlay || !tutorial.Active)
+            if (!tutorial.Active)
             {
                 return;
             }
 
             progress.MarkTutorialSeen(tutorial.Lesson.Key);
             tutorial.End();
-            Navigate(NavigationAction.Restart, -1);
         }
 
         private void SkipLesson()
@@ -641,31 +630,18 @@ namespace SqueakyLane.Presentation
         {
             for (int i = 0; i < lessons.Length; i++)
             {
-                progress.ResetTutorial(lessons[i].Key);
+                if (lessons[i] != null)
+                {
+                    progress.ResetTutorial(lessons[i].Key);
+                }
             }
 
             navigationView.ShowTutorialReset("Đã bật lại!");
         }
 
-        // Gợi ý và dò kẹt chia nhau một ngân sách thời gian mỗi frame.
         private void PollSearch()
         {
-            var budget = SearchBudget.Start(gameConfig.SearchMilliseconds);
-            hints.Poll(budget);
-            stuck.Poll(budget);
-            if (hints.TryTake(out var move))
-            {
-                // Có lớp hướng dẫn thì chỉ bằng bàn tay; chữ "xe N" chỉ còn dùng khi thiếu lớp này.
-                SetMessage(tutorial.ShowHint(move) ? "Làm theo bàn tay" : HintText(move));
-                RefreshHud();
-            }
-            else if (hints.HasFinished && !hints.HasHint)
-            {
-                SetMessage("Chưa tìm được gợi ý trong ngân sách");
-                hints.Cancel();
-                RefreshHud();
-            }
-
+            stuck.Poll(SearchBudget.Start(gameConfig.SearchMilliseconds));
             bool isStuck = stuck.Status == StuckStatus.Stuck;
             if (isStuck && !navigator.IsStuck)
             {
@@ -673,17 +649,6 @@ namespace SqueakyLane.Presentation
             }
 
             SetStuck(isStuck);
-        }
-
-        private static string HintText(SolverMove move)
-        {
-            string number = (move.Index + 1).ToString();
-            switch (move.Kind)
-            {
-                case SolverMoveKind.MoveCar: return "Gợi ý: xe " + number + (move.Sign > 0 ? " → / ↓" : " ← / ↑");
-                case SolverMoveKind.RotateTable: return "Gợi ý: xoay xe " + number;
-                default: return "Gợi ý: xoay trụ " + number;
-            }
         }
 
         private void PlayCountdown()
@@ -698,7 +663,7 @@ namespace SqueakyLane.Presentation
 
         private void SetMessage(string value)
         {
-            // Bãi tập đã có dòng hướng dẫn, không chồng thêm bong bóng thông báo.
+            // Đang dạy đã có dòng hướng dẫn, không chồng thêm bong bóng thông báo.
             if (tutorial != null && tutorial.Active)
             {
                 value = "";
@@ -718,7 +683,7 @@ namespace SqueakyLane.Presentation
             zoom.Bind(boardCamera, board.transform.position, board.FrameSize, board.FrameOffset, new Vector2(viewport.width, viewport.height), board.FrameHalf);
         }
 
-        // Mức tự phóng theo số xe còn trên bãi. Bãi tập giữ khung thường để vùng sáng và bàn tay khớp chỗ.
+        // Mức tự phóng theo số xe còn trên bãi. Đang dạy giữ khung thường để vùng sáng và bàn tay khớp chỗ.
         private float AutoZoom()
         {
             if (session == null || tutorial.Active) { return 1; }
@@ -740,19 +705,26 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            bool canUndo = CanPlay && !session.IsWin && session.UndoCount > 0 && undos.CanUse;
-            navigationView.RefreshHud("Màn " + order[selected] + " · " + levelName, timer, session.State.Moves, hints.Remaining, message, canUndo, !timer.Paused, order.Length, selected, gameConfig, undos.Remaining);
+            bool canUndo = CanPlay && !IntroOpen && !BoosterBusy && !session.IsWin && session.UndoCount > 0 && undos.CanUse;
+            navigationView.RefreshHud(timer, session.State.Moves, canUndo, HudOpen, order.Length, selected, gameConfig, undos.Remaining, gameConfig.CoinsFor(difficulty));
+            RefreshBoosters();
         }
+
+        // Lượt đang chơi bình thường (không tạm dừng, không hộp thoại trong màn, chưa thắng hay thua).
+        private bool HudOpen => CanPlay && !clockPaused && !devHold && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver;
 
         private void ApplyPlayGate()
         {
-            bool playing = CanPlay && !clockPaused && !devHold && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver;
-            bool boardOpen = playing && (tutorial == null || tutorial.AcceptsBoard);
-            input.Accepting = boardOpen;
+            bool playing = HudOpen && !IntroOpen && !BoosterBusy;
+            bool boardOpen = playing && !Aiming && (tutorial == null || tutorial.AcceptsBoard);
+            // 029: đang chọn xe cho cẩu thì chạm vào bãi chỉ để chọn xe.
+            input.Picking = playing && Aiming;
+            input.Accepting = boardOpen || input.Picking;
             tableButtons.SetAccepting(boardOpen);
             if (timer != null)
             {
-                timer.Paused = !playing || devFreezeTime;
+                // Đang dạy từng bước, đang xem bảng giới thiệu hay booster đang chạy thì đồng hồ đứng.
+                timer.Paused = !playing || devFreezeTime || tutorial != null && tutorial.IsGuiding;
             }
         }
 
@@ -859,7 +831,7 @@ namespace SqueakyLane.Presentation
                         break;
                     case NavigationCommandKind.EndLevel:
                         tutorial.End();
-                        navigationView.PracticeTitle = null;
+                        ResetBoosters();
                         DisposeSearch();
                         session = null;
                         timer = null;
@@ -951,7 +923,7 @@ namespace SqueakyLane.Presentation
             tableButtons.UpdatePositions();
             if (session != null)
             {
-                tutorial.Tick(CanPlay && !clockPaused && !session.IsWin, animator.IsBusy || mechanicsDirty, Time.unscaledDeltaTime);
+                tutorial.Tick(CanPlay && !clockPaused && !session.IsWin && !IntroOpen && !BoosterBusy, animator.IsBusy || mechanicsDirty);
             }
         }
 

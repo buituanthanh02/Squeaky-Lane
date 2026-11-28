@@ -68,13 +68,10 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void RescueDepth_GoesBackToTheLastPositionThatCanStillBeWon()
         {
-            var lessonFile = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/Tutorial/lesson_20_splash.json");
-            var lesson = TutorialLesson.Parse(lessonFile.text, lessonFile.name);
-            // Bãi tập bùn lây: hai nước đầu của bài dẫn vào thế kẹt.
-            var moves = lesson.Steps.Where(s => s.Action == TutorialAction.Move).Take(2)
-                .Select(s => new SolverMove(SolverMoveKind.MoveCar, s.Target, s.Sign)).ToArray();
+            // Bãi bùn lây: một nước là vào thế kẹt.
+            var moves = new[] { SplashLot.Trap };
 
-            var session = new GameSession(lesson.Board);
+            var session = new GameSession(SplashLot.Level);
             using (var detector = new StuckDetector(session, 300000))
             {
                 Assert.That(Solve(detector), Is.EqualTo(StuckStatus.Winnable));
@@ -93,7 +90,7 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             // Đi nhanh hơn bộ dò: chưa kiểm nước giữa thì lùi hẳn về chỗ đã chắc chắn giải được.
-            var quick = new GameSession(lesson.Board);
+            var quick = new GameSession(SplashLot.Level);
             using (var detector = new StuckDetector(quick, 300000))
             {
                 foreach (var move in moves) { quick.Apply(move); }

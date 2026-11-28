@@ -1,0 +1,103 @@
+{
+  "id": 111,
+  "name": "Giải hộ",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "l",
+      "i": 2,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 2,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 1,
+      "c": 2
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 80,
+  "minMoves": 5,
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l111",
+    "order": 11,
+    "teaches": [
+      "booster"
+    ],
+    "steps": [
+      {
+        "action": "booster",
+        "booster": "solve",
+        "text": "Bí quá? Để máy đi giúp 3 nước",
+        "focus": [
+          "booster:solve"
+        ]
+      }
+    ]
+  }
+}

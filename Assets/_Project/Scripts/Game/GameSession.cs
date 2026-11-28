@@ -41,6 +41,14 @@ namespace SqueakyLane.Game
         }
         public void Restart()
         { history.Clear(); State = GameState.Initial(Level); Changed?.Invoke(); }
+
+        // 029: booster Xe cẩu. Xóa lịch sử để Hoàn tác không đưa xe quay lại (mất lượt cẩu oan).
+        public bool Crane(int car)
+        {
+            var result = CraneRule.Remove(Level, State, car);
+            if (!result.Moved) return false;
+            history.Clear(); State = result.State; Changed?.Invoke(); return true;
+        }
     }
 
     // 027: số lần hoàn tác của một lượt chơi; nút HUD và hộp Kẹt xe dùng chung. Mỗi lượt tạo một cái mới.

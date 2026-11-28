@@ -1,0 +1,130 @@
+{
+  "id": 125,
+  "name": "Đại tiệc rửa xe",
+  "difficulty": "super",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "b",
+      "i": 1,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 3,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 0,
+      "color": "blue",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 2,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 3,
+      "c": 1
+    }
+  ],
+  "paints": [],
+  "lights": [
+    {
+      "r": 3,
+      "c": 3,
+      "phase": 1
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 195,
+  "minMoves": 15,
+  "solveExhausted": true
+}

@@ -1,0 +1,111 @@
+{
+  "id": 113,
+  "name": "Đèn và bàn xoay",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "b",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "yellow"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 2,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 3,
+      "c": 1
+    }
+  ],
+  "paints": [],
+  "lights": [
+    {
+      "r": 1,
+      "c": 2,
+      "phase": 0
+    },
+    {
+      "r": 2,
+      "c": 2,
+      "phase": 1
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 95,
+  "minMoves": 7,
+  "solveExhausted": true
+}
