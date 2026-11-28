@@ -115,7 +115,7 @@ Cắt nếu trễ (trước → sau): mục 13 → hiệu ứng phủ băng → 
 - **Dạy ngay trên màn (mục 10):** bài nằm trong `level_NN.json`; thêm bước `booster`, `crane`.
 - **25 màn (mục 9):** id 101–125, 9 màn đặt tay, 16 màn máy sinh (`tools/levelgen/`). Số nước: Khó 10/10/11, Siêu khó 12/12/15, thường trung bình khoảng 4,7.
 - **Độ khó (mục 11):** khay số màn, ô Chọn màn, ô tên màn, băng chữ khi vào màn (`DifficultyView`); xu thưởng 20/30/40.
-- **Hình (mục 12):** Codex vẽ 22 hình và bản vẽ cẩu. Hình CHƯA vào `Assets/`: game đang dùng hình tạm. Duyệt xong chạy `029 UI/Apply Booster Art` (chép từ `Logs/029-art/ui`, thay vào scene và đổi bàn tay trong `UiTheme`).
+- **Hình (mục 12):** Codex vẽ 22 hình và bản vẽ cẩu. Người làm duyệt 28/11 tối; đã vào `Art/UI/Booster` bằng `029 UI/Apply Booster Art` (khay số màn trong bộ này bỏ, thay bằng nút màn của `029-c`).
 - Scene: menu `029 UI/Build Boosters` và vài chỉnh vị trí, chi tiết ở `021-scene-changes.md`.
 - Lỗi thấy khi Play và đã sửa: khay số màn đè lên trang Chọn màn (có test đỏ trước, xanh sau); danh sách 25 màn đè viền khung.
 - **Sửa sau khi người làm xem (28/11 tối):** bỏ khay và nút CHƠI, `016 PlayButton` là nút màn duy nhất (600×280), đổi hình theo độ khó. Hình đã vào `Art/UI/Booster` (`levelbtn_*`, `badge_*`) bằng `029 UI/Apply Level Button Art`; phiếu `029-c`. Phần hình booster còn lại vẫn chờ duyệt.
@@ -154,3 +154,5 @@ Duyệt hình; cho xóa `Resources/Tutorial/lesson_*.json` và `HintProvider` kh
 2026-11-28 18:50 · Claude → Người làm · [BÁO]: xong luật, 25 màn, giao diện với hình tạm; chờ duyệt hình ở `Logs/029/duyet-*.jpg` và chơi thử. Nhánh `029-boosters-levels`, chưa push/merge.
 2026-11-28 20:30 · Claude → Người làm · [BÁO]: gộp xong nút màn (một nút, đổi theo độ khó), EditMode 728 qua / 0 lỗi / 1 bỏ qua; đang làm bản xem thử đóng băng và mắt xe.
 2026-11-28 20:52 · Claude → Người làm · [BÁO]: người làm duyệt mắt xe và lớp đóng băng, đã đưa vào game (`029-c`, `029-d`). Còn chờ duyệt: hình booster (`029-a`).
+2026-11-28 21:24 · Người làm → Claude · [TRẢ LỜI]: xem ảnh giải thích, duyệt bộ hình booster, đưa vào.
+2026-11-28 21:24 · Claude → Người làm · [BÁO]: đã vào game, EditMode 737 qua / 0 lỗi / 1 bỏ qua; ảnh `Logs/029-04/`. Chưa thử máy Android.

@@ -222,6 +222,57 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        // Bộ hình booster đã duyệt: mỗi ô một icon riêng, ô khóa khác ô mở, dấu + vẽ sẵn trong hình,
+        // bàn tay hướng dẫn cùng bộ.
+        [Test]
+        public void Scene_BoosterSlotsUseTheApprovedArt()
+        {
+            const string art = "Assets/_Project/Art/UI/Booster/";
+            const string path = "Assets/_Project/Scenes/Play.unity";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened)
+            {
+                scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            }
+
+            try
+            {
+                BoosterHud hud = null;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (hud == null) { hud = root.GetComponentInChildren<BoosterHud>(true); }
+                }
+
+                Assert.That(hud, Is.Not.Null);
+                var slots = hud.GetComponentsInChildren<BoosterSlot>(true);
+                Assert.That(slots, Has.Length.EqualTo(3));
+                foreach (var slot in slots)
+                {
+                    var data = new UnityEditor.SerializedObject(slot);
+                    var open = (Sprite)data.FindProperty("openBody").objectReferenceValue;
+                    var locked = (Sprite)data.FindProperty("lockedBody").objectReferenceValue;
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(open), Is.EqualTo(art + "slot_on.png"), "chạy menu 029 UI/Apply Booster Art");
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(locked), Is.EqualTo(art + "slot_locked.png"));
+                    var icon = slot.transform.Find("013 ButtonVisual/013 Icon").GetComponent<UnityEngine.UI.Image>();
+                    Assert.That(icon.sprite.name, Is.EqualTo("ic_boost_" + slot.Kind.ToString().ToLowerInvariant()));
+                    var plus = slot.transform.Find("013 ButtonVisual/029 Plus");
+                    Assert.That(plus.GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("badge_plus"));
+                    Assert.That(plus.childCount, Is.Zero, "không còn chữ + tạm chồng lên hình");
+                }
+
+                var undo = hud.transform.Find("UndoButton/013 ButtonVisual/013 Icon").GetComponent<UnityEngine.UI.Image>();
+                Assert.That(undo.sprite.name, Is.EqualTo("ic_boost_undo"));
+                var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
+                Assert.That(UnityEditor.AssetDatabase.GetAssetPath(theme.TutorialDragHand), Is.EqualTo(art + "hand.png"));
+                Assert.That(theme.TutorialTapFrames, Has.All.SameAs(theme.TutorialDragHand));
+            }
+            finally
+            {
+                if (opened) { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            }
+        }
+
         private static void Finish(CraneCheck check)
         {
             while (check.Poll(SearchBudget.Start(50)) == BoosterSearchStatus.Searching) { }

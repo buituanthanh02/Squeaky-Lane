@@ -160,7 +160,7 @@ namespace SqueakyLane.EditorTools
                 Picture(item.Find("029 Plus"), load("badge_plus"), report);
                 // Hình dấu + đã vẽ sẵn dấu, bỏ chữ tạm.
                 var words = item.Find("029 Plus/Chữ");
-                if (words != null) { words.gameObject.SetActive(false); }
+                if (words != null) { Object.DestroyImmediate(words.gameObject); }
                 var plus = (RectTransform)item.Find("029 Plus");
                 plus.sizeDelta = new Vector2(80, 80);
             }

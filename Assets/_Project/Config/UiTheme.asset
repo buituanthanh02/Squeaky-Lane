@@ -192,18 +192,12 @@ MonoBehaviour:
   tutorialNudgeSeconds: 0.4
   tutorialNudgeDistance: 26
   tutorialTapFrames:
-  - {fileID: 21300000, guid: 791777e48e432aa4cb49ca1f41ff1e8e, type: 3}
-  - {fileID: 21300000, guid: 8ae28130a21e22d4e8002164b757f003, type: 3}
-  - {fileID: 21300000, guid: 7f42774d7781be74e9f5f8a6916ad424, type: 3}
-  - {fileID: 21300000, guid: b98b5846e4596754dacf17eac2a9276b, type: 3}
-  - {fileID: 21300000, guid: fe188cca93369c841b7fcff08149f607, type: 3}
-  - {fileID: 21300000, guid: 5244a13c8ac91cc4985a8fe774f3532a, type: 3}
-  - {fileID: 21300000, guid: c1ed0223a7fcd6947805bc57e98aa661, type: 3}
-  tutorialDragHand: {fileID: 21300000, guid: dd0755091b82c7242bd355f54db46bd1, type: 3}
-  tutorialTapPivot: {x: 0.09, y: 0.73}
-  tutorialDragPivot: {x: 0.18, y: 0.89}
+  - {fileID: 21300000, guid: ce6bb953c9b498d46bb4d54a006a80e8, type: 3}
+  tutorialDragHand: {fileID: 21300000, guid: ce6bb953c9b498d46bb4d54a006a80e8, type: 3}
+  tutorialTapPivot: {x: 0.078125, y: 0.9557292}
+  tutorialDragPivot: {x: 0.078125, y: 0.9557292}
   tutorialTapSize: {x: 220, y: 220}
-  tutorialDragSize: {x: 160, y: 180}
+  tutorialDragSize: {x: 200, y: 200}
   tutorialTapPeriod: 1.2
   tutorialTapApproach: 36
   tutorialDragPeriod: 2
@@ -262,3 +256,5 @@ MonoBehaviour:
   coinFlySize: 104
   coinBurstRadius: 260
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
+  sceneStyle: 0
+  beachSand: {r: 0.91764706, g: 0.8509804, b: 0.7137255, a: 1}

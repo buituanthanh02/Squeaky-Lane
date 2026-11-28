@@ -214,3 +214,30 @@ SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
 ## 029 · Apply Frost Art · 2026-11-28 20:46
 
 013 Playing/029 Frost · FrostView: mũ băng đồng hồ, thẻ đếm ngược; 029 Frost Back: viền, nhũ đá, bốn góc, tuyết
+
+## 029 · Apply Booster Art · 2026-11-28 21:20
+
+013 ButtonVisual/013 Body · hình → slot_on
+013 ButtonVisual/013 Icon · hình → ic_boost_undo
+013 Badge/013 Skin · hình → badge_count
+013 ButtonVisual/013 Body · hình → slot_on
+013 ButtonVisual/013 Icon · hình → ic_boost_freeze
+013 Badge/013 Skin · hình → badge_count
+029 Lock/Icon · hình → ic_lock
+029 Lock/Tag · hình → lock_tag
+013 ButtonVisual/029 Plus · hình → badge_plus
+013 ButtonVisual/013 Body · hình → slot_on
+013 ButtonVisual/013 Icon · hình → ic_boost_crane
+013 Badge/013 Skin · hình → badge_count
+029 Lock/Icon · hình → ic_lock
+029 Lock/Tag · hình → lock_tag
+013 ButtonVisual/029 Plus · hình → badge_plus
+013 ButtonVisual/013 Body · hình → slot_on
+013 ButtonVisual/013 Icon · hình → ic_boost_solve
+013 Badge/013 Skin · hình → badge_count
+029 Lock/Icon · hình → ic_lock
+029 Lock/Tag · hình → lock_tag
+013 ButtonVisual/029 Plus · hình → badge_plus
+Playing/029 Aim · hình → banner_tip
+Card/Ruy băng · hình → ribbon_hard
+UiTheme · bàn tay hướng dẫn đổi sang Art/UI/Booster/hand

@@ -210,7 +210,7 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 | Giải hộ | màn 11 | Tìm đường ít nước nhất rồi đi giúp 3 nước; không tìm được thì không trừ lượt |
 
 - Mở khóa tặng 3 lượt (bước dạy dùng 1). Lượt lưu chung mọi màn. Hết lượt: mua 1 lượt bằng xu (băng 40, cẩu 100, giải hộ 120). Dùng booster vẫn tính sao. Đã kẹt (hộp Kẹt xe) thì không dùng booster cứu.
-- Số ở `GameConfig` nhóm 029; nhịp cẩu ở `FeelConfig` nhóm 029; UI dựng bằng menu `029 UI/Build Boosters` (chạy sau mọi menu UI cũ), hình duyệt xong đưa vào bằng `029 UI/Apply Booster Art`.
+- Số ở `GameConfig` nhóm 029; nhịp cẩu ở `FeelConfig` nhóm 029; UI dựng bằng menu `029 UI/Build Boosters` (chạy sau mọi menu UI cũ), hình `[CHỐT 28/11]` ở `Art/UI/Booster` (icon, ô mở/khóa, bàn tay, băng chữ, ô màn khó), đưa vào bằng `029 UI/Apply Booster Art`; phiếu `029-a`.
 
 ---
 

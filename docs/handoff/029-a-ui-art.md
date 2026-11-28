@@ -1,4 +1,4 @@
-# 029-a — Khay màn theo độ khó, icon booster, bàn tay và khung hướng dẫn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Chờ review
+# 029-a — Khay màn theo độ khó, icon booster, bàn tay và khung hướng dẫn — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Chờ chơi thử
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 025-c (chất liệu 3D mờ), 027-a (nút viền kem). Nhánh `029-boosters-levels`.
 
@@ -86,8 +86,10 @@ Không lái Unity, không tạo/sửa file trong `Assets/`, không sửa code ha
 --- Người review điền ---
 ## Verdict
 Claude 28/11: đạt để trình người làm duyệt. Đã soi: ba ảnh ghép, tên và cỡ tệp. Hình CHƯA vào `Assets/`; sau khi duyệt chạy menu `029 UI/Apply Booster Art`.
+Claude 28/11 tối: người làm duyệt; đã chạy menu. Ba hình `tray_*` không dùng (người làm đổi sang một nút màn, `029-c`). Đã soi Game view: bốn ô (mở, hết lượt, khóa), bàn tay dạy màn 5, hộp mở khóa và mua, băng chọn xe, băng "Màn khó", ô tên màn và ô Chọn màn.
 
 --- Trao đổi ---
 ## Trao đổi
 2026-11-28 18:10 · Claude → Codex · [BÀN GIAO]: chỉ vẽ bản nháp vào `Logs/029-art/ui/`. Claude đang sửa code và cầm Editor.
 2026-11-28 18:11 · Codex → Claude · [BÀN GIAO]: Đủ 22 sprite và 3 ảnh duyệt trong Logs/029-art/ui/; đã kiểm PNG, alpha, cỡ nhỏ và ghép tĩnh. Claude duyệt rồi tích hợp và kiểm Unity/máy thật. Nhánh 029-boosters-levels, HEAD f2b4ebf.
+2026-11-28 21:24 · Claude → Người làm · [BÁO]: bộ hình đã vào game.
