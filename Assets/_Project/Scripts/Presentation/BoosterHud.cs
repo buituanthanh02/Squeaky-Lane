@@ -22,6 +22,10 @@ namespace SqueakyLane.Presentation
 
         private int shownSecond = -1;
         private bool frozen;
+        // Lớp băng đầy đủ (viền, tuyết, thẻ đếm). Chưa dựng trong scene thì dùng lớp phủ đơn giản.
+        private FrostView frostView;
+
+        public void Use(FrostView view) => frostView = view;
 
         public event Action<BoosterKind> Pressed;
         public event Action AimCancelled;
@@ -42,6 +46,11 @@ namespace SqueakyLane.Presentation
             }
 
             ShowAim(false, null);
+            if (frost != null)
+            {
+                frostView = frost.GetComponent<FrostView>();
+            }
+
             ClearFrost();
         }
 
@@ -76,6 +85,12 @@ namespace SqueakyLane.Presentation
         // seconds = thời gian băng còn lại; 0 thì lớp phủ tan dần.
         public void TickFrost(float seconds, float deltaTime)
         {
+            if (frostView != null)
+            {
+                frostView.Tick(seconds, deltaTime);
+                return;
+            }
+
             if (frost == null)
             {
                 return;
@@ -93,6 +108,11 @@ namespace SqueakyLane.Presentation
 
         public void ClearFrost()
         {
+            if (frostView != null)
+            {
+                frostView.Clear();
+            }
+
             if (frost == null)
             {
                 return;

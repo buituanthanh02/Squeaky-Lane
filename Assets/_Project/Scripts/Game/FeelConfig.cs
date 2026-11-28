@@ -165,6 +165,41 @@ namespace SqueakyLane.Game
         public float CraneCarrySeconds => craneCarrySeconds;
         public float CraneLiftCells => craneLiftCells;
         public float CraneSwayDegrees => craneSwayDegrees;
+
+        [Header("029 — Đóng băng giờ")]
+        [SerializeField, Range(.05f, 2), Tooltip("Lớp băng hiện lên và tan đi, giây.")] private float frostFadeSeconds = .35f;
+        [SerializeField, Range(.05f, 3), Tooltip("Tinh thể ở bốn góc mọc ra, giây.")] private float frostGrowSeconds = .6f;
+        [SerializeField, Range(0, 1), Tooltip("Cỡ tinh thể góc lúc bắt đầu mọc (1 = cỡ đầy đủ).")] private float frostCornerStartScale = .45f;
+        [SerializeField, Range(0, 80), Tooltip("Số bông và đốm tuyết trôi cùng lúc.")] private int frostFlakeCount = 34;
+        [SerializeField, Tooltip("Cỡ bông tuyết nhỏ nhất và lớn nhất (đơn vị canvas 1080×1920).")] private Vector2 frostFlakeSize = new Vector2(30, 96);
+        [SerializeField, Tooltip("Tốc độ rơi chậm nhất và nhanh nhất (đơn vị canvas mỗi giây).")] private Vector2 frostFlakeFall = new Vector2(55, 150);
+        [SerializeField, Range(0, 200), Tooltip("Bông tuyết lắc ngang xa nhất (đơn vị canvas).")] private float frostFlakeSway = 46;
+        [SerializeField, Range(0, 180), Tooltip("Tốc độ xoay lớn nhất của bông tuyết, độ mỗi giây.")] private float frostFlakeSpin = 45;
+        [SerializeField, Range(0, 1), Tooltip("Độ đậm của bông tuyết ở giữa màn hình (để bãi xe vẫn đọc rõ).")] private float frostCenterAlpha = .55f;
+        public float FrostFadeSeconds => frostFadeSeconds;
+        public float FrostGrowSeconds => frostGrowSeconds;
+        public float FrostCornerStartScale => frostCornerStartScale;
+        public int FrostFlakeCount => frostFlakeCount;
+        public Vector2 FrostFlakeSize => frostFlakeSize;
+        public Vector2 FrostFlakeFall => frostFlakeFall;
+        public float FrostFlakeSway => frostFlakeSway;
+        public float FrostFlakeSpin => frostFlakeSpin;
+        public float FrostCenterAlpha => frostCenterAlpha;
+
+        [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
+        [SerializeField, Tooltip("Đứng yên: mỗi lần liếc cách nhau ngắn nhất và lâu nhất, giây.")] private Vector2 eyeLookInterval = new Vector2(.7f, 2.2f);
+        [SerializeField, Range(.02f, 1), Tooltip("Thời gian đưa tròng sang hướng mới, giây.")] private float eyeLookSeconds = .12f;
+        [SerializeField, Tooltip("Hai lần chớp cách nhau ngắn nhất và lâu nhất, giây.")] private Vector2 eyeBlinkInterval = new Vector2(2f, 4.5f);
+        [SerializeField, Range(.05f, 1), Tooltip("Một lần chớp (nhắm rồi mở), giây.")] private float eyeBlinkSeconds = .18f;
+        [SerializeField, Range(.02f, 1), Tooltip("Thời gian sụp mí khi xe bắt đầu chạy và mở lại khi dừng, giây.")] private float eyeSquintSeconds = .1f;
+        [SerializeField, Range(0, 1), Tooltip("Xe dừng rồi vẫn nheo thêm bấy nhiêu giây.")] private float eyeSquintHoldSeconds = .22f;
+        public Vector2 EyeLookInterval => eyeLookInterval;
+        public float EyeLookSeconds => eyeLookSeconds;
+        public Vector2 EyeBlinkInterval => eyeBlinkInterval;
+        public float EyeBlinkSeconds => eyeBlinkSeconds;
+        public float EyeSquintSeconds => eyeSquintSeconds;
+        public float EyeSquintHoldSeconds => eyeSquintHoldSeconds;
+
         [Header("028 — Cú nổ ra cổng")]
         [SerializeField, Range(0, 1), Tooltip("Pha trắng vào màu bong bóng ra cổng để không chìm vào thẻ cổng cùng màu.")] private float exitBubbleWhiten = .55f;
         [SerializeField, Range(1, 4), Tooltip("Hạt ra cổng tỏa ngang rộng gấp mấy lần hạt thường.")] private float exitSpread = 2.4f;

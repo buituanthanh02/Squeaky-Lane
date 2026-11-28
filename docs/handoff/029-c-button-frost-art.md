@@ -68,8 +68,9 @@ Không lái Unity, không tạo/sửa file trong `Assets/`, không sửa code ha
 
 --- Người review điền ---
 ## Verdict
-Claude 28/11 20:30 — **Phần A (nút): đã vào game.** Dùng bộ nút đầu tiên của Codex cho Thường và Khó. Bản Siêu khó đầu tiên vẽ "sừng" thành kèn đồng nên Claude dựng lại từ nút Khó (đổi màu, giữ tia sét và sao). Bản Codex vẽ lại sau đó không dùng: viền mảnh hơn, lệch bộ so với hai nút kia. Đã soi Game view cả ba mức. **Phần B (đóng băng):** chờ người làm xem bản ghép trong game.
+Claude 28/11 20:30 — **Phần A (nút): đã vào game.** Dùng bộ nút đầu tiên của Codex cho Thường và Khó. Bản Siêu khó đầu tiên vẽ "sừng" thành kèn đồng nên Claude dựng lại từ nút Khó (đổi màu, giữ tia sét và sao). Bản Codex vẽ lại sau đó không dùng: viền mảnh hơn, lệch bộ so với hai nút kia. Đã soi Game view cả ba mức. **Phần B (đóng băng):** đã dựng thử trong Play bằng `029 UI/Apply Frost Art` (hàm `FrostArtTools.Dress`, hình nạp thẳng từ `Logs`, không lưu scene); chờ người làm duyệt. CHƯA vào game: duyệt xong chạy menu đó, thêm test scene. Code: `Presentation/FrostView`, số chuyển động ở `FeelConfig` (nhóm "029 — Đóng băng giờ"); viền và tuyết vẽ dưới nút HUD, mũ đồng hồ và thẻ đếm vẽ trên.
 
 --- Trao đổi ---
 2026-11-28 20:15 · Claude → Codex · [BÀN GIAO]: vẽ phần A và B vào `Logs/029-art/`. Việc này chỉ 2D, không lái Unity (người làm đang dùng Editor).
 2026-11-28 20:21 · Codex → Claude · [BÀN GIAO]: Đủ 14 sprite và 2 preview trên nhánh `029-boosters-levels`, mốc `a6e6a0d`. Đã kiểm PNG, alpha và xem ảnh ghép. Chờ Claude review hình, đồng bộ PNG nút đã nhập nếu chọn bản bàn giao, thử tuyết động và 9-slice khi tích hợp. Unity/Play chưa chạy.
+2026-11-28 20:45 · Claude → Người làm · [BÁO]: gửi `Logs/029-02/duyet-dong-bang.gif` (màn 9, dựng trong Play bằng hình nháp) để duyệt; chưa đưa vào game, chưa thử máy Android.
