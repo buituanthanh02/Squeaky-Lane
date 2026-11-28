@@ -217,7 +217,7 @@ namespace SqueakyLane.EditorTools
                 var tint = Empty(frost, "Phủ băng");
                 Stretch(tint, -400);
                 var image = tint.gameObject.AddComponent<Image>();
-                image.color = new Color(.62f, .88f, 1f, .2f);
+                image.color = new Color(.62f, .88f, 1f, .14f);
                 image.raycastTarget = false;
                 var template = playing.Find("013 LevelPill/LevelTitle").GetComponent<TMP_Text>();
                 var seconds = Words(template, frost, "Giây", "10s", 70);
@@ -387,9 +387,9 @@ namespace SqueakyLane.EditorTools
             if (tray == null)
             {
                 var play = Child(menu, "016 PlayButton");
-                tray = Picture(menu, "029 Tray", RequireAsset<Sprite>(ButtonArtTools.Art + "btn_blue.png"), Vector2.zero, new Vector2(470, 274));
+                tray = Picture(menu, "029 Tray", RequireAsset<Sprite>(ButtonArtTools.Art + "btn_blue.png"), Vector2.zero, new Vector2(440, 256));
                 tray.anchorMin = tray.anchorMax = new Vector2(.5f, 0);
-                tray.anchoredPosition = new Vector2(0, 690);
+                tray.anchoredPosition = new Vector2(0, 790);
                 tray.SetSiblingIndex(play.GetSiblingIndex());
                 var template = play.Find("016 PlayLabel").GetComponent<TMP_Text>();
                 var level = Words(template, tray, "Màn", "MÀN 1", 64);
@@ -401,10 +401,12 @@ namespace SqueakyLane.EditorTools
                 var badge = Picture(tray, "Huy hiệu", null, new Vector2(0, 112), new Vector2(124, 124));
                 badge.GetComponent<Image>().preserveAspect = true;
                 badge.GetComponent<Image>().enabled = false;
-                play.anchoredPosition = new Vector2(0, 478);
+                play.anchoredPosition = new Vector2(0, 584);
                 play.sizeDelta = new Vector2(440, 150);
                 Note(tray, "khay số màn; 016 PlayButton dời xuống " + play.anchoredPosition + " cỡ " + play.sizeDelta);
             }
+
+            SlideWithHomePage(menu, tray);
 
             var view = root.GetComponent<DifficultyView>();
             if (view == null) { view = root.gameObject.AddComponent<DifficultyView>(); }
@@ -426,6 +428,24 @@ namespace SqueakyLane.EditorTools
             so.FindProperty("splashCard").objectReferenceValue = (RectTransform)root.Find("Splash/Card");
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
+        }
+
+        // Menu ba trang chỉ dời những phần tử đã khai trong trang: khay số màn phải trượt cùng trang chủ.
+        private static void SlideWithHomePage(RectTransform menu, RectTransform item)
+        {
+            var pager = menu.GetComponent<MenuPager>();
+            if (pager == null) { return; }
+            var so = new SerializedObject(pager);
+            var items = so.FindProperty("pages").GetArrayElementAtIndex(MenuPager.Home).FindPropertyRelative("items");
+            for (int i = 0; i < items.arraySize; i++)
+            {
+                if (items.GetArrayElementAtIndex(i).objectReferenceValue == item) { return; }
+            }
+
+            items.arraySize++;
+            items.GetArrayElementAtIndex(items.arraySize - 1).objectReferenceValue = item;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Note(item, "thêm vào trang chủ của menu ba trang");
         }
 
         private static Sprite Button(string name) => RequireAsset<Sprite>(ButtonArtTools.Art + name + ".png");

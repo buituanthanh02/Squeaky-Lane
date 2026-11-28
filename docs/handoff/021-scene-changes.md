@@ -189,3 +189,12 @@ SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
 ## 029 · chỉnh vị trí sau khi xem Game view
 
 016 PlayButton (0.00, 580.00) (520.00, 180.00) -> (0.00, 478.00) (440.00, 150.00); 029 Tray (0.00, 862.00) (600.00, 350.00) -> (0.00, 690.00) (470.00, 274.00); Màn (0.00, 34.00) (420.00, 100.00) -> (0.00, 26.00) (360.00, 76.00); Độ khó (0.00, -36.00) (420.00, 60.00) -> (0.00, -30.00) (360.00, 44.00); Huy hiệu (0.00, 140.00) (160.00, 160.00) -> (0.00, 112.00) (124.00, 124.00); Frost: xếp cuối HUD, Giây -> (80.00, -232.00); Thôi (-8.00, 0.00) (100.00, 100.00) -> (-24.00, 0.00) (100.00, 100.00); 
+
+## 029 · Build Boosters · 2026-11-28 18:40
+
+016 MainMenu/029 Tray · thêm vào trang chủ của menu ba trang
+
+029: 016 PlayButton y 478 -> 584; 029 Tray y 690 -> 790, cỡ 470x274 -> 440x256; 029 Frost/Phủ băng alpha .2 -> .14
+029: LevelSelect/LevelScroll/Viewport offsetMin.y 8.5 -> 26 (25 màn làm danh sách cuộn đè viền khung)
+029: LevelScroll · ScrollRect hai thanh cuộn AutoHideAndExpandViewport -> AutoHide (để viewport không bị code Unity ghi đè)
+029: LevelScroll/Viewport offsetMax.y -8.5 -> -17

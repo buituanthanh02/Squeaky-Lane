@@ -110,6 +110,38 @@ Cắt nếu trễ (trước → sau): mục 13 → hiệu ứng phủ băng → 
 Đồng hồ chạy lúc đang dạy hoặc đóng băng chạy tiếp lúc Tạm dừng; cẩu trừ lượt khi solver chưa kết luận; solver chạy một mạch làm khựng máy; barie đếm xe cẩu như xe đã rửa (chưa màn nào dùng); sao cũ gán nhầm vào màn mới; ghi đè xu/sao thật khi thử.
 
 --- AI làm điền khi xong ---
+## Đã làm
+- **Booster (mục 1–8):** bốn ô đáy màn, khóa "Màn 5/7/11", mở khóa tặng 3, hộp "Tính năng mới", băng chọn xe, lớp băng giá, cẩu 3D dựng bằng khối (`CraneShow`), hộp mua bằng xu; bỏ nút Gợi ý khỏi HUD. Code: `Core/Rules/CraneRule`, `Game/Boosters`, `Presentation/Booster*`, `GameBootstrap.Boosters`, `CraneShow`.
+- **Dạy ngay trên màn (mục 10):** bài nằm trong `level_NN.json`; thêm bước `booster`, `crane`.
+- **25 màn (mục 9):** id 101–125, 9 màn đặt tay, 16 màn máy sinh (`tools/levelgen/`). Số nước: Khó 10/10/11, Siêu khó 12/12/15, thường trung bình khoảng 4,7.
+- **Độ khó (mục 11):** khay số màn, ô Chọn màn, ô tên màn, băng chữ khi vào màn (`DifficultyView`); xu thưởng 20/30/40.
+- **Hình (mục 12):** Codex vẽ 22 hình và bản vẽ cẩu. Hình CHƯA vào `Assets/`: game đang dùng hình tạm. Duyệt xong chạy `029 UI/Apply Booster Art` (chép từ `Logs/029-art/ui`, thay vào scene và đổi bàn tay trong `UiTheme`).
+- Scene: menu `029 UI/Build Boosters` và vài chỉnh vị trí, chi tiết ở `021-scene-changes.md`.
+- Lỗi thấy khi Play và đã sửa: khay số màn đè lên trang Chọn màn (có test đỏ trước, xanh sau); danh sách 25 màn đè viền khung.
+
+## Kiểm
+- EditMode 729: 728 qua, 0 lỗi, 1 bỏ qua (bài đo thủ công).
+- Play 1284×2778, lái bằng code (`onClick`, gọi hàm chọn xe): màn 1 dạy chạm; màn 5 mở khóa, chỉ nút, đóng băng (còn 2 lượt, giờ đứng); màn 7 cẩu đúng xe (còn 2); màn 11 giải hộ đi 3 nước (còn 2); hộp mua mở được; màn 10, trang chủ, Chọn màn. Ảnh `Logs/029/`.
+- PlayerPrefs đã trả đúng bản chụp trước khi thử (xóa khóa booster và bài dạy phát sinh).
+
+## Chưa kiểm
+- Chạm tay thật, máy Android, tỉ lệ màn khác, fps. Chưa build APK.
+- Bấm "Mua" trong Play (bị chặn vì trừ xu thật); luật mua có test.
+- Chưa ai chơi hết 25 màn: độ khó đo bằng solver, giới hạn giờ chưa hiệu chỉnh.
+
+## Lệch kế hoạch
+- Màn dạy rất ngắn (104, 119, 122 chỉ 2 nước tối ưu).
+- Màn 125: bỏ xe tải thì số nước ngắn nhất không đổi (xe tải chỉ để trang trí ở màn này).
+- Cơ chế mới dạy bằng dòng chữ và bàn tay, chưa có hộp "Tính năng mới" như booster.
+- Mục 13 (thanh tiến độ) chưa làm.
+
+## Còn chờ người làm
+Duyệt hình; cho xóa `Resources/Tutorial/lesson_*.json` và `HintProvider` không còn dùng; tắt `devTools`, `unlockAll` trước khi nộp.
+
+## Bạn cần hiểu
+- Xe cẩu không phải một nước đi: Core chỉ đánh dấu xe rời bãi trên bản sao trạng thái; solver kiểm bản sao đó trước rồi mới trừ lượt.
+- Solver chạy chia theo frame (ngân sách ms), nên không làm khựng game.
+- Màn lưu theo id, hiển thị theo vị trí: đổi thứ tự không làm sao gán nhầm màn.
 
 --- Người review điền ---
 ## Verdict
@@ -117,3 +149,5 @@ Cắt nếu trễ (trước → sau): mục 13 → hiệu ứng phủ băng → 
 --- Trao đổi ---
 ## Trao đổi
 2026-11-28 17:55 · Claude → Người làm · [HỎI]: duyệt kế hoạch và trả lời: (1) hết lượt booster thì mua bằng xu? (2) bỏ nút Gợi ý? (3) dạy cơ chế mới ngay trên màn thật? (4) 25 màn dùng id mới 101–125? (5) 3 tệp chưa commit xử lý sao?
+2026-11-28 18:00 · Người làm → Claude · [TRẢ LỜI]: duyệt cả 5 khuyến nghị, làm luôn.
+2026-11-28 18:50 · Claude → Người làm · [BÁO]: xong luật, 25 màn, giao diện với hình tạm; chờ duyệt hình ở `Logs/029/duyet-*.jpg` và chơi thử. Nhánh `029-boosters-levels`, chưa push/merge.

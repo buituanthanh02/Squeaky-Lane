@@ -5,6 +5,7 @@ using SqueakyLane.Core.Model;
 using SqueakyLane.Core.Rules;
 using SqueakyLane.Core.Solver;
 using SqueakyLane.Game;
+using SqueakyLane.Presentation;
 
 namespace SqueakyLane.Tests.EditMode
 {
@@ -157,6 +158,40 @@ namespace SqueakyLane.Tests.EditMode
             Assert.Throws<System.ArgumentException>(() => LevelJsonLoader.LoadInfo("{\"difficulty\":\"khó\"" + rest));
             Assert.That(config.CoinsFor(LevelDifficulty.Hard), Is.GreaterThan(config.CoinsFor(LevelDifficulty.Normal)));
             Assert.That(config.CoinsFor(LevelDifficulty.Super), Is.GreaterThan(config.CoinsFor(LevelDifficulty.Hard)));
+        }
+
+        // Lỗi thấy khi Play: khay số màn đứng yên và đè lên trang Chọn màn vì không nằm trong trang chủ.
+        [Test]
+        public void Scene_TheLevelTraySlidesWithTheHomePage()
+        {
+            const string path = "Assets/_Project/Scenes/Play.unity";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened)
+            {
+                scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            }
+
+            try
+            {
+                MenuPager pager = null;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (pager == null) { pager = root.GetComponentInChildren<MenuPager>(true); }
+                }
+
+                Assert.That(pager, Is.Not.Null);
+                var tray = pager.transform.Find("029 Tray");
+                Assert.That(tray, Is.Not.Null, "chạy menu 029 UI/Build Boosters");
+                var items = new UnityEditor.SerializedObject(pager).FindProperty("pages").GetArrayElementAtIndex(MenuPager.Home).FindPropertyRelative("items");
+                bool listed = false;
+                for (int i = 0; i < items.arraySize; i++) { listed |= items.GetArrayElementAtIndex(i).objectReferenceValue == (Object)tray; }
+                Assert.That(listed, Is.True);
+            }
+            finally
+            {
+                if (opened) { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            }
         }
 
         private static void Finish(CraneCheck check)
