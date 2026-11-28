@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace SqueakyLane.EditorTools
 {
     // 029: dựng bốn ô booster, hộp "Tính năng mới" và "Mua 1 lượt", băng chọn xe, lớp băng giá,
-    // băng chữ độ khó và khay số màn ở trang chủ. Hình ở bước này là hình tạm lấy từ bộ đang có.
+    // băng chữ độ khó và nút màn theo độ khó ở trang chủ. Hình ở bước này là hình tạm lấy từ bộ đang có.
     // Chạy lại được: cái đã có thì giữ nguyên (chỉ gán lại tham chiếu). Chạy sau mọi menu dựng UI cũ.
     public static class BoosterUiTools
     {
@@ -383,41 +383,18 @@ namespace SqueakyLane.EditorTools
                 Note(root, "băng chữ độ khó khi vào màn");
             }
 
-            var tray = menu.Find("029 Tray") as RectTransform;
-            if (tray == null)
-            {
-                var play = Child(menu, "016 PlayButton");
-                tray = Picture(menu, "029 Tray", RequireAsset<Sprite>(ButtonArtTools.Art + "btn_blue.png"), Vector2.zero, new Vector2(440, 256));
-                tray.anchorMin = tray.anchorMax = new Vector2(.5f, 0);
-                tray.anchoredPosition = new Vector2(0, 790);
-                tray.SetSiblingIndex(play.GetSiblingIndex());
-                var template = play.Find("016 PlayLabel").GetComponent<TMP_Text>();
-                var level = Words(template, tray, "Màn", "MÀN 1", 64);
-                level.rectTransform.anchoredPosition = new Vector2(0, 26);
-                level.rectTransform.sizeDelta = new Vector2(360, 76);
-                var name = Words(template, tray, "Độ khó", "", 36);
-                name.rectTransform.anchoredPosition = new Vector2(0, -30);
-                name.rectTransform.sizeDelta = new Vector2(360, 44);
-                var badge = Picture(tray, "Huy hiệu", null, new Vector2(0, 112), new Vector2(124, 124));
-                badge.GetComponent<Image>().preserveAspect = true;
-                badge.GetComponent<Image>().enabled = false;
-                play.anchoredPosition = new Vector2(0, 584);
-                play.sizeDelta = new Vector2(440, 150);
-                Note(tray, "khay số màn; 016 PlayButton dời xuống " + play.anchoredPosition + " cỡ " + play.sizeDelta);
-            }
-
-            SlideWithHomePage(menu, tray);
+            var play = BuildLevelButton(menu);
 
             var view = root.GetComponent<DifficultyView>();
             if (view == null) { view = root.gameObject.AddComponent<DifficultyView>(); }
             var so = new SerializedObject(view);
-            so.FindProperty("tray").objectReferenceValue = tray.GetComponent<Image>();
-            so.FindProperty("trayLevel").objectReferenceValue = tray.Find("Màn").GetComponent<TMP_Text>();
-            so.FindProperty("trayName").objectReferenceValue = tray.Find("Độ khó").GetComponent<TMP_Text>();
-            so.FindProperty("trayBadge").objectReferenceValue = tray.Find("Huy hiệu").GetComponent<Image>();
+            so.FindProperty("homeButton").objectReferenceValue = play.GetComponent<Image>();
+            so.FindProperty("homeLevel").objectReferenceValue = play.Find("016 PlayLabel").GetComponent<TMP_Text>();
+            so.FindProperty("homeName").objectReferenceValue = play.Find("029 Độ khó").GetComponent<TMP_Text>();
+            so.FindProperty("homeBadge").objectReferenceValue = play.Find("029 Huy hiệu").GetComponent<Image>();
             var pill = playing.Find("013 LevelPill/013 Skin").GetComponent<Image>();
             so.FindProperty("hudPlate").objectReferenceValue = pill;
-            Defaults(so, "traySprites", Button("btn_blue"), Button("btn_red"), Button("btn_orange"));
+            Defaults(so, "homeSprites", Button("btn_green"), Button("btn_red"), Button("btn_orange"));
             Defaults(so, "hudSprites", pill.sprite, Button("btn_red"), Button("btn_orange"));
             Defaults(so, "cellSprites", null, Button("btn_red"), Button("btn_orange"));
             Defaults(so, "ribbons", Button("btn_red"), Button("btn_orange"));
@@ -430,22 +407,57 @@ namespace SqueakyLane.EditorTools
             return view;
         }
 
-        // Menu ba trang chỉ dời những phần tử đã khai trong trang: khay số màn phải trượt cùng trang chủ.
-        private static void SlideWithHomePage(RectTransform menu, RectTransform item)
+        // Trang chủ chỉ có một nút vào màn: chính 016 PlayButton, to hơn, ghi số màn và độ khó.
+        // Chạy một lần (nhận biết bằng dòng "029 Độ khó"); khay số màn của bản dựng trước được gỡ.
+        private static RectTransform BuildLevelButton(RectTransform menu)
+        {
+            var play = Child(menu, "016 PlayButton");
+            if (play.Find("029 Độ khó") != null) { return play; }
+            play.anchoredPosition = new Vector2(play.anchoredPosition.x, 640);
+            play.sizeDelta = new Vector2(600, 280);
+            var level = Child(play, "016 PlayLabel");
+            level.anchorMin = level.anchorMax = new Vector2(.5f, .5f);
+            level.anchoredPosition = new Vector2(0, 34);
+            level.sizeDelta = new Vector2(520, 120);
+            var words = level.GetComponent<TMP_Text>();
+            words.text = "MÀN 1";
+            words.enableAutoSizing = false;
+            words.fontSize = 100;
+            var name = Words(words, play, "029 Độ khó", "", 48);
+            name.rectTransform.anchoredPosition = new Vector2(0, -56);
+            name.rectTransform.sizeDelta = new Vector2(520, 60);
+            var badge = Picture(play, "029 Huy hiệu", null, new Vector2(0, 140), new Vector2(156, 156));
+            badge.GetComponent<Image>().preserveAspect = true;
+            badge.GetComponent<Image>().enabled = false;
+            Note(play, "thành nút màn duy nhất: " + play.anchoredPosition + " cỡ " + play.sizeDelta + "; thêm dòng độ khó và huy hiệu");
+
+            var tray = menu.Find("029 Tray") as RectTransform;
+            if (tray != null)
+            {
+                LeaveHomePage(menu, tray);
+                Note(tray, "gỡ khay số màn (người làm yêu cầu trang chủ chỉ có một nút)");
+                Object.DestroyImmediate(tray.gameObject);
+            }
+
+            return play;
+        }
+
+        // Gỡ khỏi danh sách phần tử của trang chủ trước khi hủy, để menu ba trang không giữ tham chiếu rỗng.
+        private static void LeaveHomePage(RectTransform menu, RectTransform item)
         {
             var pager = menu.GetComponent<MenuPager>();
             if (pager == null) { return; }
             var so = new SerializedObject(pager);
             var items = so.FindProperty("pages").GetArrayElementAtIndex(MenuPager.Home).FindPropertyRelative("items");
-            for (int i = 0; i < items.arraySize; i++)
+            for (int i = items.arraySize - 1; i >= 0; i--)
             {
-                if (items.GetArrayElementAtIndex(i).objectReferenceValue == item) { return; }
+                var element = items.GetArrayElementAtIndex(i);
+                if (element.objectReferenceValue != item) { continue; }
+                element.objectReferenceValue = null;
+                items.DeleteArrayElementAtIndex(i);
             }
 
-            items.arraySize++;
-            items.GetArrayElementAtIndex(items.arraySize - 1).objectReferenceValue = item;
             so.ApplyModifiedPropertiesWithoutUndo();
-            Note(item, "thêm vào trang chủ của menu ba trang");
         }
 
         private static Sprite Button(string name) => RequireAsset<Sprite>(ButtonArtTools.Art + name + ".png");

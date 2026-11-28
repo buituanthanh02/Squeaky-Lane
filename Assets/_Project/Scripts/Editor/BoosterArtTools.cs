@@ -16,6 +16,7 @@ namespace SqueakyLane.EditorTools
     public static class BoosterArtTools
     {
         private const string Draft = "Logs/029-art/ui/";
+        private const string ButtonDraft = "Logs/029-art/button/";
         private const string Art = UiArt + "/Booster/";
         private const string ScenePath = "Assets/_Project/Scenes/Play.unity";
         private const string ReportPath = "docs/handoff/021-scene-changes.md";
@@ -24,7 +25,7 @@ namespace SqueakyLane.EditorTools
 
         private static readonly string[] Names =
         {
-            "tray_normal", "tray_hard", "tray_super", "badge_hard", "badge_super", "cell_hard", "cell_super",
+            "badge_hard", "badge_super", "cell_hard", "cell_super",
             "ic_boost_undo", "ic_boost_freeze", "ic_boost_crane", "ic_boost_solve", "slot_on", "slot_locked",
             "ic_lock", "lock_tag", "badge_count", "badge_plus", "hand", "banner_tip", "unlock_rays", "ribbon_hard", "ribbon_super",
         };
@@ -73,6 +74,66 @@ namespace SqueakyLane.EditorTools
             Debug.Log("029: đã thay hình booster và độ khó.");
         }
 
+        // Người làm cho sửa nút màn ngay (28/11), tách khỏi bộ hình booster còn chờ duyệt.
+        // Hình ở Logs/029-art/button (phiếu 029-c; bản Siêu khó Claude dựng lại từ bản Khó) và huy hiệu của 029-a.
+        [MenuItem("Tools/Squeaky Lane/029 UI/Apply Level Button Art")]
+        public static void ApplyLevelButton()
+        {
+            RequireEditMode();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (scene.path != ScenePath) { throw new InvalidOperationException("Mở Play.unity trước."); }
+            if (scene.isDirty) { throw new InvalidOperationException("Play.unity còn thay đổi chưa lưu: lưu hoặc bỏ rồi chạy lại."); }
+            var nav = Object.FindObjectOfType<NavigationView>(true);
+            if (nav == null || nav.Difficulty == null) { throw new InvalidOperationException("Chạy '029 UI/Build Boosters' trước."); }
+
+            EnsureFolder(UiArt + "/Booster");
+            var names = new[] { "levelbtn_normal", "levelbtn_hard", "levelbtn_super", "badge_hard", "badge_super" };
+            foreach (var name in names)
+            {
+                var source = (name.StartsWith("levelbtn_") ? ButtonDraft : Draft) + name + ".png";
+                if (File.Exists(Art + name + ".png")) { continue; }
+                if (!File.Exists(source)) { throw new InvalidOperationException("Thiếu hình nháp " + source); }
+                File.Copy(source, Art + name + ".png");
+            }
+
+            AssetDatabase.Refresh();
+            foreach (var name in names) { Import(name); }
+
+            var view = new SerializedObject(nav.Difficulty);
+            Set(view, "homeSprites", Load("levelbtn_normal"), Load("levelbtn_hard"), Load("levelbtn_super"));
+            Set(view, "badges", Load("badge_hard"), Load("badge_super"));
+            // Mặt nút của hình nằm cao hơn tâm ảnh (gờ đáy dày): chữ đặt theo mặt nút.
+            view.FindProperty("normalLevelDrop").floatValue = 20;
+            view.ApplyModifiedPropertiesWithoutUndo();
+
+            var button = (Image)view.FindProperty("homeButton").objectReferenceValue;
+            var report = new StringBuilder();
+            Picture(button.transform, Load("levelbtn_normal"), report);
+            Place((Component)view.FindProperty("homeLevel").objectReferenceValue, new Vector2(0, 32), report);
+            Place((Component)view.FindProperty("homeName").objectReferenceValue, new Vector2(0, -40), report);
+            Place((Component)view.FindProperty("homeBadge").objectReferenceValue, new Vector2(0, 146), report);
+
+            if (report.Length == 0)
+            {
+                Debug.Log("029: nút màn đã đúng hình, không đổi gì.");
+                return;
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            File.AppendAllText(ReportPath, "\n## 029 · Apply Level Button Art · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n\n" + report);
+            Debug.Log("029: đã thay hình nút màn.");
+        }
+
+        private static void Place(Component part, Vector2 position, StringBuilder report)
+        {
+            var rect = (RectTransform)part.transform;
+            if (rect.anchoredPosition == position) { return; }
+            report.AppendLine(rect.parent.name + "/" + rect.name + " · vị trí " + rect.anchoredPosition + " → " + position);
+            rect.anchoredPosition = position;
+            EditorUtility.SetDirty(rect);
+        }
+
         // Thay hình trên các object đang mở. load cho phép dùng hình trong Assets (menu) hoặc hình nạp tạm (xem thử trong Play).
         public static void Dress(NavigationView nav, Func<string, Sprite> load, StringBuilder report)
         {
@@ -113,7 +174,6 @@ namespace SqueakyLane.EditorTools
             EditorUtility.SetDirty(rays);
 
             var view = new SerializedObject(nav.Difficulty);
-            Set(view, "traySprites", load("tray_normal"), load("tray_hard"), load("tray_super"));
             Set(view, "badges", load("badge_hard"), load("badge_super"));
             var pill = (Image)view.FindProperty("hudPlate").objectReferenceValue;
             var normalPill = view.FindProperty("hudSprites").GetArrayElementAtIndex(0).objectReferenceValue as Sprite;
@@ -122,8 +182,6 @@ namespace SqueakyLane.EditorTools
             Set(view, "ribbons", load("ribbon_hard"), load("ribbon_super"));
             view.ApplyModifiedPropertiesWithoutUndo();
 
-            var tray = (Image)view.FindProperty("tray").objectReferenceValue;
-            Picture(tray.transform, load("tray_normal"), report);
             var ribbon = (Image)view.FindProperty("splashRibbon").objectReferenceValue;
             Picture(ribbon.transform, load("ribbon_hard"), report);
             ribbon.rectTransform.sizeDelta = new Vector2(900, 281);
@@ -168,7 +226,7 @@ namespace SqueakyLane.EditorTools
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = name.StartsWith("tray_") || name.StartsWith("ribbon_") || name == "unlock_rays" ? 1024 : 512;
+            importer.maxTextureSize = name.StartsWith("ribbon_") || name == "unlock_rays" ? 1024 : 512;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
         }

@@ -1,20 +1,23 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 029: mọi chỗ đổi hình theo độ khó — khay số màn ở trang chủ, ô tên màn lúc chơi,
+    // 029: mọi chỗ đổi hình theo độ khó — nút màn ở trang chủ, ô tên màn lúc chơi,
     // ô trong trang Chọn màn và băng chữ "Màn khó" lúc vào màn. Mảng hình xếp theo Thường, Khó, Siêu khó.
     public sealed class DifficultyView : MonoBehaviour
     {
-        [Header("Khay số màn ở trang chủ")]
-        [SerializeField] private Image tray = null;
-        [SerializeField] private Sprite[] traySprites = Array.Empty<Sprite>();
-        [SerializeField] private TMP_Text trayLevel = null, trayName = null;
-        [SerializeField] private Image trayBadge = null;
+        [Header("Nút màn ở trang chủ (nút duy nhất để vào màn)")]
+        [SerializeField, FormerlySerializedAs("tray")] private Image homeButton = null;
+        [SerializeField, FormerlySerializedAs("traySprites")] private Sprite[] homeSprites = Array.Empty<Sprite>();
+        [SerializeField, FormerlySerializedAs("trayLevel")] private TMP_Text homeLevel = null;
+        [SerializeField, FormerlySerializedAs("trayName")] private TMP_Text homeName = null;
+        [SerializeField, FormerlySerializedAs("trayBadge")] private Image homeBadge = null;
+        [SerializeField, Min(0), Tooltip("Màn thường không có dòng độ khó: số màn hạ xuống bấy nhiêu để nằm giữa nút.")] private float normalLevelDrop = 30;
         [SerializeField, Tooltip("Huy hiệu: Khó, Siêu khó.")] private Sprite[] badges = Array.Empty<Sprite>();
         [Header("Ô tên màn lúc chơi")]
         [SerializeField] private Image hudPlate = null;
@@ -30,6 +33,7 @@ namespace SqueakyLane.Presentation
         [SerializeField, Min(.2f)] private float splashSeconds = 1.5f;
 
         private float splashLeft;
+        private Vector2? homeLevelPlace;
 
         public bool SplashPlaying => splashLeft > 0;
 
@@ -43,18 +47,22 @@ namespace SqueakyLane.Presentation
 
         public void ShowHome(int levelNumber, LevelDifficulty difficulty)
         {
-            Swap(tray, traySprites, (int)difficulty);
-            if (trayLevel != null)
+            Swap(homeButton, homeSprites, (int)difficulty);
+            if (homeLevel != null)
             {
-                trayLevel.text = "MÀN " + levelNumber;
+                // Chỗ đặt trong scene là chỗ của màn Khó (hai dòng); nhớ một lần rồi chỉ hạ khi là màn thường.
+                homeLevelPlace = homeLevelPlace ?? homeLevel.rectTransform.anchoredPosition;
+                var drop = difficulty == LevelDifficulty.Normal ? new Vector2(0, normalLevelDrop) : Vector2.zero;
+                homeLevel.rectTransform.anchoredPosition = homeLevelPlace.Value - drop;
+                homeLevel.text = "MÀN " + levelNumber;
             }
 
-            if (trayName != null)
+            if (homeName != null)
             {
-                trayName.text = Name(difficulty);
+                homeName.text = Name(difficulty);
             }
 
-            Badge(trayBadge, difficulty);
+            Badge(homeBadge, difficulty);
         }
 
         public void ShowHud(LevelDifficulty difficulty) => Swap(hudPlate, hudSprites, (int)difficulty);

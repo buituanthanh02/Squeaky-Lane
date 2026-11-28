@@ -33,7 +33,6 @@ namespace SqueakyLane.Tests.EditMode
                     "stuckDialog:024 Card/024 Undo:btn_green",
                     "stuckDialog:024 Card/024 Restart:btn_red",
                     "failedDialog:024 Card/024 Retry:btn_green",
-                    "mainMenu:016 PlayButton:btn_green",
                     "menuSettings:016 Panel/019 ReplayTutorial:btn_green",
                 };
                 foreach (var line in expected)

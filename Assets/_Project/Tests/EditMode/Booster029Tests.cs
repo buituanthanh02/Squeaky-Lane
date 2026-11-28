@@ -160,9 +160,10 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(config.CoinsFor(LevelDifficulty.Super), Is.GreaterThan(config.CoinsFor(LevelDifficulty.Hard)));
         }
 
-        // Lỗi thấy khi Play: khay số màn đứng yên và đè lên trang Chọn màn vì không nằm trong trang chủ.
+        // Trang chủ chỉ có một nút vào màn: số màn, độ khó và huy hiệu nằm trên chính nút đó,
+        // và nút trượt cùng trang chủ.
         [Test]
-        public void Scene_TheLevelTraySlidesWithTheHomePage()
+        public void Scene_HomeHasOneLevelButton()
         {
             const string path = "Assets/_Project/Scenes/Play.unity";
             var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
@@ -175,18 +176,45 @@ namespace SqueakyLane.Tests.EditMode
             try
             {
                 MenuPager pager = null;
+                DifficultyView view = null;
                 foreach (var root in scene.GetRootGameObjects())
                 {
                     if (pager == null) { pager = root.GetComponentInChildren<MenuPager>(true); }
+                    if (view == null) { view = root.GetComponentInChildren<DifficultyView>(true); }
                 }
 
                 Assert.That(pager, Is.Not.Null);
-                var tray = pager.transform.Find("029 Tray");
-                Assert.That(tray, Is.Not.Null, "chạy menu 029 UI/Build Boosters");
+                Assert.That(view, Is.Not.Null);
+                Assert.That(pager.transform.Find("029 Tray"), Is.Null, "không còn khay số màn tách khỏi nút");
+                var play = pager.transform.Find("016 PlayButton");
+                Assert.That(play, Is.Not.Null);
+                var data = new UnityEditor.SerializedObject(view);
+                Assert.That(data.FindProperty("homeButton").objectReferenceValue, Is.EqualTo((Object)play.GetComponent<UnityEngine.UI.Image>()), "chạy menu 029 UI/Build Boosters");
+                foreach (var field in new[] { "homeLevel", "homeName", "homeBadge" })
+                {
+                    var part = data.FindProperty(field).objectReferenceValue as Component;
+                    Assert.That(part, Is.Not.Null, field);
+                    Assert.That(part.transform.parent, Is.EqualTo(play), field);
+                }
+
                 var items = new UnityEditor.SerializedObject(pager).FindProperty("pages").GetArrayElementAtIndex(MenuPager.Home).FindPropertyRelative("items");
                 bool listed = false;
-                for (int i = 0; i < items.arraySize; i++) { listed |= items.GetArrayElementAtIndex(i).objectReferenceValue == (Object)tray; }
+                for (int i = 0; i < items.arraySize; i++)
+                {
+                    var item = items.GetArrayElementAtIndex(i).objectReferenceValue;
+                    Assert.That(item, Is.Not.Null, "trang chủ không giữ tham chiếu rỗng");
+                    listed |= item == (Object)play;
+                }
+
                 Assert.That(listed, Is.True);
+                // Ba độ khó là ba hình khác nhau; huy hiệu có cho Khó và Siêu khó.
+                var sprites = data.FindProperty("homeSprites");
+                Assert.That(sprites.arraySize, Is.EqualTo(3));
+                var shapes = new HashSet<Object>();
+                for (int i = 0; i < sprites.arraySize; i++) { shapes.Add(sprites.GetArrayElementAtIndex(i).objectReferenceValue); }
+                Assert.That(shapes, Has.Count.EqualTo(3));
+                Assert.That(shapes, Has.None.Null);
+                Assert.That(shapes, Does.Contain((Object)play.GetComponent<UnityEngine.UI.Image>().sprite));
             }
             finally
             {

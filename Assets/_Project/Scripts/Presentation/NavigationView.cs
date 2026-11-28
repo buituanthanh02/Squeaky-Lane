@@ -221,8 +221,9 @@ namespace SqueakyLane.Presentation
             if (nextLevelIndex < 0) { nextLevelIndex = lastUnlocked; }
             if (reward != null) { reward.SetTotal(progress.Coins); }
             // 029: số hiển thị là vị trí trong danh sách (1–25), không phải id của file màn.
-            if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = difficultyView != null ? "CHƠI" : "MÀN " + (nextLevelIndex + 1); }
+            // Có DifficultyView thì chính nó ghi số màn, độ khó và đổi hình nút.
             if (difficultyView != null && ids.Length > 0) { difficultyView.ShowHome(nextLevelIndex + 1, DifficultyAt(nextLevelIndex)); }
+            else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + (nextLevelIndex + 1); }
             for (int i = 0; i < ids.Length; i++)
             {
                 HighlightLevel(levelButtons[i], i == nextLevelIndex);

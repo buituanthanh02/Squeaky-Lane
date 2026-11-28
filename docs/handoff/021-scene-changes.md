@@ -198,3 +198,15 @@ SafeArea/029 Difficulty · băng chữ độ khó khi vào màn
 029: LevelSelect/LevelScroll/Viewport offsetMin.y 8.5 -> 26 (25 màn làm danh sách cuộn đè viền khung)
 029: LevelScroll · ScrollRect hai thanh cuộn AutoHideAndExpandViewport -> AutoHide (để viewport không bị code Unity ghi đè)
 029: LevelScroll/Viewport offsetMax.y -8.5 -> -17
+
+## 029 · Build Boosters · 2026-11-28 20:21
+
+016 MainMenu/016 PlayButton · thành nút màn duy nhất: (0.00, 640.00) cỡ (600.00, 280.00); thêm dòng độ khó và huy hiệu
+016 MainMenu/029 Tray · gỡ khay số màn (người làm yêu cầu trang chủ chỉ có một nút)
+
+## 029 · Apply Level Button Art · 2026-11-28 20:21
+
+016 MainMenu/016 PlayButton · hình → levelbtn_normal
+016 PlayButton/016 PlayLabel · vị trí (0.00, 34.00) → (0.00, 32.00)
+016 PlayButton/029 Độ khó · vị trí (0.00, -56.00) → (0.00, -40.00)
+016 PlayButton/029 Huy hiệu · vị trí (0.00, 140.00) → (0.00, 146.00)
