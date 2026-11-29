@@ -69,6 +69,20 @@ namespace SqueakyLane.Game
         // Lượt đã ngã ngũ (thắng hoặc thua): bỏ phần băng còn lại để lớp băng tan, không che màn ăn mừng.
         public void Thaw() => FreezeRemaining = 0;
 
+        // 029: công cụ dev cộng giờ; màn không tính giờ thì không đổi.
+        public void AddSeconds(float seconds)
+        {
+            if (!Finite(seconds) || seconds < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(seconds));
+            }
+
+            if (IsTimed)
+            {
+                Remaining += seconds;
+            }
+        }
+
         // Phạt là hành động tường minh, không phụ thuộc trạng thái pause của đồng hồ.
         public void ChargeUndo()
         {

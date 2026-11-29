@@ -66,6 +66,13 @@ namespace SqueakyLane.Game
         // Màn không tính giờ (màn học luật, bãi tập) thì không giới hạn.
         public static UndoAllowance ForAttempt(bool timed, int limit) => new UndoAllowance(timed ? limit : Unlimited);
 
+        // 029: công cụ dev cộng thêm lượt; đang không giới hạn thì giữ nguyên.
+        public void Add(int count)
+        {
+            if (count < 0) throw new System.ArgumentOutOfRangeException(nameof(count));
+            if (Remaining != Unlimited) Remaining += count;
+        }
+
         // Chỉ trừ lượt khi bãi thật sự lùi được.
         public bool TryUndo(GameSession session) => CanUse && Spend(session.Undo());
 

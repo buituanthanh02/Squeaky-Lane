@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
@@ -7,10 +8,10 @@ namespace SqueakyLane.Presentation
     // Vẽ bằng IMGUI để không đụng bố cục UI trong scene. Tắt hẳn bằng GameConfig.devTools.
     public sealed class DevPanel : MonoBehaviour
     {
-        private enum Tab { Performance, Levels, Models, Display }
+        private enum Tab { Performance, Levels, Progress, Models, Display }
 
         private const float Width = 1080;
-        private static readonly string[] TabNames = { "Hiệu năng", "Màn chơi", "Xem model", "Hiển thị" };
+        private static readonly string[] TabNames = { "Hiệu năng", "Màn chơi", "Tiến trình", "Xem model", "Hiển thị" };
         private static readonly int ShadowOffId = Shader.PropertyToID("_SqlShadowOff");
 
         private GameBootstrap game;
@@ -19,8 +20,10 @@ namespace SqueakyLane.Presentation
         private EventSystem events;
         private Tab tab;
         private Vector2 scroll;
-        private GUIStyle button, label, box, small;
+        private GUIStyle button, label, box, small, row;
         private bool pinned;
+        // Xóa toàn bộ tiến trình phải bấm hai lần.
+        private bool confirmReset;
 
         public bool IsOpen { get; private set; }
 
@@ -41,6 +44,7 @@ namespace SqueakyLane.Presentation
             if (!IsOpen) { return; }
             CloseViewer();
             IsOpen = false;
+            confirmReset = false;
             if (events != null) { events.enabled = true; }
             if (game != null) { game.DevHold = false; }
         }
@@ -111,6 +115,7 @@ namespace SqueakyLane.Presentation
             {
                 case Tab.Performance: Performance(); break;
                 case Tab.Levels: Levels(); break;
+                case Tab.Progress: Progression(); break;
                 case Tab.Models: Models(); break;
                 default: Display(); break;
             }
@@ -123,6 +128,7 @@ namespace SqueakyLane.Presentation
             {
                 if (chosen == Tab.Models) { OpenViewer(); } else { CloseViewer(); }
                 tab = chosen;
+                confirmReset = false;
                 scroll = Vector2.zero;
             }
 
@@ -135,6 +141,8 @@ namespace SqueakyLane.Presentation
             button = new GUIStyle(GUI.skin.button) { fontSize = 34, wordWrap = true };
             label = new GUIStyle(GUI.skin.label) { fontSize = 32, wordWrap = true, richText = true };
             small = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            // Chữ đứng cùng hàng với nút thì canh giữa theo chiều cao.
+            row = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft };
             var dark = new Texture2D(1, 1);
             dark.SetPixel(0, 0, new Color(.06f, .07f, .12f, .92f));
             dark.Apply();
@@ -226,6 +234,53 @@ namespace SqueakyLane.Presentation
             game.DevUnlimited = Switch("Hoàn tác và booster không giới hạn (từ lượt nạp sau)", game.DevUnlimited);
             game.DevUnlockAll = Switch("Mở mọi màn", game.DevUnlockAll);
             GUILayout.Label("Lượt đã dùng lệnh ở trang này không ghi sao, xu hay kỷ lục.", label);
+        }
+
+        private void Progression()
+        {
+            Line("Đang chơi", game.DevLevelName);
+            Line("Lượt này", game.DevAttempt);
+            Line("Trạng thái", string.IsNullOrEmpty(game.DevStatus) ? "-" : game.DevStatus);
+            GUILayout.Space(8);
+            GUILayout.Label("<b>Màn đang chơi</b> (thêm giờ hay lượt thì lượt này không ghi sao, xu, kỷ lục)", label);
+            if (Button("Chơi lại màn này")) { Close(); game.DevRestart(); }
+            GUILayout.BeginHorizontal();
+            if (Button("+30 giây")) { game.DevAddTime(30); }
+            if (Button("+60 giây")) { game.DevAddTime(60); }
+            if (Button("+5 hoàn tác")) { game.DevAddUndos(5); }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(12);
+            GUILayout.Label("<b>Từ đây trở xuống ghi thẳng vào tiến trình trên máy.</b>", label);
+            Line("Xu", game.DevCoins.ToString());
+            GUILayout.BeginHorizontal();
+            if (Button("+100 xu")) { game.DevAddCoins(100); }
+            if (Button("+1000 xu")) { game.DevAddCoins(1000); }
+            if (Button("Xu về 0")) { game.DevClearCoins(); }
+            GUILayout.EndHorizontal();
+
+            for (var kind = BoosterKind.Freeze; kind <= BoosterKind.Solve; kind++)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(game.DevBoosterName(kind) + ": " + game.DevBoosterCount(kind), row, GUILayout.Width(520), GUILayout.Height(86));
+                if (Button("+1")) { game.DevAddBooster(kind, 1); }
+                if (Button("+5")) { game.DevAddBooster(kind, 5); }
+                GUILayout.EndHorizontal();
+            }
+
+            if (Button("Booster về như mới cài")) { game.DevForgetBoosters(); }
+
+            GUILayout.Space(12);
+            Line("Màn " + (game.DevIndex + 1), game.DevLevelStars + " sao");
+            if (Button("Xóa sao và kỷ lục màn " + (game.DevIndex + 1))) { game.DevClearLevelRecord(); }
+            if (Button("Cho qua mọi màn với 3 sao")) { game.DevPassAllLevels(); }
+            if (Button("Hiện lại mọi bài hướng dẫn")) { game.DevResetTutorials(); }
+            GUILayout.Space(12);
+            if (Button(confirmReset ? "BẤM LẦN NỮA ĐỂ XÓA HẾT" : "Xóa toàn bộ tiến trình (như mới cài)"))
+            {
+                if (confirmReset) { game.DevResetProgress(); }
+                confirmReset = !confirmReset;
+            }
         }
 
         private void Models()

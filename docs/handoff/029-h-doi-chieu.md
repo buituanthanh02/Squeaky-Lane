@@ -223,6 +223,12 @@ Bản thử đầu (13:04, nhiều vật, dùng lại khối của khu phố cũ
 - Biểu tượng quyển sách tự vẽ; chữ 44 → 62 với material `ButtonGreenText` (viền đậm và bóng đổ); nút 716×170 → 760×184.
 - Kiểm: ảnh `Logs/029-11-navy/nut-huong-dan.jpg`. Chưa xem trên điện thoại (bóng chữ dùng UNDERLAY của TMP).
 
+## 16. Bảng DEV (29/11; người làm: nút bật tắt lỗi, thêm nút reset màn, xu, booster)
+- Lỗi: tắt “Hiệu ứng hạt trên bãi” rồi bật lại thì hiệu ứng không chạy, vì `FeelEffects` tự gỡ khỏi animator khi object tắt mà bật lại không nối lại. Sửa: `GameBootstrap.ConnectEffects()`.
+- Trang mới “Tiến trình”; thêm `ProgressStore.ClearLevel/ForgetBooster`, `UndoAllowance.Add`, `LevelTimer.AddSeconds` và `DevTools029Tests`.
+- Kiểm: EditMode 760, 759 qua / 0 lỗi / 1 bỏ qua. Play trong Editor trên bộ nhớ tạm: tắt bật hiệu ứng nối lại đúng; từng lệnh đổi đúng số. Nút được gọi bằng code, chưa bấm tay trên màn hay trên điện thoại.
+- **Nhắc khi nộp:** tắt `GameConfig.devTools`.
+
 --- AI làm điền khi xong ---
 ## Đã làm
 Đợt soát và lập kế hoạch (mục 1–10) không đổi game. Sau đó làm theo yêu cầu của người làm: phố 3D (11), pháo và tiếng thắng (12), tab Cài đặt (13), màu Cài đặt và Tạm dừng (14), nút hướng dẫn (15). EditMode lần cuối 756: 755 qua, 0 lỗi, 1 bỏ qua. Chưa thử điện thoại.
@@ -245,3 +251,6 @@ Bản thử đầu (13:04, nhiều vật, dùng lại khối của khu phố cũ
 2026-11-29 16:27 · Người làm → Claude · [TRẢ LỜI]: chỉnh chữ nút hướng dẫn, thêm icon.
 2026-11-29 16:27 · Claude → Người làm · [HỎI]: xem nút mới; ổn thì commit cả đợt lên 029.
 2026-11-29 16:29 · Người làm → Claude · [TRẢ LỜI]: commit các thay đổi đang có.
+2026-11-29 16:42 · Người làm → Claude · [TRẢ LỜI]: sửa nút bật tắt ở bảng DEV, thêm nút reset màn, xu, booster.
+2026-11-29 16:42 · Claude → Người làm · [HỎI]: thử bảng DEV; ổn thì cho commit.
+2026-11-29 16:52 · Người làm → Claude · [TRẢ LỜI]: commit các thay đổi đang có.

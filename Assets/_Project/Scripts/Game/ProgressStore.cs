@@ -68,6 +68,17 @@ namespace SqueakyLane.Game
         public bool BoosterGranted(BoosterKind kind) => storage.GetInt(BoosterKey(kind, "granted"), 0) != 0;
         public void MarkBoosterGranted(BoosterKind kind) { if (!BoosterGranted(kind)) Write(BoosterKey(kind, "granted"), 1); }
         private static string BoosterKey(BoosterKind kind, string field) => Prefix + "booster." + kind.ToString().ToLowerInvariant() + "." + field;
+        // 029: công cụ dev xóa từng phần tiến trình (ghi 0, không xóa khóa).
+        public void ForgetBooster(BoosterKind kind)
+        {
+            SetBoosterCount(kind, 0);
+            if (BoosterGranted(kind)) Write(BoosterKey(kind, "granted"), 0);
+        }
+        public void ClearLevel(int levelId)
+        {
+            if (Stars(levelId) != 0) Write(Prefix + "stars." + levelId, 0);
+            if (BestCombo(levelId) != 0) Write(Prefix + "combo." + levelId, 0);
+        }
         // Combo = số xe ra cổng liên tiếp; từ 2 xe mới gọi là combo. Kỷ lục lưu riêng từng màn.
         public const int MinCombo = 2;
         public int BestCombo(int levelId)

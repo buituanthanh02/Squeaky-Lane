@@ -111,12 +111,7 @@ namespace SqueakyLane.Presentation
             input.PinchEnded += zoom.EndPinch;
             tableButtons.Command += Apply;
             feedback.Connect(input, animator, navigationView);
-            if (feelEffects != null)
-            {
-                feelEffects.enabled = true;
-                feelEffects.Initialize(animator, board, boardCamera, feelConfig, palette);
-                feelEffects.SetTextLayer(navigationView.EffectsLayer);
-            }
+            ConnectEffects();
             if (comboFeedback != null)
             {
                 comboFeedback.Initialize(animator, feelConfig, feedback, feelEffects);
@@ -135,6 +130,19 @@ namespace SqueakyLane.Presentation
                 animator.CancelAndSnap(session.State);
                 mechanicsDirty = false;
             }
+        }
+
+        // Nối hiệu ứng vào bãi. Tắt object hiệu ứng là nó tự gỡ khỏi animator, nên bật lại phải nối lại.
+        private void ConnectEffects()
+        {
+            if (feelEffects == null)
+            {
+                return;
+            }
+
+            feelEffects.enabled = true;
+            feelEffects.Initialize(animator, board, boardCamera, feelConfig, palette);
+            feelEffects.SetTextLayer(navigationView.EffectsLayer);
         }
 
         private void OnDisable()
