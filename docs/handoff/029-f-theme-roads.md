@@ -1,4 +1,4 @@
-# 029-f — Theme màn chơi gọn, dịu, có đường đi — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Đã dựng, chờ chơi thử
+# 029-f — Theme màn chơi gọn, dịu, có đường đi — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Xong
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 029-e (bốn bản nháp đã bị chê). Nhánh `029-boosters-levels`.
 
@@ -165,3 +165,4 @@ Claude 29/11: vòng 1 chưa đạt (đường và độ gọn đạt, nhà bạc
 2026-11-29 10:08 · Claude → Người làm · [HỎI]: xem `Logs/029-07-theme/theme3-mot-duong.jpg`, đúng ý chưa trước khi dựng.
 2026-11-29 10:36 · Người làm → Claude · [TRẢ LỜI]: đúng kiểu, đường đi lên, bãi cân và to hơn, nhiều vật; dựng đi.
 2026-11-29 10:36 · Claude → Người làm · [BÁO]: đã dựng và commit; chờ chơi thử.
+2026-11-29 10:40 · Người làm → Claude · [TRẢ LỜI]: bản đã dựng ổn rồi.
