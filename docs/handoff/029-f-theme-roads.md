@@ -137,6 +137,12 @@ Vòng 1 (lưu ở `Logs/029-07-theme/v1/`): **đường, vỉa, bố cục đạ
 - Mái sáng và cạnh dưới sẫm tạo cảm giác vật liệu bóng bằng chuyển sắc cục bộ. Giữ sân phẳng và gom bóng tiếp xúc sát chân vật giúp phân biệt đồ vật với mặt đường ở cỡ màn hình nhỏ.
 - Khi dựng 3D, giữ kích thước và vị trí theo khuôn đường, rồi so lại độ nổi của mái và nước với xe/cổng dưới ánh sáng thật của game.
 
+## Bản nháp bố cục "một đường ra" (Claude vẽ, 29/11)
+Yêu cầu người làm: chỉ một hướng ra, xe nối đuôi nhau trên một đường duy nhất.
+- Đường một chiều bao quanh bãi, gộp ở góc phải dưới rồi đi **xuống** hết màn hình; mũi tên chỉ chiều. Cổng giữ nguyên vị trí, luật và 25 màn không đổi.
+- Bãi và xe thu còn 82% để đường nằm ngoài các cổng rửa. Đoạn cuối đường chui sau ô booster bên phải.
+- Ảnh `Logs/029-07-theme/theme3-mot-duong.jpg`, script `tools/mot_duong.py` (xe trên đường cắt từ ảnh game rồi đổi màu, chỉ để minh họa). Chưa dựng vào game, chưa thử màn khác.
+
 --- Người review điền ---
 ## Verdict
 Claude 29/11: vòng 1 chưa đạt (đường và độ gọn đạt, nhà bạc màu). **Vòng 2 đạt để trình người làm chọn.** Claude sửa thêm màu góc ngã tư (`corner` = màu đường trong `tools/compose.py`) rồi ghép lại; `do.py` cả sáu phép đo ĐẠT. Đã soi `sheet.png` và phóng to nhà, đài phun, góc đường (màn 9). Chưa kiểm: dựng 3D trong Unity, bãi cỡ khác, xe chạy trên đường, máy Android.
@@ -148,3 +154,5 @@ Claude 29/11: vòng 1 chưa đạt (đường và độ gọn đạt, nhà bạc
 2026-11-29 02:19 · Claude → Codex · [BÀN GIAO]: vòng 2 theo mục "Vòng 2". Giữ đường, vỉa, bố cục; làm lại nhà và đồ vật tươi, bóng, to hơn. Chỉ 2D, không lái Unity.
 2026-11-29 02:26 · Codex → Claude · [BÀN GIAO]: xong Vòng 2 A/B/C, `do.py` cả ba đạt, đường/vạch khớp pixel Vòng 1, đã mở sheet cuối và đối chiếu ảnh mẫu. Nhánh `029-boosters-levels` HEAD `86e86abf`. Chờ Claude chọn bản, Unity/Play chưa kiểm.
 2026-11-29 02:27 · Claude → Người làm · [HỎI]: xem `Logs/029-07-theme/theme2-so-sanh.jpg`, chọn A, B hoặc C (hoặc nêu chỗ cần sửa) trước khi dựng.
+2026-11-29 10:08 · Người làm → Claude · [TRẢ LỜI]: muốn chỉ một hướng ra, xe nối đuôi trên một đường; vẽ thử.
+2026-11-29 10:08 · Claude → Người làm · [HỎI]: xem `Logs/029-07-theme/theme3-mot-duong.jpg`, đúng ý chưa trước khi dựng.
