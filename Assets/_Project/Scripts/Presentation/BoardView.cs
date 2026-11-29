@@ -71,8 +71,20 @@ namespace SqueakyLane.Presentation
             if (environmentView == null || level == null) { return; }
             environmentView.StyleOverride = styleOverride;
             environmentView.Configure(level, sceneTheme, carCatalog);
+            BuildRoute();
+        }
+        // 029: phố một lối ra đang dùng thì xe ra cổng chạy theo đường này; null với các khung cảnh khác.
+        public RoadRoute Road { get; private set; }
+        public LaneTheme Lane => Road != null ? sceneTheme.Lane : null;
+        // Từ mép bãi tới mép ngoài của đường một lối ra, ô; 0 khi không dùng.
+        public float RoadReach => Road != null ? sceneTheme.Lane.Reach : 0;
+        private void BuildRoute()
+        {
+            bool lane = environmentView != null && Style == SceneStyle.Lane && sceneTheme.Lane != null && sceneTheme.Lane.Ready;
+            Road = lane ? sceneTheme.Lane.Route(level.Cols, level.Rows) : null;
         }
         public Color BackdropColor => sceneTheme == null ? palette.Background
+            : Style == SceneStyle.Lane && sceneTheme.Lane != null && sceneTheme.Lane.Ready ? sceneTheme.Lane.Ground
             : !sceneTheme.CityEnabled ? sceneTheme.CameraBackground : Style == SceneStyle.Beach ? sceneTheme.BeachSand : sceneTheme.CityGrass;
         // 028: đưa nhịp bong bóng của mái trạm (FeelConfig) cho từng trạm vừa dựng.
         public void ConfigureWash(FeelConfig feel)
@@ -100,6 +112,7 @@ namespace SqueakyLane.Presentation
         {
             if (content != null) { content.SetActive(false); Release(content); }
             environmentView = null;
+            Road = null;
             level = definition; palette = colors; block = new MaterialPropertyBlock();
             carCatalog = vehicles;
             mechanicCatalog = mechanics;
@@ -223,6 +236,7 @@ namespace SqueakyLane.Presentation
                 environmentView = environment.GetComponent<SceneThemeView>();
                 environmentView.StyleOverride = styleOverride;
                 environmentView.Configure(level, sceneTheme, carCatalog);
+                BuildRoute();
             }
         }
         // 016: mặt bãi theo màu khu phố (nhựa, vạch, bó vỉa) bằng property block, không tạo material lúc chạy.
@@ -439,6 +453,12 @@ namespace SqueakyLane.Presentation
             float framing = config.SceneryFraming(level.Cols * level.Rows);
             float halfWidth = level.Cols * .5f + FramedMargin(config, street, WashGateReach(true), framing);
             float halfDepth = level.Rows * .5f + FramedMargin(config, street, WashGateReach(false), framing);
+            if (Road != null)
+            {
+                // 029: khung vừa khít đường quanh bãi (bãi to nhất có thể); khung hầm rửa vẫn phải thấy trọn.
+                halfWidth = level.Cols * .5f + Mathf.Max(RoadReach, WashGateReach(true) > 0 ? config.WashGateFrameReach : 0) + config.Padding;
+                halfDepth = level.Rows * .5f + Mathf.Max(RoadReach, WashGateReach(false) > 0 ? config.WashGateFrameReach : 0) + config.Padding;
+            }
             float halfHeight = halfDepth * Mathf.Sin(config.TiltDegrees * Mathf.Deg2Rad) + .7f;
             camera.orthographicSize = Mathf.Max(halfHeight / Mathf.Max(.001f, viewport.height),
                 halfWidth / (aspect * Mathf.Max(.001f, viewport.width)));

@@ -193,13 +193,34 @@ namespace SqueakyLane.Tests.EditMode
         [TestCase(29, -1)]
         public void PhoneCameraAdaptsButKeepsGateFramesAndBothCarHalves(int levelId, int zoomDirection)
         {
+            // Khung theo cỡ bãi (016-f) còn dùng ở khung cảnh phố cũ; phố một lối ra có test riêng bên dưới.
+            CheckPhoneCamera(levelId, zoomDirection, SceneStyle.Town);
+        }
+
+        // 029: khung căn theo đường một lối ra: cả đường hai bên nằm trong màn, cổng và hai nửa xe vẫn chạm được.
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(16)]
+        [TestCase(19)]
+        [TestCase(29)]
+        [TestCase(109)]
+        [TestCase(125)]
+        public void PhoneCameraOnLaneShowsTheRoadGateFramesAndBothCarHalves(int levelId)
+        {
+            CheckPhoneCamera(levelId, null, SceneStyle.Lane);
+        }
+
+        private void CheckPhoneCamera(int levelId, int? zoomDirection, SceneStyle style)
+        {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Resources/Levels/level_{levelId:00}.json");
             var level = LevelJsonLoader.Load(json.text, json.name);
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
             var mechanics = AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
             var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");
             typeof(BoardView).GetField("sceneTheme", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(board, theme);
+            board.SetStyle(style);
             board.Build(level, new GameSession(level).State, palette, cars, mechanics);
+            Assert.That(board.Road != null, Is.EqualTo(style == SceneStyle.Lane));
 
             var cameraObject = new GameObject("016-f iPhone camera", typeof(Camera));
             cameraObject.transform.SetParent(root.transform);
@@ -222,7 +243,12 @@ namespace SqueakyLane.Tests.EditMode
                 float after = texture.height / (2 * camera.orthographicSize);
                 TestContext.WriteLine($"{levelId:00}: {before:0.0} → {after:0.0} px/ô");
                 if (zoomDirection == 0) { Assert.That(after / before, Is.InRange(.99f, 1.01f)); }
-                else { Assert.That(zoomDirection * (after - before), Is.GreaterThan(1f)); }
+                else if (zoomDirection.HasValue) { Assert.That(zoomDirection.Value * (after - before), Is.GreaterThan(1f)); }
+                if (board.Road != null)
+                {
+                    float edge = board.Road.HalfX + board.Lane.RoadWidth * .5f;
+                    AssertInViewport(camera, viewport, new Bounds(Vector3.zero, new Vector3(edge * 2, 0, level.Rows)));
+                }
 
                 AssertInViewport(camera, viewport, new Bounds(Vector3.zero, new Vector3(level.Cols, 0, level.Rows)));
                 foreach (var view in board.GetComponentsInChildren<MechanicView>())

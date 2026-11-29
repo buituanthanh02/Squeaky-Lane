@@ -1,4 +1,4 @@
-# 029-f — Theme màn chơi gọn, dịu, có đường đi — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Chờ review
+# 029-f — Theme màn chơi gọn, dịu, có đường đi — BẢN NHÁP ĐỂ DUYỆT     Cỡ: M     Trạng thái: Đã dựng, chờ chơi thử
 Đang cầm: Claude        AI tham gia: Claude, Codex
 Liên quan: 029 (việc chính), 029-e (bốn bản nháp đã bị chê). Nhánh `029-boosters-levels`.
 
@@ -143,6 +143,13 @@ Yêu cầu người làm: chỉ một hướng ra, xe nối đuôi nhau trên m�
 - Bãi và xe thu còn 82% để đường nằm ngoài các cổng rửa. Đoạn cuối đường chui sau ô booster bên phải.
 - Ảnh `Logs/029-07-theme/theme3-mot-duong.jpg`, script `tools/mot_duong.py` (xe trên đường cắt từ ảnh game rồi đổi màu, chỉ để minh họa). Chưa dựng vào game, chưa thử màn khác.
 
+## Đã dựng vào game (Claude, 29/11)
+Người làm duyệt bản nháp một đường ra, yêu cầu: đường đi **lên**, bãi không lệch và to, dựng nhiều vật thể.
+- Code: `Presentation/Lane/` (`RoadRoute`, `RoadTraffic`, `LaneGround`, `LaneProps`, `LaneTheme`), `ActionAnimator` (xe lên đường, `Hurry`), `BoardView` (khung camera theo đường), `GameBootstrap` (đợi đường trống rồi ăn mừng), shader `SqueakyLane/Town Ground`, menu `029 Art/Build Lane Town`.
+- Đổi asset: `UiTheme` (`sceneStyle` Town → Lane, `laneTheme`); mới `Config/LaneTheme.asset`, `Art/Town/`. Scene không đổi.
+- Test: EditMode 754, 753 qua / 0 lỗi / 1 bỏ qua (`Lane029Tests` mới; `PlayableViewTests` giữ test cũ cho phố cũ, thêm bản cho phố mới).
+- Đã chơi trong Editor (theo lời giải): màn 1, 9, 15, 16, 20, 22, 25 thắng; ảnh `Logs/029-09-lane/`. Chưa chơi tay, chưa thử máy Android, chưa đo fps.
+
 --- Người review điền ---
 ## Verdict
 Claude 29/11: vòng 1 chưa đạt (đường và độ gọn đạt, nhà bạc màu). **Vòng 2 đạt để trình người làm chọn.** Claude sửa thêm màu góc ngã tư (`corner` = màu đường trong `tools/compose.py`) rồi ghép lại; `do.py` cả sáu phép đo ĐẠT. Đã soi `sheet.png` và phóng to nhà, đài phun, góc đường (màn 9). Chưa kiểm: dựng 3D trong Unity, bãi cỡ khác, xe chạy trên đường, máy Android.
@@ -156,3 +163,5 @@ Claude 29/11: vòng 1 chưa đạt (đường và độ gọn đạt, nhà bạc
 2026-11-29 02:27 · Claude → Người làm · [HỎI]: xem `Logs/029-07-theme/theme2-so-sanh.jpg`, chọn A, B hoặc C (hoặc nêu chỗ cần sửa) trước khi dựng.
 2026-11-29 10:08 · Người làm → Claude · [TRẢ LỜI]: muốn chỉ một hướng ra, xe nối đuôi trên một đường; vẽ thử.
 2026-11-29 10:08 · Claude → Người làm · [HỎI]: xem `Logs/029-07-theme/theme3-mot-duong.jpg`, đúng ý chưa trước khi dựng.
+2026-11-29 10:36 · Người làm → Claude · [TRẢ LỜI]: đúng kiểu, đường đi lên, bãi cân và to hơn, nhiều vật; dựng đi.
+2026-11-29 10:36 · Claude → Người làm · [BÁO]: đã dựng và commit; chờ chơi thử.

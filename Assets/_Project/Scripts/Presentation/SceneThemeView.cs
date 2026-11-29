@@ -21,6 +21,8 @@ namespace SqueakyLane.Presentation
             if (ownedMesh != null) { Release(ownedMesh); }
             ReleaseCity();
             cityMode = theme.CityEnabled;
+            var style = StyleOverride ?? theme.SceneStyle;
+            if (style == SceneStyle.Lane && theme.Lane != null && theme.Lane.Ready) { cityMode = true; ConfigureLane(level, theme.Lane); return; }
             if (cityMode) { ConfigureCity(level, theme); return; }
             ownedMesh = BuildGround(level, theme);
             groundVertices = ownedMesh.vertices;
@@ -61,6 +63,20 @@ namespace SqueakyLane.Presentation
             Flatten(ground);
             AddCityPart(city.Near, theme.CityPropMaterial);
             foreach (var mesh in city.Far) { AddCityPart(mesh, theme.CityFillMaterial); }
+        }
+        // 029: phố một lối ra: mặt đất (đường, vỉa, đảo bãi) và một mesh vật trang trí.
+        private void ConfigureLane(LevelDef level, LaneTheme lane)
+        {
+            for (int i = 0; i < props.Count; i++) { Release(props[i]); }
+            props.Clear();
+            var route = lane.Route(level.Cols, level.Rows);
+            ownedMesh = LaneGround.Build(level, lane, route, CityBuilder.Ground);
+            GetComponent<MeshFilter>().sharedMesh = ownedMesh;
+            var ground = GetComponent<MeshRenderer>();
+            ground.sharedMaterial = lane.GroundMaterial;
+            Flatten(ground);
+            // Nằm trên mọi lớp mặt đất để bóng tiếp xúc không chìm.
+            AddCityPart(LaneProps.Build(level, lane, route, CityBuilder.Ground + .012f), lane.PropMaterial);
         }
         private void AddCityPart(Mesh mesh, Material material)
         {

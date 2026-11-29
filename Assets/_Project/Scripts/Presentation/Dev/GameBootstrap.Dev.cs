@@ -93,7 +93,10 @@ namespace SqueakyLane.Presentation
             set
             {
                 board.SetStyle(value);
-                if (session != null) { boardCamera.backgroundColor = board.BackdropColor; }
+                if (session == null) { return; }
+                // 029: đổi khung cảnh đổi cả đường xe chạy và khung camera.
+                animator.CancelAndSnap(session.State);
+                FitBoardCamera();
             }
         }
 

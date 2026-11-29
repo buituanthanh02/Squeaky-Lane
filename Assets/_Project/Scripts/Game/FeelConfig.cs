@@ -248,6 +248,11 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.2f, 1.5f), Tooltip("Bán kính cua khi rẽ lên phố, ô.")] private float streetTurnRadius = .5f;
         [SerializeField, Range(3, 30), Tooltip("Quãng chạy trên phố trước khi biến mất, ô (đủ khuất màn hình).")] private float streetRunCells = 12;
         [SerializeField, Range(.2f, 2), Tooltip("Thời gian chạy hết quãng phố (đều), giây; 12 ô / 0,9 s ≈ tốc độ tối đa.")] private float streetRunSeconds = .9f;
+        [Header("029 — Xe nối đuôi trên đường một lối ra")]
+        [SerializeField, Range(2, 14), Tooltip("Tốc độ xe chạy trên đường, ô/giây.")] private float roadSpeedCells = 6.5f;
+        [SerializeField, Range(0, 1.5f), Tooltip("Khoảng hở tối thiểu giữa đuôi xe trước và đầu xe sau, ô.")] private float roadClearanceCells = .28f;
+        [SerializeField, Range(.1f, 3), Tooltip("Quãng để xe vừa rời cổng nhập hẳn vào tim đường, ô.")] private float roadMergeCells = .9f;
+        [SerializeField, Range(1, 4), Tooltip("Đã thắng thì xe còn trên đường chạy nhanh gấp bấy nhiêu để sớm ăn mừng.")] private float roadWinHurry = 1.8f;
         [SerializeField, Tooltip("Bật giọt bùn rơi sau đuôi mỗi ô xe bẩn chạy qua, và bùn bắn khi lội vũng bùn.")] private bool mudDripsEnabled = true;
         [SerializeField, Tooltip("Giọt bùn mỗi ô xe bẩn chạy: 1 giọt/0,45s, rơi nhanh.")] private ParticleFeel mudDrip = new ParticleFeel(2, .5f, .2f, .5f, 1.2f);
         [SerializeField, Tooltip("Bùn bắn khi xe lội vào vũng bùn.")] private ParticleFeel mudSplash = new ParticleFeel(8, .4f, .16f, 1.6f, 1.2f);
@@ -351,6 +356,10 @@ namespace SqueakyLane.Game
         public float StreetTurnRadius => streetTurnRadius;
         public float StreetRunCells => streetRunCells;
         public float StreetRunSeconds => streetRunSeconds;
+        public float RoadSpeedCells => roadSpeedCells;
+        public float RoadClearanceCells => roadClearanceCells;
+        public float RoadMergeCells => roadMergeCells;
+        public float RoadWinHurry => roadWinHurry;
         public float WashGateCrawlSeconds => washGateCrawlSeconds;
         public float WashGatePauseSeconds => washGatePauseSeconds;
         public bool MudDripsEnabled => mudDripsEnabled;
@@ -541,6 +550,10 @@ namespace SqueakyLane.Game
             streetTurnRadius = Limit(streetTurnRadius, .2f, 1.5f, .5f);
             streetRunCells = Limit(streetRunCells, 3, 30, 12);
             streetRunSeconds = Limit(streetRunSeconds, .2f, 2, .9f);
+            roadSpeedCells = Limit(roadSpeedCells, 2, 14, 6.5f);
+            roadClearanceCells = Limit(roadClearanceCells, 0, 1.5f, .28f);
+            roadMergeCells = Limit(roadMergeCells, .1f, 3, .9f);
+            roadWinHurry = Limit(roadWinHurry, 1, 4, 1.8f);
             washGateCrawlSeconds = Limit(washGateCrawlSeconds, .2f, 3, 1.1f);
             washGatePauseSeconds = Limit(washGatePauseSeconds, 0, 1, .15f);
             mudDrip.Validate();

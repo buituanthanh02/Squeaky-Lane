@@ -362,6 +362,8 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("028: khung cảnh quanh bãi khi mở game. Bảng DEV đổi tạm được để so sánh.")] private SceneStyle sceneStyle = SceneStyle.Town;
         [SerializeField, Tooltip("028: màu nền ngoài khung của theme biển.")] private Color beachSand = new Color32(234, 217, 182, 255);
         public SceneStyle SceneStyle => sceneStyle;
+        [SerializeField, Tooltip("029: số đo, màu và vật trang trí của phố một lối ra (Scene Style = Lane).")] private LaneTheme laneTheme = null;
+        public LaneTheme Lane => laneTheme;
         public Color BeachSand => beachSand;
         public bool CityEnabled => cityEnabled && cityGroundMaterial != null && cityPropMaterial != null;
         public Material CityGroundMaterial => cityGroundMaterial;

@@ -530,7 +530,9 @@ namespace SqueakyLane.Presentation
                 // 029: Đóng băng chỉ giữ đồng hồ trong lúc chơi; thắng là băng tan ngay.
                 timer.Thaw();
                 // Core thắng trước hình. Đợi mọi xe chạy hết rồi mới chúc mừng, không cắt xe cuối bằng lớp mờ.
-                if (animator.IsBusy || BoosterBusy)
+                // 029: xe còn trên đường một lối ra thì đợi đi khuất (chạy nhanh hơn), lượt chạm trước đó không phải đợi.
+                animator.Hurry = true;
+                if (animator.IsBusy || animator.CarsOnRoad > 0 || BoosterBusy)
                 {
                     return;
                 }
@@ -681,7 +683,7 @@ namespace SqueakyLane.Presentation
             var viewport = NavigationView.BoardViewport(cameraConfig.PlayingBottomInset);
             board.FitCamera(boardCamera, cameraConfig, viewport);
             bool big = board.Level.Cols * board.Level.Rows >= cameraConfig.AutoZoomFromCells;
-            edgeZoom = big ? Mathf.Min(cameraConfig.AutoZoomMax, board.EdgeZoom(boardCamera, cameraConfig, viewport, cameraConfig.AutoZoomEdge)) : 1;
+            edgeZoom = big ? Mathf.Min(cameraConfig.AutoZoomMax, board.EdgeZoom(boardCamera, cameraConfig, viewport, Mathf.Max(cameraConfig.AutoZoomEdge, board.RoadReach))) : 1;
             zoom.Bind(boardCamera, board.transform.position, board.FrameSize, board.FrameOffset, new Vector2(viewport.width, viewport.height), board.FrameHalf);
         }
 

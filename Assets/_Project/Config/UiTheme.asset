@@ -256,5 +256,6 @@ MonoBehaviour:
   coinFlySize: 104
   coinBurstRadius: 260
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
-  sceneStyle: 0
+  sceneStyle: 2
   beachSand: {r: 0.91764706, g: 0.8509804, b: 0.7137255, a: 1}
+  laneTheme: {fileID: 11400000, guid: faebb7f73d0278148b9e4f12fa027b89, type: 2}

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SqueakyLane.Presentation
 {
     // 028: khung cảnh quanh bãi. Town là khu phố cũ, Beach là phố biển.
-    public enum SceneStyle { Town, Beach }
+    public enum SceneStyle { Town, Beach, Lane }
 
     // Kết quả CityBuilder.Build: một mesh nền phẳng, cụm gần bãi và bốn vùng cảnh xa.
     public sealed class CityMeshes
