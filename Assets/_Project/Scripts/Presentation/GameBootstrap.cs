@@ -194,7 +194,6 @@ namespace SqueakyLane.Presentation
             navigationView.Initialize(order, progress, UnlockAll, difficulties);
             InitializeBoosters();
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
-            winShow.VolleyFired += () => feedback.Play(SoundCue.ConfettiPop);
             if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
             ApplyPlayGate();
             SetBoardVisible(false);
@@ -550,7 +549,12 @@ namespace SqueakyLane.Presentation
                         progress.AddCoins(gameConfig.CoinsFor(difficulty));
                     }
 
-                    feedback.Result(true);
+                    // 029: có màn trình diễn thì tiếng thắng đợi nổ cùng pháo; không có thì phát ngay.
+                    if (!winShowPending)
+                    {
+                        feedback.Result(true);
+                    }
+
                     if (feelEffects != null)
                     {
                         feelEffects.Celebrate();
@@ -567,6 +571,7 @@ namespace SqueakyLane.Presentation
                     {
                         winShowPending = false;
                         winShow.Play();
+                        feedback.Result(true);
                         return;
                     }
 

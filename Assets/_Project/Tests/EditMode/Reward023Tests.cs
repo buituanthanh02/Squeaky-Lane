@@ -149,6 +149,31 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(panel.anchorMax.y - panel.anchorMin.y, Is.GreaterThan(.55f));
                 Assert.That(panel.Find("016 Close").gameObject.activeSelf, Is.False);
                 Assert.That(settings.Find("016 Dim").gameObject.activeSelf, Is.False);
+                // 029: trang đầy màn có dải đầu trang và hai ô: công tắc ở trên, hướng dẫn ở dưới.
+                Assert.That(panel.Find("029 TopBand"), Is.Not.Null, "chạy menu 029 UI/Build Settings Page");
+                var toggles = (RectTransform)panel.Find("021 ToggleBox");
+                var help = (RectTransform)panel.Find("029 HelpBox");
+                var replay = (RectTransform)panel.Find("019 ReplayTutorial");
+                Assert.That(help.anchoredPosition.y, Is.LessThan(toggles.anchoredPosition.y - toggles.rect.height), "hai ô không đè nhau");
+                Assert.That(replay.anchoredPosition.y, Is.InRange(help.anchoredPosition.y - help.rect.height + replay.rect.height, help.anchoredPosition.y), "nút nằm trong ô hướng dẫn");
+                Assert.That(replay.GetSiblingIndex(), Is.GreaterThan(help.GetSiblingIndex()), "nút vẽ trên ô");
+                // 029: Cài đặt và Tạm dừng dùng cùng bộ ô, biển màu xanh đậm.
+                var pause = ((CanvasGroup)data.FindProperty("paused").objectReferenceValue).transform.Find("013 Card");
+                foreach (var box in new[] { toggles, help, (RectTransform)pause.Find("013 Body/013 Toggles") })
+                {
+                    Assert.That(box.GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset_navy"), box.name + ": chạy menu 029 UI/Apply Settings Colours");
+                    Assert.That(box.GetComponent<Image>().sprite.border.x, Is.GreaterThan(0), "ô phải cắt 9 mảnh");
+                }
+
+                var icon = (RectTransform)replay.Find("029 Icon");
+                Assert.That(icon, Is.Not.Null, "chạy menu 029 UI/Style Help Button");
+                var words = (RectTransform)replay.Find("Label");
+                float left = icon.anchoredPosition.x - icon.rect.width * .5f, right = words.anchoredPosition.x + words.rect.width * .5f;
+                Assert.That(left, Is.GreaterThan(-replay.rect.width * .5f + 20), "biểu tượng nằm trong nút");
+                Assert.That(right, Is.LessThan(replay.rect.width * .5f - 20), "chữ nằm trong nút");
+                Assert.That(icon.anchoredPosition.x + icon.rect.width * .5f, Is.LessThan(words.anchoredPosition.x - words.rect.width * .5f + 8), "chữ không đè biểu tượng");
+                Assert.That(pause.Find("013 Frame").GetComponent<Image>().sprite.name, Is.EqualTo("panel_navy"));
+                Assert.That(pause.Find("013 Header/013 Skin").GetComponent<Image>().sprite.name, Is.EqualTo("panel_header_royal"));
                 Assert.That(nav.Pager, Is.Not.Null);
                 var bar = settings.parent.Find("016 NavBar");
                 Assert.That(bar.GetSiblingIndex(), Is.GreaterThan(settings.GetSiblingIndex()), "thanh tab nằm trên trang Cài đặt");

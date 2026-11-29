@@ -22,7 +22,12 @@ namespace SqueakyLane.Presentation
             ReleaseCity();
             cityMode = theme.CityEnabled;
             var style = StyleOverride ?? theme.SceneStyle;
-            if (style == SceneStyle.Lane && theme.Lane != null && theme.Lane.Ready) { cityMode = true; ConfigureLane(level, theme.Lane); return; }
+            if ((style == SceneStyle.Lane || style == SceneStyle.Lane3D) && theme.Lane != null && theme.Lane.Ready)
+            {
+                cityMode = true;
+                ConfigureLane(level, theme.Lane, style == SceneStyle.Lane3D && theme.Lane.Ready3D);
+                return;
+            }
             if (cityMode) { ConfigureCity(level, theme); return; }
             ownedMesh = BuildGround(level, theme);
             groundVertices = ownedMesh.vertices;
@@ -65,7 +70,7 @@ namespace SqueakyLane.Presentation
             foreach (var mesh in city.Far) { AddCityPart(mesh, theme.CityFillMaterial); }
         }
         // 029: phố một lối ra: mặt đất (đường, vỉa, đảo bãi) và một mesh vật trang trí.
-        private void ConfigureLane(LevelDef level, LaneTheme lane)
+        private void ConfigureLane(LevelDef level, LaneTheme lane, bool solid)
         {
             for (int i = 0; i < props.Count; i++) { Release(props[i]); }
             props.Clear();
@@ -75,8 +80,30 @@ namespace SqueakyLane.Presentation
             var ground = GetComponent<MeshRenderer>();
             ground.sharedMaterial = lane.GroundMaterial;
             Flatten(ground);
+            if (solid) { AddSolidTown(level, lane, route); return; }
             // Nằm trên mọi lớp mặt đất để bóng tiếp xúc không chìm.
             AddCityPart(LaneProps.Build(level, lane, route, CityBuilder.Ground + .012f), lane.PropMaterial);
+        }
+        // 029: phố 3D: một mesh vật và chính mesh đó vẽ thêm một lần làm bóng (hai draw call).
+        private static readonly int RingId = Shader.PropertyToID("_Ring"), GroundId = Shader.PropertyToID("_GroundY");
+        private void AddSolidTown(LevelDef level, LaneTheme lane, RoadRoute route)
+        {
+            float tilt = lane.ViewTilt * Mathf.Deg2Rad, sin = Mathf.Sin(tilt);
+            float edge = lane.RoadWidth * .5f + lane.CurbWidth;
+            var block = new MaterialPropertyBlock();
+            block.SetVector(RingId, new Vector4(route.HalfX + edge, (route.HalfZ + edge) * sin, sin, Mathf.Cos(tilt)));
+            block.SetFloat(GroundId, CityBuilder.Ground);
+            var mesh = CityBuilder.BuildLane(level, lane, route);
+            AddCityPart(mesh, lane.SolidMaterial);
+            props[props.Count - 1].GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            var shadow = new GameObject("029 Bóng phố 3D", typeof(MeshFilter), typeof(MeshRenderer));
+            shadow.transform.SetParent(transform, false);
+            shadow.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = shadow.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = lane.SolidShadowMaterial;
+            renderer.SetPropertyBlock(block);
+            Flatten(renderer);
+            props.Add(shadow);
         }
         private void AddCityPart(Mesh mesh, Material material)
         {

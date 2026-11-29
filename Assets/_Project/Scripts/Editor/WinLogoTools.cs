@@ -6,11 +6,10 @@ using static SqueakyLane.EditorTools.EditorAssets;
 
 namespace SqueakyLane.EditorTools
 {
-    // 021: đặt importer cho hình logo và gán logo_layout.json, sprite, tia pháo vào UiTheme. Chạy lại được, không sửa scene.
+    // 021: đặt importer cho hình logo và gán logo_layout.json, sprite vào UiTheme. Chạy lại được, không sửa scene.
     public static class WinLogoTools
     {
         private const string Art = UiArt + "/Logo/";
-        private const string Confetti = UiArt + "/Confetti/";
 
         [MenuItem("Tools/Squeaky Lane/021 UI/Setup Win Logo")]
         public static void Build()
@@ -33,22 +32,12 @@ namespace SqueakyLane.EditorTools
                 sprites.GetArrayElementAtIndex(i).objectReferenceValue = Import(Art, layout.pieces[i].sprite);
             }
 
-            // 022: pháo giấy.
-            string[] shapes = { "conf_rect", "conf_strip", "conf_curl", "conf_circle", "conf_triangle", "conf_star" };
-            var paper = data.FindProperty("winConfettiSprites");
-            paper.arraySize = shapes.Length;
-            for (int i = 0; i < shapes.Length; i++)
-            {
-                paper.GetArrayElementAtIndex(i).objectReferenceValue = Import(Confetti, shapes[i]);
-            }
-
-            data.FindProperty("winPopper").objectReferenceValue = Import(Confetti, "popper");
             // Ảnh ghép sẵn dành cho main menu về sau: đặt importer luôn cho đồng bộ.
             Import(Art, "logo_full");
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(theme);
             AssetDatabase.SaveAssetIfDirty(theme);
-            Debug.Log("021: đã gán logo " + layout.pieces.Length + " mảnh và pháo giấy vào UiTheme.");
+            Debug.Log("021: đã gán logo " + layout.pieces.Length + " mảnh vào UiTheme.");
         }
 
         private static Sprite Import(string folder, string name)

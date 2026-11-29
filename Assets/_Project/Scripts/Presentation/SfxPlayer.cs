@@ -17,10 +17,11 @@ namespace SqueakyLane.Presentation
         {
             feel = settings; progress = store;
             if (voices != null) return;
-            // Nạp ba tiếng cần khớp chuyển động khi dựng GameRoot, trước lượt chạm đầu.
+            // Nạp các tiếng cần khớp chuyển động khi dựng GameRoot, trước lượt chạm đầu.
             Preload(SoundCue.Move);
             Preload(SoundCue.StopCar);
             Preload(SoundCue.StopWall);
+            Preload(SoundCue.Won);
             int count = settings.SfxVoices;
             voices = new AudioSource[count]; voiceCue = new SoundCue[count]; remaining = new float[count]; fadeRate = new float[count];
             nextCue = new float[System.Enum.GetValues(typeof(SoundCue)).Length];

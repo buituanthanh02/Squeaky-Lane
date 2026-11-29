@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_TownSolid
+  m_Shader: {fileID: 4800000, guid: ec1a1e5fa56229f4aa1dee81fa0fbdec, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 5fa44ab667890c94f9a131c3718445cc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Desaturate: 0.62
+    - _FadeFar: 6.2
+    - _FadeNear: 2.1
+    - _Gloss: 0.14
+    - _HazeAmount: 0.66
+    - _Saturation: 1.32
+    m_Colors:
+    - _Haze: {r: 0.722, g: 0.675, b: 0.808, a: 1}
+    - _ShadeTint: {r: 0.65999997, g: 0.56, b: 0.78, a: 1}
+  m_BuildTextureStacks: []

@@ -28,7 +28,9 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var entry = catalog.Find(cue);
                 if (entry == null) { continue; }
-                foreach (var clip in entry.clips) { Assert.That(clip, Is.Not.Null, cue.ToString()); Assert.That(clip.length, Is.LessThanOrEqualTo(1.25f), cue + " " + clip.name); }
+                // 029: tiếng thắng chỉ phát một lần mỗi màn và đi cùng màn pháo 2,5 s nên được dài tới 3 s.
+                float longest = cue == SoundCue.Won ? 3f : 1.25f;
+                foreach (var clip in entry.clips) { Assert.That(clip, Is.Not.Null, cue.ToString()); Assert.That(clip.length, Is.LessThanOrEqualTo(longest), cue + " " + clip.name); }
             }
         }
 

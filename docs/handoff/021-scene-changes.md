@@ -245,3 +245,23 @@ UiTheme · bàn tay hướng dẫn đổi sang Art/UI/Booster/hand
 ## 029 · Build Button Shine · 2026-11-29 02:00
 
 016 PlayButton/029 Lóa (Image dùng material UiShine, ButtonShine): vệt lóa kéo ngang nút màn
+
+## 029 · Build Settings Page · 2026-11-29 16:11
+
+016 MenuSettings/016 Panel: neo (0,04; 0,205)–(0,96; 0,84) → kín safe area (offset ±170).
+024 Frame: giãn kín màn; Image.sprite panel_blue → không; màu trắng → (26, 108, 255).
+Thêm 029 TopBand, 029 TopLine, 029 HelpBox (nhân bản ToggleBox), 029 HelpTitle "Hướng dẫn".
+021 HeaderTab y 112 → -20; 016 Header y 62 → -70; 021 ToggleBox y -190 → -330, cỡ 780×340 → 860×420.
+016 SoundToggle, 016 HapticsToggle: (∓190, -238) → (∓200, -390), scale 1 → 1,2.
+019 ReplayTutorial y -640 → -960; 028 Version y 80 → 420.
+
+## 029 · Apply Settings Colours · 2026-11-29 16:19
+
+016 MenuSettings/016 Panel: 024 Frame màu (26, 108, 255) → (27, 42, 109); 029 TopBand → settings_band; thêm 029 TopShade; 021 HeaderTab panel_header → panel_header_royal; 021 ToggleBox, 029 HelpBox panel_inset → panel_inset_navy, pixelsPerUnitMultiplier 1 → 0,65.
+Paused: màu nền sau bảng (15, 8, 41, 153) → (8, 10, 34, 224).
+Paused/013 Card: 013 Frame panel_blue → panel_navy; 013 Header/013 Skin panel_header → panel_header_royal; 013 Body/013 Toggles panel_inset → panel_inset_navy, pixelsPerUnitMultiplier 1 → 0,65.
+
+## 029 · Style Help Button · 2026-11-29 16:26
+
+019 ReplayTutorial: cỡ 716×170 → 760×184; thêm 029 Icon (ic_guide, 112).
+Label: material HudOutline → ButtonGreenText, cỡ chữ 44 → 62, neo giãn → giữa nút, lệch phải nhường biểu tượng.

@@ -54,6 +54,10 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Material propMaterial = null;
         [SerializeField] private Prop[] props = new Prop[0];
 
+        [Header("Bản thử phố 3D (menu 029 Art/Build Lane 3D)")]
+        [SerializeField] private Material solidMaterial = null;
+        [SerializeField] private Material solidShadowMaterial = null;
+
         public float RoadGap => roadGap;
         public float RoadWidth => roadWidth;
         public float CurbWidth => curbWidth;
@@ -79,6 +83,9 @@ namespace SqueakyLane.Presentation
         public Material PropMaterial => propMaterial;
         public Prop[] Props => props;
         public bool Ready => groundMaterial != null && propMaterial != null && props != null && props.Length > 0;
+        public Material SolidMaterial => solidMaterial;
+        public Material SolidShadowMaterial => solidShadowMaterial;
+        public bool Ready3D => Ready && solidMaterial != null && solidShadowMaterial != null;
         // Từ mép bãi tới mép ngoài của vỉa quanh đường.
         public float Reach => roadGap + roadWidth + curbWidth;
 

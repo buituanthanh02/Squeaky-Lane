@@ -224,20 +224,80 @@ def teleport():
     return finish(x, 0.52)
 
 
-def won():
-    """Thắng màn: kèn mừng bốn nốt, hợp âm ngân và ba tiếng pháo giấy."""
-    x = np.zeros(int(SR * 1.24))
-    for i, f in enumerate([523.3, 659.3, 784.0]):
-        add(x, horn(f, 0.12), i * 0.11, 0.6)
-        add(x, marimba(f * 2, 0.2, 0.07), i * 0.11, 0.4)
-    for f in [523.3, 659.3, 784.0, 1046.5]:
-        t = clock(0.72)
-        add(x, horn(f, 0.72) * np.exp(-t / 0.42), 0.36, 0.34)
-    add(x, paper_pop(71), 0.0, 0.5)
-    add(x, paper_pop(72), 0.36, 0.65)
-    add(x, paper_pop(73), 0.6, 0.45)
-    add(x, sparkle(0.75, 64, 0.25), 0.42, 0.2)
-    return finish(x, 0.66)
+def noise(seconds, low, high, seed):
+    t = clock(seconds)
+    x = band(np.random.default_rng(seed).normal(0, 1, len(t)), low, high)
+    return t, x / np.abs(x).max()
+
+
+def brass(freq, seconds, decay):
+    """Kèn đồng: nhiều họa âm, ba giọng lệch nhẹ, rung giọng ở nốt ngân."""
+    t = clock(seconds)
+    vibrato = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.clip((t - 0.25) / 0.2, 0, 1)
+    x = 0
+    for detune in (0.996, 1.0, 1.005):
+        phase = 2 * np.pi * np.cumsum(freq * detune * vibrato) / SR
+        bright = 0.55 + 0.45 * np.exp(-t / 0.18)
+        voice = np.sin(phase)
+        for k, a in ((2, 0.62), (3, 0.45), (4, 0.28), (5, 0.17), (6, 0.1)):
+            voice = voice + a * bright * np.sin(k * phase)
+        x = x + voice
+    shape = np.clip(t / 0.018, 0, 1) * np.exp(-t / decay) * np.clip((t[-1] - t) / 0.08, 0, 1)
+    return x / 7.0 * shape
+
+
+def boom():
+    """Cú nổ mở màn: trầm có họa âm (loa điện thoại vẫn nghe được) và chũm chọe."""
+    t = clock(0.6)
+    low = np.tanh(3.0 * sweep(t, 170, 48, 0.3)) * np.exp(-t / 0.13)
+    _, crash = noise(0.6, 2500, 9000, 81)
+    crash *= np.exp(-t / 0.2)
+    return (low + 0.42 * crash) * np.clip(t / 0.002, 0, 1)
+
+
+def firework(seed, whistle=0.22):
+    """Pháo: tiếng rít vút lên rồi nổ lách tách."""
+    x = np.zeros(int(SR * (whistle + 0.45)))
+    t = clock(whistle)
+    rise = sweep(t, 700, 2400, 0.8) * np.sin(np.pi * t / t[-1]) ** 0.6 * (t / t[-1])
+    add(x, rise, 0.0, 0.35)
+    add(x, paper_pop(seed), whistle, 0.85)
+    add(x, sparkle(0.4, seed + 1, 0.14), whistle + 0.02, 0.35)
+    return x
+
+
+def victory():
+    """029, thắng màn: vút lên, cú nổ, kèn 'ta ta ta TAAA', hai quả pháo khớp hai đợt pháo trên màn,
+    chuông leo thang theo nhịp chữ logo; nén mềm cho dày và to mà không vỡ."""
+    x = np.zeros(int(SR * 2.9))
+    t, air = noise(0.16, 500, 5000, 80)
+    add(x, air * (t / t[-1]) ** 2, 0.0, 0.5)
+    hit = 0.15
+    add(x, boom(), hit, 0.95)
+    add(x, paper_pop(82), hit, 0.6)
+    # G4 C5 E5 rồi hợp âm đô trưởng ngân dài.
+    for f, at in ((392.0, 0.17), (523.3, 0.30), (659.3, 0.43)):
+        add(x, brass(f, 0.14, 0.4), at, 0.75)
+        add(x, brass(f / 2, 0.14, 0.4), at, 0.35)
+    for f, g in ((523.3, 0.55), (659.3, 0.5), (784.0, 0.55), (1046.5, 0.45)):
+        add(x, brass(f, 1.7, 0.95), 0.60, g)
+    t = clock(1.6)
+    bass = np.tanh(1.8 * np.sin(2 * np.pi * 130.8 * t)) * np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.7)
+    add(x, bass, 0.60, 0.5)
+    add(x, boom(), 0.60, 0.6)
+    add(x, firework(83), 0.45, 0.7)
+    add(x, firework(85, 0.18), 1.22, 0.55)
+    for i, f in enumerate([1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0, 2349.3]):
+        add(x, marimba(f, 0.22, 0.07), 0.72 + i * 0.08, 0.35)
+    for i, f in enumerate([1568.0, 2093.0, 2637.0]):
+        add(x, note(f, 0.9, 0.3), 1.36 + i * 0.06, 0.22)
+    add(x, sparkle(1.4, 86, 0.5), 0.9, 0.18)
+    x = x / np.abs(x).max()
+    x = np.tanh(1.9 * x) / np.tanh(1.9)
+    edge = int(SR * 0.25)
+    x[-edge:] *= np.linspace(1, 0, edge)
+    x[:200] *= np.linspace(0, 1, 200)
+    return x * 0.89
 
 
 def lost():
@@ -334,7 +394,7 @@ SOUNDS = {
     'sfx_combo_up': combo_up_lively(),
     'sfx_combo_big': combo_big_lively(),
     'sfx_exit': car_exit(),
-    'sfx_won': won(),
+    'sfx_won': victory(),
     'sfx_select': select(),
     'sfx_bump': bump(),
     'sfx_ui': ui_pop(),

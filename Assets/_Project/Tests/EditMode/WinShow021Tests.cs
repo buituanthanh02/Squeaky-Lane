@@ -7,7 +7,7 @@ using SqueakyLane.Presentation;
 
 namespace SqueakyLane.Tests.EditMode
 {
-    // 021: màn trình diễn thắng dùng theme thật: đủ hình, đúng thứ tự, bỏ qua được, chừa nền tối sau bảng và tái dùng object.
+    // 021: màn trình diễn thắng dùng theme thật: đủ hình, đúng thứ tự, pháo 029, bỏ qua được, chừa nền tối sau bảng và tái dùng object.
     public sealed class WinShow021Tests
     {
         private GameObject canvas;
@@ -37,7 +37,7 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void Timeline_LettersInOrder_ThenWord_ThenAllConfettiFiresBeforeDialog()
+        public void Timeline_LettersInOrder_ThenWord_ThenAllWavesFireBeforeDialog()
         {
             for (int i = 1; i < 7; i++)
             {
@@ -46,7 +46,7 @@ namespace SqueakyLane.Tests.EditMode
 
             Assert.That(WinShowTimeline.WordStart(feel, 7), Is.GreaterThan(WinShowTimeline.LetterStart(feel, 6)));
             float last = WinShowTimeline.VolleyStart(feel, feel.WinConfettiVolleys - 1);
-            Assert.That(last, Is.LessThan(feel.WinShowSeconds - .8f), "loạt cuối còn đủ thời gian bay");
+            Assert.That(last, Is.LessThan(feel.WinShowSeconds - .8f), "đợt cuối còn đủ thời gian bay");
             var rising = WinShowTimeline.Flight(new Vector2(0, 3000), 400, 2.4f, .3f);
             var falling = WinShowTimeline.Flight(new Vector2(0, 3000), 400, 2.4f, 6);
             Assert.That(rising.y, Is.GreaterThan(0));
@@ -71,9 +71,6 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             Assert.That(letters, Is.EqualTo("SQUEAKY".Length));
-            Assert.That(theme.WinPopper, Is.Not.Null);
-            Assert.That(theme.WinConfettiSpriteCount, Is.EqualTo(6));
-            for (int i = 0; i < 6; i++) { Assert.That(theme.WinConfettiSprite(i), Is.Not.Null); }
         }
 
         [Test]
@@ -115,20 +112,49 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void ConfettiVolleys_FireOnceEach_NotWhenSkipped()
+        public void Burst_ThreeThinningWaves_DrawsDuringShow_NothingAfterSkip()
         {
-            int fired = 0;
-            show.VolleyFired += () => fired++;
+            for (int wave = 0; wave < 3; wave++)
+            {
+                Assert.That(WinBurst.WaveCount(180, wave), Is.EqualTo(180 >> wave));
+                Assert.That(WinBurst.WaveCount(10, wave), Is.EqualTo(new[] { 10, 5, 3 }[wave]));
+            }
+
             show.Play();
-            for (int i = 0; i < 500; i++) { show.Advance(.01f); }
-            Assert.That(fired, Is.EqualTo(feel.WinConfettiVolleys));
-            fired = 0;
-            show.Hide();
-            show.Play();
-            show.Advance(feel.WinShowSkipAfter + .01f);
+            var burst = layer.Find("021 WinShow/Show/Burst").GetComponent<WinBurst>();
+            Assert.That(burst.raycastTarget, Is.False);
+            Assert.That(burst.GetComponent<CanvasRenderer>(), Is.Not.Null, "thiếu CanvasRenderer thì pháo vô hình");
+            Assert.That(burst.transform.GetSiblingIndex(), Is.Zero, "logo phải nằm trên pháo");
+            show.Advance(WinShowTimeline.VolleyStart(feel, 0) * .5f);
+            Assert.That(Vertices(burst), Is.Zero, "chưa tới đợt đầu");
+            show.Advance(.4f);
+            int first = Vertices(burst);
+            Assert.That(first, Is.InRange(200, 20000));
+            show.Advance(WinShowTimeline.VolleyStart(feel, 2) - show.Age + .3f);
+            Assert.That(Vertices(burst), Is.InRange(first, 20000), "ba đợt chồng nhau, vẫn trong ngân sách một lưới");
             show.Skip();
-            show.Advance(1);
-            Assert.That(fired, Is.Zero);
+            Assert.That(Vertices(burst), Is.Zero);
+        }
+
+        [Test]
+        public void WinSound_CoversTheShow_AtFixedPitch()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<SfxCatalog>("Assets/_Project/Config/SfxCatalog.asset");
+            var entry = catalog.Find(SoundCue.Won);
+            Assert.That(entry.clips[0].length, Is.GreaterThanOrEqualTo(feel.WinShowSeconds));
+            Assert.That(entry.volume, Is.EqualTo(.9f).Within(.001f));
+            // Đổi cao độ ngẫu nhiên sẽ lệch tiếng nổ khỏi pháo.
+            Assert.That(entry.pitchMin, Is.EqualTo(1));
+            Assert.That(entry.pitchMax, Is.EqualTo(1));
+        }
+
+        private static int Vertices(WinBurst burst)
+        {
+            using (var mesh = new VertexHelper())
+            {
+                burst.Fill(mesh);
+                return mesh.currentVertCount;
+            }
         }
 
         [Test]

@@ -229,21 +229,22 @@ namespace SqueakyLane.Presentation
         public float PraiseTilt => praiseTilt;
         public float PraiseSparkSize => praiseSparkSize;
         public Color PraiseSparkColor => praiseSparkColor;
-        [Header("021 · Màn thắng: logo và pháo giấy (menu '021 UI/Setup Win Logo' gán hình)")]
+        [Header("021 · Màn thắng: logo (menu '021 UI/Setup Win Logo' gán hình) và pháo 029")]
         [SerializeField, Tooltip("logo_layout.json: vị trí từng mảnh logo. Trống thì thắng mở bảng như cũ.")] private TextAsset winLogoLayout = null;
         [SerializeField] private Sprite[] winLogoSprites = new Sprite[0];
-        [SerializeField, Tooltip("022: ống pháo giấy, miệng hướng lên phải; ống bên phải lật ngang.")] private Sprite winPopper = null;
-        [SerializeField, Tooltip("022: các hình mảnh giấy trắng để nhuộm màu.")] private Sprite[] winConfettiSprites = new Sprite[0];
-        [SerializeField, Tooltip("Project dùng không gian màu Linear nên alpha phải rất cao mới ra gần đen.")] private Color winDimColor = new Color(.008f, .006f, .025f, .985f);
+        [SerializeField, Tooltip("Project dùng không gian màu Linear nên alpha phải rất cao mới ra gần đen.")] private Color winDimColor = new Color(.07f, .031f, .173f, .975f);
         [SerializeField, Range(0, 1), Tooltip("Độ tối còn lại phía sau bảng Thắng.")] private float winBackdropAlpha = .92f;
         [SerializeField, Range(.4f, 1), Tooltip("Bề ngang logo so với bề ngang màn.")] private float winLogoWidth = .86f;
         [SerializeField, Range(-.3f, .3f), Tooltip("Tâm logo cao hơn giữa màn bao nhiêu (tỉ lệ chiều cao).")] private float winLogoLift = .08f;
         [SerializeField] private Color[] winConfettiColors = { new Color(.91f, .29f, .55f), new Color(.21f, .76f, 1), new Color(1, .82f, .25f), new Color(.39f, .8f, .25f), new Color(1, .59f, .16f), new Color(.57f, .3f, 1) };
-        [SerializeField, Range(8, 40), Tooltip("Số mảnh giấy mỗi ống mỗi loạt.")] private int winConfettiPerShot = 24;
-        [SerializeField, Range(.3f, 1.3f), Tooltip("Mảnh bay cao nhất tới bao nhiêu phần chiều cao màn.")] private float winConfettiRise = 1.08f;
-        [SerializeField, Range(100, 1200), Tooltip("Tốc độ rơi cuối của mảnh giấy.")] private float winConfettiFall = 360;
-        [SerializeField, Range(20, 140), Tooltip("Cạnh dài của mảnh giấy.")] private float winConfettiSize = 68;
-        [SerializeField, Range(80, 500)] private float winPopperSize = 270;
+        [SerializeField, Range(40, 240), Tooltip("Số mảnh giấy đợt đầu; đợt sau bằng nửa đợt trước.")] private int winSliverCount = 180;
+        [SerializeField, Range(.3f, 1.3f), Tooltip("Mảnh bay cao nhất tới bao nhiêu phần chiều cao màn.")] private float winConfettiRise = 1.05f;
+        [SerializeField, Range(50, 900), Tooltip("Tốc độ rơi cuối của mảnh giấy.")] private float winConfettiFall = 290;
+        [SerializeField, Range(10, 90), Tooltip("Chiều dài mảnh giấy.")] private float winConfettiSize = 34;
+        [SerializeField, Range(3, 40), Tooltip("Bề ngang mảnh giấy.")] private float winSliverWidth = 10;
+        [SerializeField, Range(0, 16), Tooltip("Số dải sáng đợt đầu; đợt sau bằng nửa đợt trước.")] private int winStreamerCount = 10;
+        [SerializeField, Range(4, 40), Tooltip("Bề dày lõi dải sáng ở đầu.")] private float winStreamerWidth = 13;
+        [SerializeField] private Color[] winStreamerColors = { new Color(.16f, .92f, .76f), new Color(1, .84f, .2f), new Color(.65f, .92f, .24f), new Color(1, .36f, .63f), new Color(.27f, .78f, 1) };
         [Header("021 · Bố cục HUD (menu '021 UI/Apply Layout' dựng)")]
         [SerializeField, Tooltip("Màu chữ đồng hồ trên pill thường và pill sắp hết giờ.")] private Color clockTextNormal = Color.white, clockTextLow = Color.white;
         public Color ClockTextNormal => clockTextNormal;
@@ -273,15 +274,15 @@ namespace SqueakyLane.Presentation
             return null;
         }
 
-        public Sprite WinPopper => winPopper;
-        public int WinConfettiSpriteCount => winConfettiSprites != null ? winConfettiSprites.Length : 0;
-        public Sprite WinConfettiSprite(int index) => winConfettiSprites[index % winConfettiSprites.Length];
+        public int WinSliverCount => winSliverCount;
+        public int WinStreamerCount => winStreamerCount;
+        public float WinStreamerWidth => winStreamerWidth;
+        public float WinSliverWidth => winSliverWidth;
         public Color WinConfettiColor(int index) => winConfettiColors != null && winConfettiColors.Length > 0 ? winConfettiColors[index % winConfettiColors.Length] : Color.white;
-        public int WinConfettiPerShot => winConfettiPerShot;
+        public Color WinStreamerColor(int index) => winStreamerColors != null && winStreamerColors.Length > 0 ? winStreamerColors[index % winStreamerColors.Length] : Color.white;
         public float WinConfettiRise => winConfettiRise;
         public float WinConfettiFall => winConfettiFall;
         public float WinConfettiSize => winConfettiSize;
-        public float WinPopperSize => winPopperSize;
         public Color WinDimColor => winDimColor;
         public float WinBackdropAlpha => winBackdropAlpha;
         public float WinLogoWidth => winLogoWidth;

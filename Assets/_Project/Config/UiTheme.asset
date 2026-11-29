@@ -223,15 +223,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0e34a7fe6e0ff744e877844be6667aca, type: 3}
   - {fileID: 21300000, guid: 33ef8a06bf91d4a41b38823a0868096c, type: 3}
   - {fileID: 21300000, guid: 43fa7494f509826418d2896c09f95a01, type: 3}
-  winPopper: {fileID: 21300000, guid: 1860258cf9e1c334b8ecdfdfe47d9f7e, type: 3}
-  winConfettiSprites:
-  - {fileID: 21300000, guid: 34dab6167619394468fd6f247b5c3167, type: 3}
-  - {fileID: 21300000, guid: 9cd84bae1c012964fbe2f6fe7fc45120, type: 3}
-  - {fileID: 21300000, guid: eeacc335aee8d2a419166d560459f2fb, type: 3}
-  - {fileID: 21300000, guid: 59c91cb836e37d94fbd278ce9ee96605, type: 3}
-  - {fileID: 21300000, guid: 03b648136ea62a74c847a895c916acfb, type: 3}
-  - {fileID: 21300000, guid: d286b01ed2909a748becffb102ced2e0, type: 3}
-  winDimColor: {r: 0.008, g: 0.006, b: 0.025, a: 0.985}
+  winDimColor: {r: 0.07, g: 0.031, b: 0.173, a: 0.975}
   winBackdropAlpha: 0.92
   winLogoWidth: 0.86
   winLogoLift: 0.08
@@ -242,11 +234,19 @@ MonoBehaviour:
   - {r: 0.39, g: 0.8, b: 0.25, a: 1}
   - {r: 1, g: 0.59, b: 0.16, a: 1}
   - {r: 0.57, g: 0.3, b: 1, a: 1}
-  winConfettiPerShot: 24
-  winConfettiRise: 1.08
-  winConfettiFall: 360
-  winConfettiSize: 68
-  winPopperSize: 270
+  winSliverCount: 180
+  winConfettiRise: 1.05
+  winConfettiFall: 290
+  winConfettiSize: 34
+  winSliverWidth: 10
+  winStreamerCount: 10
+  winStreamerWidth: 13
+  winStreamerColors:
+  - {r: 0.16, g: 0.92, b: 0.76, a: 1}
+  - {r: 1, g: 0.84, b: 0.2, a: 1}
+  - {r: 0.65, g: 0.92, b: 0.24, a: 1}
+  - {r: 1, g: 0.36, b: 0.63, a: 1}
+  - {r: 0.27, g: 0.78, b: 1, a: 1}
   clockTextNormal: {r: 0.14901961, g: 0.12941177, b: 0.30588236, a: 1}
   clockTextLow: {r: 1, g: 1, b: 1, a: 1}
   rewardBannerSeconds: 0.26
@@ -256,6 +256,6 @@ MonoBehaviour:
   coinFlySize: 104
   coinBurstRadius: 260
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
-  sceneStyle: 2
+  sceneStyle: 3
   beachSand: {r: 0.91764706, g: 0.8509804, b: 0.7137255, a: 1}
   laneTheme: {fileID: 11400000, guid: faebb7f73d0278148b9e4f12fa027b89, type: 2}

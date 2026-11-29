@@ -81,7 +81,9 @@ namespace SqueakyLane.EditorTools
 
             var ui = new SerializedObject(RequireAsset<UiTheme>(UiThemePath));
             ui.FindProperty("laneTheme").objectReferenceValue = theme;
-            ui.FindProperty("sceneStyle").enumValueIndex = (int)SceneStyle.Lane;
+            // Đang dùng phố 3D thì giữ nguyên: menu này chỉ cập nhật đường, màu và tranh.
+            var style = ui.FindProperty("sceneStyle");
+            if (style.enumValueIndex != (int)SceneStyle.Lane3D) { style.enumValueIndex = (int)SceneStyle.Lane; }
             ui.ApplyModifiedPropertiesWithoutUndo();
 
             AssetDatabase.SaveAssets();

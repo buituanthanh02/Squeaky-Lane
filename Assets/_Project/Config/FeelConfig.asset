@@ -56,7 +56,7 @@ MonoBehaviour:
   waterParticlesEnabled: 1
   gateParticlesEnabled: 1
   impactParticlesEnabled: 1
-  confettiEnabled: 1
+  confettiEnabled: 0
   shakeEnabled: 1
   shakeDistance: 0.04
   shakeSeconds: 0.1
@@ -223,18 +223,18 @@ MonoBehaviour:
     size: 0.16
     speed: 1.6
     gravity: 1.2
-  winShowDelaySeconds: 0.45
-  winShowSeconds: 3.2
+  winShowDelaySeconds: 0.25
+  winShowSeconds: 2.5
   winShowSkipAfter: 0.4
   winShowFadeSeconds: 0.25
-  winDimStart: 0.05
-  winDimSeconds: 0.5
-  winBackStart: 0.15
-  winBackSeconds: 0.3
-  winLetterStart: 0.3
+  winDimStart: 0
+  winDimSeconds: 0.15
+  winBackStart: 0.22
+  winBackSeconds: 0.28
+  winLetterStart: 0.34
   winLetterStep: 0.08
-  winLetterSeconds: 0.24
+  winLetterSeconds: 0.22
   winWordSeconds: 0.22
-  winConfettiStart: 0.9
-  winConfettiStep: 0.45
+  winConfettiStart: 0.08
+  winConfettiStep: 0.63
   winConfettiVolleys: 3

@@ -252,7 +252,7 @@ namespace SqueakyLane.Game
         [SerializeField, Range(2, 14), Tooltip("Tốc độ xe chạy trên đường, ô/giây.")] private float roadSpeedCells = 6.5f;
         [SerializeField, Range(0, 1.5f), Tooltip("Khoảng hở tối thiểu giữa đuôi xe trước và đầu xe sau, ô.")] private float roadClearanceCells = .28f;
         [SerializeField, Range(.1f, 3), Tooltip("Quãng để xe vừa rời cổng nhập hẳn vào tim đường, ô.")] private float roadMergeCells = .9f;
-        [SerializeField, Range(1, 4), Tooltip("Đã thắng thì xe còn trên đường chạy nhanh gấp bấy nhiêu để sớm ăn mừng.")] private float roadWinHurry = 1.8f;
+        [SerializeField, Range(1, 4), Tooltip("Đã thắng thì xe còn trên đường chạy nhanh gấp bấy nhiêu để sớm ăn mừng.")] private float roadWinHurry = 3;
         [SerializeField, Tooltip("Bật giọt bùn rơi sau đuôi mỗi ô xe bẩn chạy qua, và bùn bắn khi lội vũng bùn.")] private bool mudDripsEnabled = true;
         [SerializeField, Tooltip("Giọt bùn mỗi ô xe bẩn chạy: 1 giọt/0,45s, rơi nhanh.")] private ParticleFeel mudDrip = new ParticleFeel(2, .5f, .2f, .5f, 1.2f);
         [SerializeField, Tooltip("Bùn bắn khi xe lội vào vũng bùn.")] private ParticleFeel mudSplash = new ParticleFeel(8, .4f, .16f, 1.6f, 1.2f);
@@ -553,13 +553,13 @@ namespace SqueakyLane.Game
             roadSpeedCells = Limit(roadSpeedCells, 2, 14, 6.5f);
             roadClearanceCells = Limit(roadClearanceCells, 0, 1.5f, .28f);
             roadMergeCells = Limit(roadMergeCells, .1f, 3, .9f);
-            roadWinHurry = Limit(roadWinHurry, 1, 4, 1.8f);
+            roadWinHurry = Limit(roadWinHurry, 1, 4, 3);
             washGateCrawlSeconds = Limit(washGateCrawlSeconds, .2f, 3, 1.1f);
             washGatePauseSeconds = Limit(washGatePauseSeconds, 0, 1, .15f);
             mudDrip.Validate();
             mudSplash.Validate();
-            winShowDelaySeconds = Limit(winShowDelaySeconds, 0, 2, .45f);
-            winShowSeconds = Limit(winShowSeconds, 1, 6, 3.2f);
+            winShowDelaySeconds = Limit(winShowDelaySeconds, 0, 2, .25f);
+            winShowSeconds = Limit(winShowSeconds, 1, 6, 2.5f);
             winShowSkipAfter = Limit(winShowSkipAfter, 0, 2, .4f);
             winShowFadeSeconds = Limit(winShowFadeSeconds, 0, 1, .25f);
         }
@@ -569,22 +569,22 @@ namespace SqueakyLane.Game
             return Mathf.Clamp(GameConfig.Clean(value, min, fallback), min, max);
         }
 
-        [Header("021 — Màn thắng: logo và pháo giấy (giây tính từ lúc lớp phủ bắt đầu)")]
-        [SerializeField, Range(0, 2), Tooltip("Chờ sau khi xe cuối ra hết (thấy pháo giấy trên bãi) rồi mới phủ tối.")] private float winShowDelaySeconds = .45f;
-        [SerializeField, Range(1, 6), Tooltip("Hết ngần này thì mở bảng thắng.")] private float winShowSeconds = 3.2f;
+        [Header("021 — Màn thắng: logo và pháo (giây tính từ lúc lớp phủ bắt đầu)")]
+        [SerializeField, Range(0, 2), Tooltip("Chờ sau khi xe cuối đi khuất rồi mới phủ tối và bắn pháo.")] private float winShowDelaySeconds = .25f;
+        [SerializeField, Range(1, 6), Tooltip("Hết ngần này thì mở bảng thắng.")] private float winShowSeconds = 2.5f;
         [SerializeField, Range(0, 2), Tooltip("Trước mốc này chạm không bỏ qua.")] private float winShowSkipAfter = .4f;
         [SerializeField, Range(0, 1)] private float winShowFadeSeconds = .25f;
-        [SerializeField, Range(0, 1)] private float winDimStart = .05f;
-        [SerializeField, Range(.05f, 1.5f)] private float winDimSeconds = .5f;
-        [SerializeField, Range(0, 2)] private float winBackStart = .15f;
-        [SerializeField, Range(.05f, 1)] private float winBackSeconds = .3f;
-        [SerializeField, Range(0, 2)] private float winLetterStart = .3f;
+        [SerializeField, Range(0, 1)] private float winDimStart = 0;
+        [SerializeField, Range(.05f, 1.5f)] private float winDimSeconds = .15f;
+        [SerializeField, Range(0, 2)] private float winBackStart = .22f;
+        [SerializeField, Range(.05f, 1)] private float winBackSeconds = .28f;
+        [SerializeField, Range(0, 2)] private float winLetterStart = .34f;
         [SerializeField, Range(.02f, .3f), Tooltip("Cách nhau giữa hai chữ rời.")] private float winLetterStep = .08f;
-        [SerializeField, Range(.05f, .8f)] private float winLetterSeconds = .24f;
+        [SerializeField, Range(.05f, .8f)] private float winLetterSeconds = .22f;
         [SerializeField, Range(.05f, .8f)] private float winWordSeconds = .22f;
-        [SerializeField, Range(0, 3), Tooltip("Loạt pháo giấy đầu tiên.")] private float winConfettiStart = .9f;
-        [SerializeField, Range(.1f, 1), Tooltip("Cách nhau giữa hai loạt.")] private float winConfettiStep = .45f;
-        [SerializeField, Range(1, 4), Tooltip("Số loạt bắn; mỗi loạt cả hai ống cùng bắn.")] private int winConfettiVolleys = 3;
+        [SerializeField, Range(0, 3), Tooltip("Đợt pháo đầu tiên. Tiếng thắng nổ ở 0,15 s và 0,67 s, 1,40 s.")] private float winConfettiStart = .08f;
+        [SerializeField, Range(.1f, 1), Tooltip("Cách nhau giữa hai đợt pháo.")] private float winConfettiStep = .63f;
+        [SerializeField, Range(1, 4), Tooltip("Số đợt pháo.")] private int winConfettiVolleys = 3;
         public float WinShowDelaySeconds => winShowDelaySeconds;
         public float WinShowSeconds => winShowSeconds;
         public float WinShowSkipAfter => winShowSkipAfter;

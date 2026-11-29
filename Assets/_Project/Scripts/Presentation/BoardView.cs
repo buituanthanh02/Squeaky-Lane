@@ -73,6 +73,8 @@ namespace SqueakyLane.Presentation
             environmentView.Configure(level, sceneTheme, carCatalog);
             BuildRoute();
         }
+        // 029: hai kiểu phố một lối ra (tấm hình và bản thử 3D) dùng chung đường, khung camera và màu nền.
+        private bool IsLane => (Style == SceneStyle.Lane || Style == SceneStyle.Lane3D) && sceneTheme != null && sceneTheme.Lane != null && sceneTheme.Lane.Ready;
         // 029: phố một lối ra đang dùng thì xe ra cổng chạy theo đường này; null với các khung cảnh khác.
         public RoadRoute Road { get; private set; }
         public LaneTheme Lane => Road != null ? sceneTheme.Lane : null;
@@ -80,11 +82,11 @@ namespace SqueakyLane.Presentation
         public float RoadReach => Road != null ? sceneTheme.Lane.Reach : 0;
         private void BuildRoute()
         {
-            bool lane = environmentView != null && Style == SceneStyle.Lane && sceneTheme.Lane != null && sceneTheme.Lane.Ready;
+            bool lane = environmentView != null && IsLane;
             Road = lane ? sceneTheme.Lane.Route(level.Cols, level.Rows) : null;
         }
         public Color BackdropColor => sceneTheme == null ? palette.Background
-            : Style == SceneStyle.Lane && sceneTheme.Lane != null && sceneTheme.Lane.Ready ? sceneTheme.Lane.Ground
+            : IsLane ? sceneTheme.Lane.Ground
             : !sceneTheme.CityEnabled ? sceneTheme.CameraBackground : Style == SceneStyle.Beach ? sceneTheme.BeachSand : sceneTheme.CityGrass;
         // 028: đưa nhịp bong bóng của mái trạm (FeelConfig) cho từng trạm vừa dựng.
         public void ConfigureWash(FeelConfig feel)

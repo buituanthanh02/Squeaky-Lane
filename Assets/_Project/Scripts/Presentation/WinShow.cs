@@ -5,7 +5,7 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // Mốc thời gian của màn trình diễn thắng, tách thuần để kiểm bằng test: tối dần → nền logo → từng chữ → chữ LANE đập xuống → pháo hoa.
+    // Mốc thời gian của màn trình diễn thắng, tách thuần để kiểm bằng test: tối nhanh → pháo bắn từ đáy → nền logo → từng chữ → chữ LANE đập xuống.
     public static class WinShowTimeline
     {
         public static float Progress(float age, float start, float seconds)
@@ -44,12 +44,12 @@ namespace SqueakyLane.Presentation
         }
     }
 
-    // 021: lớp phủ khi thắng màn: nền tối, logo bật từng mảnh, hai ống pháo giấy ở góc dưới (022); chạm để bỏ qua.
+    // 021: lớp phủ khi thắng màn: nền tối, pháo bắn từ đáy giữa (029), logo bật từng mảnh; chạm để bỏ qua.
     // Bảng thắng mở thì logo và giấy tan đi, nền tối ở lại phía sau bảng tới khi rời màn hình Thắng.
     // Dựng bằng code trên Canvas (không sửa scene), tạo object một lần rồi dùng lại. Class thường do GameBootstrap sở hữu.
     public sealed class WinShow
     {
-        private const float Bleed = 600, Drag = 2.4f, FadeTail = .35f;
+        private const float Bleed = 600;
 
         private enum Stage { Hidden, Showing, Backdrop }
 
@@ -62,9 +62,9 @@ namespace SqueakyLane.Presentation
         private CanvasGroup group, stageGroup;
         private Image dim;
         private Piece[] pieces;
-        private Image[] paper, poppers;
-        private int letters, perVolley;
-        private float age, fadeAge, height, width;
+        private WinBurst burst;
+        private int letters;
+        private float age, fadeAge;
         private Stage stage;
 
         public WinShow(RectTransform layer, int index, UiTheme art, FeelConfig settings)
@@ -81,8 +81,6 @@ namespace SqueakyLane.Presentation
         // Còn trên màn, kể cả khi chỉ còn nền tối sau bảng thắng.
         public bool Visible => stage != Stage.Hidden;
         public float Age => age;
-        // Một loạt giấy vừa bắn (để phát tiếng); không báo khi người chơi bỏ qua.
-        public event Action VolleyFired;
 
         public void Play()
         {
@@ -91,11 +89,10 @@ namespace SqueakyLane.Presentation
             stage = Stage.Showing;
             age = 0;
             fadeAge = 0;
-            width = parent.rect.width;
-            height = parent.rect.height;
+            float width = parent.rect.width;
             float scale = layout.width > 0 ? width * theme.WinLogoWidth / layout.width : 1;
             logo.localScale = Vector3.one * scale;
-            logo.anchoredPosition = new Vector2(0, height * theme.WinLogoLift);
+            logo.anchoredPosition = new Vector2(0, parent.rect.height * theme.WinLogoLift);
             stageGroup.alpha = 1;
             group.blocksRaycasts = group.interactable = true;
             root.gameObject.SetActive(true);
@@ -141,14 +138,8 @@ namespace SqueakyLane.Presentation
             }
 
             if (age >= feel.WinShowSeconds) { return; }
-            float before = age;
             age = Mathf.Min(feel.WinShowSeconds, age + seconds);
             Pose();
-            for (int v = 0; perVolley > 0 && v < feel.WinConfettiVolleys; v++)
-            {
-                float start = WinShowTimeline.VolleyStart(feel, v);
-                if (before < start && age >= start && VolleyFired != null) { VolleyFired(); }
-            }
         }
 
         public void Dispose()
@@ -204,64 +195,7 @@ namespace SqueakyLane.Presentation
                 piece.Image.color = color;
             }
 
-            PoseConfetti();
-        }
-
-        private void PoseConfetti()
-        {
-            if (perVolley == 0) { return; }
-            // Hai ống ở hai góc dưới, bật lên trước loạt đầu và giật lùi mỗi lần bắn.
-            float appear = ComboSummary.Overshoot(WinShowTimeline.Progress(age, feel.WinConfettiStart - .3f, .25f), 1.2f);
-            float kick = 0;
-            for (int v = 0; v < feel.WinConfettiVolleys; v++)
-            {
-                kick = Mathf.Max(kick, Mathf.Sin(WinShowTimeline.Progress(age, WinShowTimeline.VolleyStart(feel, v), .22f) * Mathf.PI));
-            }
-
-            for (int side = 0; poppers != null && side < poppers.Length; side++)
-            {
-                float mirror = side == 0 ? 1 : -1;
-                var rect = poppers[side].rectTransform;
-                rect.anchoredPosition = Mouth(side) - new Vector2(mirror, 1) * (theme.WinPopperSize * (.22f + .08f * kick));
-                rect.localScale = new Vector3(mirror * appear * (1 - .08f * kick), appear * (1 + .12f * kick), 1);
-                poppers[side].enabled = appear > 0;
-            }
-
-            // Vận tốc đầu đủ để mảnh nhanh nhất bay tới độ cao WinConfettiRise của màn.
-            float launch = height * theme.WinConfettiRise * Drag;
-            for (int i = 0; i < paper.Length; i++)
-            {
-                var item = paper[i];
-                int volley = i / perVolley;
-                float t = age - WinShowTimeline.VolleyStart(feel, volley);
-                item.enabled = t > 0 && age < feel.WinShowSeconds;
-                if (!item.enabled) { continue; }
-                // Số giả ngẫu nhiên cố định theo chỉ số: lần nào cũng đẹp như nhau, không cấp phát.
-                float a = Mathf.Repeat(i * .6180339f, 1), b = Mathf.Repeat(i * .7548777f, 1), c = Mathf.Repeat(i * .5698403f, 1);
-                int side = i & 1;
-                float mirror = side == 0 ? 1 : -1;
-                float angle = Mathf.Lerp(52, 88, a) * Mathf.Deg2Rad;
-                var velocity = new Vector2(Mathf.Cos(angle) * mirror, Mathf.Sin(angle)) * (launch * Mathf.Lerp(.45f, 1, b));
-                var position = Mouth(side) + WinShowTimeline.Flight(velocity, theme.WinConfettiFall * Mathf.Lerp(.7f, 1.25f, c), Drag, t);
-                position.x += Mathf.Sin(t * Mathf.Lerp(3, 7, c) + i) * 40 * Mathf.Clamp01(t);
-                var rect = item.rectTransform;
-                rect.anchoredPosition = position;
-                // Lật mảnh giấy: bề ngang co giãn theo cos, mặt sau tối hơn.
-                float flip = Mathf.Cos(t * Mathf.Lerp(5, 13, a) + i * 1.7f);
-                float grow = Mathf.Clamp01(t * 8);
-                rect.localScale = new Vector3(Mathf.Sign(flip) * Mathf.Max(.18f, Mathf.Abs(flip)) * grow, grow, 1);
-                rect.localRotation = Quaternion.Euler(0, 0, b * 360 + t * Mathf.Lerp(-260, 260, c));
-                var tint = theme.WinConfettiColor(i / 2);
-                if (flip < 0) { tint = new Color(tint.r * .72f, tint.g * .72f, tint.b * .72f, tint.a); }
-                tint.a = Mathf.Clamp01((feel.WinShowSeconds - age) / FadeTail);
-                item.color = tint;
-            }
-        }
-
-        private Vector2 Mouth(int side)
-        {
-            // Cả ống nằm trong màn: tâm ống cách mép khoảng 0,56 cỡ ống.
-            return new Vector2((side == 0 ? -1 : 1) * (width * .5f - theme.WinPopperSize * .8f), -height * .5f + theme.WinPopperSize * .85f);
+            burst.Show(age);
         }
 
         private void Build()
@@ -285,11 +219,17 @@ namespace SqueakyLane.Presentation
             skip.transition = Selectable.Transition.None;
             skip.onClick.AddListener(Skip);
 
-            // Logo và pháo hoa chung một nhóm để tan cùng nhau, không kéo theo nền tối.
+            // Logo và pháo chung một nhóm để tan cùng nhau, không kéo theo nền tối.
             stageRoot = Node("Show", root);
             Stretch(stageRoot, 0);
             stageGroup = stageRoot.gameObject.AddComponent<CanvasGroup>();
             stageGroup.blocksRaycasts = false;
+
+            // Pháo vẽ trước logo để chữ luôn nằm trên.
+            var fireworks = Node("Burst", stageRoot);
+            Stretch(fireworks, 0);
+            burst = fireworks.gameObject.AddComponent<WinBurst>();
+            burst.Configure(theme, feel);
 
             logo = Node("Logo", stageRoot);
             logo.sizeDelta = new Vector2(layout.width, layout.height);
@@ -309,39 +249,6 @@ namespace SqueakyLane.Presentation
                 image.enabled = image.sprite != null;
                 pieces[i] = new Piece { Rect = rect, Image = image, Home = new Vector2(data.x, data.y), Role = role, Order = order };
             }
-
-            BuildConfetti();
-        }
-
-        private void BuildConfetti()
-        {
-            perVolley = theme.WinConfettiSpriteCount > 0 ? theme.WinConfettiPerShot * 2 : 0;
-            paper = new Image[perVolley * feel.WinConfettiVolleys];
-            for (int i = 0; i < paper.Length; i++)
-            {
-                var sprite = theme.WinConfettiSprite(i);
-                paper[i] = Piece2D("Paper " + i, sprite);
-                // Giữ tỉ lệ hình gốc, cạnh dài bằng WinConfettiSize.
-                var size = sprite.rect.size;
-                paper[i].rectTransform.sizeDelta = size * (theme.WinConfettiSize / Mathf.Max(1, Mathf.Max(size.x, size.y)));
-            }
-
-            poppers = new Image[perVolley > 0 && theme.WinPopper != null ? 2 : 0];
-            for (int side = 0; side < poppers.Length; side++)
-            {
-                poppers[side] = Piece2D("Popper " + side, theme.WinPopper);
-                poppers[side].rectTransform.sizeDelta = Vector2.one * theme.WinPopperSize;
-            }
-        }
-
-        private Image Piece2D(string name, Sprite sprite)
-        {
-            var rect = Node(name, stageRoot);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.raycastTarget = false;
-            image.enabled = false;
-            return image;
         }
 
         private static RectTransform Node(string name, Transform owner)

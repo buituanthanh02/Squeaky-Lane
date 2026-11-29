@@ -162,9 +162,9 @@ MonoBehaviour:
   - cue: 18
     clips:
     - {fileID: 8300000, guid: 4ec6896f14f1ff544baa01b088d0bff3, type: 3}
-    volume: 0.6
-    pitchMin: 0.95
-    pitchMax: 1.05
+    volume: 0.9
+    pitchMin: 1
+    pitchMax: 1
     cooldown: 0.08
   - cue: 22
     clips:

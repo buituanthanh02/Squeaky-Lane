@@ -64,11 +64,13 @@ namespace SqueakyLane.Presentation
 
         private struct Rim { public Vector2 P, N; }
         private static bool lowDetail; // canh nen xa: it dinh hon de giu ngan sach tam giac
+        // 029: phố 3D một lối ra: mức giữa, khối vẫn tròn mà ít tam giác hơn khu phố cũ.
+        private static bool midDetail;
 
         // Chu vi chữ nhật bo góc (thứ tự góc: trên-trái, trên-phải, dưới-phải, dưới-trái), theo chiều kim đồng hồ nhìn từ trên.
         private static Rim[] Shape(float cx, float cz, float w, float d, Vector4 radius, float inset)
         {
-            int Seg = lowDetail ? 2 : 6;
+            int Seg = lowDetail ? 2 : midDetail ? 4 : 6;
             var list = new Rim[4 * (Seg + 1)];
             float hx = Mathf.Max(.001f, w * .5f - inset), hz = Mathf.Max(.001f, d * .5f - inset);
             for (int corner = 0; corner < 4; corner++)
@@ -141,6 +143,7 @@ namespace SqueakyLane.Presentation
         private static void Ball(Mb mb, Vector3 centre, Vector3 radii, C color, int lat = 7, int lon = 12)
         {
             if (lowDetail) { lat = Mathf.Min(lat, 4); lon = Mathf.Min(lon, 6); }
+            else if (midDetail) { lat = Mathf.Min(lat, 6); lon = Mathf.Min(lon, 10); }
             int first = mb.V.Count;
             for (int i = 0; i <= lat; i++)
             {
@@ -189,7 +192,7 @@ namespace SqueakyLane.Presentation
 
         private static void ConeShape(Mb mb, float x, float y, float z, float radius, float height, C color)
         {
-            int sides = lowDetail ? 7 : 16, first = mb.V.Count;
+            int sides = lowDetail ? 7 : midDetail ? 14 : 16, first = mb.V.Count;
             for (int i = 0; i <= sides; i++)
             {
                 float angle = Mathf.PI * 2 * i / sides;
