@@ -154,8 +154,8 @@ namespace SqueakyLane.Presentation
             initialized = true; ids = order;
             nextLabel = nextButton.GetComponentInChildren<TMP_Text>(true);
             if (nextLabel == null) throw new InvalidOperationException("Next Button cần TextMeshPro con");
-            undoLabel = undoButton.GetComponentInChildren<TMP_Text>(true);
-            if (undoLabel == null) throw new InvalidOperationException("Undo Button cần TextMeshPro con");
+            // Chữ của nút Hoàn tác là TMP con đầu tiên không phải huy hiệu số lượt; nút có skin chỉ có icon + huy hiệu nên không có chữ.
+            foreach (var text in undoButton.GetComponentsInChildren<TMP_Text>(true)) { if (text != undoBadge) { undoLabel = text; break; } }
             pauseButton.onClick.AddListener(() => Send(NavigationAction.Pause));
             resumeButton.onClick.AddListener(() => Send(NavigationAction.Resume));
             // Bảng nhận thưởng dùng nút này làm "Tiếp tục" (về main menu) thay vì sang thẳng màn kế.
@@ -448,7 +448,7 @@ namespace SqueakyLane.Presentation
             undoButton.interactable = canUndo;
             // Giữ HUD hiện nhưng khóa các nút khi chờ hoạt hình/chúc mừng kết thúc màn.
             playing.interactable = canPlay;
-            undoLabel.text = skinned ? "Hoàn tác" : (theme != null ? "<sprite name=undo> " : "") + "Hoàn tác (-" + config.UndoPenalty + "s)";
+            if (undoLabel != null) { undoLabel.text = skinned ? "Hoàn tác" : (theme != null ? "<sprite name=undo> " : "") + "Hoàn tác (-" + config.UndoPenalty + "s)"; }
             // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             // Màn không tính giờ thì không ghi giờ còn lại.
             string left = timer.IsTimed ? " · còn " + Mathf.CeilToInt(timer.Remaining) + " s" : "";

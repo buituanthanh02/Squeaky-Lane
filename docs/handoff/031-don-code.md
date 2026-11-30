@@ -41,6 +41,13 @@ EditMode 798: 797 qua, 0 lỗi, 1 bỏ qua (bớt 3 bài của phần đã xóa)
 - Test: bỏ `City016Tests` và các bài của phố cũ. EditMode 793: 792 qua, 0 lỗi, 1 bỏ qua. Play màn 19: ảnh trước và sau khác 0% điểm ảnh (`Logs/031/`); PlayerPrefs 83 khóa không đổi; Console trong Play sạch.
 - Đợt này thay cho dòng "YAML còn khóa cũ" ở trên.
 
+## Đợt 3 (người làm: soát object dùng code, thừa thì bỏ)
+- Quét `Play.unity`: không có script thiếu, mọi script đều đang dùng. Bỏ 26 object tắt sẵn không code nào bật (chi tiết ở `021-scene-changes.md`, mục 031).
+- Xóa 26 prefab đời đầu không còn ai trỏ tới (bộ cơ chế P1 trước bản Toy, đồ phố Kenney cũ, `ToyFence`, `ToyRock`) và 88 file chỉ chúng dùng (lưới, material, texture, `cone.fbx`); đã quét cả `.meta` của model.
+- Lỗi do chính đợt này gây ra và đã sửa: `NavigationView` lấy chữ nút Hoàn tác bằng "TMP con đầu tiên"; xóa chữ ẩn thì nó trúng huy hiệu và ghi đè số lượt thành "Hoàn tác". Nay bỏ qua huy hiệu và chấp nhận nút không có chữ; thêm kiểm vào `UiHudTests`.
+- Kiểm: EditMode 793: 792 qua, 0 lỗi, 1 bỏ qua; nạp lại scene từ đĩa: cây object khớp, Console sạch; Play: Cài đặt, Tạm dừng, bảng thắng hiện đúng, màn 19 khác 0% điểm ảnh so với ảnh đầu, huy hiệu Hoàn tác ghi 5; PlayerPrefs không đổi.
+- Hướng gộp để sau (chưa làm): ba bản `016 Backdrop` (tranh nền) ở ba trang menu gộp thành một nền chung đứng yên sau các trang; `Lost`, `stuckBanner`, `MessageText` của bảng Thắng là nhánh dự phòng (giữ theo mục 2).
+
 --- Trao đổi ---
 ## Trao đổi
 2026-11-30 16:54 · Claude → Người làm · [BÁO]: dừng ở mốc 1 theo yêu cầu (sắp hết token); commit trên `031-don-code`, chưa push, chưa Play thử.
@@ -48,3 +55,5 @@ EditMode 798: 797 qua, 0 lỗi, 1 bỏ qua (bớt 3 bài của phần đã xóa)
 2026-11-30 17:20 · Người làm → Claude · [TRẢ LỜI]: (trong chat) xóa mục 1 và 3, giữ 2 và 4.
 2026-11-30 17:20 · Claude → Người làm · [BÁO]: đã làm và kiểm xong đợt 2; chưa commit, chưa thử điện thoại.
 2026-11-30 17:22 · Người làm → Claude · [TRẢ LỜI]: (trong chat) commit lên nhánh 031; đã commit, chưa push.
+2026-11-30 17:33 · Claude → Người làm · [BÁO]: xong đợt 3 (object chết trong scene, prefab đời đầu); chưa commit.
+2026-11-30 17:34 · Người làm → Claude · [TRẢ LỜI]: (trong chat) commit đợt 3 lên nhánh 031; đã commit, chưa push.

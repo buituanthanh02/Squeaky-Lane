@@ -137,6 +137,10 @@ namespace SqueakyLane.Tests.EditMode
             nav.RefreshHud(timer, 7, false, true, 2, 1, config, 0);
             Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("0"));
             Assert.That(((Button)Field(nav, "undoButton").GetValue(nav)).interactable, Is.False);
+            // 031: nút có skin chỉ có icon và huy hiệu; không có chữ thì không được ghi đè số lượt.
+            Set(nav, "undoLabel", null);
+            nav.RefreshHud(timer, 7, true, true, 2, 1, config, 4);
+            Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("4"));
         }
 
         private NavigationView MakeHud()

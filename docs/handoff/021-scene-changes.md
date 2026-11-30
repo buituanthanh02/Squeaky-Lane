@@ -306,3 +306,19 @@ Dưới `UIRoot/SafeArea/016 MainMenu`, không tắt hay xóa object nào:
 - `NavigationView`: bỏ `playPopFlash`, `playPopFlashes`, `coinDelayAfterPop`.
 - `FeelConfig.asset`: thêm `playPop` (toàn bộ nhịp); Unity ghi thêm năm field `gate*` của đợt cổng cọc theo mặc định đang dùng.
 
+## 031 — Bỏ object chết (30/11, Claude qua MCP, `execute_code`, đã lưu scene)
+Chỉ bỏ object đang tắt hoặc ảnh đang tắt mà không code nào bật lại; 482 → 434 object. Không đổi vị trí, cỡ hay object đang hiện.
+| Object (đã xóa) | Lý do |
+|---|---|
+| `Canvas/013 Vignette` | tắt, không ai trỏ tới |
+| `Canvas/UIRoot/SafeArea/016 MainMenu/016 Title`, `016 Subtitle` | tắt, thay bằng logo |
+| `Canvas/UIRoot/SafeArea/016 MainMenu/030 PlayBackFx/030 Rays` | ảnh tắt, `PlayButtonPop` không dùng |
+| `Canvas/UIRoot/SafeArea/016 MainMenu/023 Avatar/Ảnh` | ảnh tắt, thay bằng ảnh đại diện 030 |
+| `Canvas/UIRoot/SafeArea/LevelSelect/SoundToggle`, `HapticsToggle`, `016 HomeButton` | tắt từ khi menu thành ba trang |
+| `Canvas/UIRoot/SafeArea/016 MainMenu/016 MenuSettings/016 Dim`, `016 Panel/016 Close` | tắt, Cài đặt là trang chứ không còn là hộp |
+| `Label` (Text cũ) dưới bốn công tắc Âm thanh/Rung | tắt, đã có `013 Caption` |
+| `Canvas/UIRoot/SafeArea/Playing/RestartButton` | tắt, Chơi lại nằm trong bảng Tạm dừng |
+| `Canvas/UIRoot/SafeArea/Won/013 Card/013 Body/013 Buttons/RestartButton`, `SelectButton` | tắt, bảng nhận thưởng chỉ có Tiếp tục và Trang chủ |
+| `Text (TMP)`, `013 LabelPill` trong `013 ButtonVisual` của nút Tạm dừng, Hoàn tác và ba booster | tắt, nút có skin chỉ dùng icon và huy hiệu |
+
+`NavigationView`: `restartButtons` 3 → 2, `levelSelectButtons` 3 → 2, `soundToggles` và `hapticsToggles` 3 → 2, `homeButtons` 1 → 0, `menuSettingsCloseButtons` 2 → 0.

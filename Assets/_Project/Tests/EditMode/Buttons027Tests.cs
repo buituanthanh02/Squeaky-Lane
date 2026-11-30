@@ -26,8 +26,6 @@ namespace SqueakyLane.Tests.EditMode
                     "paused:013 Card/013 Body/013 Buttons/RestartButton:btn_orange",
                     "paused:013 Card/013 Body/013 Buttons/SelectButton:btn_blue",
                     "won:013 Card/013 Body/013 Buttons/NextButton:btn_green",
-                    "won:013 Card/013 Body/013 Buttons/RestartButton:btn_orange",
-                    "won:013 Card/013 Body/013 Buttons/SelectButton:btn_blue",
                     "lost:013 Card/013 Body/013 Buttons/RestartButton:btn_orange",
                     "lost:013 Card/013 Body/013 Buttons/SelectButton:btn_blue",
                     "stuckDialog:024 Card/024 Undo:btn_green",
@@ -58,7 +56,7 @@ namespace SqueakyLane.Tests.EditMode
                 var closes = new[]
                 {
                     Find(nav, "paused", "013 Card/013 Close"), Find(nav, "won", "013 Card/023 Close"),
-                    Find(nav, "failedDialog", "024 Card/024 Close"), Find(nav, "menuSettings", "016 Panel/016 Close"),
+                    Find(nav, "failedDialog", "024 Card/024 Close"),
                 };
                 foreach (var close in closes)
                 {

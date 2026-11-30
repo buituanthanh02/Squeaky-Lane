@@ -147,8 +147,8 @@ namespace SqueakyLane.Tests.EditMode
                 // 028 (người làm yêu cầu 27/11, thay hộp nhỏ 021): Cài đặt là một trang giãn kín màn, không có X.
                 Assert.That(panel.anchorMax.x - panel.anchorMin.x, Is.GreaterThan(.85f), "thiếu trong scene hoặc asset");
                 Assert.That(panel.anchorMax.y - panel.anchorMin.y, Is.GreaterThan(.55f));
-                Assert.That(panel.Find("016 Close").gameObject.activeSelf, Is.False);
-                Assert.That(settings.Find("016 Dim").gameObject.activeSelf, Is.False);
+                Assert.That(panel.Find("016 Close"), Is.Null, "trang Cài đặt không có nút đóng");
+                Assert.That(settings.Find("016 Dim"), Is.Null);
                 // 029: trang đầy màn có dải đầu trang và hai ô: công tắc ở trên, hướng dẫn ở dưới.
                 Assert.That(panel.Find("029 TopBand"), Is.Not.Null, "thiếu trong scene hoặc asset");
                 var toggles = (RectTransform)panel.Find("021 ToggleBox");
