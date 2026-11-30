@@ -43,6 +43,36 @@ namespace SqueakyLane.Presentation
         private string replayTutorialText;
         [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ. Menu '023 UI/Build Reward' gán.")] private RewardView reward = null;
         public RewardView Reward => reward;
+        [Header("030 · Trang chủ động (menu '030 UI/Apply Menu Motion'; trống thì trang chủ đứng yên)")]
+        [SerializeField, Tooltip("Xe nhún, mắt, logo và bong bóng.")] private MenuIdleView menuIdle = null;
+        [SerializeField, Tooltip("Cú phồng đổi số trên nút màn sau khi thắng.")] private PlayButtonPop playPop = null;
+        [SerializeField, Tooltip("Lớp lóe trắng trên nút màn.")] private Image playPopFlash = null;
+        [SerializeField, Tooltip("Hình lóe theo độ khó: Thường, Khó, Siêu khó.")] private Sprite[] playPopFlashes = Array.Empty<Sprite>();
+        [SerializeField, Min(0), Tooltip("Xu chờ ngần này rồi mới bay, để cú đổi số trên nút diễn trước.")] private float coinDelayAfterPop = .6f;
+        // Màn đang ghi trên nút lúc người chơi rời trang chủ; sau khi thắng nút giữ số này tới lúc lóe.
+        private int faceIndex = -1, popTarget = -1;
+        // 030: trang chủ đã hiện ra hẳn: cho nút đổi số và xu bay bắt đầu.
+        public void RevealHome()
+        {
+            if (playPop != null) { playPop.Release(); }
+            if (reward != null) { reward.Release(); }
+        }
+        private void FollowPage(int page) { if (menuIdle != null) { menuIdle.SetHomePage(page == MenuPager.Home); } }
+        // Về trang chủ từ bảng Thắng: nút còn ghi màn cũ, phồng lên, lóe rồi mới đổi. Trả về false nếu không đổi gì.
+        private bool PopHomeButton()
+        {
+            if (playPop == null || difficultyView == null || ids == null || !Application.isPlaying) { return false; }
+            int from = faceIndex, to = homeIndex;
+            if (from < 0 || to < 0 || from >= ids.Length || to >= ids.Length || from == to) { return false; }
+            difficultyView.ShowHome(from + 1, DifficultyAt(from));
+            int look = (int)DifficultyAt(to);
+            if (playPopFlash != null && look >= 0 && look < playPopFlashes.Length) { playPopFlash.sprite = playPopFlashes[look]; }
+            popTarget = to;
+            playPop.Play(() => difficultyView.ShowHome(to + 1, DifficultyAt(to)), true);
+            faceIndex = to;
+            return true;
+        }
+        [SerializeField, Tooltip("030: khung bảng Thắng đổi màu theo độ khó. Menu '030 UI/Apply Dialog Frames' gán; trống thì giữ một màu.")] private DialogSkin wonSkin = null;
         [Header("024 · Hộp Kẹt xe và Thất bại (trống = chỉ viền đỏ như cũ). Menu '024 UI/Build Stuck Dialogs' dựng và gán.")]
         [SerializeField] private CanvasGroup stuckDialog = null, failedDialog = null;
         [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
@@ -160,10 +190,11 @@ namespace SqueakyLane.Presentation
                 button.onClick.AddListener(() => PickLevel(index));
             }
             // 016: main menu nằm trên màn Chọn màn (cùng trạng thái LevelSelect của Navigator), nên không đổi luồng điều hướng tầng Game.
-            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
+            // Bấm giữa lúc nút đang đổi số thì chốt số mới ngay, để chữ trên nút khớp màn sẽ vào.
+            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { if (playPop != null) { playPop.Complete(); } ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
             if (menuLevelsButton != null) { menuLevelsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(false); }); }
             if (menuHomeButton != null) { menuHomeButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); }
-            if (pager != null) { pager.PageChanged += page => { if (page == MenuPager.Settings) { ResetReplayLabel(); } }; }
+            if (pager != null) { pager.PageChanged += page => { if (page == MenuPager.Settings) { ResetReplayLabel(); } FollowPage(page); }; }
             if (menuSettingsButton != null) { menuSettingsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(true); }); }
             foreach (var button in homeButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); } }
             foreach (var button in menuSettingsCloseButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(false); }); } }
@@ -248,7 +279,9 @@ namespace SqueakyLane.Presentation
             if (reward != null) { reward.SetTotal(progress.Coins); }
             // 029: số hiển thị là vị trí trong danh sách (1–25), không phải id của file màn.
             // Có DifficultyView thì chính nó ghi số màn, độ khó và đổi hình nút.
-            if (difficultyView != null && ids.Length > 0) { difficultyView.ShowHome(homeIndex + 1, DifficultyAt(homeIndex)); }
+            // 030: đang diễn cú đổi số thì để nút giữ số cũ, tới lúc lóe mới đổi; chọn màn khác thì cắt ngang.
+            if (playPop != null && playPop.IsPlaying && homeIndex != popTarget) { playPop.Complete(); }
+            if (difficultyView != null && ids.Length > 0) { if (playPop == null || !playPop.IsPlaying) { difficultyView.ShowHome(homeIndex + 1, DifficultyAt(homeIndex)); } }
             else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + (homeIndex + 1); }
             for (int i = 0; i < ids.Length; i++)
             {
@@ -317,11 +350,39 @@ namespace SqueakyLane.Presentation
                 if (state == ScreenState.LevelSelect && shownScreen == ScreenState.Won)
                 {
                     SetMainMenu(mainMenu != null);
-                    reward.Fly();
+                    reward.Fly(PopHomeButton() ? playPop.LeadSeconds + coinDelayAfterPop : 0, true);
                 }
             }
 
+            if (state != shownScreen) { Pop(DialogFor(state)); }
+            if (shownScreen == ScreenState.LevelSelect && state != shownScreen) { faceIndex = homeIndex; }
             shownScreen = state;
+        }
+        private CanvasGroup DialogFor(ScreenState state)
+        {
+            switch (state)
+            {
+                case ScreenState.Paused: return paused;
+                case ScreenState.Won: return won;
+                case ScreenState.Stuck: return stuckDialog;
+                case ScreenState.Failed: return failedDialog;
+                case ScreenState.Lost: return failedDialog != null ? failedDialog : lost;
+                case ScreenState.ConfirmLeave: return confirmDialog;
+                default: return null;
+            }
+        }
+        // 030: thẻ của hộp vừa mở phóng nảy; lớp tối đứng yên.
+        private void Pop(CanvasGroup dialog)
+        {
+            if (dialog == null || theme == null || theme.DialogPopSeconds <= 0 || !Application.isPlaying) { return; }
+            foreach (Transform child in dialog.transform)
+            {
+                if (!child.name.EndsWith("Card", StringComparison.Ordinal)) { continue; }
+                var pop = child.GetComponent<DialogPop>();
+                if (pop == null) { pop = child.gameObject.AddComponent<DialogPop>(); }
+                pop.Play(theme.DialogPopSeconds, theme.DialogPopFrom, theme.DialogPopOver);
+                return;
+            }
         }
         // Về main menu từ một hộp thoại trong màn (lệnh ShowHome của Navigator).
         public void ShowHome() { SetMainMenu(mainMenu != null); }
@@ -363,6 +424,7 @@ namespace SqueakyLane.Presentation
             int undoLeft = UndoAllowance.Unlimited, int rewardCoins = 0)
         {
             int number = levelIndex + 1;
+            if (wonSkin != null) { wonSkin.Apply(DifficultyAt(levelIndex)); }
             bool skinned = theme != null && theme.HasHudSkin;
             levelTitle.text = "Màn " + number;
             movesText.text = moves + " nước";

@@ -19,6 +19,8 @@ namespace SqueakyLane.Presentation
             redState = red;
             greenState = green;
         }
+        // 030: bàn xoay dùng chung hai ô trạng thái: "đỏ" là bàn kín (mũi tên xám), "xanh" là còn xoay được.
+        public void SetLocked(bool locked) => SetRed(locked);
         public void SetRed(bool red)
         {
             if (redState != null) { redState.SetActive(red); }

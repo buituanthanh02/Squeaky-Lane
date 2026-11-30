@@ -65,7 +65,7 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void Eyes_ShowOnlyWhenTheCarFacesThePlayer([Values(false, true)] bool truck)
+        public void Eyes_HideOnlyWhenTheCarFacesAway([Values(false, true)] bool truck)
         {
             WithCar(truck, TileColor.Green, (car, view) =>
             {
@@ -74,7 +74,7 @@ namespace SqueakyLane.Tests.EditMode
                 {
                     view.Show(Vector3.zero, yaw, TileColor.Green, 0, true);
                     view.Eyes.Advance(.05f);
-                    Assert.That(view.Eyes.Shown, Is.EqualTo(yaw == 90f), "yaw " + yaw);
+                    Assert.That(view.Eyes.Shown, Is.EqualTo(yaw != -90f), "yaw " + yaw);
                 }
             });
         }

@@ -106,7 +106,10 @@ namespace SqueakyLane.Presentation
                 for (int i = 0; i < session.State.CarCount; i++)
                 {
                     var under = TableRule.TableUnder(session.Level, session.State.CarAt(i), session.Level.Cars[i].Len);
-                    if (under.HasValue && under.Value.R == table.R && under.Value.C == table.C)
+                    // 030: chỉ hiện nút cho xe xoay được. Bàn chở hai xe thì không xe nào xoay được; nút để đó
+                    // sẽ đè lên một xe, giành chạm của xe đó và bấm lúc nào cũng "bị chặn".
+                    if (under.HasValue && under.Value.R == table.R && under.Value.C == table.C
+                        && TableRule.Rotate(session.Level, session.State, i, false).Moved)
                     {
                         cars[t] = i;
                         break;

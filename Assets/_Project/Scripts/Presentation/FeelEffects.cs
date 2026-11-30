@@ -104,6 +104,13 @@ namespace SqueakyLane.Presentation
                     Emit(jets, feel.Water, burst, feel.WaterColor, feel.Water.Count, true, spread, scale, jitter);
                     Emit(bubbles, feel.Bubbles, burst, foam, feel.Bubbles.Count, false, spread, scale, jitter);
                     Emit(sparkles, feel.Sparkles, burst, feel.SparkleColor, feel.Sparkles.Count, false, spread, scale, jitter);
+                    // 030: thêm bọt trắng tóe từ đầu hai cọc chổi.
+                    var posts = board != null && ev.Gate.HasValue ? board.ColorGateAt(ev.Gate.Value) : null;
+                    if (posts != null && feel.GateFoamCount > 0)
+                    {
+                        Emit(bubbles, feel.Bubbles, posts.PostTop(false), Color.white, feel.GateFoamCount, false, 1.2f, 1, .12f);
+                        Emit(bubbles, feel.Bubbles, posts.PostTop(true), Color.white, feel.GateFoamCount, false, 1.2f, 1, .12f);
+                    }
                 }
                 if (feel.PopupTextEnabled) { ShowExitText(direction, position); }
             }

@@ -32,7 +32,13 @@ namespace SqueakyLane.Game
         [SerializeField, Min(1), Tooltip("Số nước tạm tính giờ cho màn 17–19 chưa biết tối ưu.")]
         private int unknownMinimumMoves = 20;
         [SerializeField, Range(.01f, .3f), Tooltip("Ngưỡng vuốt theo cạnh màn hình ngắn, dùng khi DPI không đáng tin.")]
-        private float swipeShortSideRatio = .06f;
+        private float swipeShortSideRatio = .03f;
+        [SerializeField, Range(.3f, .95f), Tooltip("030: vuốt được tính khi hướng vuốt khớp trục xe ít nhất bằng này (cos góc). 0,5 = lệch tối đa 60 độ.")]
+        private float swipeAxisMinDot = .5f;
+        [SerializeField, Range(0, .6f), Tooltip("030: chạm trượt cạnh xe trong khoảng này (ô, ngoài collider) thì vẫn bắt xe gần nhất. 0 = phải chạm trúng.")]
+        private float nearCarCells = .35f;
+        [SerializeField, Range(.005f, .2f), Tooltip("030: hai ngón phải tách hoặc chụm quá phần này của cạnh ngắn màn thì mới là phóng to.")]
+        private float pinchStartRatio = .025f;
         [SerializeField, Min(9), Tooltip("Đường kính vùng chạm nút bàn xoay, mm; cần thử máy thật.")]
         private float tableTouchMillimeters = 9;
         [SerializeField, Tooltip("Mở mọi màn cho lead thử; tắt để màn kế chỉ mở sau khi thắng màn trước theo level_order.")]
@@ -116,6 +122,9 @@ namespace SqueakyLane.Game
         public int SearchMaxStates => searchMaxStates;
         public int UnknownMinimumMoves => unknownMinimumMoves;
         public float SwipeShortSideRatio => swipeShortSideRatio;
+        public float SwipeAxisMinDot => swipeAxisMinDot;
+        public float NearCarCells => nearCarCells;
+        public float PinchStartRatio => pinchStartRatio;
         public float TableTouchMillimeters => tableTouchMillimeters;
         public bool UnlockAll => unlockAll;
         [SerializeField, Tooltip("028: hiện nút DEV (đo hiệu năng, nhảy màn, xem model). Tắt trước khi đưa bản cho người ngoài.")]
@@ -153,7 +162,10 @@ namespace SqueakyLane.Game
             searchMilliseconds = Clean(searchMilliseconds, .1f, 2);
             searchMaxStates = Mathf.Max(1, searchMaxStates);
             unknownMinimumMoves = Mathf.Max(1, unknownMinimumMoves);
-            swipeShortSideRatio = Mathf.Clamp(Clean(swipeShortSideRatio, .01f, .06f), .01f, .3f);
+            swipeShortSideRatio = Mathf.Clamp(Clean(swipeShortSideRatio, .01f, .03f), .01f, .3f);
+            swipeAxisMinDot = Mathf.Clamp(Clean(swipeAxisMinDot, .3f, .5f), .3f, .95f);
+            nearCarCells = Mathf.Clamp(Clean(nearCarCells, 0, .35f), 0, .6f);
+            pinchStartRatio = Mathf.Clamp(Clean(pinchStartRatio, .005f, .025f), .005f, .2f);
             tableTouchMillimeters = Clean(tableTouchMillimeters, 9, 9);
             lowTimeRatio = Mathf.Clamp01(Clean(lowTimeRatio, 0, .2f));
         }

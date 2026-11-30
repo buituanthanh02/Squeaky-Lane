@@ -68,6 +68,7 @@ namespace SqueakyLane.Presentation
             // Xe vừa nhảy về tư thế của Core: bỏ vệt cũ để không kéo vạch từ chỗ cũ tới chỗ mới; tắt trạm rửa đang chạy.
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ClearTrail(); }
             board.CancelWash();
+            board.CancelGates();
             UpdateRoofs();
             Cancelled?.Invoke();
         }
@@ -415,6 +416,11 @@ namespace SqueakyLane.Presentation
                             {
                                 ExitCombo = clock - lastExitClock <= feel.ComboWindowSeconds ? ExitCombo + 1 : 1;
                                 lastExitClock = clock;
+                                if (clip.EventData.Gate.HasValue)
+                                {
+                                    var exitGate = board.ColorGateAt(clip.EventData.Gate.Value);
+                                    if (exitGate != null) { exitGate.Pass(Mathf.Max(feel.GateHoldSeconds, board.Car(i).Length * feel.StepSeconds), feel); }
+                                }
                             }
                             board.Car(i).PlayFeel(clip.EventData, clip.Slide);
                             if (clip.EventData.Kind == MoveEventKind.Stop && clip.EventData.OtherCar >= 0)
@@ -463,6 +469,7 @@ namespace SqueakyLane.Presentation
                 board.Car(i).Drive(drive);
             }
             DriveTraffic(seconds);
+            board.AdvanceGates(seconds);
             for (int i = 0; i < lanes.Length; i++)
             {
                 if (board.Car(i).gameObject.activeSelf) { board.Car(i).AdvanceFeel(seconds); }
@@ -499,7 +506,7 @@ namespace SqueakyLane.Presentation
             }
             pylons.Clear();
             traffic.Clear();
-            if (board != null) { board.CancelWash(); }
+            if (board != null) { board.CancelWash(); board.CancelGates(); }
             Cancelled?.Invoke();
         }
         private sealed class Lane { public readonly List<Clip> Clips = new List<Clip>(64); public int Head; public float End; }

@@ -364,6 +364,43 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        // 030: bàn chở hai xe thì không xoay được nên không có nút (trước đây nút đè lên một xe và giành chạm);
+        // một xe rời bàn thì nút hiện ra cho xe còn lại.
+        [Test]
+        public void TableButtonShowsOnlyWhenACarCanRotate()
+        {
+            var canvasObject = new GameObject("Test UI", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(root.transform);
+            var canvas = canvasObject.GetComponent<Canvas>();
+            var builder = new LevelDefBuilder(3, 3);
+            builder.Cars.Add(new CarDef(Axis.Horizontal, 0, 0, TileColor.Pink));
+            builder.Cars.Add(new CarDef(Axis.Horizontal, 1, 0, TileColor.Blue));
+            builder.Tables.Add(new Cell(0, 0));
+            var session = Bind(builder.Build());
+            using var tableButtons = new TableButtons();
+            tableButtons.Initialize(canvas);
+            var settings = ScriptableObject.CreateInstance<GameConfig>();
+            try
+            {
+                tableButtons.Bind(session, board, null, settings);
+                var button = canvas.GetComponentInChildren<Button>(true);
+                Assert.That(button.gameObject.activeSelf, Is.False, "hai xe chiếm kín bàn");
+
+                Assert.That(session.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, 1)).Moved, Is.True);
+                tableButtons.Refresh();
+                Assert.That(button.gameObject.activeSelf, Is.True);
+                int rotated = -1;
+                tableButtons.Command += command => rotated = command.Index;
+                tableButtons.SetAccepting(true);
+                button.onClick.Invoke();
+                Assert.That(rotated, Is.EqualTo(1), "nút thuộc xe còn nằm trọn trên bàn");
+            }
+            finally
+            {
+                Object.DestroyImmediate(settings);
+            }
+        }
+
         private GameSession Bind(LevelDef level)
         {
             var session = new GameSession(level);

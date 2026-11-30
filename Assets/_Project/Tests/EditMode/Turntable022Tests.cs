@@ -77,6 +77,43 @@ namespace SqueakyLane.Tests.EditMode
             AssertHeading(0, false);
         }
 
+        // 030: mâm mũi tên vàng khi còn xoay được, xám khi xe trên bàn không xe nào xoay được.
+        [Test]
+        public void TableTurnsGrey_OnlyWhenCarsOnItCannotRotate()
+        {
+            var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
+            var builder = new LevelDefBuilder(3, 3);
+            builder.Cars.Add(new CarDef(Axis.Horizontal, 0, 0, TileColor.Pink));
+            builder.Cars.Add(new CarDef(Axis.Horizontal, 1, 0, TileColor.Blue));
+            builder.Tables.Add(new Cell(0, 0));
+            var two = new GameSession(builder.Build());
+            board.Build(two.Level, two.State, palette, null, catalog);
+            Transform table = null;
+            foreach (var view in root.GetComponentsInChildren<MechanicView>(true))
+            {
+                if (view.Kind == MechanicKind.Turntable) { table = view.transform; }
+            }
+
+            Assert.That(table, Is.Not.Null);
+            var ready = table.Find("Ready");
+            var locked = table.Find("Locked");
+            Assert.That(ready, Is.Not.Null, "chạy menu 030 Art/Build Turntable A");
+            Assert.That(locked, Is.Not.Null);
+            Assert.That(locked.gameObject.activeSelf, Is.True, "hai xe chiếm kín bàn");
+            Assert.That(ready.gameObject.activeSelf, Is.False);
+
+            Assert.That(two.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, 1)).Moved, Is.True);
+            board.RefreshMechanics(two.State);
+            Assert.That(ready.gameObject.activeSelf, Is.True, "một xe rời bàn thì xe còn lại xoay được");
+            Assert.That(locked.gameObject.activeSelf, Is.False);
+
+            var empty = new LevelDefBuilder(3, 3);
+            empty.Cars.Add(new CarDef(Axis.Horizontal, 2, 0, TileColor.Pink));
+            empty.Tables.Add(new Cell(0, 0));
+            var level = empty.Build();
+            Assert.That(BoardView.TableLocked(level, new GameSession(level).State, level.Tables[0]), Is.False, "bàn trống không khóa");
+        }
+
         private void Run(SolverMove command)
         {
             var before = session.State;

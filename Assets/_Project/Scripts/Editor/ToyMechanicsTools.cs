@@ -24,13 +24,15 @@ namespace SqueakyLane.EditorTools
         private const int GlowSize = 32;
         private const int TriangleLimit = 1500;
         private const float HeightLimit = .9f;
+        private const float TurntableHeightLimit = .065f;
         private const float Tau = 2f * Mathf.PI;
 
         private enum Ink
         {
             White, Charcoal, OffLamp, Cone, StopRed, GoGreen, Table, TableEdge, Amber, Mud, MudLight,
             Gate0, Gate1, Gate2, Gate3, Gate4, Gate5,
-            Portal0, Portal1, Portal2, PortalDeep0, PortalDeep1, PortalDeep2
+            Portal0, Portal1, Portal2, PortalDeep0, PortalDeep1, PortalDeep2,
+            TableSteel, TableRim, TableHighlight, TablePadLocked, TableArrowReady, TableArrowLocked
         }
 
         private enum Finish { Plastic, Signal, Halo, Tint }
@@ -63,6 +65,91 @@ namespace SqueakyLane.EditorTools
             }
         }
 
+        [MenuItem("Tools/Squeaky Lane/030 Art/Build Turntable A")]
+        public static void BuildTurntableA()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                throw new InvalidOperationException("Thoát Play trước khi dựng bàn xoay.");
+            }
+
+            var catalog = RequireAsset<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
+            var finishes = new[]
+            {
+                RequireAsset<Material>(Art + "/M_MechanicPlastic.mat"),
+                RequireAsset<Material>(Art + "/M_MechanicSignal.mat")
+            };
+            // Chỉ cập nhật các ô màu mới, giữ nguyên dữ liệu atlas mà cơ chế khác đang dùng.
+            var atlas = RequireAsset<Texture2D>(Art + "/ToyMechanicsPalette.asset");
+            var pixels = atlas.GetPixels32();
+            SetTurntableInks(pixels);
+            SaveTexture("ToyMechanicsPalette", PaletteWidth, 1, pixels, FilterMode.Point);
+
+            var previewScene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var builder = new ToyMechanicsTools(catalog.Settings, previewScene, finishes);
+                builder.BuildPrefab(MechanicKind.Turntable, 0, builder.Turntable);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(previewScene);
+            }
+        }
+
+        // 030: dựng riêng sáu cổng cọc chổi, không đụng cơ chế khác; bỏ ô màu dưới đất của phố vì cổng đã có thảm.
+        [MenuItem("Tools/Squeaky Lane/030 Art/Build Brush Gates")]
+        public static void BuildBrushGates()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                throw new InvalidOperationException("Thoát Play trước khi dựng cổng.");
+            }
+
+            var catalog = RequireAsset<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
+            var finishes = new[]
+            {
+                RequireAsset<Material>(Art + "/M_MechanicPlastic.mat"),
+                RequireAsset<Material>(Art + "/M_MechanicSignal.mat")
+            };
+            var previewScene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var builder = new ToyMechanicsTools(catalog.Settings, previewScene, finishes);
+                for (int i = 0; i < (int)TileColor.Water; i++)
+                {
+                    int color = i;
+                    builder.BuildPrefab(MechanicKind.ColorGate, i, root => builder.ColorGate(root, color));
+                }
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(previewScene);
+            }
+
+            var lane = AssetDatabase.LoadAssetAtPath<LaneTheme>("Assets/_Project/Config/LaneTheme.asset");
+            if (lane != null)
+            {
+                var data = new SerializedObject(lane);
+                var pads = data.FindProperty("gatePads");
+                if (pads.arraySize != 0)
+                {
+                    pads.arraySize = 0;
+                    data.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(lane);
+                    AssetDatabase.SaveAssetIfDirty(lane);
+                    Debug.Log("030: đã bỏ ô màu trước cổng trong LaneTheme.gatePads.");
+                }
+            }
+        }
+
+        private ToyMechanicsTools(MechanicCatalog.Design design, Scene scene, Material[] finishes)
+        {
+            this.design = design;
+            this.scene = scene;
+            this.finishes = finishes;
+        }
+
         private ToyMechanicsTools(MechanicCatalog.Design design, VisualPalette palette, Scene scene)
         {
             this.design = design;
@@ -91,12 +178,12 @@ namespace SqueakyLane.EditorTools
         {
             for (int i = 0; i < (int)TileColor.Water; i++)
             {
-                Ink tint = Ink.Gate0 + i;
-                BuildPrefab(MechanicKind.ColorGate, i, root => AddOcclusion(root, ColorGate(root, tint)));
+                int color = i;
+                BuildPrefab(MechanicKind.ColorGate, i, root => ColorGate(root, color));
             }
             BuildPrefab(MechanicKind.Cone, 0, root => Attach(root.transform, Cone()));
             BuildPrefab(MechanicKind.TrafficLight, 0, TrafficLight);
-            BuildPrefab(MechanicKind.Turntable, 0, root => Attach(root.transform, Turntable()));
+            BuildPrefab(MechanicKind.Turntable, 0, Turntable);
             BuildPrefab(MechanicKind.Pylon, 0, Pylon);
             for (int i = 0; i < 3; i++)
             {
@@ -141,43 +228,51 @@ namespace SqueakyLane.EditorTools
             }
         }
 
-        private MeshRenderer ColorGate(GameObject root, Ink tint)
+        // 030: hai cọc chổi hai bên, giữa là thảm màu có mũi tên ra ngoài (+Z). Cả cổng nằm gọn trong bề ngang
+        // một ô nên hai cổng liền nhau không đè nhau.
+        private void ColorGate(GameObject root, int color)
         {
-            var mesh = new Geometry();
-            float width = design.gateWidth;
-            float postX = width * .445f;
-            // Taxi đứng yên cao khoảng .78 ô từ mặt bãi. Chừa khoảng hở cho nóc xe qua cần.
-            float barY = Mathf.Min(design.gateHeight, HeightLimit) - .062f;
-            for (int side = -1; side <= 1; side += 2)
+            Ink tint = Ink.Gate0 + color;
+            float postX = design.gateWidth * .375f;
+            var mat = new Geometry();
+            mat.Box(new Vector3(0, .012f, .235f), new Vector3(.62f, .024f, .42f), .010f, Quaternion.identity, Ink.White);
+            mat.Box(new Vector3(0, .028f, .235f), new Vector3(.56f, .040f, .36f), .018f, Quaternion.identity, tint);
+            for (int row = 0; row < 2; row++)
             {
-                var post = new Vector3(side * postX, 0, 0);
-                mesh.Turned(post, Quaternion.identity, 12,
-                    Profile(.046f, 0, Ink.Charcoal), Profile(.054f, .012f, Ink.Charcoal),
-                    Profile(.054f, .067f, tint), Profile(.047f, .088f, tint),
-                    Profile(.045f, barY - .05f, tint), Profile(.052f, barY, tint),
-                    Profile(.049f, barY + .025f, tint), Profile(.039f, barY + .034f, tint));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    // Mũi tên lệch ra ngoài để cọc ở cổng trái, phải không che mất.
+                    mat.Polygon(new Vector3(side * .066f, .050f, .22f + row * .12f), Quaternion.Euler(0, side * 32, 0),
+                        Ink.White, Finish.Signal, new Vector2(-.088f, -.025f), new Vector2(.088f, -.025f),
+                        new Vector2(.088f, .025f), new Vector2(-.088f, .025f));
+                }
             }
-            mesh.Bar(width * .89f, barY, tint);
+            Attach(root.transform, mat);
 
-            // Huy hiệu hướng lên để thấy được khi cổng nằm ở cả bốn mép bãi.
-            var badge = new Vector3(-width * .413f, barY + .025f, 0);
-            mesh.Turned(badge, Quaternion.identity, 16,
-                Profile(.070f, 0, tint), Profile(.084f, .008f, tint),
-                Profile(.084f, .020f, Ink.White), Profile(.073f, .027f, Ink.White));
-            var icon = badge + Vector3.up * .028f;
-            mesh.Polygon(icon, Quaternion.identity, Ink.Charcoal, Finish.Plastic,
-                new Vector2(-.052f, -.023f), new Vector2(.054f, -.023f), new Vector2(.054f, .008f),
-                new Vector2(.049f, .017f), new Vector2(.030f, .019f), new Vector2(.014f, .037f),
-                new Vector2(-.023f, .037f), new Vector2(-.037f, .019f), new Vector2(-.052f, .013f));
-            mesh.Polygon(icon + Vector3.up * .001f, Quaternion.identity, tint, Finish.Signal,
-                new Vector2(-.049f, -.014f), new Vector2(.050f, -.014f), new Vector2(.050f, .008f),
-                new Vector2(.044f, .014f), new Vector2(.027f, .016f), new Vector2(.013f, .034f),
-                new Vector2(-.022f, .034f), new Vector2(-.036f, .015f), new Vector2(-.049f, .010f));
-            mesh.Polygon(icon + Vector3.up * .002f, Quaternion.identity, Ink.Charcoal, Finish.Plastic,
-                new Vector2(-.024f, .016f), new Vector2(.020f, .016f),
-                new Vector2(.010f, .029f), new Vector2(-.016f, .029f));
-            return Attach(root.transform, mesh);
+            var posts = new Transform[2];
+            var brushes = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                string end = i == 0 ? "L" : "R";
+                var post = Child(root.transform, "Post " + end);
+                post.localPosition = new Vector3(i == 0 ? -postX : postX, 0, .12f);
+                var stand = new Geometry();
+                stand.Turned(Vector3.zero, Quaternion.identity, 12, Profile(.095f, 0, Ink.White),
+                    Profile(.108f, .030f, Ink.White), Profile(.100f, .066f, Ink.White), Profile(.060f, .080f, Ink.White));
+                stand.Turned(Vector3.up * .445f, Quaternion.identity, 12, Profile(.040f, 0, Ink.White),
+                    Profile(.056f, .028f, Ink.White), Profile(.050f, .058f, Ink.White), Profile(.026f, .080f, Ink.White));
+                Attach(post, stand);
+                var brush = Child(post, "Brush " + end);
+                var bristles = new Geometry();
+                bristles.Brush(.118f, .072f, .39f, 24, 7, tint);
+                Attach(brush, bristles);
+                posts[i] = post;
+                brushes[i] = brush;
+            }
+
+            root.AddComponent<GateView>().Configure(posts[0], posts[1], brushes[0], brushes[1]);
         }
+
 
         private Geometry Cone()
         {
@@ -249,26 +344,44 @@ namespace SqueakyLane.EditorTools
             return state;
         }
 
-        private Geometry Turntable()
+        private void Turntable(GameObject root)
         {
             var mesh = new Geometry();
             float radius = design.tableDiameter * .5f;
+            // Vành theo mẫu A, ngoài vào trong: mép sáng, dải thép, rãnh tối, dải thép, vòng sáng dày, lòng đĩa.
+            // Mỗi dải mang màu của mốc đứng trước nó.
             mesh.Turned(Vector3.zero, Quaternion.identity, 32,
-                Profile(radius * .91f, 0, Ink.Charcoal), Profile(radius * .96f, .015f, Ink.TableEdge),
-                Profile(radius * .963f, .039f, Ink.TableEdge), Profile(radius * .935f, .060f, Ink.TableEdge),
-                Profile(radius * .858f, .060f, Ink.Table), Profile(radius * .827f, .054f, Ink.Table));
-            for (int i = 0; i < 16; i++)
+                Profile(radius * .965f, .004f, Ink.Charcoal), Profile(radius, .020f, Ink.TableHighlight),
+                Profile(radius * .968f, .044f, Ink.TableSteel), Profile(radius * .905f, .052f, Ink.Charcoal),
+                Profile(radius * .855f, .054f, Ink.TableSteel), Profile(radius * .800f, .054f, Ink.TableHighlight),
+                Profile(radius * .735f, .054f, Ink.TableSteel));
+            Attach(root.transform, mesh);
+
+            var ready = TurntableState(root.transform, "Ready", Ink.Charcoal, Ink.TableArrowReady);
+            var locked = TurntableState(root.transform, "Locked", Ink.TablePadLocked, Ink.TableArrowLocked);
+            locked.SetActive(false);
+            root.GetComponent<MechanicView>().Configure(MechanicKind.Turntable, null, locked, ready);
+        }
+
+        private GameObject TurntableState(Transform parent, string name, Ink pad, Ink arrow)
+        {
+            var mesh = new Geometry();
+            float radius = design.tableDiameter * .5f;
+            for (int i = 0; i < 4; i++)
             {
-                float angle = i * Tau / 16;
+                // Miếng góc to, dài theo chiều xoay để mũi tên đọc được ở cỡ điện thoại; mép ngoài không quá ±1,12 ô.
+                float angle = Mathf.PI * .25f + i * Tau / 4;
+                var corner = Flat(angle, .84f * Mathf.Sqrt(2));
                 var rotation = Quaternion.Euler(0, -angle * Mathf.Rad2Deg, 0);
-                var position = rotation * Vector3.right * (radius * .951f) + Vector3.up * .024f;
-                mesh.Tooth(position, rotation, radius);
+                // Độ bo phải nhỏ hơn nửa độ dày (0,025), lớn hơn thì mặt trên lộn vào trong và biến mất.
+                mesh.Box(corner + Vector3.up * .029f, new Vector3(.32f, .050f, .46f), .022f, rotation, pad);
+                mesh.TurntableArrow(corner, angle, arrow);
+                // Bốn khấc trên vành ở trên, dưới, trái, phải; đổi vàng hay xám cùng mũi tên.
+                mesh.TurntableNotch(i * Tau / 4, radius, arrow);
             }
-            for (int i = 0; i < 2; i++)
-            {
-                mesh.CurvedArrow(i * Mathf.PI + Mathf.PI * .22f, radius * .67f, radius * .062f);
-            }
-            return mesh;
+            var state = Child(parent, name);
+            Attach(state, mesh);
+            return state.gameObject;
         }
 
         private void Pylon(GameObject root)
@@ -492,7 +605,18 @@ namespace SqueakyLane.EditorTools
                 inks[(int)Ink.Portal0 + i] = design.portalColors[i];
                 inks[(int)Ink.PortalDeep0 + i] = Color.Lerp(new Color32(24, 24, 53, 255), design.portalColors[i], .68f);
             }
+            SetTurntableInks(inks);
             return inks;
+        }
+
+        private static void SetTurntableInks(Color32[] inks)
+        {
+            inks[(int)Ink.TableSteel] = new Color32(132, 155, 174, 255);
+            inks[(int)Ink.TableRim] = new Color32(62, 80, 104, 255);
+            inks[(int)Ink.TableHighlight] = new Color32(194, 215, 228, 255);
+            inks[(int)Ink.TablePadLocked] = new Color32(82, 91, 103, 255);
+            inks[(int)Ink.TableArrowReady] = new Color32(255, 202, 77, 255);
+            inks[(int)Ink.TableArrowLocked] = new Color32(190, 200, 210, 255);
         }
 
         private static Color32[] BuildGlow(Color32[] inks)
@@ -600,6 +724,7 @@ namespace SqueakyLane.EditorTools
                     Enumerable.Range(0, mesh.subMeshCount).Any(i => !saved.GetIndices(i).SequenceEqual(mesh.GetIndices(i))))
                 {
                     EditorUtility.CopySerialized(mesh, saved);
+                    Reupload(saved);
                     SaveDirty(saved);
                 }
                 return saved;
@@ -608,6 +733,25 @@ namespace SqueakyLane.EditorTools
             {
                 Object.DestroyImmediate(mesh);
             }
+        }
+
+        // CopySerialized đổi dữ liệu nhưng Editor còn vẽ lưới cũ trong bộ nhớ đồ họa: gán lại để nạp lưới mới.
+        private static void Reupload(Mesh mesh)
+        {
+            var points = mesh.vertices;
+            var normals = mesh.normals;
+            var uv = mesh.uv;
+            var colors = mesh.colors;
+            var parts = Enumerable.Range(0, mesh.subMeshCount).Select(i => mesh.GetTriangles(i)).ToArray();
+            mesh.Clear();
+            mesh.vertices = points;
+            mesh.normals = normals;
+            mesh.uv = uv;
+            if (colors.Length == points.Length) { mesh.colors = colors; }
+            mesh.subMeshCount = parts.Length;
+            for (int i = 0; i < parts.Length; i++) { mesh.SetTriangles(parts[i], i); }
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(false);
         }
 
         private static void SaveDirty(Object asset)
@@ -622,7 +766,12 @@ namespace SqueakyLane.EditorTools
             {
                 throw new InvalidOperationException(prefab.name + " không đáp ứng MechanicView.Usable.");
             }
-            if (kind == MechanicKind.ColorGate || kind == MechanicKind.Portal || kind == MechanicKind.Pylon)
+            if (kind == MechanicKind.ColorGate)
+            {
+                var gate = prefab.GetComponent<GateView>();
+                if (gate == null || !gate.IsConfigured) { throw new InvalidOperationException(prefab.name + " thiếu GateView."); }
+            }
+            if (kind == MechanicKind.Portal || kind == MechanicKind.Pylon)
             {
                 var occlusion = prefab.GetComponent<MechanicOcclusion>();
                 if (occlusion == null || !occlusion.IsConfigured)
@@ -641,7 +790,8 @@ namespace SqueakyLane.EditorTools
                 }
                 maxY = Mathf.Max(maxY, mesh.bounds.max.y);
             }
-            float limit = kind == MechanicKind.Mud ? .04f : HeightLimit;
+            float limit = kind == MechanicKind.Turntable ? TurntableHeightLimit :
+                kind == MechanicKind.Mud ? .04f : HeightLimit;
             if (triangles <= 0 || triangles > TriangleLimit || maxY > limit + .00001f)
             {
                 throw new InvalidOperationException($"{prefab.name}: {triangles} tam giác, cao {maxY:F3} ô.");
@@ -684,11 +834,16 @@ namespace SqueakyLane.EditorTools
             {
                 return false;
             }
-            if (kind == MechanicKind.TrafficLight)
+            if (kind == MechanicKind.TrafficLight || kind == MechanicKind.Turntable)
             {
                 var a = new SerializedObject(currentView);
                 var b = new SerializedObject(expectedView);
                 if (!SameReferenceName(a, b, "redState") || !SameReferenceName(a, b, "greenState")) { return false; }
+            }
+            if (kind == MechanicKind.ColorGate)
+            {
+                var kept = stored.GetComponent<GateView>();
+                if (kept == null || !kept.IsConfigured) { return false; }
             }
             var occlusion = candidate.GetComponent<MechanicOcclusion>();
             if (occlusion == null) { return true; }
@@ -883,83 +1038,40 @@ namespace SqueakyLane.EditorTools
                 }
             }
 
-            public void Bar(float length, float height, Ink tint)
+            public void TurntableArrow(Vector3 corner, float cornerAngle, Ink ink)
             {
-                var section = new[]
-                {
-                    new Vector2(.027f, -.022f), new Vector2(.027f, .022f), new Vector2(.017f, .033f),
-                    new Vector2(-.017f, .033f), new Vector2(-.027f, .022f), new Vector2(-.027f, -.022f),
-                    new Vector2(-.017f, -.033f), new Vector2(.017f, -.033f)
-                };
-                const int stripes = 7;
-                const int rings = stripes + 3;
-                var points = new Vector3[rings, section.Length];
-                for (int i = 0; i < rings; i++)
-                {
-                    bool end = i == 0 || i == rings - 1;
-                    float x = i == 0 ? -length * .5f : i == rings - 1 ? length * .5f :
-                        Mathf.Lerp(-length * .445f, length * .445f, (i - 1f) / stripes);
-                    for (int j = 0; j < section.Length; j++)
-                    {
-                        var yz = section[j] * (end ? .71f : 1);
-                        points[i, j] = new Vector3(x + (end ? 0 : .62f * yz.x), height + yz.x, yz.y);
-                    }
-                }
-                for (int i = 0; i < rings - 1; i++)
-                {
-                    var ink = i > 0 && i < rings - 2 && (i & 1) == 0 ? Ink.White : tint;
-                    for (int j = 0; j < section.Length; j++)
-                    {
-                        int next = (j + 1) % section.Length;
-                        var radial = section[j] + section[next];
-                        Quad(points[i, j], points[i + 1, j], points[i + 1, next], points[i, next],
-                            new Vector3(i == 0 ? -.010f : i == rings - 2 ? .010f : 0, radial.x, radial.y).normalized, ink);
-                    }
-                }
-                for (int j = 0; j < section.Length; j++)
-                {
-                    int next = (j + 1) % section.Length;
-                    PaintTriangle(new Vector3(-length * .5f, height, 0), points[0, j], points[0, next], Vector3.left, tint, Finish.Plastic);
-                    PaintTriangle(new Vector3(length * .5f, height, 0), points[rings - 1, j], points[rings - 1, next], Vector3.right, tint, Finish.Plastic);
-                }
-            }
-
-            public void Tooth(Vector3 center, Quaternion rotation, float radius)
-            {
-                var lower = new[]
-                {
-                    new Vector2(-.037f, -.060f), new Vector2(.047f, -.048f),
-                    new Vector2(.047f, .048f), new Vector2(-.037f, .060f)
-                };
-                var bottom = lower.Select(p => center + rotation * new Vector3(p.x * radius, -.015f, p.y * radius)).ToArray();
-                var top = lower.Select(p => center + rotation * new Vector3(p.x * radius * .83f, .015f, p.y * radius * .85f)).ToArray();
-                for (int i = 0; i < lower.Length; i++)
-                {
-                    int next = (i + 1) % lower.Length;
-                    var radial = (bottom[i] + bottom[next]) * .5f - center + Vector3.up * .027f;
-                    Quad(bottom[i], bottom[next], top[next], top[i], radial.normalized, Ink.TableEdge);
-                }
-                Quad(top[0], top[1], top[2], top[3], Vector3.up, Ink.TableEdge);
-            }
-
-            public void CurvedArrow(float start, float radius, float halfWidth)
-            {
-                const int segments = 16;
-                const float sweep = 2.02f;
-                var y = Vector3.up * .056f;
+                const int segments = 8;
+                const float radius = .30f, halfWidth = .047f, head = .15f, headHalf = .11f;
+                // Góc giảm trong mặt XZ: hướng đầu mũi tên quay từ +Z sang +X như TableRule.
+                var center = corner - Flat(cornerAngle, radius - .02f) + Vector3.up * .058f;
+                float start = cornerAngle + .62f;
+                float end = cornerAngle - .17f;
                 for (int i = 0; i < segments; i++)
                 {
-                    float a = start - sweep * i / segments;
-                    float b = start - sweep * (i + 1) / segments;
-                    Quad(y + Flat(a, radius - halfWidth), y + Flat(b, radius - halfWidth),
-                        y + Flat(b, radius + halfWidth), y + Flat(a, radius + halfWidth),
-                        Vector3.up, Ink.White, Finish.Signal);
+                    float a = Mathf.Lerp(start, end, i / (float)segments);
+                    float b = Mathf.Lerp(start, end, (i + 1f) / segments);
+                    Quad(center + Flat(a, radius - halfWidth), center + Flat(b, radius - halfWidth),
+                        center + Flat(b, radius + halfWidth), center + Flat(a, radius + halfWidth),
+                        Vector3.up, ink, Finish.Signal);
                 }
-                float angle = start - sweep;
-                var tangent = new Vector3(Mathf.Sin(angle), 0, -Mathf.Cos(angle));
-                PaintTriangle(y + Flat(angle, radius) + tangent * (3.3f * halfWidth),
-                    y + Flat(angle, radius + 1.85f * halfWidth), y + Flat(angle, radius - 1.85f * halfWidth),
-                    Vector3.up, Ink.White, Finish.Signal);
+                var tangent = new Vector3(Mathf.Sin(end), 0, -Mathf.Cos(end));
+                PaintTriangle(center + Flat(end, radius) + tangent * head,
+                    center + Flat(end, radius + headHalf), center + Flat(end, radius - headHalf),
+                    Vector3.up, ink, Finish.Signal);
+            }
+
+            // Khấc: một mảng tối làm viền và một mảng màu nằm trong, đè ngang rãnh của vành.
+            public void TurntableNotch(float angle, float radius, Ink ink)
+            {
+                Band(angle, .085f, radius * .845f, radius * .985f, .0565f, Ink.Charcoal, Finish.Plastic);
+                Band(angle, .060f, radius * .868f, radius * .962f, .0585f, ink, Finish.Signal);
+            }
+
+            private void Band(float angle, float half, float inner, float outer, float height, Ink ink, Finish finish)
+            {
+                var up = Vector3.up * height;
+                float a = angle + half, b = angle - half;
+                Quad(up + Flat(a, inner), up + Flat(b, inner), up + Flat(b, outer), up + Flat(a, outer), Vector3.up, ink, finish);
             }
 
             public void Tube(IReadOnlyList<Vector3> path, float radius, float depth, int sides, bool loop, Ink ink, Finish finish)
@@ -1070,6 +1182,35 @@ namespace SqueakyLane.EditorTools
                 var uvd = new Vector2(tile + .5f - inset, 0);
                 Triangle(a, b, c, normal, normal, normal, uva, uvb, uvc, Finish.Halo);
                 Triangle(a, c, d, normal, normal, normal, uva, uvc, uvd, Finish.Halo);
+            }
+
+            // Chổi rửa đứng: trụ có múi xoắn, hai đầu thu tròn (chân và đỉnh được đế và núm che).
+            public void Brush(float radius, float bottom, float height, int segments, int rows, Ink ink)
+            {
+                var points = new Vector3[rows + 1, segments];
+                var sides = new Vector3[rows + 1, segments];
+                for (int r = 0; r <= rows; r++)
+                {
+                    float k = r / (float)rows;
+                    float end = Mathf.Max(.2f, Mathf.Pow(Mathf.Max(0, 1 - Mathf.Pow(Mathf.Abs(2 * k - 1), 4)), .35f));
+                    for (int j = 0; j < segments; j++)
+                    {
+                        float angle = j * Tau / segments;
+                        float lobe = Mathf.Abs(Mathf.Sin(angle * 3 + k * 4.2f));
+                        var radial = Flat(angle, 1);
+                        points[r, j] = radial * (radius * end * (.6f + .4f * lobe)) + Vector3.up * (bottom + k * height);
+                        sides[r, j] = (radial * (.4f + .6f * lobe) + Vector3.up * ((k - .4f) * 1.1f)).normalized;
+                    }
+                }
+                for (int r = 0; r < rows; r++)
+                {
+                    for (int j = 0; j < segments; j++)
+                    {
+                        int next = (j + 1) % segments;
+                        SmoothQuad(points[r, j], points[r, next], points[r + 1, next], points[r + 1, j],
+                            sides[r, j], sides[r, next], sides[r + 1, next], sides[r + 1, j], ink, Finish.Plastic);
+                    }
+                }
             }
 
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Ink ink, Finish finish = Finish.Plastic)

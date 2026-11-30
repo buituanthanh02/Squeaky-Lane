@@ -25,10 +25,26 @@ MonoBehaviour:
   searchMilliseconds: 2
   searchMaxStates: 300000
   unknownMinimumMoves: 20
-  swipeShortSideRatio: 0.06
+  swipeShortSideRatio: 0.03
+  swipeAxisMinDot: 0.5
+  nearCarCells: 0.35
+  pinchStartRatio: 0.025
   tableTouchMillimeters: 9
   unlockAll: 1
   lowTimeRatio: 0.2
   stuckUndoTimeFraction: 0.5
   undosPerAttempt: 5
   coinsPerWin: 20
+  coinsPerHardWin: 30
+  coinsPerSuperWin: 40
+  freezeUnlockLevel: 5
+  craneUnlockLevel: 7
+  solveUnlockLevel: 11
+  boosterGrant: 3
+  freezePrice: 40
+  cranePrice: 100
+  solvePrice: 120
+  freezeSeconds: 10
+  solveSteps: 3
+  boosterSearchMilliseconds: 8
+  devTools: 1

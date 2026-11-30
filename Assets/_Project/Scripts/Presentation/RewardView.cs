@@ -24,6 +24,7 @@ namespace SqueakyLane.Presentation
         private readonly Image[] coins = new Image[Coins];
         private int total, pending, flying, arrived, shown = -1, level = -1, written = -1;
         private float revealAge = float.MaxValue, flyAge, spin;
+        private bool held;
 
         public event Action Continue;
         public event Action CoinArrived;
@@ -69,8 +70,12 @@ namespace SqueakyLane.Presentation
         }
 
         // Gọi khi vừa về main menu từ bảng Thắng: số tiền lùi về trước khi thưởng rồi tăng dần theo từng xu tới nơi.
-        public void Fly()
+        // 030: hold = true thì xu đứng chờ tới khi Release (màn đang tải còn che trang chủ).
+        public void Release() { held = false; }
+
+        public void Fly(float delay = 0, bool hold = false)
         {
+            held = hold;
             if (pending <= 0 || flyLayer == null || totalIcon == null || coinSprite == null || theme == null)
             {
                 Write(total);
@@ -86,7 +91,8 @@ namespace SqueakyLane.Presentation
             flying = pending;
             pending = 0;
             arrived = 0;
-            flyAge = 0;
+            // 030: chờ thì ô tiền vẫn ghi số cũ, xu hiện sau khi hết chờ.
+            flyAge = -Mathf.Max(0, delay);
             Write(total - flying);
         }
 
@@ -102,7 +108,7 @@ namespace SqueakyLane.Presentation
                 Pose();
             }
 
-            if (flying == 0) { return; }
+            if (flying == 0 || held) { return; }
             flyAge += seconds;
             // Điểm xuất phát là giữa màn, đích là đồng xu trên ô tiền, cả hai theo tọa độ của lớp bay.
             Vector2 start = Vector2.zero;
@@ -189,6 +195,7 @@ namespace SqueakyLane.Presentation
         private void OnDisable()
         {
             flying = 0;
+            held = false;
             revealAge = float.MaxValue;
             for (int i = 0; i < Coins; i++)
             {

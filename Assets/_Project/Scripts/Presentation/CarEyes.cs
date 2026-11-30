@@ -3,7 +3,8 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 029: đôi mắt dán lên kính chắn gió của một xe trong bãi. Chỉ hiện khi đầu xe quay về phía người chơi.
+    // 029: đôi mắt dán lên kính chắn gió của một xe trong bãi. 030: hiện cả khi xe nằm ngang, chỉ ẩn khi đầu xe
+    // quay đi (khoảng hướng ở FeelConfig.EyeFacing).
     // Đứng yên thì liếc quanh và chớp; đang chạy thì nheo lại. Không biết luật chơi: chỉ nhìn xe đi hay đứng.
     public sealed class CarEyes : MonoBehaviour
     {
@@ -13,6 +14,9 @@ namespace SqueakyLane.Presentation
         private static readonly int PaintId = Shader.PropertyToID("_Paint"), LookId = Shader.PropertyToID("_Look"),
             LidId = Shader.PropertyToID("_Lid"), FadeId = Shader.PropertyToID("_Fade");
         private static readonly Vector2[] Glances = { Vector2.zero, new Vector2(-37, -1), new Vector2(37, -1), new Vector2(0, -31) };
+        // 030: biên độ liếc theo ngón tay, pixel khung mắt (ngang, dọc).
+        private static readonly Vector2 AttendReach = new Vector2(37, 22);
+        private Vector2? attention;
 
         private Transform car;
         private MeshRenderer decal;
@@ -29,6 +33,26 @@ namespace SqueakyLane.Presentation
         public bool Manual { get; set; }
         public float Squint => squint;
         public bool Shown => decal != null && decal.enabled;
+        public Vector2 Look => look;
+
+        // direction theo màn hình (y dương lên trên); mắt nhìn theo cho tới khi Ignore.
+        public void Attend(Vector2 direction)
+        {
+            var clamped = Vector2.ClampMagnitude(direction, 1);
+            attention = new Vector2(clamped.x * AttendReach.x, -clamped.y * AttendReach.y);
+        }
+
+        public void Ignore()
+        {
+            if (!attention.HasValue)
+            {
+                return;
+            }
+
+            attention = null;
+            lookFrom = lookTo = look;
+            lookAge = 0;
+        }
 
         // shape là lưới dựng sẵn trong không gian của lưới thân (menu 029 Art/Apply Car Eyes).
         public static CarEyes Attach(Transform car, Transform body, Mesh shape, Material material, Color lid, FeelConfig feel, int seed)
@@ -71,7 +95,7 @@ namespace SqueakyLane.Presentation
             Watch(seconds);
             // Người chơi nhìn từ phía hàng dưới của bãi (-z của bàn chơi).
             var towardViewer = car.parent != null ? car.parent.TransformDirection(Vector3.back).normalized : Vector3.back;
-            float facing = Mathf.InverseLerp(.6f, .92f, Vector3.Dot(car.right, towardViewer));
+            float facing = Mathf.InverseLerp(feel.EyeFacing.x, feel.EyeFacing.y, Vector3.Dot(car.right, towardViewer));
             decal.enabled = facing > 0;
             bool moving = hold > 0;
             squint = Mathf.MoveTowards(squint, moving ? 1 : 0, seconds / Mathf.Max(.01f, feel.EyeSquintSeconds));
@@ -97,6 +121,12 @@ namespace SqueakyLane.Presentation
 
         private void Glance(float seconds, bool moving)
         {
+            if (attention.HasValue)
+            {
+                look = Vector2.MoveTowards(look, attention.Value, 520 * seconds);
+                return;
+            }
+
             lookWait -= seconds;
             if (!moving && lookWait <= 0)
             {

@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 namespace SqueakyLane.Game
 {
     [CreateAssetMenu(menuName = "Squeaky Lane/Feel Config")]
@@ -20,9 +21,38 @@ namespace SqueakyLane.Game
         [SerializeField, Range(1, 16), Tooltip("Số tiếng tối đa cùng lúc, cấp phát pool một lần.")] private int sfxVoices = 8;
         [SerializeField, Range(0, .2f), Tooltip("Tắt dần tiếng cũ khi cùng loại phát lại hoặc hết kênh, giây (0 = cắt ngay).")] private float sfxFadeSeconds = .05f;
         [SerializeField, Min(.05f), Tooltip("Khoảng cách tối thiểu giữa hai nhịp rung.")] private float hapticGapSeconds = .12f;
-        [SerializeField, Min(1), Tooltip("Độ dài rung va nhẹ, ms; số tạm cần thử máy thật.")] private int shortVibrationMs = 20;
         [SerializeField, Min(1), Tooltip("Độ dài rung thắng/thua, ms.")] private int resultVibrationMs = 90;
-        [SerializeField, Range(1, 255), Tooltip("Biên độ trên máy hỗ trợ, Android 26 trở lên.")] private int vibrationAmplitude = 80;
+        [Header("030 — Rung theo mức (số khởi điểm, chỉnh trên máy thật)")]
+        [SerializeField, Min(1), Tooltip("Nhẹ: chạm xe, bàn xoay, trụ xoay, hoàn tác, booster. ms.")] private int hapticTapMs = 14;
+        [SerializeField, Range(1, 255), Tooltip("Biên độ rung nhẹ (Android 26 trở lên).")] private int hapticTapAmplitude = 90;
+        [SerializeField, Min(1), FormerlySerializedAs("shortVibrationMs"), Tooltip("Vừa: xe dừng hoặc ra cổng. ms.")] private int hapticBumpMs = 24;
+        [SerializeField, Range(1, 255), FormerlySerializedAs("vibrationAmplitude"), Tooltip("Biên độ rung vừa.")] private int hapticBumpAmplitude = 150;
+        [SerializeField, Min(1), Tooltip("Mạnh: đâm sau quãng dài, hoặc mỗi nhịp khi bị chặn. ms.")] private int hapticCrashMs = 40;
+        [SerializeField, Range(1, 255), Tooltip("Biên độ rung mạnh, cũng dùng cho thắng/thua.")] private int hapticCrashAmplitude = 230;
+        [SerializeField, Min(1), Tooltip("Xe trượt từ ngần này ô rồi dừng thì rung mạnh.")] private int hapticCrashCells = 2;
+        [SerializeField, Min(1), Tooltip("Khoảng nghỉ giữa hai nhịp rung khi bị chặn, ms.")] private int hapticBlockedPauseMs = 45;
+        [Header("030 — Cổng cọc chổi")]
+        [SerializeField, Tooltip("Xe ra cổng thì cọc ngả và chổi quay. Tắt thì cổng đứng yên.")] private bool gatePassEnabled = true;
+        [SerializeField, Range(0, 60), Tooltip("Cọc ngả ra ngoài bao nhiêu độ lúc xe qua.")] private float gatePostTilt = 34;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Cọc giữ thế ngả ít nhất bấy nhiêu giây (xe dài thì lâu hơn).")] private float gateHoldSeconds = .35f;
+        [SerializeField, Range(0, 2000), Tooltip("Tốc độ chổi quay lúc xe qua, độ/giây.")] private float gateSpinDegrees = 900;
+        [SerializeField, Range(0, 12), Tooltip("Số bọt trắng tóe từ mỗi cọc; 0 là tắt.")] private int gateFoamCount = 4;
+        public bool GatePassEnabled => gatePassEnabled;
+        public float GatePostTilt => gatePostTilt;
+        public float GateHoldSeconds => gateHoldSeconds;
+        public float GateSpinDegrees => gateSpinDegrees;
+        public int GateFoamCount => gateFoamCount;
+
+        [Header("030 — Xe phản hồi khi chạm")]
+        [SerializeField, Tooltip("Chạm xe thì nhún, hiện viền sáng, mắt nhìn theo ngón.")] private bool touchFeedbackEnabled = true;
+        [SerializeField, Range(.05f, .6f), Tooltip("Nhịp nhún khi ngón chạm xe, giây.")] private float touchPressSeconds = .22f;
+        [SerializeField, Range(0, .2f), Tooltip("Co chiều dài lúc nhún.")] private float touchSquashLength = .07f;
+        [SerializeField, Range(0, .2f), Tooltip("Hạ chiều cao lúc nhún.")] private float touchSquashHeight = .08f;
+        [SerializeField, Range(0, .2f), Tooltip("Phình ngang lúc nhún.")] private float touchSquashWidth = .09f;
+        [SerializeField, Range(0, .3f), Tooltip("Xe nhích theo ngón tối đa, ô.")] private float touchLeanCells = .12f;
+        [SerializeField, Range(0, 10), Tooltip("Độ rộng vòng sáng quanh xe đang chạm, pixel trên 1080 dòng, tính cả viền thường. 0 = không hiện.")] private float touchOutlineWidth = 5.6f;
+        [SerializeField, Tooltip("Màu viền xe đang chạm.")] private Color touchOutlineColor = Color.white;
+        [SerializeField, Range(0, .5f), Tooltip("Viền sáng giữ thêm sau khi nhả hoặc ra lệnh, giây.")] private float touchOutlineHoldSeconds = .12f;
         [Header("012 — Thân và bánh (số khởi điểm Claude)")]
         [SerializeField, Tooltip("Bật nhún/chúi/rướn thân xe.")] private bool bodyEnabled = true;
         [SerializeField, Tooltip("Bật quay bánh theo quãng đường trượt.")] private bool wheelsEnabled = true;
@@ -107,7 +137,7 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 12), Tooltip("Số tia sao ở đầu xe khi va nhẹ nhất.")] private int impactSparksMin = 2;
         [SerializeField, Range(0, 12), Tooltip("Số tia sao ở đầu xe khi va mạnh nhất.")] private int impactSparksMax = 7;
         [Header("014 — Xe chạy: bứt tốc, lắc khi đâm, vệt bánh, đèn (số khởi điểm Claude)")]
-        [SerializeField, Range(0, 4), Tooltip("Số ô xe cần để tăng tốc từ đứng yên lên tốc độ tối đa (1/Step Seconds ô/giây). 0 = trượt đều như cũ. Mỗi lượt chạy chậm hơn đúng Accel Cells × Step Seconds giây.")] private float accelCells = 1.2f;
+        [SerializeField, Range(0, 4), Tooltip("Số ô xe cần để tăng tốc từ đứng yên lên tốc độ tối đa (1/Step Seconds ô/giây). 0 = trượt đều như cũ. Mỗi lượt chạy chậm hơn đúng Accel Cells × Step Seconds giây.")] private float accelCells = .6f;
         [SerializeField, Tooltip("Bật lắc lư thân khi đâm/bị đụng.")] private bool crashWobbleEnabled = true;
         [SerializeField, Range(0, 20), Tooltip("Biên độ lắc nghiêng quanh trục thân khi đâm, độ (nhân hệ số va theo số ô đã trượt).")] private float crashWobbleDegrees = 8;
         [SerializeField, Range(0, 1), Tooltip("Lắc đầu (quay quanh trục đứng) bằng tỉ lệ này của độ nghiêng; nhìn từ trên xuống dễ thấy hơn nghiêng.")] private float crashWobbleYawRatio = .8f;
@@ -202,6 +232,8 @@ namespace SqueakyLane.Game
         [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
         [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;
         public bool CarEyesEnabled => carEyesEnabled;
+        [SerializeField, Tooltip("030: mắt hiện theo hướng đầu xe. x là bắt đầu hiện, y là hiện rõ (1 quay về người chơi, 0 nằm ngang, -1 quay đi). Đặt (0,6; 0,92) để chỉ xe quay về người chơi có mắt như trước.")] private Vector2 eyeFacing = new Vector2(-.55f, -.15f);
+        public Vector2 EyeFacing => eyeFacing;
         public Material CarEyesMaterial => carEyesMaterial;
         [SerializeField, Tooltip("Đứng yên: mỗi lần liếc cách nhau ngắn nhất và lâu nhất, giây.")] private Vector2 eyeLookInterval = new Vector2(.7f, 2.2f);
         [SerializeField, Range(.02f, 1), Tooltip("Thời gian đưa tròng sang hướng mới, giây.")] private float eyeLookSeconds = .12f;
@@ -438,7 +470,16 @@ namespace SqueakyLane.Game
         public float WinDialogDelaySeconds => winDialogDelaySeconds;
         public float SfxFadeSeconds => sfxFadeSeconds;
         public int SfxVoices => sfxVoices; public float HapticGapSeconds => hapticGapSeconds;
-        public int ShortVibrationMs => shortVibrationMs; public int ResultVibrationMs => resultVibrationMs; public int VibrationAmplitude => vibrationAmplitude;
+        public int ResultVibrationMs => resultVibrationMs;
+        public int HapticTapMs => hapticTapMs; public int HapticTapAmplitude => hapticTapAmplitude;
+        public int HapticBumpMs => hapticBumpMs; public int HapticBumpAmplitude => hapticBumpAmplitude;
+        public int HapticCrashMs => hapticCrashMs; public int HapticCrashAmplitude => hapticCrashAmplitude;
+        public int HapticCrashCells => hapticCrashCells; public int HapticBlockedPauseMs => hapticBlockedPauseMs;
+        public bool TouchFeedbackEnabled => touchFeedbackEnabled; public float TouchPressSeconds => touchPressSeconds;
+        public float TouchSquashLength => touchSquashLength; public float TouchSquashHeight => touchSquashHeight;
+        public float TouchSquashWidth => touchSquashWidth; public float TouchLeanCells => touchLeanCells;
+        public float TouchOutlineWidth => touchOutlineWidth; public Color TouchOutlineColor => touchOutlineColor;
+        public float TouchOutlineHoldSeconds => touchOutlineHoldSeconds;
         private void OnValidate()
         {
             stepSeconds = GameConfig.Clean(stepSeconds, .01f, .1f); exitSeconds = GameConfig.Clean(exitSeconds, .01f, .25f);
@@ -448,7 +489,15 @@ namespace SqueakyLane.Game
             transitionSeconds = GameConfig.Clean(transitionSeconds, 0, .2f); sfxVolume = Mathf.Clamp01(GameConfig.Clean(sfxVolume, 0, .7f));
             winDialogDelaySeconds = GameConfig.Clean(winDialogDelaySeconds, 0, 0);
             sfxVoices = Mathf.Clamp(sfxVoices, 1, 16); sfxFadeSeconds = Limit(sfxFadeSeconds, 0, .2f, .05f); hapticGapSeconds = GameConfig.Clean(hapticGapSeconds, .05f, .12f);
-            shortVibrationMs = Mathf.Max(1, shortVibrationMs); resultVibrationMs = Mathf.Max(1, resultVibrationMs); vibrationAmplitude = Mathf.Clamp(vibrationAmplitude, 1, 255);
+            resultVibrationMs = Mathf.Max(1, resultVibrationMs);
+            hapticTapMs = Mathf.Max(1, hapticTapMs); hapticTapAmplitude = Mathf.Clamp(hapticTapAmplitude, 1, 255);
+            hapticBumpMs = Mathf.Max(1, hapticBumpMs); hapticBumpAmplitude = Mathf.Clamp(hapticBumpAmplitude, 1, 255);
+            hapticCrashMs = Mathf.Max(1, hapticCrashMs); hapticCrashAmplitude = Mathf.Clamp(hapticCrashAmplitude, 1, 255);
+            hapticCrashCells = Mathf.Max(1, hapticCrashCells); hapticBlockedPauseMs = Mathf.Max(1, hapticBlockedPauseMs);
+            touchPressSeconds = Limit(touchPressSeconds, .05f, .6f, .22f);
+            touchSquashLength = Limit(touchSquashLength, 0, .2f, .07f); touchSquashHeight = Limit(touchSquashHeight, 0, .2f, .08f);
+            touchSquashWidth = Limit(touchSquashWidth, 0, .2f, .09f); touchLeanCells = Limit(touchLeanCells, 0, .3f, .12f);
+            touchOutlineWidth = Limit(touchOutlineWidth, 0, 10, 5.6f); touchOutlineHoldSeconds = Limit(touchOutlineHoldSeconds, 0, .5f, .12f);
             launchPitch = Limit(launchPitch, -15, 0, -5);
             launchSeconds = Limit(launchSeconds, .01f, .5f, .08f);
             brakePitch = Limit(brakePitch, 0, 20, 8);
@@ -509,7 +558,7 @@ namespace SqueakyLane.Game
             shakeMinCells = Mathf.Clamp(shakeMinCells, 1, 8);
             impactSparksMin = Mathf.Clamp(impactSparksMin, 0, 12);
             impactSparksMax = Mathf.Clamp(impactSparksMax, impactSparksMin, 12);
-            accelCells = Limit(accelCells, 0, 4, 1.2f);
+            accelCells = Limit(accelCells, 0, 4, .6f);
             crashWobbleDegrees = Limit(crashWobbleDegrees, 0, 20, 8);
             crashWobbleYawRatio = Limit(crashWobbleYawRatio, 0, 1, .8f);
             crashWobbleSeconds = Limit(crashWobbleSeconds, .1f, 1.5f, .5f);

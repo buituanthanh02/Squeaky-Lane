@@ -255,7 +255,27 @@ MonoBehaviour:
   coinFlyStagger: 0.055
   coinFlySize: 104
   coinBurstRadius: 260
+  pressedSprites:
+  - normal: {fileID: 21300000, guid: dbe3f865da7a92249920ec01bbddb6a5, type: 3}
+    down: {fileID: 21300000, guid: 1eaf8e90ec55c644db2931a50f24759f, type: 3}
+  - normal: {fileID: 21300000, guid: b8d51a5824746f043ada771a6224b3f0, type: 3}
+    down: {fileID: 21300000, guid: 05b4a8210293f1e4c8ccc36f62143776, type: 3}
+  - normal: {fileID: 21300000, guid: 26c2955acdda0f74b924e90af35cfdd6, type: 3}
+    down: {fileID: 21300000, guid: dc5251ee7142b4347ad95116100e1927, type: 3}
+  - normal: {fileID: 21300000, guid: fc09f19cc106e7d469dcbcb8b57c7b49, type: 3}
+    down: {fileID: 21300000, guid: ea4d10a2b4cb2fa459863bb25858086d, type: 3}
+  - normal: {fileID: 21300000, guid: 5ec1851b7052b964bbad045c997a0f9f, type: 3}
+    down: {fileID: 21300000, guid: 1c926ce15843d3247bcf6c1a298d08fe, type: 3}
+  - normal: {fileID: 21300000, guid: c41fec828fa7d974b93e33a393e2d46c, type: 3}
+    down: {fileID: 21300000, guid: ab6f06836c306024f8e96cb12042a7a3, type: 3}
+  - normal: {fileID: 21300000, guid: c1d2d881148512849be1ce4f427948e6, type: 3}
+    down: {fileID: 21300000, guid: 853e497be2387f64fb7089901e5eb3cf, type: 3}
+  pressedLabelDrop: 7
+  dialogPopSeconds: 0.22
+  dialogPopFrom: 0.85
+  dialogPopOver: 1.05
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
+  carOutline: {fileID: 11400000, guid: 079e4eb7c0536214e87c6448998105a7, type: 2}
   sceneStyle: 3
   beachSand: {r: 0.91764706, g: 0.8509804, b: 0.7137255, a: 1}
   laneTheme: {fileID: 11400000, guid: faebb7f73d0278148b9e4f12fa027b89, type: 2}

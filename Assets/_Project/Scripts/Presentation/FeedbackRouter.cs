@@ -80,13 +80,22 @@ namespace SqueakyLane.Presentation
             {
                 sfx.Play(cue);
             }
+
+            // 030: hoàn tác và booster rung nhẹ theo đúng tiếng của chúng.
+            if (cue == SoundCue.Undo || cue == SoundCue.Hint)
+            {
+                Pulse(HapticKind.Tap);
+            }
         }
+
+        // 030: lệnh chạy xe bị chặn ngay: rung đôi (nhịp "dừng" theo sau yếu hơn nên bị bỏ).
+        public void Blocked() => Pulse(HapticKind.Blocked);
 
         // Cú đập đáng nhớ (kỷ lục mới): tiếng kèm rung mạnh.
         public void Impact(SoundCue cue)
         {
             Play(cue);
-            Pulse(true);
+            Pulse(HapticKind.Result);
         }
 
         public void StopAll()
@@ -100,14 +109,14 @@ namespace SqueakyLane.Presentation
         public void Result(bool won)
         {
             Play(won ? SoundCue.Won : SoundCue.Lost);
-            Pulse(true);
+            Pulse(HapticKind.Result);
         }
 
-        private void Pulse(bool result = false)
+        private void Pulse(HapticKind kind)
         {
             if (haptics != null)
             {
-                haptics.Pulse(result);
+                haptics.Pulse(kind);
             }
         }
 
@@ -121,13 +130,26 @@ namespace SqueakyLane.Presentation
                 else { sfx.PlayEvent(kind, reason); }
             }
 
-            if (kind == MoveEventKind.Stop || kind == MoveEventKind.Exit)
+            if (kind == MoveEventKind.Stop)
             {
-                Pulse();
+                bool hard = animator != null && feel != null && animator.LastSlideCells >= feel.HapticCrashCells;
+                Pulse(hard ? HapticKind.Crash : HapticKind.Bump);
+            }
+            else if (kind == MoveEventKind.Exit || kind == MoveEventKind.Push)
+            {
+                Pulse(HapticKind.Bump);
+            }
+            else if (kind == MoveEventKind.Rotate || kind == MoveEventKind.Pyl || kind == MoveEventKind.Tele)
+            {
+                Pulse(HapticKind.Tap);
             }
         }
 
-        private void SelectedCar() => Play(SoundCue.SelectCar);
+        private void SelectedCar()
+        {
+            Play(SoundCue.SelectCar);
+            Pulse(HapticKind.Tap);
+        }
         private void CarStarted() => Play(SoundCue.Move);
         private void Washing() => Play(SoundCue.Spray);
         private void UiClicked() => Play(SoundCue.Ui);
@@ -148,7 +170,7 @@ namespace SqueakyLane.Presentation
             navigation.RefreshSettings(progress);
             if (enabled)
             {
-                Pulse();
+                Pulse(HapticKind.Bump);
             }
         }
     }

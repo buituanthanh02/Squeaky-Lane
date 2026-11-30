@@ -306,6 +306,30 @@ namespace SqueakyLane.Presentation
         public float TitleFontSize => titleFontSize;
         public float PressedTint => pressedTint;
         public float PressOffset => pressOffset;
+        [System.Serializable]
+        public struct PressedSprite
+        {
+            public Sprite normal;
+            public Sprite down;
+        }
+        [SerializeField, Tooltip("030: hình nút lúc đang giữ (mặt lõm vào viền), ghép theo hình thường.")] private PressedSprite[] pressedSprites = new PressedSprite[0];
+        [SerializeField, Range(0, 24), Tooltip("030: chữ lún theo mặt nút khi đang giữ, đơn vị Canvas.")] private float pressedLabelDrop = 8;
+        [SerializeField, Range(0, 1), Tooltip("030: bảng mở trong bao lâu, giây. 0 = hiện ngay.")] private float dialogPopSeconds = .22f;
+        [SerializeField, Range(.5f, 1), Tooltip("030: cỡ lúc bắt đầu mở bảng.")] private float dialogPopFrom = .85f;
+        [SerializeField, Range(1, 1.3f), Tooltip("030: cỡ vượt đỉnh khi mở bảng.")] private float dialogPopOver = 1.05f;
+        public float PressedLabelDrop => pressedLabelDrop;
+        public float DialogPopSeconds => dialogPopSeconds;
+        public float DialogPopFrom => dialogPopFrom;
+        public float DialogPopOver => dialogPopOver;
+        public Sprite Pressed(Sprite normal)
+        {
+            if (normal == null || pressedSprites == null) { return null; }
+            foreach (var pair in pressedSprites)
+            {
+                if (pair.normal == normal) { return pair.down; }
+            }
+            return null;
+        }
         public Vector2 DialogInset => dialogInset;
         public Vector2 LevelCellSize => levelCellSize;
         public Vector2 LevelSpacing => levelSpacing;
@@ -327,6 +351,8 @@ namespace SqueakyLane.Presentation
         public GameObject ContactShadowPrefab => contactShadowPrefab;
         [SerializeField, Tooltip("028: material bóng đổ đúng dáng (menu '028 Art/Setup Shadows'); trống thì chỉ còn bóng mờ dưới gầm.")] private Material planarShadowMaterial = null;
         public Material PlanarShadowMaterial => planarShadowMaterial;
+        [SerializeField, Tooltip("030: viền xe (menu '030 Art/Setup Car Outline'); trống thì xe không có viền.")] private CarOutlineStyle carOutline = null;
+        public CarOutlineStyle CarOutline => carOutline;
         public GameObject ParkedCarPrefab => parkedCarPrefab;
         public GameObject[] SouthPropPrefabs => southPropPrefabs;
         public bool TrayEnabled => trayEnabled;

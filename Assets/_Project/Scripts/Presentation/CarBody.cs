@@ -23,6 +23,11 @@ namespace SqueakyLane.Presentation
         private float impactScale = 1;
         private Vector3 hitDirection;
         private bool braking, exiting;
+        // 030: ngón đang chạm xe — nhún một nhịp và nhích nhẹ theo hướng kéo (theo trục thân của root).
+        private float pressTime = float.MaxValue, pull, pullTarget;
+        private const float PullSeconds = .07f;
+        public bool Pressing => feel != null && pressTime < feel.TouchPressSeconds;
+        public float Pull => pull;
 
         public void Bind(FeelConfig config, Transform model, Transform mud)
         {
@@ -136,6 +141,11 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        public void Press() { pressTime = 0; }
+
+        // amount: -1..1 theo trục +X của root; 0 là trả về chỗ cũ.
+        public void PullTowards(float amount) { pullTarget = Mathf.Clamp(amount, -1, 1); }
+
         public void Roll(float signedDistance)
         {
             if (feel == null || !feel.WheelsEnabled) { return; }
@@ -151,6 +161,8 @@ namespace SqueakyLane.Presentation
             washTime += seconds;
             hitTime += seconds;
             wobbleTime += seconds;
+            if (pressTime < float.MaxValue) { pressTime += seconds; }
+            pull = Mathf.MoveTowards(pull, pullTarget, seconds / PullSeconds);
             float pitch = 0;
             float yaw = 0;
             var scale = Vector3.one;
@@ -183,6 +195,19 @@ namespace SqueakyLane.Presentation
                 roll += wobble;
                 yaw = wobble * feel.CrashWobbleYawRatio;
             }
+            if (feel.TouchFeedbackEnabled)
+            {
+                if (pressTime < feel.TouchPressSeconds)
+                {
+                    // Lò xo tắt dần: lún xuống rồi bật lên một nhịp, về đúng 1 khi hết thời gian.
+                    float u = pressTime / feel.TouchPressSeconds;
+                    float press = Mathf.Cos(u * Mathf.PI * 1.75f) * (1 - u) * (1 - u);
+                    scale.x *= 1 - feel.TouchSquashLength * press;
+                    scale.y *= 1 - feel.TouchSquashHeight * press;
+                    scale.z *= 1 + feel.TouchSquashWidth * press;
+                }
+                offset.x += pull * feel.TouchLeanCells;
+            }
             // +X là đầu xe: pitch dương chúi xuống => quay âm quanh Z. Roll quanh X, lắc đầu quanh Y.
             var rotation = Quaternion.Euler(roll, yaw, -pitch);
             visual.localPosition = offset + rotation * Vector3.Scale(visualPosition, scale);
@@ -212,7 +237,8 @@ namespace SqueakyLane.Presentation
 
         public void ResetPose()
         {
-            pitchTime = squashTime = mudTime = washTime = hitTime = wobbleTime = float.MaxValue;
+            pitchTime = squashTime = mudTime = washTime = hitTime = wobbleTime = pressTime = float.MaxValue;
+            pull = pullTarget = 0;
             pitchDuration = 1;
             pitchAmount = rollAngle = wobbleAmount = 0;
             washDuration = 1;

@@ -18,6 +18,7 @@ namespace SqueakyLane.Presentation
         private CarView[] cars;
         private Renderer[] lights, barriers;
         private MechanicView[] lightViews;
+        private readonly List<MechanicView> tableViews = new List<MechanicView>();
         private GameObject[] muds;
         private Transform[] pylons;
         private Font labelFont;
@@ -58,6 +59,18 @@ namespace SqueakyLane.Presentation
         // 015: hầm rửa ở cổng nước, khóa theo (cạnh, chỉ số); rỗng khi catalog chưa có WashGate (dùng cổng nước cũ).
         private readonly Dictionary<int, WashStationView> washGates = new Dictionary<int, WashStationView>();
         private static int GateKey(GateEdge edge, int index) => (int)edge * 1024 + index;
+        // 030: cổng cọc chổi theo (cạnh, chỉ số); rỗng khi catalog còn prefab cổng cũ.
+        private readonly Dictionary<int, GateView> colorGates = new Dictionary<int, GateView>();
+        public GateView ColorGateAt(GateDef gate) => colorGates.TryGetValue(GateKey(gate.Edge, gate.Index), out var view) ? view : null;
+        // ActionAnimator bơm thời gian để cổng dừng cùng nhịp tạm dừng.
+        public void AdvanceGates(float seconds)
+        {
+            foreach (var gate in colorGates.Values) { if (gate != null) { gate.Advance(seconds); } }
+        }
+        public void CancelGates()
+        {
+            foreach (var gate in colorGates.Values) { if (gate != null) { gate.Cancel(); } }
+        }
         public WashStationView WashGateAt(GateDef gate)
         {
             return washGates.TryGetValue(GateKey(gate.Edge, gate.Index), out var station) ? station : null;
@@ -105,6 +118,7 @@ namespace SqueakyLane.Presentation
         public float StreetCenterOffset => sceneTheme != null && sceneTheme.StreetsEnabled && environmentView != null
             ? sceneTheme.StreetInner + sceneTheme.StreetWidth * .5f : -1;
         public CarView Car(int index) => cars[index];
+        public int CarCount => cars != null ? cars.Length : 0;
         public void SetVisible(bool visible) { if (content != null) content.SetActive(visible); }
         public Vector3 Cell(float r, float c, float y = .32f) => new Vector3(c - (level.Cols - 1) * .5f, y, (level.Rows - 1) * .5f - r);
         public Vector3 Position(CarState car, int length) => Cell(car.R + (car.Axis == Axis.Vertical ? (length - 1) * .5f : 0), car.C + (car.Axis == Axis.Horizontal ? (length - 1) * .5f : 0));
@@ -119,7 +133,7 @@ namespace SqueakyLane.Presentation
             carCatalog = vehicles;
             mechanicCatalog = mechanics;
             occluders.Clear();
-            washStations.Clear(); washGates.Clear();
+            washStations.Clear(); washGates.Clear(); colorGates.Clear();
             switchWalls.Clear(); switchWallCells.Clear();
             if (labelFont == null) labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Arial", "Roboto", "Droid Sans", "sans-serif" }, 24);
             content = new GameObject("Board Runtime"); content.transform.SetParent(transform, false);
@@ -159,9 +173,12 @@ namespace SqueakyLane.Presentation
                 Box("Vòi xịt", Cell(p.R, p.C, .04f), new Vector3(.65f, .07f, .65f), palette.Car(TileColor.Water)); Label("~", Cell(p.R, p.C, .1f));
             }
             foreach (var p in level.Paints) Box("Sơn", Cell(p.R, p.C, .035f), new Vector3(.8f, .05f, .8f), palette.Car(p.Color));
+            tableViews.Clear();
             foreach (var p in level.Tables)
             {
-                if (SpawnMechanic(MechanicKind.Turntable, Cell(p.R + .5f, p.C + .5f, LotSurfaceView.Top)) == null)
+                var table = SpawnMechanic(MechanicKind.Turntable, Cell(p.R + .5f, p.C + .5f, LotSurfaceView.Top));
+                tableViews.Add(table);
+                if (table == null)
                 {
                     Box("Bàn xoay", Cell(p.R + .5f, p.C + .5f, .02f), new Vector3(1.95f, .04f, 1.95f), palette.Table);
                     Label("↻", Cell(p.R + .5f, p.C + .5f, .8f));
@@ -263,12 +280,27 @@ namespace SqueakyLane.Presentation
             {
                 bool water = gate.Value.Color == TileColor.Water;
                 if (water && SpawnWashGate(edge, index)) { return; }
+                if (!water && SpawnColorGate(edge, index, (int)gate.Value.Color)) { return; }
                 float yaw = edge == GateEdge.Top ? 0 : edge == GateEdge.Bottom ? 180 : edge == GateEdge.Left ? 90 : -90;
                 if (SpawnMechanic(water ? MechanicKind.WaterGate : MechanicKind.ColorGate,
                     Cell(r, c, LotSurfaceView.Top), water ? 0 : (int)gate.Value.Color, yaw) != null) return;
             }
             else if (hasSurface) { return; }
             Box(gate.HasValue ? "Cổng " + gate.Value.Color : "Viền", Cell(r, c, .14f), horizontal ? new Vector3(.97f, .28f, .22f) : new Vector3(.22f, .28f, .97f), gate.HasValue ? palette.Car(gate.Value.Color) : palette.Wall);
+        }
+        // 030: cổng cọc chổi đặt gốc ở tâm mép bãi, +Z hướng ra ngoài ở cả bốn cạnh. Prefab cũ (không có GateView)
+        // thì trả false để dựng theo chỗ đặt trước đây.
+        private bool SpawnColorGate(GateEdge edge, int index, int color)
+        {
+            var prefab = mechanicCatalog != null ? mechanicCatalog.Prefab(MechanicKind.ColorGate, color) : null;
+            if (!MechanicView.Usable(prefab, MechanicKind.ColorGate) || prefab.GetComponent<GateView>() == null) { return false; }
+            float r = edge == GateEdge.Top ? -.5f : edge == GateEdge.Bottom ? level.Rows - .5f : index;
+            float c = edge == GateEdge.Left ? -.5f : edge == GateEdge.Right ? level.Cols - .5f : index;
+            float yaw = edge == GateEdge.Top ? 0 : edge == GateEdge.Bottom ? 180 : edge == GateEdge.Left ? -90 : 90;
+            var view = SpawnMechanic(MechanicKind.ColorGate, Cell(r, c, LotSurfaceView.Top), color, yaw);
+            if (view == null) { return false; }
+            colorGates[GateKey(edge, index)] = view.GetComponent<GateView>();
+            return true;
         }
         // Hầm rửa đặt gốc ở tâm mép bãi, +Z của prefab hướng ra ngoài; thảm kéo dài ra ngoài bãi để xe chạy xuyên qua.
         // Thiếu prefab hợp lệ thì trả false (không cảnh báo) để dùng cổng nước cũ như trước 015.
@@ -390,8 +422,29 @@ namespace SqueakyLane.Presentation
             for (int i = 0; i < cars.Length; i++) { var c = state.CarAt(i); cars[i].Show(Position(c, cars[i].Length), Yaw(c.Axis), c.Color, c.Mud, c.Alive); }
             RefreshMechanics(state);
         }
+        // 030: bàn "kín" khi có xe nằm trọn trên bàn mà không xe nào xoay được. Bàn trống hoặc còn xe xoay được
+        // thì không; cùng điều kiện với nút xoay (TableButtons), nên mũi tên xám giải thích vì sao không có nút.
+        public static bool TableLocked(LevelDef definition, GameState state, Cell table)
+        {
+            bool occupied = false;
+            for (int i = 0; i < state.CarCount; i++)
+            {
+                var under = TableRule.TableUnder(definition, state.CarAt(i), definition.Cars[i].Len);
+                if (!under.HasValue || under.Value.R != table.R || under.Value.C != table.C) { continue; }
+                if (TableRule.Rotate(definition, state, i, false).Moved) { return false; }
+                occupied = true;
+            }
+
+            return occupied;
+        }
+
         public void RefreshMechanics(GameState state)
         {
+            for (int i = 0; i < tableViews.Count; i++)
+            {
+                if (tableViews[i] != null) { tableViews[i].SetLocked(TableLocked(level, state, level.Tables[i])); }
+            }
+
             for (int i = 0; i < muds.Length; i++) muds[i].SetActive(state.MudAt(i));
             for (int i = 0; i < lights.Length; i++)
             {

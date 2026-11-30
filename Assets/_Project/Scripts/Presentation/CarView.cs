@@ -32,6 +32,22 @@ namespace SqueakyLane.Presentation
         // 029: mắt trên kính, con của lưới thân nên nhún nghiêng theo xe và mất theo hình xe khi đổi màu.
         private CarEyes eyes;
         public CarEyes Eyes => eyes;
+        // 030: viền đường bao của xe; ngón đang chạm thì thêm vòng sáng, giữ thêm một chút sau khi nhả.
+        private CarOutlineStyle outlineStyle;
+        private CarOutline outline;
+        private bool held;
+        private float highlightLeft;
+        public bool Highlighted => held || highlightLeft > 0;
+        private void BuildOutline()
+        {
+            if (outlineStyle == null || !outlineStyle.Ready || modelRenderers == null || sourcePrefab == null) { return; }
+            if (outline == null) { outline = new CarOutline(outlineStyle, Index); }
+            outline.Build(modelRenderers, lastColor);
+        }
+        private void OnDestroy()
+        {
+            if (outline != null) { outline.Dispose(); }
+        }
         // 014 bùn kiểu D: mudOverlay có thể là cục bùn khối (prefab FeelConfig) thay cho tấm phẳng của prefab xe.
         private bool mudIsBlob;
         private Material mudSolid;
@@ -69,6 +85,8 @@ namespace SqueakyLane.Presentation
             if (theme == null) { return; }
             castMaterial = theme.PlanarShadowMaterial;
             CastShadow();
+            outlineStyle = theme.CarOutline;
+            BuildOutline();
             if (contactShadow != null) { return; }
             contactShadow = ContactShadowView.Attach(transform, theme,
                 new Vector2(Length * theme.CarShadowLengthRatio, theme.CarShadowWidth), LotSurfaceView.Top);
@@ -103,10 +121,44 @@ namespace SqueakyLane.Presentation
         }
         public void Hit(Vector3 worldDirection) { if (body != null) { body.Hit(worldDirection); } }
         public void Roll(float distance) { if (body != null) { body.Roll(distance * Facing); } }
+        // 030: phản hồi khi chạm. along tính theo PositiveDirection (-1..1), gaze là hướng kéo trên màn hình.
+        public void Press()
+        {
+            if (feel == null || !feel.TouchFeedbackEnabled) { return; }
+            held = true;
+            if (body != null) { body.Press(); }
+            if (eyes != null) { eyes.Attend(new Vector2(0, -.4f)); }
+            ShowOutline(true);
+        }
+        public void Pull(float along, Vector2 gaze)
+        {
+            if (!held) { return; }
+            if (body != null) { body.PullTowards(along * Facing); }
+            if (eyes != null) { eyes.Attend(gaze.sqrMagnitude > .01f ? gaze : new Vector2(0, -.4f)); }
+        }
+        public void LetGo()
+        {
+            if (!held) { return; }
+            held = false;
+            highlightLeft = feel.TouchOutlineHoldSeconds;
+            if (body != null) { body.PullTowards(0); }
+            if (eyes != null) { eyes.Ignore(); }
+            if (highlightLeft <= 0) { ShowOutline(false); }
+        }
+        private void ShowOutline(bool visible)
+        {
+            if (outline == null || feel == null) { return; }
+            outline.Highlight(visible, feel.TouchOutlineColor, feel.TouchOutlineWidth);
+        }
         public void AdvanceFeel(float seconds)
         {
             if (body != null) { body.Advance(seconds); }
             if (roadFx != null) { roadFx.Advance(seconds); }
+            if (!held && highlightLeft > 0)
+            {
+                highlightLeft -= seconds;
+                if (highlightLeft <= 0) { ShowOutline(false); }
+            }
             if (!fadingMud || feel == null) { return; }
             mudFadeTime += seconds;
             mudAlpha = 1 - Mathf.Clamp01(mudFadeTime / fadeDuration);
@@ -115,6 +167,10 @@ namespace SqueakyLane.Presentation
         }
         public void ResetFeel()
         {
+            held = false;
+            highlightLeft = 0;
+            ShowOutline(false);
+            if (eyes != null) { eyes.Ignore(); }
             if (body != null) { body.ResetPose(); }
             if (roadFx != null) { roadFx.Clear(); }
             fadingMud = false;
@@ -398,7 +454,8 @@ namespace SqueakyLane.Presentation
             }
             // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame. Bỏ qua renderer bùn do chính xe tạo.
             modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true),
-                item => item.name != MudSkinName && item.name != PlanarShadow.ChildName && item.name != CarEyes.ChildName);
+                item => item.name != MudSkinName && item.name != PlanarShadow.ChildName && item.name != CarEyes.ChildName
+                    && item.name != CarOutline.ChildName);
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)
@@ -423,6 +480,7 @@ namespace SqueakyLane.Presentation
             appearanceReady = true;
             BuildMudSkins();
             CastShadow();
+            BuildOutline();
             BuildEyes();
             BindBody();
         }

@@ -96,7 +96,7 @@ MonoBehaviour:
     puddleIrregularity: 0.07
     puddleFrequency: 2.3
     table: {r: 0.5411765, g: 0.5764706, b: 0.6392157, a: 1}
-    tableDiameter: 1.9
+    tableDiameter: 2
     tableHeight: 0.035
     arrowWidth: 0.055
     arrowRadiusFraction: 0.36

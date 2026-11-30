@@ -373,6 +373,10 @@ namespace SqueakyLane.Presentation
                 {
                     feedback.Play(SoundCue.StopWall);
                 }
+                if (command.Kind == SolverMoveKind.MoveCar)
+                {
+                    feedback.Blocked();
+                }
                 RefreshHud();
                 return;
             }
@@ -905,6 +909,8 @@ namespace SqueakyLane.Presentation
                 winShow.Dismiss();
             }
 
+            // 030: màn che đã tan: trang chủ (nếu đang về đó) bắt đầu cú đổi số và xu bay.
+            navigationView.RevealHome();
             transitioning = false;
             transition = null;
             animator.Paused = navigator.Frozen;

@@ -27,9 +27,24 @@ MonoBehaviour:
   sfxVoices: 8
   sfxFadeSeconds: 0.05
   hapticGapSeconds: 0.12
-  shortVibrationMs: 20
   resultVibrationMs: 90
-  vibrationAmplitude: 80
+  hapticTapMs: 14
+  hapticTapAmplitude: 90
+  hapticBumpMs: 24
+  hapticBumpAmplitude: 150
+  hapticCrashMs: 40
+  hapticCrashAmplitude: 230
+  hapticCrashCells: 2
+  hapticBlockedPauseMs: 45
+  touchFeedbackEnabled: 1
+  touchPressSeconds: 0.22
+  touchSquashLength: 0.07
+  touchSquashHeight: 0.08
+  touchSquashWidth: 0.09
+  touchLeanCells: 0.12
+  touchOutlineWidth: 5.6
+  touchOutlineColor: {r: 1, g: 1, b: 1, a: 1}
+  touchOutlineHoldSeconds: 0.12
   bodyEnabled: 1
   wheelsEnabled: 1
   mudBodyEnabled: 1
@@ -133,7 +148,7 @@ MonoBehaviour:
   shakeMinCells: 2
   impactSparksMin: 2
   impactSparksMax: 7
-  accelCells: 1.2
+  accelCells: 0.6
   crashWobbleEnabled: 1
   crashWobbleDegrees: 8
   crashWobbleYawRatio: 0.8
@@ -179,6 +194,11 @@ MonoBehaviour:
   craneCarrySeconds: 0.55
   craneLiftCells: 0.95
   craneSwayDegrees: 8
+  shinePeriodSeconds: 3.3
+  shineSweepSeconds: 0.8
+  shineWidth: 0.34
+  shineAlpha: 0.55
+  shineTilt: -22
   frostFadeSeconds: 0.35
   frostGrowSeconds: 0.6
   frostCornerStartScale: 0.45
@@ -210,6 +230,10 @@ MonoBehaviour:
   streetTurnRadius: 0.5
   streetRunCells: 12
   streetRunSeconds: 0.9
+  roadSpeedCells: 6.5
+  roadClearanceCells: 0.28
+  roadMergeCells: 0.9
+  roadWinHurry: 3
   mudDripsEnabled: 1
   mudDrip:
     count: 2

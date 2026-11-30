@@ -265,3 +265,25 @@ Paused/013 Card: 013 Frame panel_blue → panel_navy; 013 Header/013 Skin panel_
 
 019 ReplayTutorial: cỡ 716×170 → 760×184; thêm 029 Icon (ic_guide, 112).
 Label: material HudOutline → ButtonGreenText, cỡ chữ 44 → 62, neo giãn → giữa nút, lệch phải nhường biểu tượng.
+
+## 030 — Trang chủ động (30/11, người làm chạy menu `030 UI/Apply Menu Motion`)
+- `UIRoot/SafeArea/016 MainMenu`: thêm `MenuIdleView`; thêm object `030 PlayBackFx` (con `030 Rays`, `030 Glow`) ngay trước `016 PlayButton`, vào `MenuPager.pages[Home].items`.
+- `016 HeroFloor/016 Hero`: tắt component `Image` (không tắt object); thêm `030 Extended Background`, `030 Shadow`, `030 CarMotion` (`030 Car`, `030 GlassMask` + `Mask`, `030 Iris`, `030 Lid`), `030 Bubbles` (5 ảnh).
+- `021 Logo`: tắt component `Image`; thêm `030 LogoMotion`.
+- `016 PlayButton`: pivot về tâm (giữ nguyên chỗ), thêm `PlayButtonPop`, con `030 Flash`.
+- `NavigationView`: gán `menuIdle`, `playPop`, `playPopFlash`, `playPopFlashes`.
+
+## 030 — Khung bảng và nút đang giữ (30/11, người làm chạy menu `030 Apply All`; menu riêng `030 UI/Apply Dialog Frames`)
+Thẻ áp: `Won/013 Card`, `Paused/013 Card`, `024 Stuck/024 Card`, `024 Failed/024 Card`, `028 Confirm/028 Card`, `029 Booster Dialogs/Unlock/Card`, `029 Booster Dialogs/Buy/Card` (dưới `UIRoot/SafeArea`).
+- Mỗi thẻ: thêm `030 Body`, `030 Floor`, `030 Glow` (Image, không bắt chạm, `ignoreLayout`); alpha `030 Glow`: Thắng 1, booster 0,6, còn lại 0,45.
+- Khung (`013 Frame` hoặc `Frame`): sprite → `frame030_blue`, giãn kín thẻ, thứ tự con 3. Ruy băng (`013 Header/013 Skin` hoặc `Header`): sprite → `ribbon030_blue`; header neo giữa mép trên, y −28, rộng 75% thẻ, cao 205 px khung 1284. Ảnh khung: `pixelsPerUnitMultiplier` 1,3116, màu trắng.
+- `Won/013 Card`: thêm `030 Badge` (y 108, 150×150) và `DialogSkin`; `NavigationView.wonSkin` gán.
+- Nền sau 7 bảng (`Won`, `Paused`, `.../Dim`): màu → (0,02; 0,015; 0,05; 0,965).
+- `Paused/013 Card/013 Body/013 Toggles`: sprite `panel_inset_navy` → `panel_inset`.
+- Nút dưới `Canvas` đang dùng hình có bản "đang giữ" (21 nút, gồm `016 PlayButton`): thêm hoặc cấu hình `UiButtonPress` (mặt nút, chữ).
+
+## 030 — Asset đổi theo menu (không thuộc scene)
+- `UiTheme.asset`: thêm `pressedSprites` (7 cặp), `pressedLabelDrop` 7, `dialogPopSeconds` 0,22, `dialogPopFrom` 0,85, `dialogPopOver` 1,05, `carOutline` → `Art/Cars/Outline/CarOutlineStyle.asset`.
+- `Art/Cars/AssetCar/M_Car_{blue,green,orange,pink,purple,yellow}.mat`: shader `SqueakyLane/Toy Lit Outline` → `SqueakyLane/Toy Lit` (viền do `CarOutline` vẽ).
+- `FeelConfig.asset`: `touchOutlineWidth` 2,5 → 5,6.
+

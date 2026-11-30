@@ -157,13 +157,15 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(help.anchoredPosition.y, Is.LessThan(toggles.anchoredPosition.y - toggles.rect.height), "hai ô không đè nhau");
                 Assert.That(replay.anchoredPosition.y, Is.InRange(help.anchoredPosition.y - help.rect.height + replay.rect.height, help.anchoredPosition.y), "nút nằm trong ô hướng dẫn");
                 Assert.That(replay.GetSiblingIndex(), Is.GreaterThan(help.GetSiblingIndex()), "nút vẽ trên ô");
-                // 029: Cài đặt và Tạm dừng dùng cùng bộ ô, biển màu xanh đậm.
+                // 029: trang Cài đặt dùng ô xanh đậm. 030 (người làm duyệt 30/11): Tạm dừng là bảng nổi nên theo khung chung
+                // của mọi bảng nổi; chạy lại riêng menu 029 Apply Settings Colours sẽ đổi nó về bộ cũ.
                 var pause = ((CanvasGroup)data.FindProperty("paused").objectReferenceValue).transform.Find("013 Card");
-                foreach (var box in new[] { toggles, help, (RectTransform)pause.Find("013 Body/013 Toggles") })
+                foreach (var box in new[] { toggles, help })
                 {
                     Assert.That(box.GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset_navy"), box.name + ": chạy menu 029 UI/Apply Settings Colours");
                     Assert.That(box.GetComponent<Image>().sprite.border.x, Is.GreaterThan(0), "ô phải cắt 9 mảnh");
                 }
+                Assert.That(pause.Find("013 Body/013 Toggles").GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset"), "chạy menu 030 UI/Apply Dialog Frames");
 
                 var icon = (RectTransform)replay.Find("029 Icon");
                 Assert.That(icon, Is.Not.Null, "chạy menu 029 UI/Style Help Button");
@@ -172,8 +174,8 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(left, Is.GreaterThan(-replay.rect.width * .5f + 20), "biểu tượng nằm trong nút");
                 Assert.That(right, Is.LessThan(replay.rect.width * .5f - 20), "chữ nằm trong nút");
                 Assert.That(icon.anchoredPosition.x + icon.rect.width * .5f, Is.LessThan(words.anchoredPosition.x - words.rect.width * .5f + 8), "chữ không đè biểu tượng");
-                Assert.That(pause.Find("013 Frame").GetComponent<Image>().sprite.name, Is.EqualTo("panel_navy"));
-                Assert.That(pause.Find("013 Header/013 Skin").GetComponent<Image>().sprite.name, Is.EqualTo("panel_header_royal"));
+                Assert.That(pause.Find("013 Frame").GetComponent<Image>().sprite.name, Is.EqualTo("frame030_blue"), "chạy menu 030 UI/Apply Dialog Frames");
+                Assert.That(pause.Find("013 Header/013 Skin").GetComponent<Image>().sprite.name, Is.EqualTo("ribbon030_blue"));
                 Assert.That(nav.Pager, Is.Not.Null);
                 var bar = settings.parent.Find("016 NavBar");
                 Assert.That(bar.GetSiblingIndex(), Is.GreaterThan(settings.GetSiblingIndex()), "thanh tab nằm trên trang Cài đặt");
