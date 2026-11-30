@@ -65,6 +65,18 @@ namespace SqueakyLane.Game
             if (amount > 0) Write(Prefix + "coins", Coins - amount);
             return true;
         }
+        // 034: màn người chơi đang đứng (id màn). 0 = chưa chọn màn nào, nơi dùng tự suy từ sao.
+        public int CurrentLevel
+        {
+            get => Math.Max(0, storage.GetInt(Prefix + "current", 0));
+            set
+            {
+                if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+                if (value != CurrentLevel) Write(Prefix + "current", value);
+            }
+        }
+        // 034: thắng màn ở vị trí `index` thì đứng ở màn ngay sau nó trong danh sách; màn cuối thì ở lại.
+        public static int NextIndex(int index, int count) => Math.Max(0, Math.Min(index + 1, count - 1));
         // 029: số lượt booster và cờ đã mở khóa.
         public int BoosterCount(BoosterKind kind) => Math.Max(0, storage.GetInt(BoosterKey(kind, "count"), 0));
         public void SetBoosterCount(BoosterKind kind, int count)

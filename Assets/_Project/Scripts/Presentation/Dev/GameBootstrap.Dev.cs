@@ -242,6 +242,7 @@ namespace SqueakyLane.Presentation
             progress.SpendCoins(progress.Coins);
             foreach (int id in order) { progress.ClearLevel(id); }
             for (var kind = BoosterKind.Freeze; kind <= BoosterKind.Solve; kind++) { progress.ForgetBooster(kind); }
+            progress.CurrentLevel = 0;
             ResetTutorials();
             DevRefresh("Đã xóa toàn bộ tiến trình.");
         }

@@ -348,3 +348,18 @@ Dưới `UIRoot/SafeArea/016 MainMenu/016 MenuSettings/016 Panel`:
 | ba công tắc | `LayoutElement.preferredWidth` 220 → 200; chữ 50 → 46, rộng 260 → 220; `Background`/`Checkmark` 188 → 170; `013 IconOff` 115 → 104 |
 
 `NavigationView.musicToggles` 1 → 2.
+
+## 034 — Trang Chọn màn thành con đường lên mây (30/11–01/12, Claude qua MCP, `execute_code`, đã lưu scene)
+Dưới `UIRoot/SafeArea/LevelSelect`:
+| Object | Thay đổi |
+|---|---|
+| `016 Ribbon`, `Title`, `LevelScroll/024 Frame`, hai thanh cuộn | xóa |
+| `016 Backdrop` (lớp tối) | alpha → 0,69 |
+| `LevelScroll` | giãn kín trang, `sizeDelta` (0; 340); thêm `LevelMap` (`step` 215, `bottomPad` 570, `roadBeyond` 300, `topPad` 400, `cloudGap` 130, `cloudReach` 500) |
+| `LevelScroll/Viewport` · `Image` | `sprite` `UIMask` → trống, `type` Sliced → Simple (sprite bo góc để hở vài pixel ở hai mép) |
+| `Viewport/Content` | neo đáy; bỏ `GridLayoutGroup`, `ContentSizeFitter` |
+| `Content/034 Road` (mới) | `LevelRoad`, `CanvasRenderer` |
+| `Content/034 Clouds` (mới) | `Image` `cloud_top`, Sliced, không nhận chạm; neo ngang kín, `sizeDelta.x` 80 |
+| `Content/034 Car` (mới) | `Image` `bar_icon_wash`, 185×185 |
+
+`NavigationView.levelMap` gán `LevelMap`. `LevelButton.prefab`: `transition` → None; con `034 Halo`, `013 Body`, `Text`, `034 Stars`, `034 Badge`; thêm `LevelNode`, `UiButtonPress.face` = `013 Body`.

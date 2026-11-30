@@ -104,6 +104,18 @@ namespace SqueakyLane.Tests.EditMode
             var reloaded = new ProgressStore(memory); Assert.That(reloaded.SoundEnabled || reloaded.HapticsEnabled || reloaded.MusicEnabled, Is.False);
         }
         [Test]
+        public void CurrentLevelIsRememberedAndMovesOneStepAfterAWin()
+        {
+            var memory = new MemoryStorage(); var store = new ProgressStore(memory);
+            Assert.That(store.CurrentLevel, Is.Zero, "chưa chọn màn nào");
+            store.CurrentLevel = 101; int writes = memory.Writes;
+            store.CurrentLevel = 101; Assert.That(memory.Writes, Is.EqualTo(writes));
+            Assert.That(new ProgressStore(memory).CurrentLevel, Is.EqualTo(101));
+            Assert.That(ProgressStore.NextIndex(0, 25), Is.EqualTo(1));
+            Assert.That(ProgressStore.NextIndex(13, 25), Is.EqualTo(14));
+            Assert.That(ProgressStore.NextIndex(24, 25), Is.EqualTo(24), "hết màn thì ở lại màn cuối");
+        }
+        [Test]
         public void InvalidProgressValuesDoNotWrite()
         {
             var memory = new MemoryStorage(); var store = new ProgressStore(memory);

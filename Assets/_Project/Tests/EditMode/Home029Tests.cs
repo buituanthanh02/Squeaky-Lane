@@ -88,10 +88,16 @@ namespace SqueakyLane.Tests.EditMode
                 button.GetComponent<Button>().onClick.Invoke();
                 Assert.That(asked, Is.EqualTo(new[] { (NavigationAction.SelectLevel, 9) }));
 
-                // Về trang chủ giữa chừng vẫn giữ màn đã chọn; thắng rồi thì theo tiến trình.
+                // Về trang chủ giữa chừng vẫn giữ màn đã chọn.
                 nav.RefreshLevels(progress, true);
                 Assert.That(nav.HomeLevelIndex, Is.EqualTo(9));
-                progress.RecordWin(order[0], 3);
+                Assert.That(progress.CurrentLevel, Is.EqualTo(order[9]));
+
+                // 034 (người làm báo 30/11): đã đi tới màn 14, quay lại chơi màn 1 rồi thắng thì đứng ở màn 2.
+                for (int i = 0; i < 13; i++) { progress.RecordWin(order[i], 3); }
+                Level(copy, order[0]).onClick.Invoke();
+                Assert.That(nav.HomeLevelIndex, Is.Zero);
+                progress.CurrentLevel = order[ProgressStore.NextIndex(0, order.Length)];
                 nav.ShowScreen(ScreenState.Won);
                 nav.RefreshLevels(progress, true);
                 Assert.That(nav.HomeLevelIndex, Is.EqualTo(1));
@@ -108,6 +114,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(Level(copy, order[5]).interactable, Is.False);
                 Level(copy, order[5]).onClick.Invoke();
                 Assert.That(nav.HomeLevelIndex, Is.Zero);
+                Assert.That(nav.Pager, Is.Not.Null);
             });
         }
 

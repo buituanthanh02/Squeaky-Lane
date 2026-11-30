@@ -97,6 +97,15 @@ namespace SqueakyLane.Tests.EditMode
             });
         }
 
+        // 034: nút màn đổi hình theo độ khó lúc chạy, nên Button không được tự đổi sang một hình cố định khi bị đè,
+        // di qua hay đang được chọn (người làm báo vuốt trang thì ô Khó hóa xanh).
+        [Test]
+        public void LevelButtonNeverSwapsItsOwnFace()
+        {
+            var button = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/LevelButton.prefab").GetComponent<Button>();
+            Assert.That(button.transition, Is.EqualTo(Selectable.Transition.None));
+        }
+
         [Test]
         public void SceneNoLongerShowsTheExtractedButtonImages()
         {

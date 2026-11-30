@@ -557,6 +557,8 @@ namespace SqueakyLane.Presentation
                     {
                         progress.RecordWin(order[selected], timer.StarsOnWin());
                         progress.AddCoins(gameConfig.CoinsFor(difficulty));
+                        // 034: màn đang đứng là màn ngay sau màn vừa thắng, dù trước đó đã đi xa hơn.
+                        progress.CurrentLevel = order[ProgressStore.NextIndex(selected, order.Length)];
                     }
 
                     // 029: có màn trình diễn thì tiếng thắng đợi nổ cùng pháo; không có thì phát ngay.
