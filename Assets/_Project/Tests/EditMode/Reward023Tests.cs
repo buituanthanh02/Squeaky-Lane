@@ -144,36 +144,41 @@ namespace SqueakyLane.Tests.EditMode
                 var data = new SerializedObject(nav);
                 var settings = ((CanvasGroup)data.FindProperty("menuSettings").objectReferenceValue).transform;
                 var panel = (RectTransform)settings.Find("016 Panel");
-                // 028 (người làm yêu cầu 27/11, thay hộp nhỏ 021): Cài đặt là một trang giãn kín màn, không có X.
+                // 028 (người làm yêu cầu 27/11, thay hộp nhỏ 021): Cài đặt là một trang giãn kín màn.
                 Assert.That(panel.anchorMax.x - panel.anchorMin.x, Is.GreaterThan(.85f), "thiếu trong scene hoặc asset");
                 Assert.That(panel.anchorMax.y - panel.anchorMin.y, Is.GreaterThan(.55f));
-                Assert.That(panel.Find("016 Close"), Is.Null, "trang Cài đặt không có nút đóng");
                 Assert.That(settings.Find("016 Dim"), Is.Null);
-                // 029: trang đầy màn có dải đầu trang và hai ô: công tắc ở trên, hướng dẫn ở dưới.
+                // 032 (người làm yêu cầu 30/11): dải đầu trang có nút X về trang chủ, dưới là một ô ba công tắc.
                 Assert.That(panel.Find("029 TopBand"), Is.Not.Null, "thiếu trong scene hoặc asset");
+                var close = panel.Find("032 Close");
+                Assert.That(close, Is.Not.Null, "thiếu trong scene hoặc asset");
+                var closes = data.FindProperty("menuSettingsCloseButtons");
+                Assert.That(closes.arraySize, Is.EqualTo(1), "thiếu trong scene hoặc asset");
+                Assert.That(closes.GetArrayElementAtIndex(0).objectReferenceValue, Is.EqualTo(close.GetComponent<Button>()));
+                Assert.That(close.GetSiblingIndex(), Is.GreaterThan(panel.Find("021 HeaderTab").GetSiblingIndex()), "X vẽ trên biển tiêu đề");
                 var toggles = (RectTransform)panel.Find("021 ToggleBox");
-                var help = (RectTransform)panel.Find("029 HelpBox");
-                var replay = (RectTransform)panel.Find("019 ReplayTutorial");
-                Assert.That(help.anchoredPosition.y, Is.LessThan(toggles.anchoredPosition.y - toggles.rect.height), "hai ô không đè nhau");
-                Assert.That(replay.anchoredPosition.y, Is.InRange(help.anchoredPosition.y - help.rect.height + replay.rect.height, help.anchoredPosition.y), "nút nằm trong ô hướng dẫn");
-                Assert.That(replay.GetSiblingIndex(), Is.GreaterThan(help.GetSiblingIndex()), "nút vẽ trên ô");
+                var row = new[] { "016 SoundToggle", "032 MusicToggle", "016 HapticsToggle" };
+                for (int i = 0; i < row.Length; i++)
+                {
+                    var toggle = (RectTransform)panel.Find(row[i]);
+                    Assert.That(toggle, Is.Not.Null, row[i] + ": thiếu trong scene hoặc asset");
+                    Assert.That(toggle.anchoredPosition.x, Is.EqualTo((i - 1) * 270).Within(.5f), row[i]);
+                    Assert.That(toggle.localScale, Is.EqualTo(Vector3.one), row[i] + ": cỡ thật đúng bằng cỡ khai báo");
+                    Assert.That(toggle.rect.width, Is.LessThanOrEqualTo(270), row[i] + " không đè công tắc bên cạnh");
+                    Assert.That(Mathf.Abs(toggle.anchoredPosition.x) + toggle.rect.width * .5f, Is.LessThan(toggles.rect.width * .5f), row[i] + " nằm trong ô");
+                    Assert.That(toggle.GetSiblingIndex(), Is.GreaterThan(toggles.GetSiblingIndex()), row[i] + " vẽ trên ô");
+                }
+
+                // Một ở trang Cài đặt, một ở bảng Tạm dừng (đang chơi tắt nhạc được).
+                Assert.That(data.FindProperty("musicToggles").arraySize, Is.EqualTo(2), "thiếu trong scene hoặc asset");
+                Assert.That(panel.Find("019 ReplayTutorial"), Is.Null, "xem lại hướng dẫn chỉ còn ở bảng DEV");
                 // 029: trang Cài đặt dùng ô xanh đậm. 030 (người làm duyệt 30/11): Tạm dừng là bảng nổi nên theo khung chung
                 // của mọi bảng nổi; đừng gán lại bộ màu cũ.
                 var pause = ((CanvasGroup)data.FindProperty("paused").objectReferenceValue).transform.Find("013 Card");
-                foreach (var box in new[] { toggles, help })
-                {
-                    Assert.That(box.GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset_navy"), box.name + ": thiếu trong scene hoặc asset");
-                    Assert.That(box.GetComponent<Image>().sprite.border.x, Is.GreaterThan(0), "ô phải cắt 9 mảnh");
-                }
+                Assert.That(toggles.GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset_navy"), "thiếu trong scene hoặc asset");
+                Assert.That(toggles.GetComponent<Image>().sprite.border.x, Is.GreaterThan(0), "ô phải cắt 9 mảnh");
                 Assert.That(pause.Find("013 Body/013 Toggles").GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset"), "thiếu trong scene hoặc asset");
 
-                var icon = (RectTransform)replay.Find("029 Icon");
-                Assert.That(icon, Is.Not.Null, "thiếu trong scene hoặc asset");
-                var words = (RectTransform)replay.Find("Label");
-                float left = icon.anchoredPosition.x - icon.rect.width * .5f, right = words.anchoredPosition.x + words.rect.width * .5f;
-                Assert.That(left, Is.GreaterThan(-replay.rect.width * .5f + 20), "biểu tượng nằm trong nút");
-                Assert.That(right, Is.LessThan(replay.rect.width * .5f - 20), "chữ nằm trong nút");
-                Assert.That(icon.anchoredPosition.x + icon.rect.width * .5f, Is.LessThan(words.anchoredPosition.x - words.rect.width * .5f + 8), "chữ không đè biểu tượng");
                 Assert.That(pause.Find("013 Frame").GetComponent<Image>().sprite.name, Is.EqualTo("frame030_blue"), "thiếu trong scene hoặc asset");
                 Assert.That(pause.Find("013 Header/013 Skin").GetComponent<Image>().sprite.name, Is.EqualTo("ribbon030_blue"));
                 Assert.That(nav.Pager, Is.Not.Null);

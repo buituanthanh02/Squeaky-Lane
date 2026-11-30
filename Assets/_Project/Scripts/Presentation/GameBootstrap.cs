@@ -39,6 +39,8 @@ namespace SqueakyLane.Presentation
         private SfxPlayer sfxPlayer;
         [SerializeField]
         private Haptics haptics;
+        [SerializeField, Tooltip("032: nhạc nền; trống thì game không có nhạc.")]
+        private MusicPlayer musicPlayer = null;
         [SerializeField, Tooltip("018: chữ Combo và bảng kỷ lục; trống thì không hiện.")]
         private ComboFeedback comboFeedback;
         [SerializeField, Tooltip("019: lớp hướng dẫn; trống thì màn không dạy từng bước.")]
@@ -92,7 +94,7 @@ namespace SqueakyLane.Presentation
             Application.targetFrameRate = configs.Game.TargetFps;
             Application.runInBackground = true;
             progress = new ProgressStore();
-            feedback = new FeedbackRouter(sfxPlayer, haptics, feelConfig, progress);
+            feedback = new FeedbackRouter(sfxPlayer, haptics, feelConfig, progress, musicPlayer);
             tableButtons = new TableButtons();
             tutorial = new TutorialDirector(tutorialView, navigationView, tableButtons);
             CreateDevPanel();
@@ -118,7 +120,6 @@ namespace SqueakyLane.Presentation
             navigationView.Navigate += Navigate;
             navigationView.Undo += Undo;
             navigationView.Rescue += RescueFromStuck;
-            navigationView.ReplayTutorial += ResetTutorials;
             tutorial.SkipRequested += SkipLesson;
             tutorial.Connect();
             ConnectBoosters();
@@ -162,7 +163,6 @@ namespace SqueakyLane.Presentation
             navigationView.Navigate -= Navigate;
             navigationView.Undo -= Undo;
             navigationView.Rescue -= RescueFromStuck;
-            navigationView.ReplayTutorial -= ResetTutorials;
             tutorial.SkipRequested -= SkipLesson;
             tutorial.Disconnect();
             DisconnectBoosters();
@@ -654,8 +654,6 @@ namespace SqueakyLane.Presentation
                     progress.ResetTutorial(lessons[i].Key);
                 }
             }
-
-            navigationView.ShowTutorialReset("Đã bật lại!");
         }
 
         private void PollSearch()

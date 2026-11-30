@@ -24,6 +24,10 @@ MonoBehaviour:
   winDialogDelaySeconds: 0.9
   stuckDialogDelaySeconds: 0.7
   sfxVolume: 0.7
+  musicVolume: 0.35
+  musicDuckLevel: 0.3
+  musicDuckSeconds: 1.4
+  musicDuckRelease: 0.5
   sfxVoices: 8
   sfxFadeSeconds: 0.05
   hapticGapSeconds: 0.12
@@ -126,9 +130,6 @@ MonoBehaviour:
   popupTextEnabled: 1
   popupSeconds: 1.35
   comboWindowSeconds: 3
-  comboSemitones: 2
-  comboMaxSteps: 5
-  comboVolumeStep: 0.13
   comboLoudSteps: 8
   comboBigFrom: 4
   comboLayerGainMin: 0.6

@@ -309,17 +309,6 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void ComboPitchStepsUpByComboSemitonesAndStopsAtMax()
-        {
-            Assert.That(feel.ComboPitch(0), Is.EqualTo(1).Within(.0001f));
-            Assert.That(feel.ComboPitch(1), Is.EqualTo(1).Within(.0001f));
-            Assert.That(feel.ComboPitch(2), Is.EqualTo(Mathf.Pow(2, 2f / 12)).Within(.0001f));
-            Assert.That(feel.ComboPitch(3), Is.GreaterThan(feel.ComboPitch(2)));
-            Assert.That(feel.ComboPitch(1000), Is.EqualTo(feel.ComboPitch(8)).Within(.0001f));
-            Assert.That(feel.ComboPitch(1000), Is.LessThanOrEqualTo(2));
-        }
-
-        [Test]
         public void StopEventReportsHowManyCellsTheCarSlid()
         {
             var session = Bind();
@@ -380,8 +369,16 @@ namespace SqueakyLane.Tests.EditMode
             }
             RunUntil(() => !animator.IsBusy);
             Assert.That(animator.ExitCombo, Is.EqualTo(2));
+            Assert.That(animator.ExitNumber, Is.EqualTo(2));
+            Assert.That(animator.ExitWasLast, Is.True, "cả hai xe đã ra");
+            var one = new GameSession(board.Level);
+            one.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, 1));
+            animator.CancelAndSnap(one.State);
+            Assert.That(animator.ExitNumber, Is.EqualTo(1), "Hoàn tác thì bậc tiếng tụt theo trạng thái bãi");
+            Assert.That(animator.ExitWasLast, Is.False);
             animator.CancelAndSnap(new GameSession(board.Level).State);
             Assert.That(animator.ExitCombo, Is.Zero);
+            Assert.That(animator.ExitNumber, Is.Zero);
         }
 
         [Test]
@@ -389,7 +386,6 @@ namespace SqueakyLane.Tests.EditMode
         {
             Set(feel, "gatePassSeconds", float.NaN);
             Set(feel, "gateTailRatio", 5f);
-            Set(feel, "comboMaxSteps", 100);
             Set(feel, "impactFullCells", 0);
             Set(feel, "impactMaxScale", float.PositiveInfinity);
             Set(feel, "impactSparksMin", 9);
@@ -400,7 +396,6 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(feel.ImpactFullCells, Is.EqualTo(2));
             Assert.That(feel.ImpactMaxScale, Is.EqualTo(1.8f).Within(.0001f));
             Assert.That(feel.ImpactSparksMax, Is.GreaterThanOrEqualTo(feel.ImpactSparksMin));
-            Assert.That(feel.ComboPitch(100), Is.LessThanOrEqualTo(Mathf.Pow(2, 8 * 4 / 12f)));
         }
 
         private GameSession BindWithGates(int cars)

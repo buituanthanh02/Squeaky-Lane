@@ -234,7 +234,7 @@ namespace SqueakyLane.Presentation
             DevRefresh("Hướng dẫn sẽ hiện lại.");
         }
 
-        // Xóa xu, sao, kỷ lục, booster và hướng dẫn; giữ nguyên cài đặt âm thanh và rung.
+        // Xóa xu, sao, kỷ lục, booster và hướng dẫn; giữ nguyên cài đặt âm thanh, nhạc và rung.
         public void DevResetProgress()
         {
             // Lượt đang chơi dở không được ghi lại vào tiến trình vừa xóa.

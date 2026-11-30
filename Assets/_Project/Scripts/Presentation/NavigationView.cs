@@ -25,6 +25,7 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Button[] restartButtons = Array.Empty<Button>();
         [SerializeField] private Button[] levelSelectButtons = Array.Empty<Button>();
         [SerializeField] private Toggle[] soundToggles = Array.Empty<Toggle>(), hapticsToggles = Array.Empty<Toggle>();
+        [SerializeField, Tooltip("032: công tắc nhạc nền.")] private Toggle[] musicToggles = Array.Empty<Toggle>();
         [Header("013 S2 · trang trí HUD; không phải control điều hướng")]
         [SerializeField] private TMP_Text undoBadge = null;
         [SerializeField] private CanvasGroup messageBubble = null;
@@ -35,12 +36,9 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Button menuPlayButton = null, menuLevelsButton = null, menuSettingsButton = null;
         [SerializeField] private TMP_Text menuPlayLabel = null;
         [SerializeField, Tooltip("Nút về main menu (ví dụ nút nhà trên màn Chọn màn).")] private Button[] homeButtons = Array.Empty<Button>();
-        [SerializeField, Tooltip("Nút đóng hộp Cài đặt của main menu.")] private Button[] menuSettingsCloseButtons = Array.Empty<Button>();
+        [SerializeField, Tooltip("Nút X của Cài đặt: về trang chủ.")] private Button[] menuSettingsCloseButtons = Array.Empty<Button>();
         [SerializeField, Tooltip("Sprite nền ô màn đang chơi tới (nổi bật). Trống = giữ sprite prefab.")] private Sprite levelCurrentSprite = null;
         [SerializeField, Tooltip("016: viền đỏ nhấp nháy khi kẹt xe; gán rồi thì không hiện bảng chữ Kẹt xe.")] private CanvasGroup stuckEdge = null;
-        [SerializeField, Tooltip("019: nút Xem lại hướng dẫn trong Cài đặt của main menu.")] private Button replayTutorialButton = null;
-        [SerializeField] private TMP_Text replayTutorialLabel = null;
-        private string replayTutorialText;
         [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ.")] private RewardView reward = null;
         public RewardView Reward => reward;
         [Header("030 · Trang chủ động (trống thì trang chủ đứng yên)")]
@@ -119,7 +117,6 @@ namespace SqueakyLane.Presentation
         public RectTransform ClockRect => clockFill.rectTransform;
         public bool StuckEdgeShowing => stuckEdge != null && stuckPulsing;
         public float StuckEdgeWidth => theme != null ? theme.StuckEdgeWidth : 0;
-        public event Action ReplayTutorial;
         private bool stuckPulsing;
         private float stuckAge;
         private int nextLevelIndex;
@@ -141,7 +138,7 @@ namespace SqueakyLane.Presentation
         private TMP_Text nextLabel, undoLabel;
         public event Action<NavigationAction, int> Navigate;
         public event Action Undo, ButtonClicked;
-        public event Action<bool> SoundChanged, HapticsChanged;
+        public event Action<bool> SoundChanged, HapticsChanged, MusicChanged;
 
         public void Initialize(int[] order, ProgressStore progress, bool unlockAll, LevelDifficulty[] levelDifficulties = null)
         {
@@ -174,6 +171,7 @@ namespace SqueakyLane.Presentation
             foreach (var button in confirmStayButtons) { if (button == null) throw new InvalidOperationException("Confirm Stay Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Resume)); }
             foreach (var toggle in soundToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => SoundChanged?.Invoke(value));
             foreach (var toggle in hapticsToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => HapticsChanged?.Invoke(value));
+            foreach (var toggle in musicToggles) if (toggle != null) toggle.onValueChanged.AddListener(value => MusicChanged?.Invoke(value));
             levelButtons = new Button[ids.Length]; levelLabels = new TMP_Text[ids.Length];
             for (int i = 0; i < ids.Length; i++)
             {
@@ -189,11 +187,10 @@ namespace SqueakyLane.Presentation
             if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { if (playPop != null) { playPop.Complete(); } ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
             if (menuLevelsButton != null) { menuLevelsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(false); }); }
             if (menuHomeButton != null) { menuHomeButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); }
-            if (pager != null) { pager.PageChanged += page => { if (page == MenuPager.Settings) { ResetReplayLabel(); } FollowPage(page); }; }
+            if (pager != null) { pager.PageChanged += FollowPage; }
             if (menuSettingsButton != null) { menuSettingsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(true); }); }
             foreach (var button in homeButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); } }
             foreach (var button in menuSettingsCloseButtons) { if (button != null) { button.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMenuSettings(false); }); } }
-            if (replayTutorialButton != null) { replayTutorialText = replayTutorialLabel != null ? replayTutorialLabel.text : null; replayTutorialButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); ReplayTutorial?.Invoke(); }); }
             RefreshLevels(progress, unlockAll); RefreshSettings(progress); SetFade(0); ShowScreen(ScreenState.LevelSelect); ShowStuck(false); RefreshSafeArea();
             SetMainMenu(mainMenu != null);
         }
@@ -210,11 +207,6 @@ namespace SqueakyLane.Presentation
             if (mainMenu != null) { Group(mainMenu, open); }
             SetMenuSettings(false);
         }
-        // Báo cho người chơi biết bài tập sẽ hiện lại; mở Cài đặt lần sau chữ trở về như cũ.
-        public void ShowTutorialReset(string confirmation)
-        {
-            if (replayTutorialLabel != null) { replayTutorialLabel.text = confirmation; }
-        }
         private void SetMenuSettings(bool open)
         {
             if (pager != null)
@@ -223,12 +215,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (open) { ResetReplayLabel(); }
             if (menuSettings != null) { Group(menuSettings, open && MainMenuOpen); }
-        }
-        private void ResetReplayLabel()
-        {
-            if (replayTutorialLabel != null && replayTutorialText != null) { replayTutorialLabel.text = replayTutorialText; }
         }
         // Ô màn đang chơi tới đổi sang sprite nổi bật; các ô khác giữ sprite gốc của prefab.
         private void HighlightLevel(Button button, bool current)
@@ -300,6 +287,7 @@ namespace SqueakyLane.Presentation
         {
             foreach (var toggle in soundToggles) if (toggle != null) toggle.SetIsOnWithoutNotify(progress.SoundEnabled);
             foreach (var toggle in hapticsToggles) if (toggle != null) toggle.SetIsOnWithoutNotify(progress.HapticsEnabled);
+            foreach (var toggle in musicToggles) if (toggle != null) toggle.SetIsOnWithoutNotify(progress.MusicEnabled);
         }
         public void ShowScreen(ScreenState state)
         {

@@ -322,3 +322,29 @@ Chỉ bỏ object đang tắt hoặc ảnh đang tắt mà không code nào bậ
 | `Text (TMP)`, `013 LabelPill` trong `013 ButtonVisual` của nút Tạm dừng, Hoàn tác và ba booster | tắt, nút có skin chỉ dùng icon và huy hiệu |
 
 `NavigationView`: `restartButtons` 3 → 2, `levelSelectButtons` 3 → 2, `soundToggles` và `hapticsToggles` 3 → 2, `homeButtons` 1 → 0, `menuSettingsCloseButtons` 2 → 0.
+
+## 032 — Trang Cài đặt mới và nhạc nền (30/11, Claude qua MCP, `execute_code`, đã lưu scene)
+Dưới `UIRoot/SafeArea/016 MainMenu/016 MenuSettings/016 Panel`:
+| Object | Thay đổi |
+|---|---|
+| `029 HelpBox`, `029 HelpTitle`, `019 ReplayTutorial` (cùng `Label`, `029 Icon`) | xóa |
+| `021 ToggleBox` | vị trí (0; −330) → (0; −420), cỡ 860×420 → 860×400 |
+| `016 SoundToggle`, `016 HapticsToggle` | x ∓200 → ∓270, y −390 → −465, cỡ 240×244 → 250×315, tỉ lệ 1,2 → 1 |
+| `032 MusicToggle` (mới, nhân bản từ Âm thanh) | x 0, giữa hai công tắc; hình `toggle_music_on`, `ic_music_off`; chữ "Nhạc" |
+| `013 Caption` (cả ba) | neo đáy → đỉnh, y 24 → −40, cỡ chữ 50 → 48 |
+| `Background` / `Checkmark` (cả ba) | cỡ 188 → 210; `Background` y −92 → −207 |
+| `Background/013 IconOff` (cả ba) | cỡ 115 → 128, y 5 → 6 |
+| `032 Close` (mới, nhân bản X của Tạm dừng) | neo đỉnh giữa, (385; −150), cỡ 130 |
+
+`NavigationView`: bỏ `replayTutorialButton`, `replayTutorialLabel`; `menuSettingsCloseButtons` 0 → 1 (`032 Close`); thêm `musicToggles` = `032 MusicToggle`.
+`GameRoot` (bản trong scene): thêm component `MusicPlayer` (`loop` = `music_loop`); `GameBootstrap.musicPlayer` trỏ vào đó.
+`FeelConfig.asset`: thêm `musicVolume` 0,35.
+
+Đợt 2, dưới `Paused/013 Card/013 Body/013 Toggles`:
+| Object | Thay đổi |
+|---|---|
+| `MusicToggle` (mới, nhân bản từ `SoundToggle`) | giữa Âm thanh và Rung; hình `toggle_music_on`, `ic_music_off`; chữ "Nhạc" |
+| `013 Toggles` (`HorizontalLayoutGroup`) | `spacing` 80 → 12 |
+| ba công tắc | `LayoutElement.preferredWidth` 220 → 200; chữ 50 → 46, rộng 260 → 220; `Background`/`Checkmark` 188 → 170; `013 IconOff` 115 → 104 |
+
+`NavigationView.musicToggles` 1 → 2.

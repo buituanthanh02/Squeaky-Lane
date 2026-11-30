@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -89,40 +90,79 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void ExitSoundGetsLouderAndAddsABiggerLayerAsTheComboGrows()
+        public void ExitSoundClimbsWithTheNumberOfCarsOut_AndEndsOnTheLastCar()
+        {
+            Assert.That(new[] { 1, 2, 3, 4, 5, 6 }.Select(n => SfxPlayer.ExitStep(n, false, 5)), Is.EqualTo(new[] { 0, 1, 2, 3, 3, 3 }));
+            Assert.That(SfxPlayer.ExitStep(1, true, 5), Is.EqualTo(4), "màn một xe: xe đó là xe cuối");
+            Assert.That(SfxPlayer.ExitStep(3, false, 1), Is.Zero, "catalog chỉ có một clip vẫn phát được");
+
+            var catalog = AssetDatabase.LoadAssetAtPath<SfxCatalog>("Assets/_Project/Config/SfxCatalog.asset");
+            var entry = catalog.Find(SoundCue.Exit);
+            Assert.That(entry.clips.Select(clip => clip.name), Is.EqualTo(new[] { "sfx_exit_1", "sfx_exit_2", "sfx_exit_3", "sfx_exit_4", "sfx_exit_last" }), "thiếu trong scene hoặc asset");
+            Assert.That(new[] { entry.pitchMin, entry.pitchMax }, Is.EqualTo(new[] { 1f, 1f }), "giai điệu không xê dịch cao độ");
+
+            var player = Player("sfx", catalog);
+            player.PlayExit(1, false, 1);
+            Assert.That(player.LiveClip(SoundCue.Exit), Is.SameAs(entry.clips[0]));
+            Assert.That(player.LiveVoices(SoundCue.ComboUp) + player.LiveVoices(SoundCue.ComboBig), Is.Zero, "xe đầu chưa có lớp combo");
+            // Bậc kế phát ngay dù chưa hết cooldown, bậc cũ tắt dần.
+            player.PlayExit(2, false, 2);
+            Assert.That(player.LiveClip(SoundCue.Exit), Is.SameAs(entry.clips[1]));
+            Assert.That(player.LiveVoices(SoundCue.Exit), Is.EqualTo(1));
+            Assert.That(player.LiveVoices(SoundCue.ComboUp), Is.EqualTo(1));
+
+            var last = Player("sfx2", catalog);
+            last.PlayExit(5, true, feel.ComboBigFrom);
+            Assert.That(last.LiveClip(SoundCue.Exit), Is.SameAs(entry.clips[4]));
+            Assert.That(last.LiveVoices(SoundCue.ComboUp) + last.LiveVoices(SoundCue.ComboBig), Is.Zero, "xe cuối không chồng lớp");
+        }
+
+        [Test]
+        public void ComboLayerGrowsWithTheChain()
         {
             for (int combo = 2; combo <= 8; combo++)
             {
-                Assert.That(feel.ComboGain(combo), Is.GreaterThan(feel.ComboGain(combo - 1)), "combo " + combo);
                 Assert.That(feel.ComboLayerGain(combo), Is.GreaterThanOrEqualTo(feel.ComboLayerGain(combo - 1)));
             }
 
-            Assert.That(feel.ComboGain(1), Is.EqualTo(1));
-            Assert.That(feel.ComboGain(50), Is.EqualTo(feel.ComboGain(13)), "to tới trần rồi dừng");
-
-            var player = Make<SfxPlayer>("sfx");
             var catalog = AssetDatabase.LoadAssetAtPath<SfxCatalog>("Assets/_Project/Config/SfxCatalog.asset");
+            var small = Player("sfx", catalog);
+            small.PlayExit(2, false, 2);
+            var big = Player("sfx2", catalog);
+            big.PlayExit(4, false, feel.ComboBigFrom + 3);
+            Assert.That(big.LiveVoices(SoundCue.ComboBig), Is.EqualTo(1));
+            Assert.That(big.LiveVolume(SoundCue.ComboBig), Is.GreaterThan(small.LiveVolume(SoundCue.ComboUp)));
+        }
+
+        [Test]
+        public void MusicDucksForTheLastCarThenComesBack()
+        {
+            var music = Make<MusicPlayer>("music");
+            var clip = AudioClip.Create("loop", 4410, 1, 44100, false);
+            try
+            {
+                Set(music, "loop", clip);
+                music.Configure(feel, new ProgressStore(new Memory()));
+                Assert.That(music.Volume, Is.EqualTo(feel.MusicVolume).Within(.001f));
+                music.Duck();
+                music.Advance(.3f);
+                Assert.That(music.Volume, Is.EqualTo(feel.MusicVolume * feel.MusicDuckLevel).Within(.001f));
+                music.Advance(feel.MusicDuckSeconds);
+                music.Advance(feel.MusicDuckRelease);
+                Assert.That(music.Volume, Is.EqualTo(feel.MusicVolume).Within(.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        private SfxPlayer Player(string name, SfxCatalog catalog)
+        {
+            var player = Make<SfxPlayer>(name);
             Set(player, "catalog", catalog);
-            var store = new ProgressStore(new Memory());
-            player.Configure(feel, store);
-            player.PlayExit(1);
-            float first = player.LiveVolume(SoundCue.Exit);
-            Assert.That(player.LiveVoices(SoundCue.ComboUp) + player.LiveVoices(SoundCue.ComboBig), Is.Zero, "xe đầu chưa có lớp combo");
-            player.StopAll();
-            // Cooldown tính theo đồng hồ thật, EditMode không chạy: dùng một player mới cho mỗi mức.
-            var second = Make<SfxPlayer>("sfx2");
-            Set(second, "catalog", catalog);
-            second.Configure(feel, store);
-            second.PlayExit(2);
-            Assert.That(second.LiveVolume(SoundCue.Exit), Is.GreaterThan(first));
-            Assert.That(second.LiveVoices(SoundCue.ComboUp), Is.EqualTo(1));
-            var third = Make<SfxPlayer>("sfx3");
-            Set(third, "catalog", catalog);
-            third.Configure(feel, store);
-            third.PlayExit(feel.ComboBigFrom + 3);
-            Assert.That(third.LiveVoices(SoundCue.ComboBig), Is.EqualTo(1));
-            Assert.That(third.LiveVolume(SoundCue.ComboBig), Is.GreaterThan(second.LiveVolume(SoundCue.ComboUp)));
-            Assert.That(third.LiveVolume(SoundCue.Exit), Is.LessThanOrEqualTo(1));
+            player.Configure(feel, new ProgressStore(new Memory()));
+            return player;
         }
 
         private T Make<T>(string name) where T : Component

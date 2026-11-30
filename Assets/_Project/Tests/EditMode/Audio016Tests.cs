@@ -20,7 +20,7 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(catalog, Is.Not.Null);
             var step = catalog.Find(SoundCue.Step);
             Assert.That(step == null || step.clips.Length == 0, Is.True, "Tiếng bước phát mỗi ô gây rè, phải để trống");
-            foreach (var cue in new[] { SoundCue.Ui, SoundCue.SelectCar, SoundCue.Move, SoundCue.StopCar, SoundCue.StopWall, SoundCue.Exit, SoundCue.Push, SoundCue.Countdown })
+            foreach (var cue in new[] { SoundCue.Ui, SoundCue.SelectCar, SoundCue.Move, SoundCue.StopCar, SoundCue.StopWall, SoundCue.Push, SoundCue.Countdown })
             {
                 foreach (var clip in catalog.Find(cue).clips) { Assert.That(clip.length, Is.LessThan(.45f), cue + " quá dài: " + clip.name); }
             }
@@ -29,9 +29,14 @@ namespace SqueakyLane.Tests.EditMode
                 var entry = catalog.Find(cue);
                 if (entry == null) { continue; }
                 // 029: tiếng thắng chỉ phát một lần mỗi màn và đi cùng màn pháo 2,5 s nên được dài tới 3 s.
-                float longest = cue == SoundCue.Won ? 3f : 1.25f;
+                // 033 (người làm chọn mẫu E 30/11): tiếng ra cổng có đuôi vang; mỗi lúc chỉ một bản kêu nên không dồn đống.
+                // Bốn bậc dưới 0,8 s, tiếng xe cuối (một lần mỗi màn) dưới 1,6 s.
+                float longest = cue == SoundCue.Won ? 3f : cue == SoundCue.Exit ? 1.6f : 1.25f;
                 foreach (var clip in entry.clips) { Assert.That(clip, Is.Not.Null, cue.ToString()); Assert.That(clip.length, Is.LessThanOrEqualTo(longest), cue + " " + clip.name); }
             }
+
+            var exits = catalog.Find(SoundCue.Exit).clips;
+            for (int i = 0; i < exits.Length - 1; i++) { Assert.That(exits[i].length, Is.LessThan(.8f), "bậc ra cổng quá dài: " + exits[i].name); }
         }
 
         [Test]

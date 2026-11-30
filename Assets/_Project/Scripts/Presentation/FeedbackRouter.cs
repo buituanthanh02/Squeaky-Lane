@@ -8,12 +8,13 @@ namespace SqueakyLane.Presentation
     {
         private readonly SfxPlayer sfx;
         private readonly Haptics haptics;
+        private readonly MusicPlayer music;
         private readonly ProgressStore progress;
         private readonly FeelConfig feel;
         private InputController input;
         private ActionAnimator animator;
         private NavigationView navigation;
-        public FeedbackRouter(SfxPlayer player, Haptics vibration, FeelConfig feel, ProgressStore store)
+        public FeedbackRouter(SfxPlayer player, Haptics vibration, FeelConfig feel, ProgressStore store, MusicPlayer background = null)
         {
             sfx = player;
             haptics = vibration;
@@ -27,6 +28,12 @@ namespace SqueakyLane.Presentation
             if (haptics != null)
             {
                 haptics.Configure(feel, progress);
+            }
+
+            music = background;
+            if (music != null)
+            {
+                music.Configure(feel, progress);
             }
         }
 
@@ -45,6 +52,7 @@ namespace SqueakyLane.Presentation
                 navigation.ButtonClicked += UiClicked;
                 navigation.SoundChanged += SoundChanged;
                 navigation.HapticsChanged += HapticsChanged;
+                navigation.MusicChanged += MusicChanged;
             }
         }
 
@@ -67,6 +75,7 @@ namespace SqueakyLane.Presentation
                 navigation.ButtonClicked -= UiClicked;
                 navigation.SoundChanged -= SoundChanged;
                 navigation.HapticsChanged -= HapticsChanged;
+                navigation.MusicChanged -= MusicChanged;
             }
 
             input = null;
@@ -125,8 +134,12 @@ namespace SqueakyLane.Presentation
             bool heard = kind == MoveEventKind.Spray && animator != null && animator.SprayAlreadyHeard;
             if (sfx != null && !heard)
             {
-                // Xe ra cổng liên tiếp: tiếng cao, to và dày dần (combo do animator đếm).
-                if (kind == MoveEventKind.Exit && animator != null) { sfx.PlayExit(animator.ExitCombo); }
+                // 033: tiếng ra cổng leo theo số xe đã ra; xe cuối thì nhạc hạ nhỏ nhường chỗ.
+                if (kind == MoveEventKind.Exit && animator != null)
+                {
+                    sfx.PlayExit(animator.ExitNumber, animator.ExitWasLast, animator.ExitCombo);
+                    if (animator.ExitWasLast && progress.SoundEnabled && music != null) { music.Duck(); }
+                }
                 else { sfx.PlayEvent(kind, reason); }
             }
 
@@ -159,6 +172,17 @@ namespace SqueakyLane.Presentation
             if (!enabled)
             {
                 StopAll();
+            }
+
+            navigation.RefreshSettings(progress);
+        }
+
+        private void MusicChanged(bool enabled)
+        {
+            progress.MusicEnabled = enabled;
+            if (music != null)
+            {
+                music.Refresh();
             }
 
             navigation.RefreshSettings(progress);

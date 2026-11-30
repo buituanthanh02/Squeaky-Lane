@@ -56,10 +56,14 @@ MonoBehaviour:
     cooldown: 0.08
   - cue: 6
     clips:
-    - {fileID: 8300000, guid: 72d88773cf5b284458bda29f4e6e14ef, type: 3}
-    volume: 0.6
-    pitchMin: 0.95
-    pitchMax: 1.05
+    - {fileID: 8300000, guid: 3bb886563310ead4ab9e5400e066c6dc, type: 3}
+    - {fileID: 8300000, guid: 9c0c9f67321f28c46949f4b9a8bc766a, type: 3}
+    - {fileID: 8300000, guid: db11010ab504ff94e94d0870c01995af, type: 3}
+    - {fileID: 8300000, guid: 0f89e96d68443f042ab8414f2fe89d88, type: 3}
+    - {fileID: 8300000, guid: af775faef0205fe459853ea371798e0a, type: 3}
+    volume: 0.8
+    pitchMin: 1
+    pitchMax: 1
     cooldown: 0.08
   - cue: 7
     clips:

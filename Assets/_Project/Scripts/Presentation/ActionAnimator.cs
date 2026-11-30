@@ -31,6 +31,9 @@ namespace SqueakyLane.Presentation
         public int LastSlideCells { get; private set; }
         // Xe thứ mấy trong chuỗi ra cổng liên tiếp (1 = xe đầu). Dùng đồng hồ của animator nên Pause không làm chuỗi hết hạn.
         public int ExitCombo { get; private set; }
+        // 033: số xe đã ra khỏi bãi theo hình (gồm xe bị cẩu), đặt trước EventStarted; Hoàn tác thì tụt theo.
+        public int ExitNumber { get; private set; }
+        public bool ExitWasLast => lanes != null && ExitNumber >= lanes.Length;
         private float lastExitClock = float.NegativeInfinity;
         // Luật chỉ lưu thân xe nằm ngang hay dọc; hình còn phải nhớ đầu xe đang quay ngược hay không sau khi xoay trên bàn.
         // Gắn theo chính đối tượng trạng thái nên Hoàn tác (trả lại trạng thái cũ) tự trả đúng hướng đầu xe.
@@ -61,6 +64,8 @@ namespace SqueakyLane.Presentation
             if (lanes == null) return;
             draft.Clear(); pylons.Clear(); traffic.Reset(board.Road); Hurry = false;
             ExitCombo = 0; LastSlideCells = 0; lastExitClock = float.NegativeInfinity;
+            ExitNumber = 0;
+            for (int i = 0; i < lanes.Length; i++) { if (!state.CarAt(i).Alive) { ExitNumber++; } }
             for (int i = 0; i < lanes.Length; i++) { lanes[i].Clips.Clear(); lanes[i].Head = 0; poses[i] = FromState(state.CarAt(i), i, Reversed(state, i)); lanes[i].End = clock; board.Car(i).ResetFeel(); }
             board.Snap(state);
             // Snap đặt xe theo trục của luật; quay lại đúng hướng đầu xe.
@@ -416,6 +421,7 @@ namespace SqueakyLane.Presentation
                             {
                                 ExitCombo = clock - lastExitClock <= feel.ComboWindowSeconds ? ExitCombo + 1 : 1;
                                 lastExitClock = clock;
+                                ExitNumber++;
                                 if (clip.EventData.Gate.HasValue)
                                 {
                                     var exitGate = board.ColorGateAt(clip.EventData.Gate.Value);

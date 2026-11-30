@@ -192,19 +192,6 @@ def paper_pop(seed):
     return x * np.clip(t / 0.002, 0, 1) * np.clip((t[-1] - t) / 0.05, 0, 1)
 
 
-def car_exit():
-    """Xe sạch ra cổng: 'bíp bíp' rồi chuỗi mộc cầm đi lên, kèm bọt nổ và lấp lánh."""
-    x = np.zeros(int(SR * 0.43))
-    add(x, horn(622.3, 0.07) + horn(784.0, 0.07), 0.0, 0.55)
-    add(x, horn(622.3, 0.09) + horn(784.0, 0.09), 0.095, 0.55)
-    for i, f in enumerate([1046.5, 1318.5, 1568.0, 2093.0]):
-        add(x, marimba(f, 0.18, 0.06), 0.17 + i * 0.045, 0.75)
-    add(x, bubble(520), 0.02, 0.5)
-    add(x, bubble(760), 0.13, 0.4)
-    add(x, sparkle(0.24, 61, 0.08), 0.19, 0.16)
-    return finish(x, 0.62)
-
-
 def water_gate():
     """Chui hầm rửa: nước xối, bọt lách tách và giai điệu mộc cầm leo dần."""
     x = washing(1.2, 500, 3800, 30, 11)
@@ -345,27 +332,22 @@ def undo():
     return finish(x, 0.48)
 
 
-def combo_up_lively():
-    x = np.zeros(int(SR * 0.42))
-    add(x, sweep(clock(0.12), 210, 90, 0.4) * np.exp(-clock(0.12) / 0.04), 0.0, 0.7)
-    for i, f in enumerate([1174.7, 1568.0, 2093.0]):
-        add(x, marimba(f, 0.22, 0.07), 0.03 + i * 0.055, 0.7)
-    add(x, horn(784.0, 0.1), 0.14, 0.35)
-    add(x, sparkle(0.24, 65, 0.08), 0.12, 0.16)
-    return finish(x, 0.5)
+def combo_up():
+    """Ra cổng dồn dập (xe thứ hai trong cửa sổ combo): thêm ba bong bóng mỏng."""
+    x = np.zeros(int(SR * 0.4))
+    for i, f in enumerate([900, 1200, 1550]):
+        add(x, bubble(f, 0.045), 0.1 + i * 0.05, 0.7)
+    add(x, sparkle(0.25, 65, 0.08), 0.1, 0.2)
+    return finish(x, 0.28)
 
 
-def combo_big_lively():
-    x = np.zeros(int(SR * 0.85))
-    t = clock(0.5)
-    add(x, sweep(t, 170, 55, 0.4) * np.exp(-t / 0.13), 0.0, 1.1)
-    for i, f in enumerate([784.0, 987.8, 1318.5, 1568.0, 2093.0]):
-        add(x, marimba(f, 0.34, 0.11), 0.02 + i * 0.05, 0.55)
-    for f in [659.3, 830.6, 987.8]:
-        add(x, horn(f, 0.26), 0.28, 0.3)
-    add(x, paper_pop(74), 0.26, 0.45)
-    add(x, sparkle(0.55, 66, 0.18), 0.28, 0.22)
-    return finish(x, 0.62)
+def combo_big():
+    """Chuỗi dài hơn: chùm bong bóng dày hơn."""
+    x = np.zeros(int(SR * 0.6))
+    for i, f in enumerate([700, 950, 1200, 1500, 1850]):
+        add(x, bubble(f, 0.05), 0.08 + i * 0.05, 0.75)
+    add(x, sparkle(0.4, 66, 0.14), 0.12, 0.25)
+    return finish(x, 0.36)
 
 
 def confetti():
@@ -380,6 +362,118 @@ def coin():
     return finish(x, 0.4)
 
 
+# 033 — xe ra cổng "leo thang bong bóng": bốn bậc bỏ lửng theo số xe đã ra trong màn, xe cuối bung hết.
+# Giai điệu tự viết: Đô-Mi, Rê-Son, Mi-La, Son-Si rồi chạy lên Đô cao.
+EXIT_STEPS = [(72, 76), (74, 79), (76, 81), (79, 83)]
+EXIT_RUN = [79, 84, 88, 91, 96]
+EXIT_CHORD = [72, 76, 79, 84, 88]
+
+
+def soft_edge(t, attack=0.002, release=0.04):
+    return np.clip(t / attack, 0, 1) * np.clip((t[-1] - t) / release, 0, 1)
+
+
+def drop_voice(midi, long=False):
+    """Giọng giọt nước: sin trượt nhanh lên đúng nốt; nốt dài thì gợn nhẹ."""
+    t = clock(0.5 if long else 0.24)
+    f = 440 * 2 ** ((midi - 69) / 12)
+    glide = f * (1 - 0.45 * np.exp(-t / 0.018))
+    phase = 2 * np.pi * np.cumsum(glide) / SR
+    x = np.sin(phase) + 0.18 * np.sin(2 * phase) * np.exp(-t / 0.04)
+    x *= 1 + (0.25 * np.sin(2 * np.pi * 17 * t) if long else 0)
+    return x * np.exp(-t / (0.16 if long else 0.07)) * soft_edge(t)
+
+
+def thump(level=1.0, low=75):
+    t = clock(0.18)
+    return level * np.tanh(2.0 * sweep(t, 230, low, 0.4)) * np.exp(-t / 0.045) * soft_edge(t)
+
+
+def riser(seconds, seed):
+    t, air = noise(seconds, 900, 6500, seed)
+    rise = (t / t[-1]) ** 2
+    return air * (t / t[-1]) ** 2.2 * soft_edge(t, 0.01, 0.015) + 0.4 * sweep(t, 500, 1900) * rise * soft_edge(t, 0.01, 0.015)
+
+
+def confirm():
+    """Cú xác nhận chung của mọi bậc: bọt 'póc'."""
+    x = np.zeros(int(SR * 0.07))
+    add(x, bubble(560, 0.045), 0.0, 1.0)
+    t, click = noise(0.012, 2000, 6000, 3)
+    add(x, click * np.exp(-t / 0.003), 0.0, 0.35)
+    return x
+
+
+def room(x, seconds, mix, seed):
+    """Vang ngắn: nhân chập với nhiễu tắt dần."""
+    t = clock(seconds)
+    ir = band(np.random.default_rng(seed).normal(0, 1, len(t)), 400, 6000) * np.exp(-t / (seconds / 4))
+    ir[: int(SR * 0.012)] = 0
+    ir /= np.sqrt(np.sum(ir ** 2))
+    size = len(x) + len(ir)
+    wet = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)
+    dry = np.zeros(size)
+    dry[: len(x)] = x
+    y = dry + mix * wet
+    keep = np.where(np.abs(y) > 0.006 * np.abs(y).max())[0][-1] + int(SR * 0.05)
+    y = y[: min(keep, size)]
+    fade = int(SR * 0.06)
+    y[-fade:] *= np.linspace(1, 0, fade)
+    return y
+
+
+def loud(x, target):
+    """Đưa độ to 0,4 s đầu về `target` để bậc sau luôn to hơn bậc trước; đỉnh ép mềm dưới 0,9."""
+    x = x / np.abs(x).max()
+    for _ in range(4):
+        rms = np.sqrt(np.mean(x[: int(SR * 0.4)] ** 2))
+        x = 0.9 * np.tanh(x * (target / rms) / 0.9)
+    x[:90] *= np.linspace(0, 1, 90)
+    x[-400:] *= np.linspace(1, 0, 400)
+    return x
+
+
+def exit_step(index):
+    """Bậc 1–4: càng về sau càng thêm lớp (lấp lánh, cú trầm, tiếng vút)."""
+    low, high = EXIT_STEPS[index]
+    gap = 0.085
+    x = np.zeros(int(SR * 1.1))
+    add(x, confirm(), 0.0, 0.55)
+    add(x, drop_voice(low), 0.02, 0.6)
+    add(x, drop_voice(high, True), 0.02 + gap, 0.75)
+    if index >= 1:
+        add(x, sparkle(0.28 + 0.06 * index, 100 + index, 0.09), 0.02 + gap, 0.10 + 0.03 * index)
+    if index >= 2:
+        add(x, thump(), 0.02 + gap, 0.45 + 0.1 * (index - 2))
+        add(x, drop_voice(high - 12, True), 0.02 + gap, 0.35)
+    if index >= 3:
+        add(x, riser(0.14, 8), 0.0, 0.3)
+        add(x, drop_voice(low + 12, True), 0.02 + gap, 0.3)
+    return loud(room(x, 0.3, 0.22, 11), 0.12 + 0.018 * index)
+
+
+def exit_last():
+    """Xe cuối của màn: chạy nốt lên đỉnh, hợp âm, mưa bong bóng, nước xối và còi 'bíp bíp'."""
+    x = np.zeros(int(SR * 1.5))
+    add(x, riser(0.14, 9), 0.0, 0.45)
+    hit = 0.12
+    add(x, confirm(), hit, 0.7)
+    add(x, thump(1.0, 55), hit, 0.8)
+    for i, midi in enumerate(EXIT_RUN):
+        add(x, drop_voice(midi, i == len(EXIT_RUN) - 1), hit + i * 0.06, 0.45 + 0.07 * i)
+    top = hit + len(EXIT_RUN) * 0.06
+    for midi in EXIT_CHORD:
+        add(x, drop_voice(midi, True), top, 0.3)
+    add(x, thump(), top, 0.55)
+    rng = np.random.default_rng(41)
+    for i in range(16):
+        add(x, bubble(rng.uniform(450, 1500), 0.05), top + 0.02 + i * 0.045 + rng.uniform(0, 0.02), 0.35 * (1 - i / 22))
+    add(x, washing(0.7, 900, 5000, 6, 42), top, 0.45)
+    for offset, length in ((0.0, 0.08), (0.12, 0.2)):
+        add(x, horn(622.3, length) + horn(784.0, length), top + 0.06 + offset, 0.22)
+    return loud(room(x, 0.5, 0.27, 12), 0.215)
+
+
 SOUNDS = {
     'sfx_move': move(),
     'sfx_water_gate': water_gate(),
@@ -391,9 +485,13 @@ SOUNDS = {
     'sfx_mud': mud(),
     'sfx_record_whoosh': whoosh(),
     'sfx_record_slam': slam(),
-    'sfx_combo_up': combo_up_lively(),
-    'sfx_combo_big': combo_big_lively(),
-    'sfx_exit': car_exit(),
+    'sfx_combo_up': combo_up(),
+    'sfx_combo_big': combo_big(),
+    'sfx_exit_1': exit_step(0),
+    'sfx_exit_2': exit_step(1),
+    'sfx_exit_3': exit_step(2),
+    'sfx_exit_4': exit_step(3),
+    'sfx_exit_last': exit_last(),
     'sfx_won': victory(),
     'sfx_select': select(),
     'sfx_bump': bump(),

@@ -24,6 +24,7 @@ GAME_DIR = ROOT / "Assets/_Project/Art/UI/Buttons"
 GAME_SPRITES = (
     "btn_green", "btn_red", "btn_orange", "btn_blue", "btn_close", "icon_undo",
     "toggle_tile_off", "toggle_sound_on", "toggle_vibrate_on", "ic_sound_off", "ic_vibrate_off",
+    "toggle_music_on", "ic_music_off",
 )
 BUTTON_MARGINS = (16, 8, 16, 32)  # Trái, trên, phải, dưới (px ảnh nguồn).
 SPRITE_BORDER = (112, 128, 112, 104)  # Trái, dưới, phải, trên (thứ tự Unity).
@@ -209,6 +210,18 @@ def vibrate_mask(size):
     return mask
 
 
+def music_mask(size):
+    """032: hai nốt móc đơn nối nhau."""
+    mask = canvas(size, "L")
+    draw = ImageDraw.Draw(mask)
+    for x, y in ((70, 134), (128, 120)):
+        draw.ellipse(scaled((x - 22, y - 17, x + 20, y + 17)), fill=255)
+    round_stroke(draw, [(86, 132), (86, 62)], 11, 255)
+    round_stroke(draw, [(144, 118), (144, 48)], 11, 255)
+    draw.polygon([scaled(point) for point in [(81, 54), (149, 38), (149, 66), (81, 82)]], fill=255)
+    return mask
+
+
 def setting_icon(mask, enabled):
     image = Image.new("RGBA", mask.size)
     fill, shade = (CREAM, CREAM_SHADE) if enabled else ("#BDCAE5", "#8697BF")
@@ -341,14 +354,15 @@ def main():
         for color in ("green", "red", "orange", "blue")
     }
     sprites.update(btn_close=close_button(), icon_undo=undo_icon())
-    for name, mask in (("sound", sound_mask((192, 192))), ("vibrate", vibrate_mask((192, 192)))):
+    masks = (("sound", sound_mask((192, 192))), ("vibrate", vibrate_mask((192, 192))), ("music", music_mask((192, 192))))
+    for name, mask in masks:
         sprites[f"ic_{name}"] = setting_icon(mask, True)
         sprites[f"ic_{name}_off"] = setting_icon(mask, False)
     for state, enabled in (("on", True), ("off", False)):
         sprites[f"toggle_tile_{state}"] = toggle_tile(enabled)
         sprites[f"switch_{state}"] = toggle_switch(enabled)
 
-    for name in ("sound", "vibrate"):
+    for name in ("sound", "vibrate", "music"):
         sprites[f"toggle_{name}_on"] = toggle_on(sprites["toggle_tile_on"], sprites[f"ic_{name}"])
 
     for name, image in sprites.items():

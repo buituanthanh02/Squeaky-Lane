@@ -98,10 +98,10 @@ namespace SqueakyLane.Tests.EditMode
         public void SettingsPersistThroughSameStorageWithoutRepeatedWrites()
         {
             var memory = new MemoryStorage(); var store = new ProgressStore(memory);
-            Assert.That(store.SoundEnabled && store.HapticsEnabled, Is.True);
-            store.SoundEnabled = false; store.HapticsEnabled = false; int writes = memory.Writes;
-            store.SoundEnabled = false; Assert.That(memory.Writes, Is.EqualTo(writes));
-            var reloaded = new ProgressStore(memory); Assert.That(reloaded.SoundEnabled || reloaded.HapticsEnabled, Is.False);
+            Assert.That(store.SoundEnabled && store.HapticsEnabled && store.MusicEnabled, Is.True);
+            store.SoundEnabled = false; store.HapticsEnabled = false; store.MusicEnabled = false; int writes = memory.Writes;
+            store.SoundEnabled = false; store.MusicEnabled = false; Assert.That(memory.Writes, Is.EqualTo(writes));
+            var reloaded = new ProgressStore(memory); Assert.That(reloaded.SoundEnabled || reloaded.HapticsEnabled || reloaded.MusicEnabled, Is.False);
         }
         [Test]
         public void InvalidProgressValuesDoNotWrite()

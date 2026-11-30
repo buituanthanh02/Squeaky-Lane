@@ -19,6 +19,7 @@ namespace SqueakyLane.Presentation
             if (voices != null) return;
             // Nạp các tiếng cần khớp chuyển động khi dựng GameRoot, trước lượt chạm đầu.
             Preload(SoundCue.Move);
+            Preload(SoundCue.Exit);
             Preload(SoundCue.StopCar);
             Preload(SoundCue.StopWall);
             Preload(SoundCue.Won);
@@ -41,14 +42,15 @@ namespace SqueakyLane.Presentation
                 }
             }
         }
-        // pitchScale > 1 nâng cao độ (chuỗi ra cổng liên tiếp); nhân với khoảng ngẫu nhiên của catalog.
-        public void Play(SoundCue cue, float pitchScale = 1f, float volumeScale = 1f)
+        // pitchScale > 1 nâng cao độ (lớp combo); nhân với khoảng ngẫu nhiên của catalog.
+        // step >= 0: phát đúng clip thứ đó trong danh sách (tiếng leo thang) và không bỏ vì cooldown.
+        public void Play(SoundCue cue, float pitchScale = 1f, float volumeScale = 1f, int step = -1)
         {
             if (voices == null || catalog == null || !progress.SoundEnabled || feel.SfxVolume <= 0) return;
             var entry = catalog.Find(cue); int index = (int)cue;
             // Dòng không có clip (vd tiếng bước đã bỏ) nghĩa là cố ý im lặng.
-            if (entry == null || entry.clips == null || entry.clips.Length == 0 || Time.unscaledTime < nextCue[index]) return;
-            var clip = entry.clips[Random.Range(0, entry.clips.Length)]; if (clip == null) return;
+            if (entry == null || entry.clips == null || entry.clips.Length == 0 || (step < 0 && Time.unscaledTime < nextCue[index])) return;
+            var clip = entry.clips[step < 0 ? Random.Range(0, entry.clips.Length) : Mathf.Min(step, entry.clips.Length - 1)]; if (clip == null) return;
             nextCue[index] = Time.unscaledTime + entry.cooldown;
             for (int i = 0; i < voices.Length; i++) { if (remaining[i] > 0 && fadeRate[i] <= 0 && voiceCue[i] == cue) { Fade(i); } }
             int slot = FreeSlot();
@@ -56,13 +58,23 @@ namespace SqueakyLane.Presentation
             voice.pitch = Mathf.Clamp(Random.Range(entry.pitchMin, entry.pitchMax) * pitchScale, .5f, 3f); voice.Play();
             voiceCue[slot] = cue; fadeRate[slot] = 0; remaining[slot] = clip.length / voice.pitch;
         }
-        // Xe ra cổng: tiếng cổng cao và to dần theo chuỗi; từ combo 2 chồng thêm lớp tiếng combo, càng dài càng "đã".
-        public void PlayExit(int combo)
+        // 033: tiếng ra cổng leo theo số xe đã ra trong màn; clip cuối danh sách dành cho xe cuối cùng.
+        // Ra dồn dập (combo) thì chồng thêm lớp bong bóng; xe cuối đã đủ dày nên không chồng.
+        public void PlayExit(int number, bool last, int combo)
         {
-            if (feel == null) return;
-            Play(SoundCue.Exit, feel.ComboPitch(combo), feel.ComboGain(combo));
-            if (combo < ProgressStore.MinCombo) return;
+            if (feel == null || catalog == null) return;
+            var entry = catalog.Find(SoundCue.Exit);
+            if (entry == null || entry.clips == null || entry.clips.Length == 0) return;
+            Play(SoundCue.Exit, 1, 1, ExitStep(number, last, entry.clips.Length));
+            if (last || combo < ProgressStore.MinCombo) return;
             Play(combo >= feel.ComboBigFrom ? SoundCue.ComboBig : SoundCue.ComboUp, feel.ComboLayerPitch(combo), feel.ComboLayerGain(combo));
+        }
+        // Vị trí clip: xe thứ `number` (từ 1) đi lên từng bậc rồi dừng ở bậc áp chót; xe cuối lấy clip cuối.
+        public static int ExitStep(int number, bool last, int clips) => last ? clips - 1 : Mathf.Clamp(number - 1, 0, Mathf.Max(0, clips - 2));
+        public AudioClip LiveClip(SoundCue cue)
+        {
+            if (voices != null) for (int i = 0; i < voices.Length; i++) if (remaining[i] > 0 && fadeRate[i] <= 0 && voiceCue[i] == cue) return voices[i].clip;
+            return null;
         }
         public float LiveVolume(SoundCue cue)
         {
@@ -121,7 +133,7 @@ namespace SqueakyLane.Presentation
             {
                 case MoveEventKind.Step: Play(SoundCue.Step); break;
                 case MoveEventKind.Stop: Play(reason == StopReason.Car ? SoundCue.StopCar : SoundCue.StopWall); break;
-                case MoveEventKind.Exit: Play(SoundCue.Exit); break; case MoveEventKind.Water: Play(SoundCue.Water); break;
+                case MoveEventKind.Exit: Play(SoundCue.Exit, step: 0); break; case MoveEventKind.Water: Play(SoundCue.Water); break;
                 case MoveEventKind.Mud: Play(SoundCue.Mud); break; case MoveEventKind.Spray: Play(SoundCue.Spray); break;
                 case MoveEventKind.Paint: Play(SoundCue.Paint); break; case MoveEventKind.Splash: Play(SoundCue.Splash); break;
                 case MoveEventKind.Push: Play(SoundCue.Push); break; case MoveEventKind.Tele: Play(SoundCue.Tele); break;

@@ -31,7 +31,6 @@ namespace SqueakyLane.Tests.EditMode
                     "stuckDialog:024 Card/024 Undo:btn_green",
                     "stuckDialog:024 Card/024 Restart:btn_red",
                     "failedDialog:024 Card/024 Retry:btn_green",
-                    "menuSettings:016 Panel/019 ReplayTutorial:btn_green",
                 };
                 foreach (var line in expected)
                 {
@@ -77,7 +76,9 @@ namespace SqueakyLane.Tests.EditMode
                 var toggles = new[]
                 {
                     "paused:013 Card/013 Body/013 Toggles/SoundToggle:sound", "paused:013 Card/013 Body/013 Toggles/HapticsToggle:vibrate",
+                    "paused:013 Card/013 Body/013 Toggles/MusicToggle:music",
                     "menuSettings:016 Panel/016 SoundToggle:sound", "menuSettings:016 Panel/016 HapticsToggle:vibrate",
+                    "menuSettings:016 Panel/032 MusicToggle:music",
                 };
                 foreach (var line in toggles)
                 {

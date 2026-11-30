@@ -18,6 +18,14 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 3), Tooltip("024: phát hiện kẹt xe và xe đã dừng, chờ bao lâu (giây) rồi mở hộp Kẹt xe.")] private float stuckDialogDelaySeconds = .7f;
         public float StuckDialogDelaySeconds => stuckDialogDelaySeconds;
         [SerializeField, Range(0, 1), Tooltip("Âm lượng SFX chung.")] private float sfxVolume = .7f;
+        [SerializeField, Range(0, 1), Tooltip("032: âm lượng nhạc nền; 0 là không phát.")] private float musicVolume = .35f;
+        public float MusicVolume => musicVolume;
+        [SerializeField, Range(0, 1), Tooltip("033: khi xe cuối ra cổng, nhạc hạ còn bấy nhiêu phần.")] private float musicDuckLevel = .3f;
+        [SerializeField, Range(0, 5), Tooltip("033: giữ nhạc nhỏ bao lâu (giây) tính từ lúc xe cuối ra cổng.")] private float musicDuckSeconds = 1.4f;
+        [SerializeField, Range(.05f, 3), Tooltip("033: thời gian nhạc to trở lại (giây).")] private float musicDuckRelease = .5f;
+        public float MusicDuckLevel => musicDuckLevel;
+        public float MusicDuckSeconds => musicDuckSeconds;
+        public float MusicDuckRelease => musicDuckRelease;
         [SerializeField, Range(1, 16), Tooltip("Số tiếng tối đa cùng lúc, cấp phát pool một lần.")] private int sfxVoices = 8;
         [SerializeField, Range(0, .2f), Tooltip("Tắt dần tiếng cũ khi cùng loại phát lại hoặc hết kênh, giây (0 = cắt ngay).")] private float sfxFadeSeconds = .05f;
         [SerializeField, Min(.05f), Tooltip("Khoảng cách tối thiểu giữa hai nhịp rung.")] private float hapticGapSeconds = .12f;
@@ -107,10 +115,7 @@ namespace SqueakyLane.Game
         [SerializeField, Tooltip("Bật chữ khen khi xe ra cổng (hình dáng chỉnh ở UiTheme 020).")] private bool popupTextEnabled = true;
         [SerializeField, Range(.3f, 3), Tooltip("Thời gian chữ khen tồn tại, giây.")] private float popupSeconds = 1.35f;
         [SerializeField, Range(.3f, 5), Tooltip("Hai xe ra cổng cách nhau không quá số giây này thì tính là chuỗi liên tiếp.")] private float comboWindowSeconds = 3;
-        [SerializeField, Range(0, 4), Tooltip("Mỗi xe liên tiếp tiếng ra cổng cao thêm bấy nhiêu bán cung.")] private float comboSemitones = 2;
-        [SerializeField, Range(1, 8), Tooltip("Chuỗi tối đa tính tới xe thứ mấy; từ đó tiếng không cao thêm.")] private int comboMaxSteps = 5;
-        [SerializeField, Range(0, .5f), Tooltip("Mỗi xe liên tiếp tiếng ra cổng to thêm bấy nhiêu lần so với xe đầu.")] private float comboVolumeStep = .13f;
-        [SerializeField, Range(2, 13), Tooltip("Từ xe thứ này trở đi tiếng không to thêm.")] private int comboLoudSteps = 8;
+        [SerializeField, Range(2, 13), Tooltip("Từ xe thứ này trong chuỗi trở đi lớp tiếng combo không to thêm.")] private int comboLoudSteps = 8;
         [SerializeField, Range(2, 13), Tooltip("Từ combo này lớp tiếng đổi sang bản lớn (có tiếng trầm và chuông).")] private int comboBigFrom = 4;
         [SerializeField, Range(0, 2), Tooltip("Hệ số âm lượng lớp tiếng combo ở combo 2.")] private float comboLayerGainMin = .6f;
         [SerializeField, Range(0, 2), Tooltip("Hệ số âm lượng lớp tiếng combo khi đã to hết cỡ.")] private float comboLayerGainMax = 1.2f;
@@ -465,18 +470,9 @@ namespace SqueakyLane.Game
         public float ImpactScale(int slideCells) { return Mathf.Lerp(1, impactMaxScale, ImpactPower(slideCells)); }
 
         public int ComboBigFrom => comboBigFrom;
-        // Âm lượng tiếng ra cổng theo xe thứ combo (1 = bình thường), tăng đều rồi dừng ở comboLoudSteps.
-        public float ComboGain(int combo) => 1 + comboVolumeStep * (Mathf.Clamp(combo, 1, comboLoudSteps) - 1);
         // Lớp tiếng chỉ có từ combo 2: to và cao dần cùng chuỗi.
         public float ComboLayerGain(int combo) => Mathf.Lerp(comboLayerGainMin, comboLayerGainMax, Mathf.InverseLerp(2, comboLoudSteps, combo));
         public float ComboLayerPitch(int combo) => 1 + comboLayerPitchStep * (Mathf.Clamp(combo, 2, comboLoudSteps) - 2);
-
-        // Cao độ tiếng ra cổng theo xe thứ combo trong chuỗi (1 = bình thường). Mỗi xe thêm comboSemitones bán cung, có trần.
-        public float ComboPitch(int combo)
-        {
-            int steps = Mathf.Clamp(combo, 1, comboMaxSteps) - 1;
-            return Mathf.Pow(2, steps * comboSemitones / 12f);
-        }
 
         public float StepSeconds => stepSeconds; public float ExitSeconds => exitSeconds;
         public float RotateSeconds => rotateSeconds; public float TeleSeconds => teleSeconds;
@@ -504,6 +500,9 @@ namespace SqueakyLane.Game
             bumpSeconds = GameConfig.Clean(bumpSeconds, .01f, .08f); bumpDistance = Mathf.Clamp(GameConfig.Clean(bumpDistance, 0, .04f), 0, .2f);
             waterDipCells = GameConfig.Clean(waterDipCells, 0, .6f); rotateMidScale = Mathf.Clamp(GameConfig.Clean(rotateMidScale, .1f, .65f), .1f, 1);
             transitionSeconds = GameConfig.Clean(transitionSeconds, 0, .2f); sfxVolume = Mathf.Clamp01(GameConfig.Clean(sfxVolume, 0, .7f));
+            musicVolume = Mathf.Clamp01(GameConfig.Clean(musicVolume, 0, .35f));
+            musicDuckLevel = Mathf.Clamp01(GameConfig.Clean(musicDuckLevel, 0, .3f));
+            musicDuckSeconds = GameConfig.Clean(musicDuckSeconds, 0, 1.4f); musicDuckRelease = GameConfig.Clean(musicDuckRelease, .05f, .5f);
             winDialogDelaySeconds = GameConfig.Clean(winDialogDelaySeconds, 0, 0);
             sfxVoices = Mathf.Clamp(sfxVoices, 1, 16); sfxFadeSeconds = Limit(sfxFadeSeconds, 0, .2f, .05f); hapticGapSeconds = GameConfig.Clean(hapticGapSeconds, .05f, .12f);
             resultVibrationMs = Mathf.Max(1, resultVibrationMs);
@@ -562,9 +561,6 @@ namespace SqueakyLane.Game
             recordCameraShake = Limit(recordCameraShake, 0, 6, 2.6f);
             recordPulseSeconds = Limit(recordPulseSeconds, .4f, 3, .7f);
             recordPulseScale = Limit(recordPulseScale, 0, .3f, .04f);
-            comboSemitones = Limit(comboSemitones, 0, 4, 2);
-            comboMaxSteps = Mathf.Clamp(comboMaxSteps, 1, 8);
-            comboVolumeStep = Limit(comboVolumeStep, 0, .5f, .13f);
             comboLoudSteps = Mathf.Clamp(comboLoudSteps, 2, 13);
             comboBigFrom = Mathf.Clamp(comboBigFrom, 2, 13);
             comboLayerGainMin = Limit(comboLayerGainMin, 0, 2, .6f);

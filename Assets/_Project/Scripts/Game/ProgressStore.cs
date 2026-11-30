@@ -15,12 +15,13 @@ namespace SqueakyLane.Game
     {
         private const string Prefix = "squeaky-lane.";
         private readonly IProgressStorage storage;
-        private bool soundEnabled, hapticsEnabled;
+        private bool soundEnabled, hapticsEnabled, musicEnabled;
         public ProgressStore(IProgressStorage storage = null)
         {
             this.storage = storage ?? new PlayerPrefsStorage();
             soundEnabled = this.storage.GetInt(Prefix + "sound", 1) != 0;
             hapticsEnabled = this.storage.GetInt(Prefix + "haptics", 1) != 0;
+            musicEnabled = this.storage.GetInt(Prefix + "music", 1) != 0;
         }
         public bool SoundEnabled
         {
@@ -31,6 +32,12 @@ namespace SqueakyLane.Game
         {
             get => hapticsEnabled;
             set { if (value == hapticsEnabled) return; hapticsEnabled = value; Write(Prefix + "haptics", value ? 1 : 0); }
+        }
+        // 032: nhạc nền, tách riêng khỏi tiếng hiệu ứng.
+        public bool MusicEnabled
+        {
+            get => musicEnabled;
+            set { if (value == musicEnabled) return; musicEnabled = value; Write(Prefix + "music", value ? 1 : 0); }
         }
         public int Stars(int levelId)
         {
