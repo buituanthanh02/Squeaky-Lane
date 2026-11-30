@@ -287,6 +287,16 @@ Thẻ áp: `Won/013 Card`, `Paused/013 Card`, `024 Stuck/024 Card`, `024 Failed/
 - `Art/Cars/AssetCar/M_Car_{blue,green,orange,pink,purple,yellow}.mat`: shader `SqueakyLane/Toy Lit Outline` → `SqueakyLane/Toy Lit` (viền do `CarOutline` vẽ).
 - `FeelConfig.asset`: `touchOutlineWidth` 2,5 → 5,6.
 
+## 030-h — Thanh trên và thanh tab (30/11, Claude chạy menu `030 UI/Apply Menu Bars` qua MCP)
+Dưới `UIRoot/SafeArea/016 MainMenu`, không tắt hay xóa object nào:
+- `023 Avatar`: vị trí (−380; −178) → (−377,4; −186,8), cỡ 140 → 151. `Khung`: sprite `avatar_frame` → `bar_avatar`, cỡ 140 → 198,2. `Ảnh`: tắt component Image.
+- `023 CoinPill` / `023 LivesPill`: sprite `coin_holder` → `bar_pill` (cắt 9 mảnh, `pixelsPerUnitMultiplier` 1,3116); vị trí (−80; −196) / (300; −196) → (−96,1; −195,2) / (295,8; −195,2); cỡ 300×104 → 337×135,7 / 353,9×135,7. `Xu`, `Tim`: x 10 → 30,5, cỡ 132 → 119. Chữ: x 25 → 19,1, cỡ 62 / 54 → 53 / 47, màu navy (27, 42, 99). `023 CoinPill` thêm `030 Sparkle`.
+- `016 NavBar`: cao 470 → 366,7; sprite `bg_main_nav_bg` → `bar_tab_back`; thêm `TabBarView`, các con `030 Divider A`, `030 Divider B`, `030 TabBox`.
+- `016 TabLevels/TabHome/TabSettings`: x ±330 → ±326, y → −109, cỡ → 326×331; bỏ sprite nền (Image trong suốt, vẫn đón chạm); thêm `TabPress`. `016 Icon`: sprite → `bar_icon_map/wash/gear`. `016 Caption`: y −39, cỡ chữ 49, material `TabCaption`.
+- `MenuPager`: gán `tabBar`.
+- `016 HomeButton/016 Icon` (đang tắt): sprite `ic_main_home` → `bar_icon_wash`.
+- `FeelConfig.asset`: thêm `tabDip` 0,55, `tabPopSeconds` 0,18, `tabPopRise` 0,12, `tabIconPop` 0,12, `tabPressScale` 0,88.
+
 ## 030-g — Nút màn biến hình (30/11, Claude chạy menu `030 UI/Apply Button Morph` qua MCP)
 Dưới `UIRoot/SafeArea/016 MainMenu`, không tắt hay xóa object nào:
 - `030 PlayBackFx`: thêm `030 Shade` (Image, con đầu, y 15, 1128×686). `030 Glow`: sprite `menu_pop_glow` → `menu_pop_halo_normal`, y 0 → 37, cỡ 899,66×489,48 → 964×550. `030 Rays`: bỏ sprite (component Image vốn đã tắt).

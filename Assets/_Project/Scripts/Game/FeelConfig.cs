@@ -208,6 +208,18 @@ namespace SqueakyLane.Game
         public float ShineAlpha => shineAlpha;
         public float ShineTilt => shineTilt;
 
+        [Header("030 — Thanh tab ở menu")]
+        [SerializeField, Range(0, .9f), Tooltip("Hộp chọn lún bớt khi đang ở giữa hai tab.")] private float tabDip = .55f;
+        [SerializeField, Range(.05f, .6f), Tooltip("Thời gian cú nảy khi hộp tới tab mới, giây.")] private float tabPopSeconds = .18f;
+        [SerializeField, Range(0, .3f), Tooltip("Hộp nhô lố thêm lúc nảy.")] private float tabPopRise = .12f;
+        [SerializeField, Range(0, .4f), Tooltip("Biểu tượng phóng lố thêm lúc nảy.")] private float tabIconPop = .12f;
+        [SerializeField, Range(.7f, 1), Tooltip("Cỡ biểu tượng khi đang giữ tab.")] private float tabPressScale = .88f;
+        public float TabDip => tabDip;
+        public float TabPopSeconds => tabPopSeconds;
+        public float TabPopRise => tabPopRise;
+        public float TabIconPop => tabIconPop;
+        public float TabPressScale => tabPressScale;
+
         [Header("030 — Nút màn biến hình sau khi thắng")]
         [SerializeField] private PlayPopFeel playPop = new PlayPopFeel();
         public PlayPopFeel PlayPop => playPop;

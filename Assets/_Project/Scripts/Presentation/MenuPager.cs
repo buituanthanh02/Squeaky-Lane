@@ -7,7 +7,8 @@ namespace SqueakyLane.Presentation
 {
     // 028: ba trang của main menu nằm cạnh nhau (Chọn màn | Trang chủ | Cài đặt). Bấm tab hoặc vuốt ngang thì trượt sang.
     // Bố cục vẫn nằm trong scene: mỗi phần tử giữ chỗ đã đặt, code chỉ cộng thêm độ lệch ngang theo trang.
-    // Thanh tab đứng yên; ô đang chọn mượn đúng kiểu dáng của tab "Trang chủ" đã dựng sẵn.
+    // Thanh tab đứng yên. 030-h: có TabBarView thì nó vẽ ô đang chọn theo vị trí trang; không có thì ô đang chọn
+    // mượn đúng kiểu dáng của tab "Trang chủ" đã dựng sẵn.
     public sealed class MenuPager : MonoBehaviour
     {
         public const int Levels = 0, Home = 1, Settings = 2, Count = 3;
@@ -20,6 +21,7 @@ namespace SqueakyLane.Presentation
 
         [SerializeField] private Page[] pages = new Page[Count];
         [SerializeField, Tooltip("Ba tab theo thứ tự trang. Tab giữa đang mang kiểu 'được chọn' trong scene.")] private RectTransform[] tabs = new RectTransform[Count];
+        [SerializeField, Tooltip("030-h: thanh tab động. Menu '030 UI/Apply Menu Bars' gán.")] private TabBarView tabBar = null;
         [SerializeField, Tooltip("Khoảng hở giữa hai trang, để tranh nền tràn mép không lộ sang trang bên.")] private float gap = 90;
         [SerializeField, Tooltip("Thời gian trượt mềm tới trang, giây.")] private float slideSeconds = .11f;
         [SerializeField, Range(.05f, .5f), Tooltip("Kéo quá phần này của bề rộng thì sang trang.")] private float turnFraction = .2f;
@@ -155,6 +157,8 @@ namespace SqueakyLane.Presentation
                     if (pages[p].items[i] != null) { pages[p].items[i].anchoredPosition = home[p][i] + offset; }
                 }
             }
+
+            if (tabBar != null) { tabBar.Show(position); }
         }
 
         private static RectTransform Icon(RectTransform tab) => tab != null ? tab.Find("016 Icon") as RectTransform : null;
@@ -180,7 +184,7 @@ namespace SqueakyLane.Presentation
 
         private void Dress()
         {
-            if (tabs.Length != Count || tabs[Levels] == null || tabs[Home] == null) { return; }
+            if (tabBar != null || tabs.Length != Count || tabs[Levels] == null || tabs[Home] == null) { return; }
             for (int i = 0; i < tabs.Length; i++)
             {
                 var tab = tabs[i];

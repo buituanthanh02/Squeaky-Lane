@@ -44,6 +44,7 @@ namespace SqueakyLane.EditorTools
             Apply();
             MenuMotionTools.Apply();
             PlayPopTools.Apply();
+            MenuBarsTools.Apply();
         }
 
         [MenuItem("Tools/Squeaky Lane/030 UI/Apply Dialog Frames")]

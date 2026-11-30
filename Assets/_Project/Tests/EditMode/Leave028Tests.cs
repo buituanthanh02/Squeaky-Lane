@@ -318,14 +318,14 @@ namespace SqueakyLane.Tests.EditMode
                 RectTransform Item(int page) => (RectTransform)data.FindProperty("pages").GetArrayElementAtIndex(page).FindPropertyRelative("items").GetArrayElementAtIndex(0).objectReferenceValue;
                 RectTransform Tab(int page) => (RectTransform)data.FindProperty("tabs").GetArrayElementAtIndex(page).objectReferenceValue;
                 float home = Item(MenuPager.Home).anchoredPosition.x;
-                var chosen = Tab(MenuPager.Home).sizeDelta;
-                var plain = Tab(MenuPager.Levels).sizeDelta;
+                // 030-h: ô đang chọn là một hộp trượt tới đúng tab.
+                var box = (RectTransform)Tab(MenuPager.Home).parent.Find("030 TabBox");
+                Assert.That(box, Is.Not.Null, "chạy menu 030 UI/Apply Menu Bars");
 
                 pager.Go(MenuPager.Settings, true);
                 Assert.That(Item(MenuPager.Home).anchoredPosition.x, Is.LessThan(home - 500), "trang chủ trượt sang trái");
                 Assert.That(Item(MenuPager.Settings).anchoredPosition.x, Is.EqualTo(0).Within(.01f));
-                Assert.That(Tab(MenuPager.Settings).sizeDelta, Is.EqualTo(chosen));
-                Assert.That(Tab(MenuPager.Home).sizeDelta, Is.EqualTo(plain));
+                Assert.That(box.anchoredPosition.x, Is.EqualTo(Tab(MenuPager.Settings).anchoredPosition.x).Within(.5f));
 
                 pager.Go(MenuPager.Home);
                 for (int i = 0; i < 100; i++) { pager.Advance(.03f); }

@@ -204,6 +204,11 @@ MonoBehaviour:
   shineWidth: 0.34
   shineAlpha: 0.55
   shineTilt: -22
+  tabDip: 0.55
+  tabPopSeconds: 0.18
+  tabPopRise: 0.12
+  tabIconPop: 0.12
+  tabPressScale: 0.88
   playPop:
     leadSeconds: 0.7
     swapSeconds: 0.675
