@@ -208,6 +208,10 @@ namespace SqueakyLane.Game
         public float ShineAlpha => shineAlpha;
         public float ShineTilt => shineTilt;
 
+        [Header("030 — Nút màn biến hình sau khi thắng")]
+        [SerializeField] private PlayPopFeel playPop = new PlayPopFeel();
+        public PlayPopFeel PlayPop => playPop;
+
         [Header("029 — Đóng băng giờ")]
         [SerializeField, Range(.05f, 2), Tooltip("Lớp băng hiện lên và tan đi, giây.")] private float frostFadeSeconds = .35f;
         [SerializeField, Range(.05f, 3), Tooltip("Tinh thể ở bốn góc mọc ra, giây.")] private float frostGrowSeconds = .6f;
@@ -482,6 +486,7 @@ namespace SqueakyLane.Game
         public float TouchOutlineHoldSeconds => touchOutlineHoldSeconds;
         private void OnValidate()
         {
+            playPop.Validate();
             stepSeconds = GameConfig.Clean(stepSeconds, .01f, .1f); exitSeconds = GameConfig.Clean(exitSeconds, .01f, .25f);
             rotateSeconds = GameConfig.Clean(rotateSeconds, .01f, .25f); teleSeconds = GameConfig.Clean(teleSeconds, .01f, .2f);
             bumpSeconds = GameConfig.Clean(bumpSeconds, .01f, .08f); bumpDistance = Mathf.Clamp(GameConfig.Clean(bumpDistance, 0, .04f), 0, .2f);

@@ -1,73 +1,75 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
+using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
+    // 030-g: nút màn biến sang nút mới sau khi thắng: co, phồng kèm viền vàng, lớp trắng và bọt xà phòng trùm
+    // kín, đổi hình và số bên dưới, bọt vỡ thành bong bóng và sao. Mốc thời gian ở FeelConfig (PlayPop).
     public sealed class PlayButtonPop : MonoBehaviour
     {
+        [SerializeField] private FeelConfig feel = null;
         [SerializeField, Tooltip("RectTransform của 016 PlayButton, pivot ở giữa.")]
         private RectTransform buttonVisual;
-        [SerializeField, Tooltip("Quầng vàng sau nút, raycast tắt.")]
-        private Image glow;
-        [SerializeField, Tooltip("Bản trắng theo alpha của sprite nút sẽ hiện, đặt trên cả chữ.")]
-        private Image flash;
-        [SerializeField, Tooltip("Tia sáng sau nút, raycast tắt.")]
-        private Image rays;
-
-        [SerializeField, Min(0f), Tooltip("030: sau khi trang chủ hiện ra, nút giữ số màn cũ ngần này giây rồi mới co và phồng.")]
-        private float leadSeconds = .7f;
-        [SerializeField, Min(.01f), Tooltip("Số giây co nút trước khi phồng.")]
-        private float shrinkSeconds = .1f;
-        [SerializeField, Range(.5f, 1f), Tooltip("Tỉ lệ nhỏ nhất của nút trước khi phồng.")]
-        private float shrinkScale = .93f;
-        [SerializeField, Min(.01f), Tooltip("Số giây phồng nút.")]
-        private float growSeconds = .15f;
-        [SerializeField, Min(1f), Tooltip("Tỉ lệ lớn nhất của nút.")]
-        private float growScale = 1.25f;
-        [SerializeField, Min(0f), Tooltip("Số giây giữ ở điểm phồng lớn nhất.")]
-        private float holdSeconds = .15f;
-        [SerializeField, Min(.01f), Tooltip("Số giây thu từ điểm phồng đến khung đổi số.")]
-        private float settleSeconds = .2f;
-        [SerializeField, Min(1f), Tooltip("Tỉ lệ của nút đúng lúc lóe và đổi số.")]
-        private float swapScale = 1.05f;
-        [SerializeField, Min(.01f), Tooltip("Số giây tắt lóe trắng và trả nút về cỡ gốc.")]
-        private float flashSeconds = .18f;
-        [SerializeField, Min(.01f), Tooltip("Số giây cho tia sáng nở và tan.")]
-        private float raysSeconds = 1f;
-        [SerializeField, Range(0f, 1f), Tooltip("Alpha cực đại của quầng vàng.")]
-        private float glowOpacity = .9f;
-        [SerializeField, Range(0f, 1f), Tooltip("Alpha cực đại của chớp trắng.")]
-        private float flashOpacity = 1f;
-        [SerializeField, Range(0f, 1f), Tooltip("Alpha ban đầu của tia sáng.")]
-        private float rayOpacity = .72f;
-        [SerializeField, Min(1f), Tooltip("Tỉ lệ nở của tia sáng so với kích thước đặt trong scene.")]
-        private float rayExpansion = 1.34f;
+        [SerializeField, FormerlySerializedAs("glow"), Tooltip("Quầng vàng sau nút, raycast tắt.")]
+        private Image halo;
+        [SerializeField, Tooltip("Viền sáng đè lên mép nút, con của nút.")]
+        private Image rim;
+        [SerializeField, FormerlySerializedAs("flash"), Tooltip("Bản trắng theo dáng nút, đặt trên cả chữ.")]
+        private Image white;
+        [SerializeField, Tooltip("Quầng tối mềm sau nút.")]
+        private Image shade;
+        [SerializeField, Tooltip("Lưới bọt và sao, nằm trên thanh tab.")]
+        private PlayBurstGraphic burst;
+        [Header("Hình theo độ khó: Thường, Khó, Siêu khó")]
+        [SerializeField] private Sprite[] haloSprites = Array.Empty<Sprite>();
+        [SerializeField] private Sprite[] rimSprites = Array.Empty<Sprite>();
+        [SerializeField] private Sprite[] whiteSprites = Array.Empty<Sprite>();
 
         private Action pendingSwap;
-        private Vector3 buttonStart, raysStart;
+        private Vector3 buttonStart, haloStart;
+        private Vector2 haloPlace;
         private float age;
+        private int nextLook;
+        private bool swapped;
 
         public bool IsPlaying { get; private set; }
         // Đang chờ trang chủ hiện ra (màn đang tải còn che): chưa chạy nhịp nào.
         public bool Waiting { get; private set; }
-        public float LeadSeconds => leadSeconds;
+        public PlayPopFeel Settings => feel != null ? feel.PlayPop : null;
+        public float LeadSeconds => feel != null ? feel.PlayPop.LeadSeconds : 0;
+        public RectTransform Button => buttonVisual;
 
         public void Release() { Waiting = false; }
 
-        public void Play(Action onSwap, bool wait = false)
+        // from, to: độ khó của nút cũ và nút mới (0 Thường, 1 Khó, 2 Siêu khó).
+        public void Play(int from, int to, Action onSwap, bool wait = false)
         {
             Complete();
-            if (!isActiveAndEnabled || buttonVisual == null)
+            if (!isActiveAndEnabled || buttonVisual == null || feel == null)
             {
                 onSwap?.Invoke();
                 return;
             }
 
             buttonStart = buttonVisual.localScale;
-            if (rays != null) { raysStart = rays.rectTransform.localScale; }
+            if (halo != null)
+            {
+                haloStart = halo.rectTransform.localScale;
+                haloPlace = halo.rectTransform.anchoredPosition;
+            }
+
+            Dress(halo, haloSprites, from);
+            Dress(rim, rimSprites, from);
+            Dress(white, whiteSprites, from);
+            // Huy hiệu của màn Khó nhô khỏi thân nút, bọt phải trùm cả chỗ đó.
+            if (burst != null) { burst.Prepare(feel.PlayPop, from > 0 || to > 0); }
+            nextLook = to;
             pendingSwap = onSwap;
-            age = -leadSeconds;
+            swapped = false;
+            age = -feel.PlayPop.LeadSeconds;
             IsPlaying = true;
             Waiting = wait;
             Advance(0f);
@@ -92,60 +94,37 @@ namespace SqueakyLane.Presentation
         {
             if (!IsPlaying || Waiting) { return; }
 
-            float growAt = shrinkSeconds;
-            float holdAt = growAt + growSeconds;
-            float settleAt = holdAt + holdSeconds;
-            float swapAt = settleAt + settleSeconds;
-            bool beforeSwap = age < swapAt;
+            PlayPopFeel pop = feel.PlayPop;
             age += Mathf.Max(0f, seconds);
-            float after = age - swapAt;
-            if (after >= Mathf.Max(flashSeconds, raysSeconds))
+            if (age >= pop.TotalSeconds)
             {
                 Complete();
                 return;
             }
 
-            float scale;
-            if (age < growAt)
+            if (!swapped && age >= pop.SwapSeconds)
             {
-                scale = Mathf.SmoothStep(1f, shrinkScale, age / shrinkSeconds);
-            }
-            else if (age < holdAt)
-            {
-                scale = Mathf.SmoothStep(shrinkScale, growScale, (age - growAt) / growSeconds);
-            }
-            else if (age < settleAt)
-            {
-                scale = growScale;
-            }
-            else if (beforeSwap && after >= 0f)
-            {
-                scale = swapScale;
-            }
-            else if (after < 0f)
-            {
-                scale = Mathf.SmoothStep(growScale, swapScale, (age - settleAt) / settleSeconds);
-            }
-            else
-            {
-                scale = Mathf.SmoothStep(swapScale, 1f, after / flashSeconds);
+                swapped = true;
+                Dress(white, whiteSprites, nextLook);
+                InvokeSwap();
             }
 
+            bool started = age > 0f;
+            float scale = started ? pop.Scale.Evaluate(age) : 1f;
             buttonVisual.localScale = buttonStart * scale;
-            float glowBlend = Mathf.Min((age - growAt) / growSeconds, (swapAt - age) / settleSeconds);
-            SetAlpha(glow, glowOpacity * Mathf.Clamp01(glowBlend));
-            if (after < 0f) { return; }
-
-            float rayT = Mathf.Clamp01(after / raysSeconds);
-            if (rays != null)
+            float glow = started && !swapped ? pop.Glow.Evaluate(age) : 0f;
+            if (halo != null)
             {
-                rays.rectTransform.localScale = raysStart * Mathf.SmoothStep(1f, rayExpansion, rayT);
+                // Quầng nằm sau nút nên không phải con của nút: tự phóng theo.
+                halo.rectTransform.localScale = haloStart * scale;
+                halo.rectTransform.anchoredPosition = haloPlace * scale;
             }
 
-            SetAlpha(rays, rayOpacity * (1f - rayT) * (1f - rayT));
-            float flashT = beforeSwap ? 0f : Mathf.Clamp01(after / flashSeconds);
-            SetAlpha(flash, flashOpacity * (1f - flashT) * (1f - flashT));
-            InvokeSwap();
+            SetAlpha(halo, glow);
+            SetAlpha(rim, glow);
+            SetAlpha(white, started ? pop.White.Evaluate(age) : 0f);
+            SetAlpha(shade, started ? pop.Shade.Evaluate(age) : 0f);
+            if (burst != null) { burst.Show(Mathf.Max(0f, age)); }
         }
 
         // Rời trang hoặc thay lượt: áp đổi số còn chờ đúng một lần rồi dọn hình.
@@ -156,7 +135,12 @@ namespace SqueakyLane.Presentation
             IsPlaying = false;
             Waiting = false;
             if (buttonVisual != null) { buttonVisual.localScale = buttonStart; }
-            if (rays != null) { rays.rectTransform.localScale = raysStart; }
+            if (halo != null)
+            {
+                halo.rectTransform.localScale = haloStart;
+                halo.rectTransform.anchoredPosition = haloPlace;
+            }
+
             HideEffects();
             InvokeSwap();
         }
@@ -170,9 +154,16 @@ namespace SqueakyLane.Presentation
 
         private void HideEffects()
         {
-            SetAlpha(glow, 0f);
-            SetAlpha(flash, 0f);
-            SetAlpha(rays, 0f);
+            SetAlpha(halo, 0f);
+            SetAlpha(rim, 0f);
+            SetAlpha(white, 0f);
+            SetAlpha(shade, 0f);
+            if (burst != null) { burst.Clear(); }
+        }
+
+        private static void Dress(Image target, Sprite[] sprites, int look)
+        {
+            if (target != null && look >= 0 && look < sprites.Length && sprites[look] != null) { target.sprite = sprites[look]; }
         }
 
         private static void SetAlpha(Image image, float alpha)
@@ -186,4 +177,3 @@ namespace SqueakyLane.Presentation
         }
     }
 }
-

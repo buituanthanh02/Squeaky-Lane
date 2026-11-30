@@ -287,3 +287,12 @@ Thẻ áp: `Won/013 Card`, `Paused/013 Card`, `024 Stuck/024 Card`, `024 Failed/
 - `Art/Cars/AssetCar/M_Car_{blue,green,orange,pink,purple,yellow}.mat`: shader `SqueakyLane/Toy Lit Outline` → `SqueakyLane/Toy Lit` (viền do `CarOutline` vẽ).
 - `FeelConfig.asset`: `touchOutlineWidth` 2,5 → 5,6.
 
+## 030-g — Nút màn biến hình (30/11, Claude chạy menu `030 UI/Apply Button Morph` qua MCP)
+Dưới `UIRoot/SafeArea/016 MainMenu`, không tắt hay xóa object nào:
+- `030 PlayBackFx`: thêm `030 Shade` (Image, con đầu, y 15, 1128×686). `030 Glow`: sprite `menu_pop_glow` → `menu_pop_halo_normal`, y 0 → 37, cỡ 899,66×489,48 → 964×550. `030 Rays`: bỏ sprite (component Image vốn đã tắt).
+- `016 PlayButton`: thêm con `030 Rim` (y 37, 964×550). `030 Flash`: giãn kín nút → y 37, 964×550, sprite `menu_pop_white_normal`; thứ tự cuối: `030 Rim`, rồi `030 Flash`.
+- Thêm `030 Burst` (`PlayBurstGraphic`, neo và cỡ như nút, y 640, 600×280) ngay trước `023 CoinFly`; vào `MenuPager.pages[Home].items`.
+- `PlayButtonPop`: field `glow` → `halo`, `flash` → `white`; bỏ `rays` và 14 số nhịp (chuyển sang `FeelConfig.playPop`); gán `feel`, `rim`, `shade`, `burst`, ba bộ hình theo độ khó.
+- `NavigationView`: bỏ `playPopFlash`, `playPopFlashes`, `coinDelayAfterPop`.
+- `FeelConfig.asset`: thêm `playPop` (toàn bộ nhịp); Unity ghi thêm năm field `gate*` của đợt cổng cọc theo mặc định đang dùng.
+

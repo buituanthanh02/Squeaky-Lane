@@ -45,11 +45,8 @@ namespace SqueakyLane.Presentation
         public RewardView Reward => reward;
         [Header("030 · Trang chủ động (menu '030 UI/Apply Menu Motion'; trống thì trang chủ đứng yên)")]
         [SerializeField, Tooltip("Xe nhún, mắt, logo và bong bóng.")] private MenuIdleView menuIdle = null;
-        [SerializeField, Tooltip("Cú phồng đổi số trên nút màn sau khi thắng.")] private PlayButtonPop playPop = null;
-        [SerializeField, Tooltip("Lớp lóe trắng trên nút màn.")] private Image playPopFlash = null;
-        [SerializeField, Tooltip("Hình lóe theo độ khó: Thường, Khó, Siêu khó.")] private Sprite[] playPopFlashes = Array.Empty<Sprite>();
-        [SerializeField, Min(0), Tooltip("Xu chờ ngần này rồi mới bay, để cú đổi số trên nút diễn trước.")] private float coinDelayAfterPop = .6f;
-        // Màn đang ghi trên nút lúc người chơi rời trang chủ; sau khi thắng nút giữ số này tới lúc lóe.
+        [SerializeField, Tooltip("030-g: cú biến hình của nút màn sau khi thắng.")] private PlayButtonPop playPop = null;
+        // Màn đang ghi trên nút lúc người chơi rời trang chủ; sau khi thắng nút giữ số này tới lúc đổi.
         private int faceIndex = -1, popTarget = -1;
         // 030: trang chủ đã hiện ra hẳn: cho nút đổi số và xu bay bắt đầu.
         public void RevealHome()
@@ -58,17 +55,15 @@ namespace SqueakyLane.Presentation
             if (reward != null) { reward.Release(); }
         }
         private void FollowPage(int page) { if (menuIdle != null) { menuIdle.SetHomePage(page == MenuPager.Home); } }
-        // Về trang chủ từ bảng Thắng: nút còn ghi màn cũ, phồng lên, lóe rồi mới đổi. Trả về false nếu không đổi gì.
+        // Về trang chủ từ bảng Thắng: nút còn ghi màn cũ, phồng lên, bị bọt trùm rồi mới đổi. Trả về false nếu không đổi gì.
         private bool PopHomeButton()
         {
             if (playPop == null || difficultyView == null || ids == null || !Application.isPlaying) { return false; }
             int from = faceIndex, to = homeIndex;
             if (from < 0 || to < 0 || from >= ids.Length || to >= ids.Length || from == to) { return false; }
             difficultyView.ShowHome(from + 1, DifficultyAt(from));
-            int look = (int)DifficultyAt(to);
-            if (playPopFlash != null && look >= 0 && look < playPopFlashes.Length) { playPopFlash.sprite = playPopFlashes[look]; }
             popTarget = to;
-            playPop.Play(() => difficultyView.ShowHome(to + 1, DifficultyAt(to)), true);
+            playPop.Play((int)DifficultyAt(from), (int)DifficultyAt(to), () => difficultyView.ShowHome(to + 1, DifficultyAt(to)), true);
             faceIndex = to;
             return true;
         }
@@ -350,7 +345,9 @@ namespace SqueakyLane.Presentation
                 if (state == ScreenState.LevelSelect && shownScreen == ScreenState.Won)
                 {
                     SetMainMenu(mainMenu != null);
-                    reward.Fly(PopHomeButton() ? playPop.LeadSeconds + coinDelayAfterPop : 0, true);
+                    // Nút có biến hình thì xu trồi ra từ nút theo nhịp của nó; không thì xu nổ giữa màn như cũ.
+                    if (PopHomeButton()) { reward.Fly(playPop.LeadSeconds, true, playPop.Button, playPop.Settings); }
+                    else { reward.Fly(0, true); }
                 }
             }
 

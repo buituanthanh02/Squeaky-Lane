@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
@@ -25,6 +26,9 @@ namespace SqueakyLane.Presentation
         private int total, pending, flying, arrived, shown = -1, level = -1, written = -1;
         private float revealAge = float.MaxValue, flyAge, spin;
         private bool held;
+        // 030-g: có thì xu trồi ra từ nút màn theo nhịp biến hình; trống thì nổ giữa màn.
+        private RectTransform source;
+        private PlayPopFeel pop;
 
         public event Action Continue;
         public event Action CoinArrived;
@@ -73,9 +77,12 @@ namespace SqueakyLane.Presentation
         // 030: hold = true thì xu đứng chờ tới khi Release (màn đang tải còn che trang chủ).
         public void Release() { held = false; }
 
-        public void Fly(float delay = 0, bool hold = false)
+        // from và feel cùng có (030-g): delay là lúc nút bắt đầu co, mốc xu lấy trong feel.
+        public void Fly(float delay = 0, bool hold = false, RectTransform from = null, PlayPopFeel feel = null)
         {
             held = hold;
+            source = feel != null ? from : null;
+            pop = feel;
             if (pending <= 0 || flyLayer == null || totalIcon == null || coinSprite == null || theme == null)
             {
                 Write(total);
@@ -110,29 +117,12 @@ namespace SqueakyLane.Presentation
 
             if (flying == 0 || held) { return; }
             flyAge += seconds;
-            // Điểm xuất phát là giữa màn, đích là đồng xu trên ô tiền, cả hai theo tọa độ của lớp bay.
-            Vector2 start = Vector2.zero;
+            // Đích là đồng xu trên ô tiền, theo tọa độ của lớp bay.
             Vector2 end = flyLayer.InverseTransformPoint(totalIcon.position);
             int done = 0;
             for (int i = 0; i < Coins; i++)
             {
-                float t = Mathf.Clamp01((flyAge - i * theme.CoinFlyStagger) / theme.CoinFlySeconds);
-                var coin = coins[i];
-                coin.enabled = t > 0 && t < 1;
-                if (t >= 1)
-                {
-                    done++;
-                    continue;
-                }
-
-                if (!coin.enabled) { continue; }
-                float angle = i * 2.39996f;
-                var spread = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (theme.CoinBurstRadius * (.45f + .55f * Mathf.Repeat(i * .618f, 1)));
-                // Nửa đầu nổ tung ra, nửa sau lao nhanh dần về ô tiền.
-                float burst = Mathf.Clamp01(t / .35f), pull = Mathf.Clamp01((t - .35f) / .65f);
-                var position = Vector2.Lerp(start, spread, 1 - (1 - burst) * (1 - burst));
-                coin.rectTransform.anchoredPosition = Vector2.Lerp(position, end, pull * pull);
-                coin.rectTransform.localScale = Vector3.one * Mathf.Lerp(Mathf.Clamp01(t * 6), .55f, pull);
+                if (source != null ? PoseFromButton(i, end) : PoseFromCentre(i, end)) { done++; }
             }
 
             while (arrived < done)
@@ -153,6 +143,57 @@ namespace SqueakyLane.Presentation
                 flying = 0;
                 Write(total);
             }
+        }
+
+        // Cả hai cách bay: đặt xu thứ i ở tuổi hiện tại, trả về true khi xu đã tới ô tiền.
+        private bool PoseFromCentre(int i, Vector2 end)
+        {
+            float t = Mathf.Clamp01((flyAge - i * theme.CoinFlyStagger) / theme.CoinFlySeconds);
+            var coin = coins[i];
+            coin.enabled = t > 0 && t < 1;
+            if (t >= 1) { return true; }
+            if (!coin.enabled) { return false; }
+            Vector2 start = Vector2.zero;
+            float angle = i * 2.39996f;
+            var spread = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (theme.CoinBurstRadius * (.45f + .55f * Mathf.Repeat(i * .618f, 1)));
+            // Nửa đầu nổ tung ra, nửa sau lao nhanh dần về ô tiền.
+            float burst = Mathf.Clamp01(t / .35f), pull = Mathf.Clamp01((t - .35f) / .65f);
+            var position = Vector2.Lerp(start, spread, 1 - (1 - burst) * (1 - burst));
+            coin.rectTransform.anchoredPosition = Vector2.Lerp(position, end, pull * pull);
+            coin.rectTransform.localScale = Vector3.one * Mathf.Lerp(Mathf.Clamp01(t * 6), .55f, pull);
+            return false;
+        }
+
+        // 030-g: trồi từ nút, tụ thành chùm xoay phía trên, rồi lần lượt bay theo đường cong lên ô tiền.
+        private bool PoseFromButton(int i, Vector2 end)
+        {
+            float born = pop.CoinSeconds + i * pop.CoinStep;
+            float p = Mathf.Clamp01((flyAge - pop.CoinLeaveSeconds - i * pop.CoinLeaveStep) / pop.CoinFlySeconds);
+            var coin = coins[i];
+            coin.enabled = flyAge > born && p < 1;
+            if (p >= 1) { return true; }
+            if (!coin.enabled) { return false; }
+            Vector2 centre = flyLayer.InverseTransformPoint(source.position);
+            float angle = i * 2.39996f;
+            float reach = Mathf.Lerp(pop.CoinSpread.x, pop.CoinSpread.y, Mathf.Repeat(i * .618f, 1));
+            var start = centre + new Vector2(0, 83);
+            var hang = centre + new Vector2(Mathf.Cos(angle) * reach * 1.25f, pop.CoinHangHeight - Mathf.Sin(angle) * reach * .55f);
+            float u = Mathf.Clamp01((flyAge - born) / pop.CoinRiseSeconds);
+            var position = Vector2.Lerp(start, hang, 1 - (1 - u) * (1 - u) * (1 - u));
+            position.y += 30 * Mathf.Sin(u * Mathf.PI) + 9 * Mathf.Sin(flyAge * 6 + i);
+            if (p > 0)
+            {
+                float pull = p * p * (1.6f - .6f * p);
+                position = Vector2.Lerp(position, end, pull);
+                position.x += Mathf.Sin(p * Mathf.PI) * (i % 2 == 1 ? 114 : -84) * (1 - p);
+            }
+
+            coin.rectTransform.anchoredPosition = position;
+            // Xu lật quanh trục đứng: chỉ bề ngang co giãn.
+            float flip = .28f + .72f * Mathf.Abs(Mathf.Cos(flyAge * 7.5f + i * .9f));
+            float size = pop.CoinScale * Mathf.Min(u * 2.4f, 1) * (1 - .35f * p);
+            coin.rectTransform.localScale = new Vector3(size * flip, size, 1);
+            return false;
         }
 
         private void Pose()

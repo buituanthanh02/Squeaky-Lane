@@ -88,13 +88,6 @@ namespace SqueakyLane.EditorTools
             behind.sizeDelta = play.sizeDelta;
             // Chạy lại menu thì lớp này đã nằm trước nút; chỉ dời khi đang nằm đè lên nút.
             if (behind.GetSiblingIndex() > play.GetSiblingIndex()) { behind.SetSiblingIndex(play.GetSiblingIndex()); }
-            var rays = Effect(behind, "030 Rays", Load(Art + "menu_pop_rays"), new Vector2(846.29f, 510.83f));
-            var glow = Effect(behind, "030 Glow", Load(Art + "menu_pop_glow"), new Vector2(899.66f, 489.48f));
-            var flash = Picture(play, "030 Flash", Load(Art + "menu_pop_flash_normal"));
-            Stretch(flash.rectTransform);
-            flash.transform.SetAsLastSibling();
-            flash.enabled = false;
-
             var idle = menu.GetComponent<MenuIdleView>();
             if (idle == null) { idle = menu.gameObject.AddComponent<MenuIdleView>(); }
             var data = new SerializedObject(idle);
@@ -115,24 +108,17 @@ namespace SqueakyLane.EditorTools
 
             var pop = play.GetComponent<PlayButtonPop>();
             if (pop == null) { pop = play.gameObject.AddComponent<PlayButtonPop>(); }
+            // Hình và tham chiếu của cú biến hình do menu '030 UI/Apply Button Morph' gắn.
             data = new SerializedObject(pop);
             data.FindProperty("buttonVisual").objectReferenceValue = play;
-            data.FindProperty("glow").objectReferenceValue = glow;
-            data.FindProperty("flash").objectReferenceValue = flash;
-            data.FindProperty("rays").objectReferenceValue = rays;
             data.ApplyModifiedPropertiesWithoutUndo();
 
             data = new SerializedObject(navigation);
             data.FindProperty("menuIdle").objectReferenceValue = idle;
             data.FindProperty("playPop").objectReferenceValue = pop;
-            data.FindProperty("playPopFlash").objectReferenceValue = flash;
-            var flashes = data.FindProperty("playPopFlashes");
-            var names = new[] { "menu_pop_flash_normal", "menu_pop_flash_hard", "menu_pop_flash_super" };
-            flashes.arraySize = names.Length;
-            for (int i = 0; i < names.Length; i++) { flashes.GetArrayElementAtIndex(i).objectReferenceValue = Load(Art + names[i]); }
             data.ApplyModifiedPropertiesWithoutUndo();
 
-            var report = new StringBuilder("030 trang chủ: thêm lớp xe, mắt, bong bóng dưới 016 Hero; 030 LogoMotion; 030 PlayBackFx; 030 Flash; ");
+            var report = new StringBuilder("030 trang chủ: thêm lớp xe, mắt, bong bóng dưới 016 Hero; 030 LogoMotion; 030 PlayBackFx; ");
             report.Append("MenuIdleView, PlayButtonPop; tắt component Image của 016 Hero và 021 Logo. ");
             AddToHomePage(menu.GetComponent<MenuPager>(), behind, report);
 
@@ -189,18 +175,6 @@ namespace SqueakyLane.EditorTools
             image.sprite = sprite;
             image.raycastTarget = false;
             EditorUtility.SetDirty(image);
-            return image;
-        }
-
-        private static Image Effect(RectTransform parent, string name, Sprite sprite, Vector2 size)
-        {
-            var image = Picture(parent, name, sprite);
-            var rect = image.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = size;
-            image.color = new Color(1, 1, 1, 0);
-            image.enabled = false;
             return image;
         }
 

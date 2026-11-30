@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using SqueakyLane.Game;
 using SqueakyLane.Presentation;
 
 namespace SqueakyLane.Tests.EditMode
@@ -16,15 +17,22 @@ namespace SqueakyLane.Tests.EditMode
         [TearDown]
         public void TearDown() { Object.DestroyImmediate(root); }
 
-        [Test]
-        public void Pop_WaitsForTheCover_ThenHoldsTheOldNumber_ThenSwaps()
+        private PlayButtonPop MakePop()
         {
             var pop = root.AddComponent<PlayButtonPop>();
             var data = new SerializedObject(pop);
             data.FindProperty("buttonVisual").objectReferenceValue = root.transform;
+            data.FindProperty("feel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<FeelConfig>("Assets/_Project/Config/FeelConfig.asset");
             data.ApplyModifiedPropertiesWithoutUndo();
+            return pop;
+        }
+
+        [Test]
+        public void Pop_WaitsForTheCover_ThenHoldsTheOldNumber_ThenSwaps()
+        {
+            var pop = MakePop();
             bool swapped = false;
-            pop.Play(() => swapped = true, true);
+            pop.Play(0, 1, () => swapped = true, true);
             pop.Advance(5);
             Assert.That(swapped, Is.False, "màn che còn thì chưa chạy");
             Assert.That(root.transform.localScale.x, Is.EqualTo(1));
@@ -44,12 +52,9 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void Pop_CutShort_StillSwapsOnce()
         {
-            var pop = root.AddComponent<PlayButtonPop>();
-            var data = new SerializedObject(pop);
-            data.FindProperty("buttonVisual").objectReferenceValue = root.transform;
-            data.ApplyModifiedPropertiesWithoutUndo();
+            var pop = MakePop();
             int swaps = 0;
-            pop.Play(() => swaps++, true);
+            pop.Play(0, 1, () => swaps++, true);
             pop.Complete();
             pop.Complete();
             Assert.That(swaps, Is.EqualTo(1));

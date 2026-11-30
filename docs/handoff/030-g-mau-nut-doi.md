@@ -22,12 +22,28 @@ Thắng xong về trang chủ, nút màn "biến hình" sang nút mới đẹp n
 - **B** cụm bọt xà phòng, tan thành bong bóng và sao.
 - Khác mẫu ở cả A, B: quầng tối mềm sau nút (đường trong tranh nhạt, hạt trắng bị chìm); bỏ tia sáng đang có.
 
-## Nếu duyệt, đưa vào game
-`PlayButtonPop` theo bảng mốc; một `Graphic` vẽ mọi hạt bằng một lưới (như `WinBurst`); sprite mây/bọt/sao/viền ở `Art/UI/Menu030`; `RewardView` cho xu xuất phát từ nút; menu Editor gắn scene; sửa `HomeArrival030Tests`.
+## Quyết định của người làm (30/11)
+**Làm mẫu B**, gồm xu trồi từ nút. Tạo nhánh `030-feel-ui`, commit cả đợt 030 vào đó.
 
-## Chưa làm / chưa kiểm
-Chưa sửa code, asset, scene. Chưa thử trên điện thoại. Mắt xe nhìn xuống nút (mẫu có) chưa đưa vào mẫu. Số ở ô xu trong video đứng yên.
+--- AI làm điền khi xong ---
+## Đã làm (30/11)
+- `PlayButtonPop` viết lại: nhịp lấy từ `FeelConfig.playPop` (`PlayPopFeel`), hình theo độ khó cũ và mới.
+- `PlayBurstGraphic`: bọt quanh mép nút (thêm cung bọt ở huy hiệu màn Khó) và 120 sao, một lưới, một bảng hạt; rải một lần mỗi cú, không cấp phát mỗi khung.
+- `RewardView.Fly` nhận thêm điểm xuất phát: xu trồi từ nút, tụ chùm, lật, bay cong lên ô xu. Không có nút đổi thì bay như cũ.
+- `NavigationView` bỏ ba field cũ. `MenuMotionTools` thôi gắn hiệu ứng; `PlayPopTools` mới; `030 Apply All` gọi thêm nó.
+- Hình: `tools/make-pop-art.py` (cần ảnh nút chụp ở `Logs/030-nut`).
+- Scene: xem `021-scene-changes.md`, mục 030-g. Không đổi package, Project Settings, Core.
+- Menu ghi lại `MechanicCatalog.tableDiameter` 2 → 1,9 (giá trị cũ còn trong bộ nhớ Editor, ngược ý người làm ở 030-e); Claude đã trả về 2 và nạp lại.
+
+## Còn lại
+Ba ảnh `menu_pop_flash_*`, `menu_pop_glow`, `menu_pop_rays` không còn được dùng (chưa xóa; xóa phải hỏi). Mắt xe nhìn xuống nút (video mẫu có) chưa làm. Cú biến hình chưa có tiếng riêng.
+
+## Test và kết quả (30/11)
+EditMode 796: 795 qua, 0 lỗi, 1 bỏ qua (thêm `PlayPop030Tests`, 5 bài; sửa `HomeArrival030Tests`). Play trong Editor, bộ nhớ tạm, 1284×2778, đi đường thật (tự giải màn 9 và 10, bấm Tiếp tục): ghi từng khung cả hai chiều Thường → Khó và Khó → Thường (`Logs/030-nut/trong-game.webm`, `game-a.jpg`, `game-b.jpg`; thời gian trong video bước 1/30 s bằng code). Một lượt chạy thời gian thật: kết thúc sạch, không còn lớp hiệu ứng, xu cộng đủ, Console 0 lỗi 0 cảnh báo. PlayerPrefs 83 khóa không đổi.
+**Chưa kiểm:** điện thoại, fps (khoảng 200 miếng hạt trong một lưới, Canvas dựng lại mỗi khung trong khoảng 2 s), tỉ lệ màn khác, màn Siêu khó trong Play, người làm xem ở tốc độ thật.
 
 --- Trao đổi ---
 ## Trao đổi
 2026-11-30 15:20 · Claude → Người làm · [HỎI]: chọn A hay B; cho xu bay từ nút (kết thúc muộn hơn khoảng 0,8 s) không.
+2026-11-30 15:25 · Người làm → Claude · [TRẢ LỜI]: làm mẫu B; tạo nhánh 030 và commit toàn bộ vào đó, không commit vào 029.
+2026-11-30 15:40 · Claude → Người làm · [BÁO]: nhánh `030-feel-ui`: commit đợt 030 (`78b7bfe3`) rồi commit mẫu B; chờ người làm bấm Play xem.
