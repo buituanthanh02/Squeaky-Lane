@@ -21,7 +21,7 @@ namespace SqueakyLane.Presentation
 
         [SerializeField] private Page[] pages = new Page[Count];
         [SerializeField, Tooltip("Ba tab theo thứ tự trang. Tab giữa đang mang kiểu 'được chọn' trong scene.")] private RectTransform[] tabs = new RectTransform[Count];
-        [SerializeField, Tooltip("030-h: thanh tab động. Menu '030 UI/Apply Menu Bars' gán.")] private TabBarView tabBar = null;
+        [SerializeField, Tooltip("030-h: thanh tab động.")] private TabBarView tabBar = null;
         [SerializeField, Tooltip("Khoảng hở giữa hai trang, để tranh nền tràn mép không lộ sang trang bên.")] private float gap = 90;
         [SerializeField, Tooltip("Thời gian trượt mềm tới trang, giây.")] private float slideSeconds = .11f;
         [SerializeField, Range(.05f, .5f), Tooltip("Kéo quá phần này của bề rộng thì sang trang.")] private float turnFraction = .2f;
@@ -42,8 +42,6 @@ namespace SqueakyLane.Presentation
         private bool dragging, ready;
 
         public int Current { get; private set; } = Home;
-        public float Position => position;
-        public bool Dragging => dragging;
         public event Action<int> PageChanged;
 
         private float Width => Mathf.Max(1, ((RectTransform)transform).rect.width);

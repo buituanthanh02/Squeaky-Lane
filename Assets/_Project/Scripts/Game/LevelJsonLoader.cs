@@ -12,15 +12,13 @@ namespace SqueakyLane.Game
         public string Name { get; }
         public int MinMoves { get; }
         public float? TimeLimit { get; }
-        public int? Hints { get; }
         public LevelDifficulty Difficulty { get; }
 
-        public LevelInfo(string name, int minMoves, float? timeLimit = null, int? hints = null, LevelDifficulty difficulty = LevelDifficulty.Normal)
+        public LevelInfo(string name, int minMoves, float? timeLimit = null, LevelDifficulty difficulty = LevelDifficulty.Normal)
         {
             Name = name;
             MinMoves = minMoves;
             TimeLimit = timeLimit;
-            Hints = hints;
             Difficulty = difficulty;
         }
     }
@@ -49,7 +47,7 @@ namespace SqueakyLane.Game
 
         private static LevelInfo Info(LevelData data)
         {
-            return new LevelInfo(data.name, data.minMoves, data.timeLimit == -1 ? (float? )null : data.timeLimit, data.hints == int.MinValue ? (int? )null : data.hints, ReadDifficulty(data.difficulty));
+            return new LevelInfo(data.name, data.minMoves, data.timeLimit == -1 ? (float? )null : data.timeLimit, ReadDifficulty(data.difficulty));
         }
 
         private static LevelDifficulty ReadDifficulty(string key)
@@ -295,7 +293,6 @@ namespace SqueakyLane.Game
             public string name = "";
             public int minMoves = -1;
             public float timeLimit = -1;
-            public int hints = int.MinValue;
             public string difficulty = "";
             public int cols = 0, rows = 0;
             public bool splash = false;

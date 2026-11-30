@@ -28,20 +28,16 @@ namespace SqueakyLane.Tests.EditMode
             CheckRoundTrip(File.ReadAllText(path));
         }
 
-        [TestCase(false, false)]
-        [TestCase(true, false)]
-        [TestCase(false, true)]
-        [TestCase(true, true)]
-        public void ZeroOverridesAndIndependentPresenceSurviveRoundTrip(bool time, bool hints)
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ZeroTimeOverridePresenceSurvivesRoundTrip(bool time)
         {
             string json = File.ReadAllText(GoldenFiles.Level(1));
             var data = LevelDesignIO.Read(json);
             data.timeLimit = 0;
-            data.hints = 0;
-            string saved = LevelDesignIO.Serialize(data, time, hints, json);
+            string saved = LevelDesignIO.Serialize(data, time, json);
             CheckRoundTrip(saved);
             Assert.That(LevelDesignIO.HasField(saved, "timeLimit"), Is.EqualTo(time));
-            Assert.That(LevelDesignIO.HasField(saved, "hints"), Is.EqualTo(hints));
         }
 
         [Test]
@@ -79,14 +75,11 @@ namespace SqueakyLane.Tests.EditMode
         {
             var original = LevelDesignIO.Read(json);
             bool time = LevelDesignIO.HasField(json, "timeLimit");
-            bool hints = LevelDesignIO.HasField(json, "hints");
-            string saved = LevelDesignIO.Serialize(original, time, hints, json);
+            string saved = LevelDesignIO.Serialize(original, time, json);
             var reread = LevelDesignIO.Read(saved);
             Assert.That(LevelDesignIO.Geometry(reread), Is.EqualTo(LevelDesignIO.Geometry(original)));
             Assert.That(LevelDesignIO.HasField(saved, "timeLimit"), Is.EqualTo(time));
-            Assert.That(LevelDesignIO.HasField(saved, "hints"), Is.EqualTo(hints));
             Assert.That(reread.timeLimit, Is.EqualTo(original.timeLimit));
-            Assert.That(reread.hints, Is.EqualTo(original.hints));
             Assert.That(reread.name, Is.EqualTo(original.name));
             Assert.That(reread.minMoves, Is.EqualTo(original.minMoves));
             Assert.That(reread.solveExhausted, Is.EqualTo(original.solveExhausted));

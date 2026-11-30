@@ -317,13 +317,6 @@ namespace SqueakyLane.Presentation
             if (Button("60 FPS")) { Application.targetFrameRate = 60; }
             if (Button("120 FPS")) { Application.targetFrameRate = 120; }
             GUILayout.EndHorizontal();
-            Line("Khung cảnh quanh bãi", game.DevStyle == SceneStyle.Beach ? "Phố biển" : game.DevStyle == SceneStyle.Lane ? "Phố một lối ra" : game.DevStyle == SceneStyle.Lane3D ? "Phố 3D (thử)" : "Khu phố cũ");
-            GUILayout.BeginHorizontal();
-            if (Button("Một lối ra")) { game.DevStyle = SceneStyle.Lane; }
-            if (Button("Phố 3D")) { game.DevStyle = SceneStyle.Lane3D; }
-            if (Button("Khu phố cũ")) { game.DevStyle = SceneStyle.Town; }
-            if (Button("Phố biển")) { game.DevStyle = SceneStyle.Beach; }
-            GUILayout.EndHorizontal();
             Line("Tốc độ chạy xe", "×" + game.DevSpeed.ToString("0.##"));
             GUILayout.BeginHorizontal();
             foreach (var speed in new[] { .25f, .5f, 1f, 2f })

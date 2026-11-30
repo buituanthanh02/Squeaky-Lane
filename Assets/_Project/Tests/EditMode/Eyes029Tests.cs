@@ -26,7 +26,7 @@ namespace SqueakyLane.Tests.EditMode
         {
             Assert.That(Feel.CarEyesEnabled, Is.True);
             var material = Feel.CarEyesMaterial;
-            Assert.That(material, Is.Not.Null, "chạy menu 029 Art/Apply Car Eyes");
+            Assert.That(material, Is.Not.Null, "thiếu trong scene hoặc asset");
             Assert.That(material.shader.name, Is.EqualTo("SqueakyLane/Car Eyes"));
             foreach (var slot in new[] { "_White", "_Mask", "_Iris", "_LidOpen", "_LidSquint", "_LidLower", "_LidClosed" })
             {
@@ -111,7 +111,7 @@ namespace SqueakyLane.Tests.EditMode
             InPlaying(playing =>
             {
                 var view = playing.GetComponentInChildren<FrostView>(true);
-                Assert.That(view, Is.Not.Null, "chạy menu 029 UI/Apply Frost Art");
+                Assert.That(view, Is.Not.Null, "thiếu trong scene hoặc asset");
                 Assert.That(view.name, Is.EqualTo("029 Frost"));
                 var back = playing.Find("029 Frost Back");
                 Assert.That(back, Is.Not.Null);

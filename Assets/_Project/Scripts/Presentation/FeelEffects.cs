@@ -168,8 +168,6 @@ namespace SqueakyLane.Presentation
             praiseIndex = (praiseIndex + 1) % Praise.Length;
         }
 
-        public int PraiseCount => praise != null ? praise.ActiveCount : 0;
-
         private static bool IsImpact(StopReason? reason)
         {
             return reason.HasValue && reason.Value != StopReason.Push;

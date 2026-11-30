@@ -53,15 +53,13 @@ namespace SqueakyLane.Game
     public sealed class TutorialLesson
     {
         public string Key { get; }
-        public int Order { get; }
         public IReadOnlyList<string> Teaches { get; }
         public LevelDef Board { get; }
         public IReadOnlyList<TutorialStep> Steps { get; }
 
-        private TutorialLesson(string key, int order, string[] teaches, LevelDef board, TutorialStep[] steps)
+        private TutorialLesson(string key, string[] teaches, LevelDef board, TutorialStep[] steps)
         {
             Key = key;
-            Order = order;
             Teaches = teaches;
             Board = board;
             Steps = steps;
@@ -105,7 +103,7 @@ namespace SqueakyLane.Game
                 steps[i] = ReadStep(data.steps[i], board, sourceName, "lesson.steps[" + i + "]");
             }
 
-            return new TutorialLesson(data.key, data.order, data.teaches, board, steps);
+            return new TutorialLesson(data.key, data.teaches, board, steps);
         }
 
         private static TutorialStep ReadStep(StepData data, LevelDef board, string source, string field)
@@ -241,7 +239,6 @@ namespace SqueakyLane.Game
         private sealed class LessonData
         {
             public string key = null;
-            public int order = 0;
             public string[] teaches = null;
             public StepData[] steps = null;
         }

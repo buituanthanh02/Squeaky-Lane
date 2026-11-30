@@ -25,14 +25,6 @@ namespace SqueakyLane.Presentation
             return post != null ? post.position + transform.up * .5f : transform.position;
         }
 
-        public void Configure(Transform left, Transform right, Transform leftSpin, Transform rightSpin)
-        {
-            leftPost = left;
-            rightPost = right;
-            leftBrush = leftSpin;
-            rightBrush = rightSpin;
-        }
-
         public void Pass(float seconds, FeelConfig config)
         {
             if (config == null || !config.GatePassEnabled || !IsConfigured) { return; }

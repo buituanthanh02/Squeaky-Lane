@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SqueakyLane.Presentation
 {
     // 028: màn đang tải (tranh menu, logo, thanh xanh chạy) che lúc mở game và lúc qua lại giữa menu và màn chơi.
-    // Bố cục nằm trong scene (menu '028 UI/Build Loading'); code chỉ bật tắt, kéo thanh và xoay quầng sáng.
+    // Bố cục nằm trong scene; code chỉ bật tắt, kéo thanh và xoay quầng sáng.
     public sealed class LoadingView : MonoBehaviour
     {
         [SerializeField] private CanvasGroup group = null;

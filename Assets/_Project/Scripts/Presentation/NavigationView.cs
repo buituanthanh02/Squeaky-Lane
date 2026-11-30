@@ -30,20 +30,20 @@ namespace SqueakyLane.Presentation
         [SerializeField] private CanvasGroup messageBubble = null;
         [Header("013 S3 · nút phụ")]
         [SerializeField, Tooltip("Nút phụ cũng là Tiếp tục (vd dấu X ở góc hộp thoại Tạm dừng).")] private Button[] extraResumeButtons = Array.Empty<Button>();
-        [Header("016 · Main menu (để trống = mở thẳng Chọn màn như trước). Menu Editor '016 UI/Build Main Menu' dựng và gán.")]
+        [Header("016 · Main menu (để trống = mở thẳng Chọn màn như trước).")]
         [SerializeField] private CanvasGroup mainMenu = null, menuSettings = null;
         [SerializeField] private Button menuPlayButton = null, menuLevelsButton = null, menuSettingsButton = null;
         [SerializeField] private TMP_Text menuPlayLabel = null;
         [SerializeField, Tooltip("Nút về main menu (ví dụ nút nhà trên màn Chọn màn).")] private Button[] homeButtons = Array.Empty<Button>();
         [SerializeField, Tooltip("Nút đóng hộp Cài đặt của main menu.")] private Button[] menuSettingsCloseButtons = Array.Empty<Button>();
         [SerializeField, Tooltip("Sprite nền ô màn đang chơi tới (nổi bật). Trống = giữ sprite prefab.")] private Sprite levelCurrentSprite = null;
-        [SerializeField, Tooltip("016: viền đỏ nhấp nháy khi kẹt xe; gán rồi thì không hiện bảng chữ Kẹt xe. Menu '016 UI/Build Stuck Edge' dựng và gán.")] private CanvasGroup stuckEdge = null;
-        [SerializeField, Tooltip("019: nút Xem lại hướng dẫn trong Cài đặt của main menu. Menu '019 UI/Build Tutorial' dựng và gán.")] private Button replayTutorialButton = null;
+        [SerializeField, Tooltip("016: viền đỏ nhấp nháy khi kẹt xe; gán rồi thì không hiện bảng chữ Kẹt xe.")] private CanvasGroup stuckEdge = null;
+        [SerializeField, Tooltip("019: nút Xem lại hướng dẫn trong Cài đặt của main menu.")] private Button replayTutorialButton = null;
         [SerializeField] private TMP_Text replayTutorialLabel = null;
         private string replayTutorialText;
-        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ. Menu '023 UI/Build Reward' gán.")] private RewardView reward = null;
+        [SerializeField, Tooltip("023: bảng Thắng kiểu nhận thưởng và ô tiền ở menu; trống = bảng Thắng cũ.")] private RewardView reward = null;
         public RewardView Reward => reward;
-        [Header("030 · Trang chủ động (menu '030 UI/Apply Menu Motion'; trống thì trang chủ đứng yên)")]
+        [Header("030 · Trang chủ động (trống thì trang chủ đứng yên)")]
         [SerializeField, Tooltip("Xe nhún, mắt, logo và bong bóng.")] private MenuIdleView menuIdle = null;
         [SerializeField, Tooltip("030-g: cú biến hình của nút màn sau khi thắng.")] private PlayButtonPop playPop = null;
         // Màn đang ghi trên nút lúc người chơi rời trang chủ; sau khi thắng nút giữ số này tới lúc đổi.
@@ -67,13 +67,13 @@ namespace SqueakyLane.Presentation
             faceIndex = to;
             return true;
         }
-        [SerializeField, Tooltip("030: khung bảng Thắng đổi màu theo độ khó. Menu '030 UI/Apply Dialog Frames' gán; trống thì giữ một màu.")] private DialogSkin wonSkin = null;
-        [Header("024 · Hộp Kẹt xe và Thất bại (trống = chỉ viền đỏ như cũ). Menu '024 UI/Build Stuck Dialogs' dựng và gán.")]
+        [SerializeField, Tooltip("030: khung bảng Thắng đổi màu theo độ khó; trống thì giữ một màu.")] private DialogSkin wonSkin = null;
+        [Header("024 · Hộp Kẹt xe và Thất bại (trống = chỉ viền đỏ như cũ).")]
         [SerializeField] private CanvasGroup stuckDialog = null, failedDialog = null;
         [SerializeField] private Button stuckUndoButton = null, stuckRestartButton = null, failedRetryButton = null, failedCloseButton = null;
         [SerializeField] private TMP_Text stuckUndoLabel = null, failedTitle = null;
         [SerializeField, Tooltip("026: dòng chữ trong hộp Thất bại; hết giờ thì đổi thành \"Hết giờ!\".")] private TMP_Text failedMessage = null;
-        [Header("028 · Nút Trang chủ và hộp mất tim (trống = rời màn không hỏi). Menu '028 UI/Build Home Buttons' dựng và gán.")]
+        [Header("028 · Nút Trang chủ và hộp mất tim (trống = rời màn không hỏi).")]
         [SerializeField, Tooltip("Nút Trang chủ trên các hộp thoại trong màn.")] private Button[] dialogHomeButtons = Array.Empty<Button>();
         [SerializeField] private CanvasGroup confirmDialog = null;
         [SerializeField, Tooltip("Nút chấp nhận mất tim; chữ đổi theo việc đang chờ.")] private Button confirmAcceptButton = null;
@@ -82,12 +82,12 @@ namespace SqueakyLane.Presentation
         public bool HasConfirmDialog => confirmDialog != null;
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
         public NavigationAction LeaveAction { get; set; }
-        [SerializeField, Tooltip("028: ba trang menu trượt ngang; trống thì menu cũ (Chọn màn nằm dưới, Cài đặt là hộp). Menu '028 UI/Build Menu Pages'.")] private MenuPager pager = null;
+        [SerializeField, Tooltip("028: ba trang menu trượt ngang; trống thì menu cũ (Chọn màn nằm dưới, Cài đặt là hộp).")] private MenuPager pager = null;
         [SerializeField, Tooltip("028: tab Trang chủ.")] private Button menuHomeButton = null;
         public MenuPager Pager => pager;
-        [SerializeField, Tooltip("028: màn đang tải; trống thì chỉ chớp đen. Menu '028 UI/Build Loading' dựng và gán.")] private LoadingView loading = null;
+        [SerializeField, Tooltip("028: màn đang tải; trống thì chỉ chớp đen.")] private LoadingView loading = null;
         public LoadingView Loading => loading;
-        [Header("029 · Booster và độ khó (menu '029 UI/Build Boosters' dựng và gán)")]
+        [Header("029 · Booster và độ khó")]
         [SerializeField] private BoosterHud boosterHud = null;
         [SerializeField] private BoosterDialogs boosterDialogs = null;
         [SerializeField] private DifficultyView difficultyView = null;

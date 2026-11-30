@@ -74,7 +74,6 @@ namespace SqueakyLane.Game
     public sealed class CraneCheck
     {
         private readonly WinSearch search;
-        public int Car { get; }
         public BoosterSearchStatus Status { get; private set; }
         // true khi từ chối vì chắc chắn sẽ kẹt; false khi hết ngân sách mà chưa kết luận.
         public bool WouldStick { get; private set; }
@@ -86,7 +85,6 @@ namespace SqueakyLane.Game
                 throw new ArgumentNullException(nameof(session));
             }
 
-            Car = car;
             var removed = CraneRule.Remove(session.Level, session.State, car);
             if (!removed.Moved)
             {

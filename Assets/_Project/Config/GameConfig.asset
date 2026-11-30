@@ -16,8 +16,6 @@ MonoBehaviour:
   secondsPerMove: 5
   maxTickSeconds: 0.25
   undoPenalty: 3
-  hintsPerLevel: 3
-  hintPenalty: 5
   star3Ratio: 0.5
   star2Ratio: 0.2
   targetFps: 60

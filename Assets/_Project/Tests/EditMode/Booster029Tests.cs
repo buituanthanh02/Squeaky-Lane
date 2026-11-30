@@ -66,7 +66,7 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void Freeze_HoldsTheClock_ThenItRunsAgain()
         {
-            var timer = new LevelTimer(60, 3, 5, .5f, .2f, 100);
+            var timer = new LevelTimer(60, 3, .5f, .2f, 100);
             Assert.That(timer.Freeze(10), Is.True);
             Assert.That(timer.Freeze(10), Is.False, "không chồng lượt");
             timer.Tick(4);
@@ -79,7 +79,7 @@ namespace SqueakyLane.Tests.EditMode
             timer.Tick(8);
             Assert.That(timer.IsFrozen, Is.False);
             Assert.That(timer.Remaining, Is.EqualTo(58).Within(.001f), "phần dư của bước thời gian trừ vào giờ");
-            Assert.That(new LevelTimer(0, 3, 5, .5f, .2f).Freeze(10), Is.False, "màn không tính giờ");
+            Assert.That(new LevelTimer(0, 3, .5f, .2f).Freeze(10), Is.False, "màn không tính giờ");
         }
 
         [Test]
@@ -189,7 +189,7 @@ namespace SqueakyLane.Tests.EditMode
                 var play = pager.transform.Find("016 PlayButton");
                 Assert.That(play, Is.Not.Null);
                 var data = new UnityEditor.SerializedObject(view);
-                Assert.That(data.FindProperty("homeButton").objectReferenceValue, Is.EqualTo((Object)play.GetComponent<UnityEngine.UI.Image>()), "chạy menu 029 UI/Build Boosters");
+                Assert.That(data.FindProperty("homeButton").objectReferenceValue, Is.EqualTo((Object)play.GetComponent<UnityEngine.UI.Image>()), "thiếu trong scene hoặc asset");
                 foreach (var field in new[] { "homeLevel", "homeName", "homeBadge" })
                 {
                     var part = data.FindProperty(field).objectReferenceValue as Component;
@@ -252,7 +252,7 @@ namespace SqueakyLane.Tests.EditMode
                     var data = new UnityEditor.SerializedObject(slot);
                     var open = (Sprite)data.FindProperty("openBody").objectReferenceValue;
                     var locked = (Sprite)data.FindProperty("lockedBody").objectReferenceValue;
-                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(open), Is.EqualTo(art + "slot_on.png"), "chạy menu 029 UI/Apply Booster Art");
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(open), Is.EqualTo(art + "slot_on.png"), "thiếu trong scene hoặc asset");
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(locked), Is.EqualTo(art + "slot_locked.png"));
                     var icon = slot.transform.Find("013 ButtonVisual/013 Icon").GetComponent<UnityEngine.UI.Image>();
                     Assert.That(icon.sprite.name, Is.EqualTo("ic_boost_" + slot.Kind.ToString().ToLowerInvariant()));

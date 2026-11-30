@@ -16,7 +16,7 @@ namespace SqueakyLane.Tests.EditMode
         public void Config_HasMudOverlayMaterialWithMask()
         {
             var feel = AssetDatabase.LoadAssetAtPath<FeelConfig>("Assets/_Project/Config/FeelConfig.asset");
-            Assert.That(feel.MudOverlayMaterial, Is.Not.Null, "chạy menu 022 VFX/Setup Mud Overlay");
+            Assert.That(feel.MudOverlayMaterial, Is.Not.Null, "thiếu trong scene hoặc asset");
             Assert.That(feel.MudOverlayMaterial.shader.name, Is.EqualTo("SqueakyLane/Car Mud Overlay"));
             Assert.That(feel.MudOverlayMaterial.GetTexture("_MudTex"), Is.Not.Null);
         }

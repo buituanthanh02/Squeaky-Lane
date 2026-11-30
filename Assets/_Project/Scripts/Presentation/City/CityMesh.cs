@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace SqueakyLane.Presentation
 {
-    // Bộ gom đỉnh và hình khối bo tròn dùng chung; mọi màu lấy từ một texture palette (PaletteHex).
+    // Bộ gom đỉnh và hình khối bo tròn dùng chung; mọi màu lấy từ một texture palette.
     public static partial class CityBuilder
     {
         private enum C
@@ -17,7 +17,6 @@ namespace SqueakyLane.Presentation
             BeachSand, BeachSandShade, BeachRoad, BeachCurb, BeachWater, BeachFoam, BeachWood, BeachWoodDark,
             BeachApricot, BeachSage, BeachSageLight, BeachMauve, BeachCream, BeachRock
         }
-        public static IReadOnlyList<string> PaletteHex => Hex;
         private static readonly string[] Hex =
         {
             "A3C75F", "8DB04E", "7FA845", "737C92", "F6ECD6", "2E2F3A", "EDD9C8", "D6BCA8", "D9C2AF", "F4D398",

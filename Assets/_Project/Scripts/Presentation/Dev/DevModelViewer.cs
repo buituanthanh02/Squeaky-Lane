@@ -33,7 +33,6 @@ namespace SqueakyLane.Presentation
         private Vector2 last;
         private bool holding;
 
-        public int Count => models.Count;
         public int Index { get; private set; }
         public string Title => models.Count == 0 ? "" : (Index + 1) + "/" + models.Count + " · " + models[Index].Name;
         public bool Mud { get; private set; }

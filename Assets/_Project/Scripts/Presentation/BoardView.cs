@@ -22,8 +22,6 @@ namespace SqueakyLane.Presentation
         private GameObject[] muds;
         private Transform[] pylons;
         private Font labelFont;
-        // Font động dùng chung cho chữ trên bãi; null cho tới lần Build đầu. FeelEffects dùng lại để khỏi tạo thêm một font/atlas.
-        public Font LabelFont => labelFont;
         private CarCatalog carCatalog;
         private bool carWarningShown;
         private MechanicCatalog mechanicCatalog;
@@ -75,19 +73,7 @@ namespace SqueakyLane.Presentation
         {
             return washGates.TryGetValue(GateKey(gate.Edge, gate.Index), out var station) ? station : null;
         }
-        // 028: theme khung cảnh đang dùng; đặt từ bảng dev thì dựng lại ngay cảnh quanh bãi.
-        private SceneStyle? styleOverride;
-        public SceneStyle Style => styleOverride ?? (sceneTheme != null ? sceneTheme.SceneStyle : SceneStyle.Town);
-        public void SetStyle(SceneStyle style)
-        {
-            styleOverride = style;
-            if (environmentView == null || level == null) { return; }
-            environmentView.StyleOverride = styleOverride;
-            environmentView.Configure(level, sceneTheme, carCatalog);
-            BuildRoute();
-        }
-        // 029: hai kiểu phố một lối ra (tấm hình và bản thử 3D) dùng chung đường, khung camera và màu nền.
-        private bool IsLane => (Style == SceneStyle.Lane || Style == SceneStyle.Lane3D) && sceneTheme != null && sceneTheme.Lane != null && sceneTheme.Lane.Ready;
+        private bool IsLane => sceneTheme != null && sceneTheme.Lane != null && sceneTheme.Lane.Ready;
         // 029: phố một lối ra đang dùng thì xe ra cổng chạy theo đường này; null với các khung cảnh khác.
         public RoadRoute Road { get; private set; }
         public LaneTheme Lane => Road != null ? sceneTheme.Lane : null;
@@ -100,7 +86,7 @@ namespace SqueakyLane.Presentation
         }
         public Color BackdropColor => sceneTheme == null ? palette.Background
             : IsLane ? sceneTheme.Lane.Ground
-            : !sceneTheme.CityEnabled ? sceneTheme.CameraBackground : Style == SceneStyle.Beach ? sceneTheme.BeachSand : sceneTheme.CityGrass;
+            : sceneTheme.CameraBackground;
         // 028: đưa nhịp bong bóng của mái trạm (FeelConfig) cho từng trạm vừa dựng.
         public void ConfigureWash(FeelConfig feel)
         {
@@ -253,7 +239,6 @@ namespace SqueakyLane.Presentation
             {
                 var environment = Instantiate(sceneTheme.EnvironmentPrefab, content.transform, false);
                 environmentView = environment.GetComponent<SceneThemeView>();
-                environmentView.StyleOverride = styleOverride;
                 environmentView.Configure(level, sceneTheme, carCatalog);
                 BuildRoute();
             }
@@ -261,7 +246,7 @@ namespace SqueakyLane.Presentation
         // 016: mặt bãi theo màu khu phố (nhựa, vạch, bó vỉa) bằng property block, không tạo material lúc chạy.
         private void TintLot(MeshRenderer renderer)
         {
-            if (renderer == null || sceneTheme == null || !sceneTheme.CityEnabled) { return; }
+            if (renderer == null || !IsLane) { return; }
             var colors = new[] { sceneTheme.CityLot, sceneTheme.CityLotLines, sceneTheme.CityLotCurb };
             var tint = new MaterialPropertyBlock();
             for (int i = 0; i < colors.Length && i < renderer.sharedMaterials.Length; i++)

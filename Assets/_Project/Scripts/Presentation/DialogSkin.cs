@@ -7,7 +7,7 @@ using SqueakyLane.Game;
 namespace SqueakyLane.Presentation
 {
     // 030: đổi khung, nền và ruy băng của một bảng theo độ khó (xanh, đỏ, tím) và hiện huy hiệu đầu lâu.
-    // Bố cục nằm trong scene (menu '030 UI/Apply Dialog Frames'); mảng hình xếp theo Thường, Khó, Siêu khó.
+    // Bố cục nằm trong scene; mảng hình xếp theo Thường, Khó, Siêu khó.
     public sealed class DialogSkin : MonoBehaviour
     {
         [Serializable]

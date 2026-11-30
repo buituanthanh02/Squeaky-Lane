@@ -70,7 +70,7 @@ namespace SqueakyLane.Tests.EditMode
             nav.ShowMessage("Hướng này đang bị chặn");
             Invoke(nav, "TickMessage", theme.MessageHoldSeconds + theme.MessageFadeSeconds * .5f);
             Assert.That(bubble.alpha, Is.EqualTo(.5f).Within(.001f));
-            Refresh(nav, new LevelTimer(60, 3, 5, .5f, .2f));
+            Refresh(nav, new LevelTimer(60, 3, .5f, .2f));
             Invoke(nav, "TickMessage", theme.MessageFadeSeconds);
             Assert.That(bubble.alpha, Is.Zero, "RefreshHud 10 Hz không được kéo dài thông báo.");
             nav.ShowMessage("Hướng này đang bị chặn");
@@ -100,7 +100,7 @@ namespace SqueakyLane.Tests.EditMode
                 Set(theme, "clockLow", low);
                 var nav = MakeHud();
                 var fill = (Image)Field(nav, "clockFill").GetValue(nav);
-                var timer = new LevelTimer(10, 3, 5, .5f, .2f, 10);
+                var timer = new LevelTimer(10, 3, .5f, .2f, 10);
                 timer.Tick(9);
                 Refresh(nav, timer);
                 Assert.That(GetText(nav, "clockText"), Is.EqualTo("00:01"), "Giờ hiển thị mm:ss, không còn thanh chạy.");
@@ -114,10 +114,10 @@ namespace SqueakyLane.Tests.EditMode
                 Refresh(nav, timer);
                 Assert.That(GetText(nav, "clockText"), Is.EqualTo("00:00"));
                 Assert.That(fill.sprite, Is.SameAs(low));
-                Refresh(nav, new LevelTimer(125, 3, 5, .5f, .2f));
+                Refresh(nav, new LevelTimer(125, 3, .5f, .2f));
                 Assert.That(GetText(nav, "clockText"), Is.EqualTo("02:05"));
                 Assert.That(fill.sprite, Is.SameAs(normal), "Đủ giờ thì về pill thường.");
-                Refresh(nav, new LevelTimer(0, 3, 5, .5f, .2f));
+                Refresh(nav, new LevelTimer(0, 3, .5f, .2f));
                 Assert.That(fill.sprite, Is.SameAs(normal), "Màn không tính giờ về pill thường.");
                 Assert.That(GetText(nav, "clockText"), Is.EqualTo("∞"));
             }
@@ -131,7 +131,7 @@ namespace SqueakyLane.Tests.EditMode
         public void UndoBadgeShowsTheRemainingCount()
         {
             var nav = MakeHud();
-            var timer = new LevelTimer(60, 3, 5, .5f, .2f);
+            var timer = new LevelTimer(60, 3, .5f, .2f);
             nav.RefreshHud(timer, 7, true, true, 2, 1, config, 3);
             Assert.That(GetText(nav, "undoBadge"), Is.EqualTo("3"));
             nav.RefreshHud(timer, 7, false, true, 2, 1, config, 0);
@@ -149,8 +149,8 @@ namespace SqueakyLane.Tests.EditMode
             Set(nav, "clockFill", Child("fill").AddComponent<Image>());
             ((Image)Field(nav, "clockFill").GetValue(nav)).type = Image.Type.Sliced;
             Set(nav, "undoButton", Child("undo").AddComponent<Button>());
-            Set(nav, "normalClock", theme.ClockColor);
-            Set(nav, "lowClock", theme.LowClock);
+            Set(nav, "normalClock", new Color(.25f, .66f, .96f));
+            Set(nav, "lowClock", new Color(.9f, .22f, .21f));
             // Test assembly không thêm tham chiếu TMP/asmdef: lấy đúng loại component từ field đã serialize.
             foreach (string field in new[] { "clockText", "levelTitle", "movesText", "messageText", "wonText", "lostText", "undoLabel", "nextLabel", "undoBadge" })
             {

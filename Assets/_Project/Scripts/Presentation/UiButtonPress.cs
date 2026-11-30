@@ -15,7 +15,6 @@ namespace SqueakyLane.Presentation
         private Vector3 originalScale;
         private bool pressed, sunkOthers;
         private Selectable selectable;
-        public bool Sunk => pressed && face != null && face.overrideSprite != face.sprite;
         public void Configure(UiTheme value, RectTransform text, Image body = null, params RectTransform[] more)
         { theme = value; label = text; face = body; others = more ?? new RectTransform[0]; }
         private void Awake() { selectable = GetComponent<Selectable>(); }

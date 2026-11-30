@@ -23,7 +23,6 @@ namespace SqueakyLane.Presentation
         private Transform root, truck, boom, sleeve, pulley, cable, head;
         private readonly Transform[] fingers = new Transform[4];
 
-        public bool Playing { get; private set; }
 
         public CraneShow(Transform owner, FeelConfig feel, VisualPalette palette)
         {
@@ -34,7 +33,6 @@ namespace SqueakyLane.Presentation
 
         public void Stop()
         {
-            Playing = false;
             if (root != null)
             {
                 root.gameObject.SetActive(false);
@@ -52,7 +50,6 @@ namespace SqueakyLane.Presentation
 
             root.SetParent(board.transform, false);
             root.gameObject.SetActive(true);
-            Playing = true;
 
             var item = view.transform;
             Vector3 home = item.localPosition;
@@ -129,7 +126,6 @@ namespace SqueakyLane.Presentation
                 yield return null;
             }
 
-            Playing = false;
         }
 
         private static void Carry(Transform item, Vector3 position, Quaternion facing, Vector3 size, float sway)

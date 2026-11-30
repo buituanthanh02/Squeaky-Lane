@@ -15,7 +15,7 @@ namespace SqueakyLane.EditorTools
     internal sealed class LevelEditorDraft : ScriptableObject
     {
         public LevelDesignData document;
-        public bool timeOverride, hintsOverride;
+        public bool timeOverride;
         public DesignOrder orderDraft;
     }
 
@@ -25,7 +25,6 @@ namespace SqueakyLane.EditorTools
         private LevelEditorDraft draft;
         private LevelDesignData document { get => draft.document; set => draft.document = value; }
         private bool timeOverride { get => draft.timeOverride; set => draft.timeOverride = value; }
-        private bool hintsOverride { get => draft.hintsOverride; set => draft.hintsOverride = value; }
         private DesignOrder orderDraft { get => draft.orderDraft; set => draft.orderDraft = value; }
 
         [SerializeField]
@@ -137,7 +136,7 @@ namespace SqueakyLane.EditorTools
             }
         }
 
-        private string CurrentJson => document == null ? "" : LevelDesignIO.Serialize(document, timeOverride, hintsOverride, originalJson);
+        private string CurrentJson => document == null ? "" : LevelDesignIO.Serialize(document, timeOverride, originalJson);
 
         private void UpdateDirty()
         {
@@ -167,7 +166,6 @@ namespace SqueakyLane.EditorTools
             {
                 document = LevelDesignIO.Read(savedJson);
                 timeOverride = LevelDesignIO.HasField(savedJson, "timeLimit");
-                hintsOverride = LevelDesignIO.HasField(savedJson, "hints");
             }
             else
             {
@@ -353,12 +351,6 @@ namespace SqueakyLane.EditorTools
             if (fields.FindProperty("timeOverride").boolValue)
             {
                 EditorGUILayout.PropertyField(doc.FindPropertyRelative("timeLimit"), new GUIContent("Giây (0: không tính giờ)"));
-            }
-
-            EditorGUILayout.PropertyField(fields.FindProperty("hintsOverride"), new GUIContent("Lượt gợi ý riêng"));
-            if (fields.FindProperty("hintsOverride").boolValue)
-            {
-                EditorGUILayout.PropertyField(doc.FindPropertyRelative("hints"), new GUIContent("Lượt (-1: không giới hạn)"));
             }
 
             EditorGUILayout.LabelField("minMoves: " + document.minMoves + " · tối ưu đã biết: " + document.solveExhausted);
@@ -616,7 +608,6 @@ namespace SqueakyLane.EditorTools
             document = next;
             originalJson = json;
             timeOverride = LevelDesignIO.HasField(json, "timeLimit");
-            hintsOverride = LevelDesignIO.HasField(json, "hints");
             openedId = next.id;
             openedPath = path;
             savedJson = CurrentJson;
@@ -635,7 +626,7 @@ namespace SqueakyLane.EditorTools
             if (!duplicate)
             {
                 originalJson = "";
-                timeOverride = hintsOverride = false;
+                timeOverride = false;
             }
 
             openedId = 0;

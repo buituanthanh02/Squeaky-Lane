@@ -56,7 +56,6 @@ namespace SqueakyLane.Tests.EditMode
         {
             Assert.That(theme.ComboWord, Is.Not.Null);
             for (int i = 0; i < 10; i++) { Assert.That(theme.ComboDigit(i), Is.Not.Null, "chữ số " + i); }
-            Assert.That(theme.RecordBadge, Is.Not.Null);
             var catalog = AssetDatabase.LoadAssetAtPath<SfxCatalog>("Assets/_Project/Config/SfxCatalog.asset");
             Assert.That(catalog.Find(SoundCue.RecordWhoosh), Is.Not.Null);
             Assert.That(catalog.Find(SoundCue.RecordSlam), Is.Not.Null);

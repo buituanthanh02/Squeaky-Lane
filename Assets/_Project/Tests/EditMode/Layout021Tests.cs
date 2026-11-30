@@ -47,11 +47,11 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void LastLevel_ShowsOnlyOneLevelSelectOnWin()
         {
-            Refresh(new LevelTimer(60, 3, 5, .5f, .2f), 1);
+            Refresh(new LevelTimer(60, 3, .5f, .2f), 1);
             Assert.That(Text("nextLabel"), Is.EqualTo("Chọn màn"));
             Assert.That(wonSelect.gameObject.activeSelf, Is.False);
             Assert.That(pauseSelect.gameObject.activeSelf, Is.True, "chỉ ẩn nút của bảng Thắng");
-            Refresh(new LevelTimer(60, 3, 5, .5f, .2f), 0);
+            Refresh(new LevelTimer(60, 3, .5f, .2f), 0);
             Assert.That(Text("nextLabel"), Is.EqualTo("Màn kế"));
             Assert.That(wonSelect.gameObject.activeSelf, Is.True);
         }
@@ -59,9 +59,9 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void UntimedLevel_DoesNotShowRemainingSeconds()
         {
-            Refresh(new LevelTimer(0, 3, 5, .5f, .2f), 0);
+            Refresh(new LevelTimer(0, 3, .5f, .2f), 0);
             Assert.That(Text("wonText"), Does.Not.Contain("còn"));
-            Refresh(new LevelTimer(60, 3, 5, .5f, .2f), 0);
+            Refresh(new LevelTimer(60, 3, .5f, .2f), 0);
             Assert.That(Text("wonText"), Does.Contain("còn 60 s"));
         }
 

@@ -15,8 +15,6 @@ namespace SqueakyLane.Presentation
         private bool devTouched;
         private float devSpeed = 1;
 
-        public DevPanel Dev => devPanel;
-        public bool DevTouched => devTouched;
         public string DevStatus { get; private set; }
         public IReadOnlyList<int> DevOrder => order;
         public int DevIndex => selected;
@@ -44,7 +42,6 @@ namespace SqueakyLane.Presentation
         // Bảng dev đang mở: bãi đứng yên và đồng hồ dừng.
         public bool DevHold
         {
-            get => devHold;
             set
             {
                 devHold = value;
@@ -85,20 +82,6 @@ namespace SqueakyLane.Presentation
             {
                 devSpeed = Mathf.Clamp(value, .1f, 4);
                 animator.Speed = devSpeed;
-            }
-        }
-
-        // 028: đổi theme khung cảnh để so sánh; giữ qua các màn trong lần chạy này.
-        public SceneStyle DevStyle
-        {
-            get => board.Style;
-            set
-            {
-                board.SetStyle(value);
-                if (session == null) { return; }
-                // 029: đổi khung cảnh đổi cả đường xe chạy và khung camera.
-                animator.CancelAndSnap(session.State);
-                FitBoardCamera();
             }
         }
 

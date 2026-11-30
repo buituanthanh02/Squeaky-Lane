@@ -43,7 +43,7 @@ namespace SqueakyLane.Presentation
         private ComboFeedback comboFeedback;
         [SerializeField, Tooltip("019: lớp hướng dẫn; trống thì màn không dạy từng bước.")]
         private TutorialView tutorialView = null;
-        [SerializeField, Tooltip("Prefab hạt dùng chung tạo bởi Tools/Squeaky Lane/Core Feel.")]
+        [SerializeField, Tooltip("Prefab hạt dùng chung.")]
         private FeelEffects feelEffectsPrefab = null;
         private FeelEffects feelEffects;
         private Navigator navigator;
@@ -67,17 +67,15 @@ namespace SqueakyLane.Presentation
         // 028: phóng to bãi.
         private readonly CameraZoom zoom = new CameraZoom();
         private float edgeZoom = 1;
-        public CameraZoom Zoom => zoom;
         private GameSession session;
         private LevelTimer timer;
         private UndoAllowance undos;
         private StuckDetector stuck;
         private int[] order;
         private int selected;
-        private string levelName, message = "";
+        private string levelName;
         private float hudIn, stuckWait;
         private bool mechanicsDirty;
-        public GameSession Session => session;
         private bool CanPlay => !transitioning && navigator != null && navigator.Screen == ScreenState.Playing;
         // 024: đã biết hết đường thắng và có hộp Kẹt xe: khóa bãi, dừng đồng hồ chờ mở hộp.
         private bool DeadEnd => navigator != null && navigator.IsStuck && navigationView.HasStuckDialog && (tutorial == null || !tutorial.IsGuiding);
@@ -292,8 +290,8 @@ namespace SqueakyLane.Presentation
             // 029: dạy ngay trên màn thật; bài đã học (hoặc đã Bỏ qua) thì không dạy lại.
             var lesson = lessons[selected] != null && !progress.TutorialSeen(lessons[selected].Key) ? lessons[selected] : null;
             session = new GameSession(level);
-            var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves, gameConfig.HintsPerLevel);
-            timer = new LevelTimer(setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.HintPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
+            var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves);
+            timer = new LevelTimer(setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
             // 028: lệnh dev đang bật thì cả lượt không ghi tiến trình.
             devTouched = devFreezeTime || DevUnlimited;
             DevStatus = null;
@@ -690,7 +688,6 @@ namespace SqueakyLane.Presentation
                 value = "";
             }
 
-            message = value;
             // Gửi theo sự kiện để thông báo trùng nội dung vẫn hiện lại; tick HUD 10 Hz không kéo dài tuổi bong bóng.
             navigationView.ShowMessage(value);
         }

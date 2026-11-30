@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using SqueakyLane.Core;
 
 namespace SqueakyLane.Tests.EditMode
 {
@@ -9,7 +8,7 @@ namespace SqueakyLane.Tests.EditMode
         public void CoreAssembly_DoesNotReferenceUnityEngine()
         {
             // Lấy DLL qua kiểu Core để kiểm assembly thật, không nhầm assembly chứa test.
-            var coreAssembly = typeof(CoreAssemblyMarker).Assembly;
+            var coreAssembly = typeof(SqueakyLane.Core.Model.LevelDef).Assembly;
             Assert.That(coreAssembly.GetName().Name, Is.EqualTo("SqueakyLane.Core"));
 
             // Chặn cả UnityEngine lẫn các module UnityEngine.* để luật luôn là C# thuần.

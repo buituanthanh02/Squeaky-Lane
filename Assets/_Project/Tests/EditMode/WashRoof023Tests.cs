@@ -16,7 +16,7 @@ namespace SqueakyLane.Tests.EditMode
         {
             var catalog = AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
             var prefab = catalog.Prefab(MechanicKind.WashStation, 0);
-            Assert.That(prefab.name, Is.EqualTo("WashRoof_0"), "chạy menu 023 VFX/Create Wash Roof");
+            Assert.That(prefab.name, Is.EqualTo("WashRoof_0"), "thiếu trong scene hoặc asset");
             Assert.That(prefab.GetComponent<MechanicOcclusion>().IsConfigured, Is.True);
             Assert.That(prefab.transform.Find("Idle Bubbles").GetComponent<ParticleSystem>().main.loop, Is.True);
 

@@ -52,7 +52,7 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void RescueUndo_TakesAFractionOfTheRemainingTime()
         {
-            var timer = new LevelTimer(40, 3, 5, .5f, .2f);
+            var timer = new LevelTimer(40, 3, .5f, .2f);
             timer.Paused = true;
             timer.ChargeFraction(.5f);
             Assert.That(timer.Remaining, Is.EqualTo(20).Within(.001f));
@@ -60,7 +60,7 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(timer.Remaining, Is.EqualTo(10).Within(.001f));
             Assert.That(timer.IsOver, Is.False, "mất một nửa phần còn lại nên không bao giờ hết giờ vì hoàn tác");
             Assert.Throws<System.ArgumentOutOfRangeException>(() => timer.ChargeFraction(1.1f));
-            var untimed = new LevelTimer(0, 3, 5, .5f, .2f);
+            var untimed = new LevelTimer(0, 3, .5f, .2f);
             untimed.ChargeFraction(.5f);
             Assert.That(untimed.IsTimed, Is.False);
         }
@@ -117,7 +117,7 @@ namespace SqueakyLane.Tests.EditMode
                 NavigationView nav = null;
                 foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
                 Assert.That(nav, Is.Not.Null);
-                Assert.That(nav.HasStuckDialog, Is.True, "chạy menu 024 UI/Build Stuck Dialogs");
+                Assert.That(nav.HasStuckDialog, Is.True, "thiếu trong scene hoặc asset");
                 var data = new SerializedObject(nav);
                 foreach (var field in new[] { "stuckUndoButton", "stuckRestartButton", "failedRetryButton", "failedCloseButton" })
                 {

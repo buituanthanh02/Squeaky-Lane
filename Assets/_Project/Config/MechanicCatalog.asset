@@ -68,75 +68,18 @@ MonoBehaviour:
     variant: 0
     prefab: {fileID: 57814705677855552, guid: 0ef599aadfc33e342a5d45115c98085b, type: 3}
   design:
-    asphalt: {r: 0.22745098, g: 0.24705882, b: 0.2784314, a: 1}
-    markings: {r: 1, g: 1, b: 1, a: 0.6}
-    curb: {r: 0.7882353, g: 0.80784315, b: 0.8392157, a: 1}
     lineWidth: 0.03
     curbHeight: 0.15
     curbWidth: 0.18
     surfaceThickness: 0.14
     overlayLift: 0.002
-    gateWidth: 1
-    gateHeight: 0.9
-    gatePost: 0.12
-    gateDepth: 0.14
-    curtainDepth: 0.025
-    curtainStripes: 7
-    curtainAlpha: 0.28
-    curtainFill: 0.65
-    curtainBottom: 0.07
-    nozzleSize: 0.08
-    nozzles: 3
-    water: {r: 0.30980393, g: 0.7647059, b: 0.96862745, a: 1}
-    mud: {r: 0.35686275, g: 0.22745098, b: 0.11764706, a: 1}
-    mudRadius: 0.42
-    mudHeight: 0.02
-    coneHeight: 0.45
-    roundSegments: 24
-    puddleIrregularity: 0.07
-    puddleFrequency: 2.3
-    table: {r: 0.5411765, g: 0.5764706, b: 0.6392157, a: 1}
-    tableDiameter: 2
-    tableHeight: 0.035
-    arrowWidth: 0.055
-    arrowRadiusFraction: 0.36
-    arrowTipLength: 3
-    arrowWingWidth: 2
-    red: {r: 0.8980392, g: 0.22352941, b: 0.20784314, a: 1}
-    green: {r: 0.2627451, g: 0.627451, b: 0.2784314, a: 1}
-    dark: {r: 0.13725491, g: 0.15294118, b: 0.18039216, a: 1}
-    pylon: {r: 0.9764706, g: 0.65882355, b: 0.14509805, a: 1}
-    stopWidth: 0.12
-    stopSpan: 0.82
-    poleHeight: 0.6
-    poleWidth: 0.07
-    lampDiameter: 0.12
-    lampBoxWidth: 0.18
-    lampBoxHeight: 0.3
-    poleOffset: {x: 0.32, y: 0, z: 0.32}
-    pylonHeight: 0.45
-    pylonDiameter: 0.2
-    armLength: 0.9
-    armWidth: 0.12
-    armStripes: 5
-    portalWidth: 0.84
-    portalHeight: 0.9
-    portalRim: 0.055
+    pylonDiscHeight: 0.035
+    pylonEntryOffset: 0.5
+    pylonLabelHeight: 0.34
+    pylonDoorHeight: 0.3
     portalColors:
     - {r: 0, g: 0.8980392, b: 1, a: 1}
     - {r: 0.7764706, g: 1, b: 0, a: 1}
     - {r: 1, g: 1, b: 1, a: 1}
-    pylonRingDiameter: 0.9
-    pylonDiscHeight: 0.035
-    pylonRingWidth: 0.055
-    pylonEntryWidth: 0.9
-    pylonEntryHeight: 0.3
-    pylonEntryOffset: 0.5
-    pylonArrowLength: 0.18
-    pylonArrowWidth: 0.2
-    pylonLabelHeight: 0.34
-    pylonDoorHeight: 0.3
-    pylonDoorDepth: 0.14
     fadeOccluders: 1
-    occludedAlpha: 0.18
     occlusionPadding: 0.03

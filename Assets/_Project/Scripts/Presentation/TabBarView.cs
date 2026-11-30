@@ -8,7 +8,7 @@ namespace SqueakyLane.Presentation
 {
     // 030-h: thanh tab ở menu. Hộp chọn đi theo vị trí trang (kể cả lúc đang vuốt), lún xuống giữa đường rồi
     // nảy lên khi tới nơi; biểu tượng của tab đang chọn phóng to, nhấc lên và hiện chữ.
-    // MenuPager gọi Show mỗi khi vị trí trang đổi; bố cục tĩnh do menu '030 UI/Apply Menu Bars' đặt.
+    // MenuPager gọi Show mỗi khi vị trí trang đổi; bố cục tĩnh nằm trong scene.
     public sealed class TabBarView : MonoBehaviour
     {
         [SerializeField] private FeelConfig feel = null;

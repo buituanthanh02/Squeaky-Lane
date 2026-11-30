@@ -7,7 +7,7 @@ using SqueakyLane.Game;
 namespace SqueakyLane.Presentation
 {
     // 023: bảng nhận thưởng khi thắng (chữ khen đập xuống, chồng xu bật ra) và xu bay về ô tiền ở main menu.
-    // NavigationView sở hữu luồng; lớp này chỉ giữ hình và chuyển động. Menu '023 UI/Build Reward' dựng và gán.
+    // NavigationView sở hữu luồng; lớp này chỉ giữ hình và chuyển động.
     public sealed class RewardView : MonoBehaviour
     {
         private const int Coins = 10;

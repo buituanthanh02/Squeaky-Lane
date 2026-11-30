@@ -193,8 +193,8 @@ namespace SqueakyLane.Tests.EditMode
         [TestCase(29, -1)]
         public void PhoneCameraAdaptsButKeepsGateFramesAndBothCarHalves(int levelId, int zoomDirection)
         {
-            // Khung theo cỡ bãi (016-f) còn dùng ở khung cảnh phố cũ; phố một lối ra có test riêng bên dưới.
-            CheckPhoneCamera(levelId, zoomDirection, SceneStyle.Town);
+            // Khung theo cỡ bãi (016-f) còn dùng khi không có đường phố; phố một lối ra có test riêng bên dưới.
+            CheckPhoneCamera(levelId, zoomDirection, false);
         }
 
         // 029: khung căn theo đường một lối ra: cả đường hai bên nằm trong màn, cổng và hai nửa xe vẫn chạm được.
@@ -207,20 +207,21 @@ namespace SqueakyLane.Tests.EditMode
         [TestCase(125)]
         public void PhoneCameraOnLaneShowsTheRoadGateFramesAndBothCarHalves(int levelId)
         {
-            CheckPhoneCamera(levelId, null, SceneStyle.Lane);
+            CheckPhoneCamera(levelId, null, true);
         }
 
-        private void CheckPhoneCamera(int levelId, int? zoomDirection, SceneStyle style)
+        private void CheckPhoneCamera(int levelId, int? zoomDirection, bool onLane)
         {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Resources/Levels/level_{levelId:00}.json");
             var level = LevelJsonLoader.Load(json.text, json.name);
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
             var mechanics = AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
             var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");
+            theme = Object.Instantiate(theme);
+            if (!onLane) { typeof(UiTheme).GetField("laneTheme", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(theme, null); }
             typeof(BoardView).GetField("sceneTheme", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(board, theme);
-            board.SetStyle(style);
             board.Build(level, new GameSession(level).State, palette, cars, mechanics);
-            Assert.That(board.Road != null, Is.EqualTo(style == SceneStyle.Lane));
+            Assert.That(board.Road != null, Is.EqualTo(onLane));
 
             var cameraObject = new GameObject("016-f iPhone camera", typeof(Camera));
             cameraObject.transform.SetParent(root.transform);
@@ -282,6 +283,7 @@ namespace SqueakyLane.Tests.EditMode
                 camera.targetTexture = null;
                 Object.DestroyImmediate(texture);
                 Object.DestroyImmediate(baseline);
+                Object.DestroyImmediate(theme);
             }
         }
 

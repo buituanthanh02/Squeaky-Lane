@@ -3,13 +3,12 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using SqueakyLane.EditorTools;
 using SqueakyLane.Game;
 using SqueakyLane.Presentation;
 
 namespace SqueakyLane.Tests.EditMode
 {
-    // 026: con dấu kỷ lục là object đặt sẵn trong scene; menu dựng UI không ghi đè bố cục chỉnh tay;
+    // 026: con dấu kỷ lục là object đặt sẵn trong scene;
     // hết giờ dùng chung hộp Thất bại.
     public sealed class Stamp026Tests
     {
@@ -103,7 +102,7 @@ namespace SqueakyLane.Tests.EditMode
                 foreach (var field in new[] { "wonSummary", "lostSummary" })
                 {
                     var summary = (ComboSummary)wiring.FindProperty(field).objectReferenceValue;
-                    Assert.That(summary, Is.Not.Null, field + ": chạy menu 026 UI/Create Record Stamp");
+                    Assert.That(summary, Is.Not.Null, field + ": thiếu trong scene hoặc asset");
                     var stamp = summary.transform.Find("025 Record Stamp");
                     Assert.That(stamp, Is.Not.Null, field);
                     var part = new SerializedObject(summary);
@@ -160,56 +159,6 @@ namespace SqueakyLane.Tests.EditMode
             }
             finally
             {
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        [Test]
-        public void BuildMenus_KeepWhatWasAlreadyArrangedAndOnlyShapeNewThings()
-        {
-            bool before = KeepLayout.MayOverwrite;
-            var root = new GameObject("canvas", typeof(RectTransform));
-            try
-            {
-                KeepLayout.MayOverwrite = false;
-                var first = Child(root.transform, "Nút");
-                first.anchoredPosition = new Vector2(3, 4);
-                var picture = first.gameObject.AddComponent<Image>();
-                picture.color = Color.red;
-                var twin = Child(root.transform, "Nút");
-                twin.sizeDelta = new Vector2(11, 12);
-
-                var keep = KeepLayout.Capture(root);
-                twin.SetAsFirstSibling();
-                keep.Restore();
-                Assert.That(first.GetSiblingIndex(), Is.Zero, "thứ tự lớp cũng giữ nguyên");
-
-                keep = KeepLayout.Capture(root);
-                first.anchoredPosition = new Vector2(100, 100);
-                first.gameObject.SetActive(false);
-                picture.color = Color.blue;
-                Object.DestroyImmediate(twin.gameObject);
-                var rebuilt = Child(root.transform, "Nút");
-                rebuilt.sizeDelta = new Vector2(500, 500);
-                var added = Child(root.transform, "Mới");
-                added.anchoredPosition = new Vector2(7, 7);
-                keep.Restore();
-
-                Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(3, 4)));
-                Assert.That(first.gameObject.activeSelf, Is.True);
-                Assert.That(picture.color, Is.EqualTo(Color.red));
-                Assert.That(rebuilt.sizeDelta, Is.EqualTo(new Vector2(11, 12)), "xóa rồi tạo lại vẫn giữ chỉnh tay");
-                Assert.That(added.anchoredPosition, Is.EqualTo(new Vector2(7, 7)), "cái mới nhận số của menu");
-
-                KeepLayout.MayOverwrite = true;
-                var force = KeepLayout.Capture(root);
-                first.anchoredPosition = new Vector2(100, 100);
-                force.Restore();
-                Assert.That(first.anchoredPosition, Is.EqualTo(new Vector2(100, 100)), "đã tick ghi đè thì menu được đổi");
-            }
-            finally
-            {
-                KeepLayout.MayOverwrite = before;
                 Object.DestroyImmediate(root);
             }
         }

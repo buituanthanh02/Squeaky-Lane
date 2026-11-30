@@ -17,7 +17,7 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void Timer_ThawMeltsTheIce_WithoutTouchingTheClock()
         {
-            var timer = new LevelTimer(60, 3, 5, .5f, .2f);
+            var timer = new LevelTimer(60, 3, .5f, .2f);
             timer.Tick(.2f);
             Assert.That(timer.Freeze(10), Is.True);
             timer.Paused = true;
@@ -35,7 +35,7 @@ namespace SqueakyLane.Tests.EditMode
             InCopy((nav, copy) =>
             {
                 var shine = copy.GetComponentInChildren<ButtonShine>(true);
-                Assert.That(shine, Is.Not.Null, "chạy menu 029 UI/Build Button Shine");
+                Assert.That(shine, Is.Not.Null, "thiếu trong scene hoặc asset");
                 var button = shine.transform.parent.GetComponent<Image>();
                 Assert.That(shine.transform.parent.name, Is.EqualTo("016 PlayButton"));
                 Assert.That(shine.transform.GetSiblingIndex(), Is.Zero, "chữ và huy hiệu vẽ trên vệt");

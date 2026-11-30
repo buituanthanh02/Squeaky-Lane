@@ -26,8 +26,6 @@ namespace SqueakyLane.Presentation
         // 030: ngón đang chạm xe — nhún một nhịp và nhích nhẹ theo hướng kéo (theo trục thân của root).
         private float pressTime = float.MaxValue, pull, pullTarget;
         private const float PullSeconds = .07f;
-        public bool Pressing => feel != null && pressTime < feel.TouchPressSeconds;
-        public float Pull => pull;
 
         public void Bind(FeelConfig config, Transform model, Transform mud)
         {

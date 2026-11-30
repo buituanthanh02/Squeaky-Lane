@@ -110,12 +110,11 @@ namespace SqueakyLane.Tests.EditMode
                 var animator = root.AddComponent<ActionAnimator>();
                 Set(palette, "material", block);
                 Set(lane, "groundMaterial", block);
-                Set(lane, "propMaterial", block);
-                Set(lane, "props", new[] { new LaneTheme.Prop { name = "cây", group = PropGroup.Tree, width = .8f, aspect = 1.2f, uv = new Rect(0, 0, 1, 1) } });
+                Set(lane, "solidMaterial", block);
+                Set(lane, "solidShadowMaterial", block);
                 Set(theme, "environmentPrefab", environment);
                 Set(theme, "groundMaterial", block);
                 Set(theme, "laneTheme", lane);
-                Set(theme, "sceneStyle", SceneStyle.Lane);
                 Set(board, "sceneTheme", theme);
 
                 var builder = new LevelDefBuilder(4, 3);
@@ -167,42 +166,12 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void Town_FillsEveryLevel_WithoutCoveringTheRoad()
-        {
-            var lane = AssetDatabase.LoadAssetAtPath<LaneTheme>("Assets/_Project/Config/LaneTheme.asset");
-            Assert.That(lane, Is.Not.Null, "chạy menu 029 Art/Build Lane Town");
-            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
-            Assert.That(theme.SceneStyle, Is.EqualTo(SceneStyle.Lane3D));
-            Assert.That(theme.Lane, Is.SameAs(lane));
-            float sin = Mathf.Sin(lane.ViewTilt * Mathf.Deg2Rad);
-            for (int id = 101; id <= 125; id++)
-            {
-                var text = Resources.Load<TextAsset>("Levels/level_" + id);
-                Assert.That(text, Is.Not.Null, "level " + id);
-                var level = LevelJsonLoader.Load(text.text, "level_" + id);
-                var route = lane.Route(level.Cols, level.Rows);
-                var placed = LaneProps.Layout(level, lane, route);
-                Assert.That(placed.Count, Is.GreaterThanOrEqualTo(40), "phố thưa ở màn " + id);
-                var ring = Rect.MinMaxRect(-route.HalfX - lane.RoadWidth * .5f, -(route.HalfZ + lane.RoadWidth * .5f) * sin,
-                    route.HalfX + lane.RoadWidth * .5f, (route.HalfZ + lane.RoadWidth * .5f) * sin);
-                var exit = Rect.MinMaxRect(-lane.RoadWidth * .5f, 0, lane.RoadWidth * .5f, 99);
-                foreach (var item in placed)
-                {
-                    Assert.That(item.Screen.Overlaps(ring) || item.Screen.Overlaps(exit), Is.False, "vật che đường ở màn " + id);
-                }
-
-                var again = LaneProps.Layout(level, lane, route);
-                Assert.That(again.Count, Is.EqualTo(placed.Count));
-                Assert.That(again[0].X, Is.EqualTo(placed[0].X), "phố phải giống nhau mỗi lần vào màn");
-            }
-        }
-
-        [Test]
         public void Town3D_StandsClearOfTheRoad_WithinTriangleBudget()
         {
             var lane = AssetDatabase.LoadAssetAtPath<LaneTheme>("Assets/_Project/Config/LaneTheme.asset");
             Assert.That(lane, Is.Not.Null);
-            Assert.That(lane.Ready3D, Is.True, "chạy menu 029 Art/Build Lane 3D");
+            Assert.That(lane.Ready, Is.True, "thiếu trong scene hoặc asset");
+            Assert.That(AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset").Lane, Is.SameAs(lane));
             float sin = Mathf.Sin(lane.ViewTilt * Mathf.Deg2Rad), cos = Mathf.Cos(lane.ViewTilt * Mathf.Deg2Rad);
             for (int id = 101; id <= 125; id++)
             {

@@ -12,71 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc11a86c54b0ca4489fd00a45b8ac6fd, type: 3}
   m_Name: UiTheme
   m_EditorClassIdentifier: 
-  primaryButton: {fileID: 21300000, guid: 407380f385b84734d94eb245cfd8c8d7, type: 3}
-  regularButton: {fileID: 21300000, guid: d240ed4179f615e45b723ea703b92ffc, type: 3}
-  dangerButton: {fileID: 21300000, guid: 5d8086a6be43b0340abf437fc83ce7d8, type: 3}
-  panel: {fileID: 21300000, guid: b055e617c7f8ed049ae31ec44be3f37d, type: 3}
-  clockTrack: {fileID: 21300000, guid: 7e7433125b92d634b9393e1118901bf3, type: 3}
-  clockFill: {fileID: 21300000, guid: 7e7433125b92d634b9393e1118901bf3, type: 3}
-  toggleBox: {fileID: 21300000, guid: ea7e4a23e9d18fc428d05d9bc9559789, type: 3}
-  toggleCheck: {fileID: 21300000, guid: 1d41933de8c9d444588806924be69188, type: 3}
   titleFont: {fileID: 11400000, guid: dd86be55f6076414098d1a911be49889, type: 2}
-  bodyFont: {fileID: 11400000, guid: 14efad82681444a4e826aaa955814fbb, type: 2}
-  icons: {fileID: 11400000, guid: fd804c91f3b393f4699ec252e32e96f3, type: 2}
   clockNormal: {fileID: 21300000, guid: a95c39de577a7c849b590259c1c97b94, type: 3}
   clockLow: {fileID: 21300000, guid: 248444c967404ff48af386b85fb97161, type: 3}
-  hintOn: {fileID: 21300000, guid: 8de5d057a42bd1947aa8212737bc3f1e, type: 3}
-  hintOff: {fileID: 21300000, guid: e43f294d444482049bb54f0b7775389e, type: 3}
-  badgeOn: {fileID: 21300000, guid: 2a453612a559b9945bc5bbbcf4a97d83, type: 3}
-  badgeOff: {fileID: 21300000, guid: a59fa3a7ff6c7024cbd366dcf062b738, type: 3}
   hudOutline: {fileID: 2100000, guid: a9e57e5d0bb78184199919d011fdd1d4, type: 2}
   hudSmall: {fileID: 2100000, guid: 2f39ec56e499fb24993959d658fe43d0, type: 2}
   cardText: {fileID: 2100000, guid: 58221865d0e1b0f45a05c16887743c27, type: 2}
-  pillOutline: {r: 0.14117648, g: 0.0627451, b: 0.30980393, a: 1}
-  dimAlpha: 0.6
-  frameScale: 0.2
-  cardWidth: 236
-  disabledTint: 0.78
   pressScale: 0.94
   hudUnit: 3.6
-  boosterSize: 54
-  boosterPosition: {x: 46, y: 33}
-  boosterIconSize: 25
   messageHoldSeconds: 2
   messageFadeSeconds: 0.4
-  hudOutlineWidth: 0.2
-  hudSmallOutlineWidth: 0.12
-  hudOutlineDilate: 0.25
-  hudSmallDilate: 0.1
-  text: {r: 0.0627451, g: 0.19215687, b: 0.3529412, a: 1}
-  secondaryText: {r: 0.17254902, g: 0.3647059, b: 0.5411765, a: 1}
-  primaryText: {r: 0.3529412, g: 0.23137255, b: 0, a: 1}
-  panelColor: {r: 1, g: 1, b: 1, a: 1}
-  normalButton: {r: 1, g: 1, b: 1, a: 1}
-  primaryColor: {r: 1, g: 1, b: 1, a: 1}
-  clockColor: {r: 0.24705882, g: 0.6627451, b: 0.9607843, a: 1}
-  lowClock: {r: 0.8980392, g: 0.22352941, b: 0.20784314, a: 1}
   shade: {r: 0.078431375, g: 0.078431375, b: 0.15686275, a: 0.42}
   skyTop: {r: 0.56078434, g: 0.827451, b: 0.98039216, a: 1}
   skyMiddle: {r: 0.7764706, g: 0.92156863, b: 1, a: 1}
   skyBottom: {r: 0.89411765, g: 0.9647059, b: 1, a: 1}
   cameraBackground: {r: 0.7490196, g: 0.9019608, b: 0.9843137, a: 1}
-  grass: {r: 0.36078432, g: 0.6117647, b: 0.3372549, a: 1}
-  pavement: {r: 0.7647059, g: 0.8, b: 0.84705883, a: 1}
-  grassFar: {r: 0.5254902, g: 0.78431374, b: 0.4627451, a: 1}
-  vignette: {r: 0.039215688, g: 0.11764706, b: 0.26666668, a: 0.38}
-  vignetteInnerRadius: 0.55
   groundOverscan: 1
-  cameraPadding: 0.1
-  buttonHeight: 112
-  bodyFontSize: 38
-  titleFontSize: 64
   pressedTint: 0.85
   pressOffset: 3
   dialogInset: {x: 0.04, y: 0.08}
-  levelCellSize: {x: 256, y: 180}
-  levelSpacing: {x: 24, y: 24}
-  levelColumns: 3
   environmentPrefab: {fileID: 2635141955557544813, guid: f9d72b55512525b498dd1ce3fb53d975, type: 3}
   groundMaterial: {fileID: 2100000, guid: 054a920b457295448bc21e96c195656d, type: 2}
   propPrefabs:
@@ -96,9 +50,6 @@ MonoBehaviour:
   hideCarNumbers: 1
   gateStrips: 1
   gateStripDepth: 0.5
-  lightIntensity: 1
-  lightAngles: {x: 50, y: -30, z: 0}
-  ambient: {r: 0.6039216, g: 0.6627451, b: 0.7607843, a: 1}
   contactShadowPrefab: {fileID: 4484793668476376425, guid: b15c91e3bfabc8b438cf0d8114c91543, type: 3}
   parkedCarPrefab: {fileID: 0}
   southPropPrefabs:
@@ -109,15 +60,11 @@ MonoBehaviour:
   - {fileID: 4014479271759531055, guid: 751080659bf9dcf489da8fc0504283e0, type: 3}
   trayEnabled: 1
   southPropsEnabled: 1
-  contactShadowAlpha: 0.28
-  contactShadowFalloff: 0.8
   contactShadowLift: 0.008
   contactShadowOffset: {x: -0.12, y: 0.1}
   carShadowWidth: 0.9
   carShadowLengthRatio: 0.95
   trayThickness: 0.06
-  pavementSide: {r: 0.49411765, g: 0.54509807, b: 0.6039216, a: 1}
-  pavementHighlight: {r: 1, g: 1, b: 1, a: 0.6}
   pavementHighlightWidth: 0.035
   trayCornerRadius: 0.45
   groundShadowSpread: 1
@@ -127,7 +74,6 @@ MonoBehaviour:
   streetVisible: 0.5
   streetLength: 40
   roadMaterial: {fileID: 2100000, guid: baf92a2cbba20dc40a802e6a6806662d, type: 2}
-  stuckEdgeColor: {r: 1, g: 0.15294118, b: 0.2509804, a: 1}
   stuckEdgeWidth: 150
   stuckPulseSeconds: 0.9
   stuckAlphaMin: 0.2
@@ -144,43 +90,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 041279ed92e88eb4ab9c0e4ddcb2fd4e, type: 3}
   - {fileID: 21300000, guid: 70a207d0adb29684f880e979fe1b2646, type: 3}
   - {fileID: 21300000, guid: 12aa50011dd6f8442a1b89528880c824, type: 3}
-  recordBadge: {fileID: 21300000, guid: ab942c062fe72124091bba14a3dae870, type: 3}
   comboBurst: {fileID: 21300000, guid: 335f48bc977582d49b0bd344a5800663, type: 3}
   comboSpark: {fileID: 21300000, guid: 18e19e55738eac84e9549e1d76cec4d7, type: 3}
-  comboRing: {fileID: 21300000, guid: 1fca35fc9642a8c4db0a87f1c26390d3, type: 3}
   comboBurstColor: {r: 1, g: 0.9, b: 0.45, a: 0.85}
   recordFlashColor: {r: 1, g: 0.93, b: 0.55, a: 1}
   comboDigitOverlap: 16
   comboWordDrop: 5
   comboBurstScale: 1.9
   popupDigitHeight: 175
-  cityEnabled: 1
-  cityGroundMaterial: {fileID: 2100000, guid: 01e00a64cee45fd469bbc9e7f2180754, type: 2}
-  cityPropMaterial: {fileID: 2100000, guid: 6c94b9460241ab6488c2ccc95f15c684, type: 2}
-  cityFillMaterial: {fileID: 2100000, guid: 6c94b9460241ab6488c2ccc95f15c684, type: 2}
-  cityGrass: {r: 0.6392157, g: 0.78039217, b: 0.37254903, a: 1}
   cityLot: {r: 0.4509804, g: 0.4862745, b: 0.6392157, a: 1}
   cityLotLines: {r: 0.59607846, g: 0.627451, b: 0.76862746, a: 1}
   cityLotCurb: {r: 0.89411765, g: 0.8784314, b: 0.9490196, a: 1}
-  southPropHeight: 0.45
-  buildingSizes: {x: 2.8, y: 2}
-  treeSizes: {x: 1.1, y: 1.5}
-  sceneryLightSize: 1.2
-  sceneryRoadSize: 3.8
   tableRotateBadge: {fileID: 21300000, guid: a559d069c0d311b4abcd91a326ff98e1, type: 3}
   tableBadgeRatio: 0.49
   tableBadgeLaneOffset: 0.65
   tableBadgeCarGap: 0.04
-  menuSettingsSize: {x: 760, y: 520}
-  menuSettingsHeaderInset: 88
-  menuSettingsCloseInset: {x: 65, y: 65}
-  menuSettingsCloseSize: 94
-  menuSettingsTogglePosition: {x: 155, y: -55}
-  menuSettingsToggleSize: {x: 240, y: 184}
-  menuSettingsToggleIconSize: 132
-  menuSettingsToggleFontSize: 44
-  tutorialDim: {r: 0.03, g: 0.05, b: 0.16, a: 0.72}
-  tutorialRing: {r: 1, g: 0.85, b: 0.24, a: 1}
   tutorialRingWidth: 8
   tutorialRingPulseSeconds: 1.1
   tutorialRingAlphaMin: 0.45
@@ -201,7 +125,6 @@ MonoBehaviour:
   tutorialTapPeriod: 1.2
   tutorialTapApproach: 36
   tutorialDragPeriod: 2
-  tutorialHintSeconds: 5
   praiseFontSize: 92
   praiseTop: {r: 1, g: 1, b: 1, a: 1}
   praiseBottom: {r: 1, g: 0.79, b: 0.16, a: 1}
@@ -276,6 +199,4 @@ MonoBehaviour:
   dialogPopOver: 1.05
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
   carOutline: {fileID: 11400000, guid: 079e4eb7c0536214e87c6448998105a7, type: 2}
-  sceneStyle: 3
-  beachSand: {r: 0.91764706, g: 0.8509804, b: 0.7137255, a: 1}
   laneTheme: {fileID: 11400000, guid: faebb7f73d0278148b9e4f12fa027b89, type: 2}

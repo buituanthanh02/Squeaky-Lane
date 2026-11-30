@@ -79,7 +79,7 @@ namespace SqueakyLane.Tests.EditMode
         [TestCase(.125f)]
         public void LargeTickLosesOnlyConfiguredMaximum(float maximum)
         {
-            var timer = new LevelTimer(100, 3, 5, .5f, .2f, maximum);
+            var timer = new LevelTimer(100, 3, .5f, .2f, maximum);
             timer.Tick(10);
             Assert.That(timer.Remaining, Is.EqualTo(100 - maximum));
             timer.Tick(.0625f);
@@ -95,7 +95,7 @@ namespace SqueakyLane.Tests.EditMode
         [TestCase(float.PositiveInfinity)]
         public void MaximumTickMustBePositiveAndFinite(float maximum)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LevelTimer(100, 3, 5, .5f, .2f, maximum));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new LevelTimer(100, 3, .5f, .2f, maximum));
         }
 
         [TestCase(0)]
@@ -105,13 +105,12 @@ namespace SqueakyLane.Tests.EditMode
             var timer = Timer(time);
             timer.Tick(1000);
             timer.ChargeUndo();
-            timer.ChargeHint();
             Assert.That(timer.IsOver, Is.False);
             Assert.That(timer.StarsOnWin(), Is.EqualTo(3));
         }
 
         [Test]
-        public void SuccessfulUndoAndDeliveredHintChargeOnce()
+        public void SuccessfulUndoChargesOnce()
         {
             var session = new GameSession(Lane(true));
             var timer = Timer(100);
@@ -122,16 +121,6 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             Assert.That(timer.Remaining, Is.EqualTo(97));
-            using var hint = new HintProvider(session, timer, 1, 100);
-            Assert.That(hint.Request(), Is.True);
-            Assert.That(timer.Remaining, Is.EqualTo(97));
-            hint.Poll(SearchBudget.Start(100));
-            Assert.That(hint.TryTake(out var move), Is.True);
-            Assert.That(timer.Remaining, Is.EqualTo(92));
-            Assert.That(hint.Remaining, Is.Zero);
-            Assert.That(hint.TryTake(out _), Is.False);
-            Assert.That(hint.Request(), Is.False);
-            Assert.That(move.Apply(session.Level, session.State).Moved, Is.True);
         }
 
         [TestCase(true)]
@@ -153,23 +142,11 @@ namespace SqueakyLane.Tests.EditMode
         }
 
         [Test]
-        public void ExhaustedBudgetCannotReportStuckAndOldHintCannotEscape()
+        public void ExhaustedBudgetCannotReportStuck()
         {
             var session = new GameSession(Lane(false));
             using var detector = new StuckDetector(session, 1);
             Assert.That(detector.Poll(SearchBudget.Start(100)), Is.EqualTo(StuckStatus.Unknown));
-            var winning = new GameSession(Lane(true));
-            using var hint = new HintProvider(winning, Timer(100), 3, 100);
-            hint.Request();
-            hint.Poll(SearchBudget.Start(100));
-            Assert.That(hint.HasHint, Is.True);
-            winning.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, -1));
-            Assert.That(hint.HasHint, Is.False);
-            Assert.That(hint.TryTake(out _), Is.False);
-            hint.Request();
-            hint.Poll(SearchBudget.Start(100));
-            winning.Undo();
-            Assert.That(hint.HasHint, Is.False);
         }
 
         [Test]
@@ -197,7 +174,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(game.MaxTickSeconds, Is.EqualTo(.25f));
                 Assert.That(feel.StepSeconds, Is.GreaterThan(0));
                 Assert.That(camera.TiltDegrees, Is.EqualTo(90));
-                var timer = new LevelTimer(100, game.UndoPenalty, game.HintPenalty, game.Star3Ratio, game.Star2Ratio);
+                var timer = new LevelTimer(100, game.UndoPenalty, game.Star3Ratio, game.Star2Ratio);
                 timer.Tick(30);
                 Assert.That(game.BaseSeconds, Is.EqualTo(20));
             }
@@ -211,7 +188,7 @@ namespace SqueakyLane.Tests.EditMode
 
         private static void Set(object obj, string name, object value) => obj.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(obj, value);
         private static void Validate(object obj) => obj.GetType().GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(obj, null);
-        private static LevelTimer Timer(float seconds) => new LevelTimer(seconds, 3, 5, .5f, .2f);
+        private static LevelTimer Timer(float seconds) => new LevelTimer(seconds, 3, .5f, .2f);
         private static void Advance(LevelTimer timer, float seconds)
         {
             // Mô phỏng nhiều frame thật, không dùng một tick lớn để đi tắt qua giới hạn mới.

@@ -28,7 +28,6 @@ namespace SqueakyLane.Presentation
         private float age;
         private bool playing, whooshed, slammed;
 
-        public bool IsNewRecord { get; private set; }
         public bool BadgeShown => stamp != null && stamp.gameObject.activeSelf;
         public event System.Action Whoosh, Slam;
 
@@ -43,7 +42,6 @@ namespace SqueakyLane.Presentation
         public void Show(bool newRecord)
         {
             Hide();
-            IsNewRecord = newRecord;
             if (!newRecord || theme == null || feel == null || stamp == null || badge == null) { return; }
             Capture();
             age = 0;

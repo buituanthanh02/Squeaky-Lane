@@ -154,7 +154,7 @@ namespace SqueakyLane.Tests.EditMode
                 {
                     var dialog = (CanvasGroup)data.FindProperty(field).objectReferenceValue;
                     var home = homes.SingleOrDefault(b => b != null && b.transform.IsChildOf(dialog.transform));
-                    Assert.That(home, Is.Not.Null, field + ": chạy menu 028 UI/Build Home Buttons");
+                    Assert.That(home, Is.Not.Null, field + ": thiếu trong scene hoặc asset");
                     Assert.That(home.gameObject.activeSelf, Is.True, field);
                     var body = home.transform.Find("013 ButtonVisual/013 Body");
                     Assert.That(body.GetComponent<Image>().sprite.name, Is.EqualTo("btn_blue"), field);
@@ -220,7 +220,7 @@ namespace SqueakyLane.Tests.EditMode
         public void Shadows_FollowEveryCarModelAndNeverCountAsCarShape()
         {
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
-            Assert.That(theme.PlanarShadowMaterial, Is.Not.Null, "chạy menu 028 Art/Setup Shadows");
+            Assert.That(theme.PlanarShadowMaterial, Is.Not.Null, "thiếu trong scene hoặc asset");
             var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");
             var palette = AssetDatabase.LoadAssetAtPath<VisualPalette>("Assets/_Project/Config/VisualPalette.asset");
             var car = Object.Instantiate(cars.Prefab(SqueakyLane.Core.Model.TileColor.Pink, false));
@@ -257,7 +257,7 @@ namespace SqueakyLane.Tests.EditMode
                 NavigationView nav = null;
                 foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
                 var loading = nav.Loading;
-                Assert.That(loading, Is.Not.Null, "chạy menu 028 UI/Build Loading");
+                Assert.That(loading, Is.Not.Null, "thiếu trong scene hoặc asset");
                 Assert.That(loading.Visible, Is.False, "ẩn sẵn");
                 Assert.That(loading.transform.GetSiblingIndex(), Is.EqualTo(loading.transform.parent.childCount - 1), "nằm trên mọi lớp");
                 var copy = Object.Instantiate(loading.gameObject);
@@ -310,7 +310,7 @@ namespace SqueakyLane.Tests.EditMode
             {
                 NavigationView nav = null;
                 foreach (var item in scene.GetRootGameObjects()) { nav = nav != null ? nav : item.GetComponentInChildren<NavigationView>(true); }
-                Assert.That(nav.Pager, Is.Not.Null, "chạy menu 028 UI/Build Menu Pages");
+                Assert.That(nav.Pager, Is.Not.Null, "thiếu trong scene hoặc asset");
                 // Chạy trên bản sao cả Canvas để không xê dịch scene thật.
                 copy = Object.Instantiate(nav.transform.root.gameObject);
                 var pager = copy.GetComponentInChildren<MenuPager>(true);
@@ -320,7 +320,7 @@ namespace SqueakyLane.Tests.EditMode
                 float home = Item(MenuPager.Home).anchoredPosition.x;
                 // 030-h: ô đang chọn là một hộp trượt tới đúng tab.
                 var box = (RectTransform)Tab(MenuPager.Home).parent.Find("030 TabBox");
-                Assert.That(box, Is.Not.Null, "chạy menu 030 UI/Apply Menu Bars");
+                Assert.That(box, Is.Not.Null, "thiếu trong scene hoặc asset");
 
                 pager.Go(MenuPager.Settings, true);
                 Assert.That(Item(MenuPager.Home).anchoredPosition.x, Is.LessThan(home - 500), "trang chủ trượt sang trái");
@@ -409,34 +409,6 @@ namespace SqueakyLane.Tests.EditMode
             finally
             {
                 Object.DestroyImmediate(item);
-            }
-        }
-
-        [Test]
-        public void BeachScenery_BuildsForEveryBoardSizeWithinTheSameBudget()
-        {
-            var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
-            foreach (var id in new[] { 1, 5, 19 })
-            {
-                var file = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Resources/Levels/level_" + id.ToString("00") + ".json");
-                var level = LevelJsonLoader.Load(file.text, file.name, out _);
-                var town = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, SceneStyle.Town);
-                var beach = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, SceneStyle.Beach);
-                try
-                {
-                    int Triangles(CityMeshes meshes) => (int)(new[] { meshes.Ground, meshes.Near, meshes.North, meshes.South, meshes.West, meshes.East }
-                        .Sum(mesh => (long)mesh.GetIndexCount(0)) / 3);
-                    TestContext.WriteLine(id + ": phố " + Triangles(town) + ", biển " + Triangles(beach));
-                    Assert.That(beach.Near.vertexCount, Is.GreaterThan(500), "có vật sát bãi, màn " + id);
-                    Assert.That(Triangles(beach), Is.LessThan(Triangles(town) * 1.15f), "không nặng hơn khu phố, màn " + id);
-                }
-                finally
-                {
-                    foreach (var meshes in new[] { town, beach })
-                    {
-                        foreach (var mesh in new[] { meshes.Ground, meshes.Near, meshes.North, meshes.South, meshes.West, meshes.East }) { Object.DestroyImmediate(mesh); }
-                    }
-                }
             }
         }
 

@@ -34,10 +34,10 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void AddTime_OnlyForTimedLevels()
         {
-            var timed = new LevelTimer(60, 5, 5, .5f, .2f);
+            var timed = new LevelTimer(60, 5, .5f, .2f);
             timed.AddSeconds(30);
             Assert.That(timed.Remaining, Is.EqualTo(90));
-            var free = new LevelTimer(0, 5, 5, .5f, .2f);
+            var free = new LevelTimer(0, 5, .5f, .2f);
             free.AddSeconds(30);
             Assert.That(free.Remaining, Is.Zero);
             Assert.That(free.IsOver, Is.False);

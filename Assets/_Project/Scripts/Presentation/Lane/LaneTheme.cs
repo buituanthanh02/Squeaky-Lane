@@ -1,24 +1,10 @@
-using System;
 using UnityEngine;
 
 namespace SqueakyLane.Presentation
 {
-    public enum PropGroup { House, Feature, Tree, Small }
-
-    // 029: khu phố "một lối ra": số đo đường, bảng màu phẳng và atlas hình vật trang trí. Chỉ là hình.
-    // Tạo/cập nhật bằng menu `029 Art/Build Lane Town` (đọc Art/Town/town_atlas.json).
+    // 029: khu phố "một lối ra": số đo đường, bảng màu phẳng và material. Chỉ là hình.
     public sealed class LaneTheme : ScriptableObject
     {
-        [Serializable]
-        public struct Prop
-        {
-            public string name;
-            public PropGroup group;
-            [Tooltip("Ô hình trong atlas (0–1).")] public Rect uv;
-            [Tooltip("Bề ngang trong game, ô.")] public float width;
-            [Tooltip("Cao chia ngang của hình.")] public float aspect;
-        }
-
         [Header("Đường (đơn vị ô)")]
         [SerializeField, Range(.4f, 1.5f), Tooltip("Từ mép bãi tới mép trong của đường; đủ chỗ cho dải màu trước cổng.")] private float roadGap = .55f;
         [SerializeField, Range(.5f, 1.2f), Tooltip("Bề rộng mặt đường.")] private float roadWidth = .72f;
@@ -45,26 +31,16 @@ namespace SqueakyLane.Presentation
             new Color32(53, 180, 90, 255), new Color32(255, 138, 38, 255), new Color32(155, 79, 224, 255)
         };
 
-        [Header("Vật trang trí")]
-        [SerializeField, Tooltip("Góc camera nhìn xuống; tấm hình dựng quay đúng về camera.")] private float viewTilt = 58;
-        [SerializeField, Range(0, 1), Tooltip("Độ đậm bóng tiếp xúc dưới vật.")] private float shadowAlpha = .32f;
-        [SerializeField] private Color shadow = new Color32(84, 64, 104, 255);
-        [SerializeField] private Rect shadowUv = new Rect(0, 0, 0, 0);
+        [Header("Phố 3D")]
+        [SerializeField, Tooltip("Góc camera nhìn xuống; vật dựng theo góc này.")] private float viewTilt = 58;
         [SerializeField] private Material groundMaterial = null;
-        [SerializeField] private Material propMaterial = null;
-        [SerializeField] private Prop[] props = new Prop[0];
 
-        [Header("Bản thử phố 3D (menu 029 Art/Build Lane 3D)")]
         [SerializeField] private Material solidMaterial = null;
         [SerializeField] private Material solidShadowMaterial = null;
 
-        public float RoadGap => roadGap;
         public float RoadWidth => roadWidth;
         public float CurbWidth => curbWidth;
         public float CurbFace => curbFace;
-        public float CornerRadius => cornerRadius;
-        public float ExitRadius => exitRadius;
-        public float ExitLength => exitLength;
         public float RoadCarScale => roadCarScale;
         public float ArrowSpacing => arrowSpacing;
         public Color Ground => ground;
@@ -76,16 +52,10 @@ namespace SqueakyLane.Presentation
         public int GatePadCount => gatePads != null ? gatePads.Length : 0;
         public Color GatePad(int color) => gatePads[color];
         public float ViewTilt => viewTilt;
-        public float ShadowAlpha => shadowAlpha;
-        public Color Shadow => shadow;
-        public Rect ShadowUv => shadowUv;
         public Material GroundMaterial => groundMaterial;
-        public Material PropMaterial => propMaterial;
-        public Prop[] Props => props;
-        public bool Ready => groundMaterial != null && propMaterial != null && props != null && props.Length > 0;
+        public bool Ready => groundMaterial != null && solidMaterial != null && solidShadowMaterial != null;
         public Material SolidMaterial => solidMaterial;
         public Material SolidShadowMaterial => solidShadowMaterial;
-        public bool Ready3D => Ready && solidMaterial != null && solidShadowMaterial != null;
         // Từ mép bãi tới mép ngoài của vỉa quanh đường.
         public float Reach => roadGap + roadWidth + curbWidth;
 

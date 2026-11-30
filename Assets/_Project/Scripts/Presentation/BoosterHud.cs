@@ -7,7 +7,7 @@ using SqueakyLane.Game;
 namespace SqueakyLane.Presentation
 {
     // 029: ba ô booster có số lượt, băng "chọn xe" của Xe cẩu và lớp phủ băng giá khi đóng băng giờ.
-    // Menu '029 UI/Build Boosters' dựng và gán trong Play.unity.
+    // Object dựng sẵn và gán trong Play.unity.
     public sealed class BoosterHud : MonoBehaviour
     {
         [SerializeField] private BoosterSlot[] slots = Array.Empty<BoosterSlot>();
@@ -25,7 +25,6 @@ namespace SqueakyLane.Presentation
         // Lớp băng đầy đủ (viền, tuyết, thẻ đếm). Chưa dựng trong scene thì dùng lớp phủ đơn giản.
         private FrostView frostView;
 
-        public void Use(FrostView view) => frostView = view;
 
         public event Action<BoosterKind> Pressed;
         public event Action AimCancelled;

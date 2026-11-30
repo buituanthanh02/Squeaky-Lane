@@ -204,7 +204,7 @@ Raycast vào xe → lấy điểm trúng → chiếu lên **trục thân xe tron
 - Số hình ở `UiTheme` nhóm 019; dựng UI bằng menu `019 UI/Build Tutorial`. Phiếu `docs/handoff/019-tutorial.md`, `029-boosters-levels.md`.
 
 ### 6.6. Booster `[CHỐT 28/11, người làm duyệt; chờ chơi thử]`
-Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **Nút Gợi ý đã bỏ khỏi HUD** (code `HintProvider` còn ở tầng Game, chờ dọn).
+Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **Nút Gợi ý đã bỏ khỏi HUD** (code gợi ý cũ đã xóa ở việc 031; khóa `hints` còn trong JSON màn thì game bỏ qua).
 
 | Booster | Mở | Tác dụng |
 |---|---|---|
@@ -254,7 +254,7 @@ Màn 1–6: tutorial từng cơ chế (cổng màu → cổng nước + bùn →
 ```
 `r/c` là hàng/cột từ 0, tọa độ ô trên-trái của xe. `axis/o`: `h` ngang, `v` dọc. Cổng mép dùng `side: t/b/l/r`; mặt portal dùng `N/W/S/E`. Màu: pink/blue/yellow/green/orange/purple; water chỉ cho cổng. Các ô là **object `{r,c}`**, không phải mảng `[r,c]` của prototype cũ. Portal là `{a:{r,c,side},b:{r,c,side}}`; trụ là `{r,c,o,fixed,to:[hai mặt]}`; chốt là `{r,c,a:[các ô],b:[các ô]}`. `sign` chỉ dùng trong lệnh: −1 trái/trên, +1 phải/dưới.
 
-Vắng `timeLimit/hints` thì dùng GameConfig; đặt timeLimit=0 là không tính giờ, hints=-1 là không giới hạn. `minMoves=-1` là chưa biết tối ưu. Tool giữ metadata lạ ở gốc (tag/hint/tutorial/...), nhưng chặn mở/sửa khi có field cơ chế lạ để tránh âm thầm mất dữ liệu.
+Vắng `timeLimit` thì dùng GameConfig; đặt timeLimit=0 là không tính giờ (`hints` không còn được đọc). `minMoves=-1` là chưa biết tối ưu. Tool giữ metadata lạ ở gốc (tag/hint/tutorial/...), nhưng chặn mở/sửa khi có field cơ chế lạ để tránh âm thầm mất dữ liệu.
 
 ### 7.5. Dữ liệu màn và file config `[CHỐT: dùng JSON + file config]`, chi tiết `[ĐỀ XUẤT]`
 
@@ -263,7 +263,7 @@ Vắng `timeLimit/hints` thì dùng GameConfig; đặt timeLimit=0 là không t�
 - **Kiểm màn:** tool tái dùng loader/Core để chặn dữ liệu sai. Sửa bố cục làm minMoves=-1/solveExhausted=false; nút tìm đường dùng PathSearch theo ngân sách thời gian, chỉ chứng minh có đường thắng, **không nhận độ dài đó là tối ưu**. Bộ golden ở `docs/golden/` không đổi và không phải kho màn đang thiết kế. Không sinh thư mục/file thiết kế cho tới khi người làm lưu.
 - **"Sinh nhanh" nghĩa là sinh bằng tool ngoài game** (Node, từ prototype) rồi bỏ JSON vào thư mục. Game **không sinh màn lúc chạy**: người làm muốn màn làm thủ công, và kiểm "giải được" cần solver nặng.
 - **Config chia theo miền** `[CHỐT: mọi thứ liên quan setup nhanh nên là dữ liệu]`, ScriptableObject trong `Assets/_Project/Config/`, đọc qua một `ConfigProvider`:
-  - `GameConfig`: công thức giờ (nền 20 s + 5 s/nước), phạt và số lượt hoàn tác, số lần và phạt giờ của gợi ý, ngưỡng sao, bật/tắt cơ chế bậc B, fps mục tiêu. Mặc định lấy từ mục 6.4.
+  - `GameConfig`: công thức giờ (nền 20 s + 5 s/nước), phạt và số lượt hoàn tác, ngưỡng sao, bật/tắt cơ chế bậc B, fps mục tiêu. Mặc định lấy từ mục 6.4.
   - **013 — UiTheme (Presentation, đang dở):** sprite/nút/panel, màu/font Baloo2 TMP Static và atlas11 icon, số UI/cảnh. P1 đã áp qua Editor, giữ binding/OnClick; báo cáo field ở `docs/handoff/013-scene-changes.md`. Claude chốt Visual V2, người làm duyệt25/11: giữ P1, S1→S5. S1 Apply Bright Ground đã chạy14:06: cỏ hai tông/vỉa hè1 mesh/1 material asset, vignette dưới HUD, padding0.1; chưa props/ẩn nhãn. Ảnh Test Runner556 qua/0 lỗi; ảnh Stats162 batches ở384×216,16:9 (chưa xác nhận phép đo đúng màn16/cỡ yêu cầu). Lỗi P1 đặt alpha0 trên Viewport Image có Mask đã sửa trong UiSkinTools, Roslyn0 lỗi. Người làm sửa tay Inspector và xác nhận ổn; scene lưu alpha1/Show Mask Graphic=false. S2 sửa F1–F6 (25/11 15:42): sao hết lỗi (bỏ `tint=0` trong `UiTheme.Stars`), chữ viền đặc (màu `[HDR]` của TMP truyền dạng linear). S3 (Claude, 25/11 16:20): theo yêu cầu người làm, đổi sang bộ sprite UI lọc từ `_Project.rar` của Sand Puzzle Clone (`Art/UI/Sprites/Pack`, `Art/UI/Library`, nguồn ở `Pack-Source.txt`): đồng hồ mm:ss không thanh chạy, bánh răng nhỏ góc phải, viền nút mảnh, hộp Tạm dừng/Thắng/Thua nhiều lớp (Frame, Header, Close, Buttons, Toggles); đã áp lên Play.unity/LevelButton bằng Unity CLI, Run All 561/560/0/1; chưa Play thật/ảnh V3; S3 đã commit (cd32568); S4 giao Codex 25/11 (bóng giả, không bóng thật; kế hoạch ở phiếu 013), S5 hoãn. `[FILE/ẢNH/LOG/CHAT; phiếu013]`
   - `FeelConfig`: độ chúi, độ nảy, rung, thời lượng hiệu ứng, âm lượng (Claude chỉnh nhiều nhất).
     - **012 — chốt25/11:** đã có ngôn ngữ cơ thể/bánh quay, bùn mờ, hạt dùng chung5 hệ/trần60; gói B/C thêm xe ra cổng0.5s nhanh dần/giữ cỡ tới phần đuôi, popup khen/combo, cao độ tiếng Exit, lực va theo số bước Core. Số cuối: bubbles0.45, sparkles0.55, confetti40 hạt/cỡ0.5, popupTextSize0.08; winDialogDelaySeconds0.9. Codex đã review APPROVE phần B/C Claude viết; Roslyn5 lượt0 lỗi, Run All552/0/1 theo người làm báo trong phiếu, video09:53 Console0 theo Claude. Người làm chốt feeling đủ và yêu cầu merge localmain. Khôi phục đúng5 material và font TMP đã lỡ có trong b2d4996 về7e6d876 bằng commit mới theo người làm duyệt; giữ số feeling. Chưa kiểm Android/Stats/GC/nhiệt và riêng popup/Pause/Undo bằng Codex; kiểm ở APK013, gói A hoãn. Không đổi Core/scene/package/settings. `[FILE/PHIẾU/CHAT 25/11; phiếu012]`
@@ -280,9 +280,9 @@ Vắng `timeLimit/hints` thì dùng GameConfig; đặt timeLimit=0 là không t�
   - **Catalog** (thêm màu/cơ chế/theme = thêm một dòng): `CarCatalog` màu → prefab/dáng/vật liệu; `MechanicCatalog` cơ chế → prefab/icon/tutorial; `ThemeConfig`.
   - Quy tắc khi nào dùng config: `AGENTS.md` §7.
 - **Đưa model ngoài vào game (việc 010):** phải qua bước kiểm asset/giấy phép/độ nặng → chuẩn hóa pivot, trục, scale, kích thước → tạo prefab bọc với collider và CarView → nối qua CarCatalog → thử chạy/Undo/xoay/portal/đẩy và đo trên máy. Không coi việc thả model vào Assets là đã tích hợp; luật/kích thước lưới vẫn do Core quyết định. `[CHỐT 23/11 — người làm yêu cầu có bước prefab riêng]`
-- **Ghi đè theo từng màn** trong JSON: `timeLimit`, `hints` (bỏ trống = dùng công thức/config).
+- **Ghi đè theo từng màn** trong JSON: `timeLimit` (bỏ trống = dùng công thức/config).
 - **010 — xe Kenney:** pink → hatchback-sports, blue → sedan, yellow → taxi, green → suv, orange → van, purple → sedan-sports; `truck.fbx` chỉ dùng cho 6 prefab tải. Sơn đổi cả dáng theo màu mới, giữ root/CarView/collider lưới và luồng hoạt hình. 6 material/colormap chỉ đổi ô thân; CarCatalog qua ConfigProvider, thiếu dữ liệu dùng khối/cảnh báo một lần. Đã có đủ12 prefab đúng bảng, root0/0/1, scale đều và đáy-0.33; collider vẫn theo lưới. Run All 512/0/1 theo ảnh25/11, ảnh Game01/16/20 Console sạch; còn xác nhận các thao tác Play. [CHỐT chat25/11] Hình tải chỉ dài1.534ô: nối dài riêng thùng bằng mesh phái sinh Editor để phủ2.82ô, giữ cabin/bánh đúng tỷ lệ và dời cầu bánh; không sửa FBX nguồn/luật/scale đều. Anchor ScrollRect/Scrollbar/font WIP được Claude chấp nhận, chỉ kiểm cuộn danh sách. `[CHỐT/FILE/ẢNH 25/11; chi tiết phiếu010]`
-- **011 — bãi/cơ chế:** `MechanicCatalog` (Config) nhận qua `ConfigProvider`, ánh xạ loại/biến thể → prefab; thiếu/sai prefab dùng khối cũ và cảnh báo một lần trên BoardView. `Lot Mechanics` trong Tools/Squeaky Lane tạo catalog/material/mesh/16 prefab P1 bằng AssetDatabase, chỉ nhập `cone.fbx` và dùng lại colormap Car Kit. Mặt bãi/vạch/bó vỉa một mesh ba submesh, thích nghi kích thước màn khi nạp (không tạo material runtime); đèn/vạch đỏ-xanh nhận pha từ BoardView, tay trụ nhận góc từ ActionAnimator. Người làm gán `Mechanic Catalog` trên GameRoot; preview Editor cũng dùng catalog. [CHỐT chat25/11 theo ảnh29/30] Trụ là cổng tele xoay (Pylon): khung cửa tròn3D dựng đứng ở tâm, hai mặt A/B cùng khung quay90°; đĩa thấp/mũi tên ở chân chỉ hướng vào. Khung cao0.84/dày0.14, tổng cao0.875 gồm chân, không đổi luật. Cổng/portal che xe chuyển sang bộ sharedMaterial alpha0.18 dựng sẵn Editor, trả về rõ khi hết che; số trong catalog, không tạo material runtime. Stats16 trước sửa mới:156/66/57.7 ở568×320 (khác độ phân giải mốc010). Cần bấm Lot Mechanics nút4 rồi Run All/ảnh29–30 lại. P2 City/Racing và P3 chưa triển khai; asset City/Racing người làm đã nhập giữ nguyên, chỉ dọn qua Project theo danh sách duyệt trước commit. Đã tạo asset/gán catalog trong Play.unity; Run All518/0/1 theo ảnh25/11, hai warning do test fallback đã xác nhận stack log. Còn Console khi Play/ảnh/Stats. `[FILE/ẢNH/LOG 25/11; phiếu011]`
+- **011 — bãi/cơ chế:** `MechanicCatalog` (Config) nhận qua `ConfigProvider`, ánh xạ loại/biến thể → prefab; thiếu/sai prefab dùng khối cũ và cảnh báo một lần trên BoardView. Catalog/material/mesh/prefab đã dựng sẵn trong repo (chỉ nhập `cone.fbx`, dùng lại colormap Car Kit). Mặt bãi/vạch/bó vỉa một mesh ba submesh, thích nghi kích thước màn khi nạp (không tạo material runtime); đèn/vạch đỏ-xanh nhận pha từ BoardView, tay trụ nhận góc từ ActionAnimator. Người làm gán `Mechanic Catalog` trên GameRoot; preview Editor cũng dùng catalog. [CHỐT chat25/11 theo ảnh29/30] Trụ là cổng tele xoay (Pylon): khung cửa tròn3D dựng đứng ở tâm, hai mặt A/B cùng khung quay90°; đĩa thấp/mũi tên ở chân chỉ hướng vào. Khung cao0.84/dày0.14, tổng cao0.875 gồm chân, không đổi luật. Cổng/portal che xe chuyển sang bộ sharedMaterial alpha0.18 dựng sẵn Editor, trả về rõ khi hết che; số trong catalog, không tạo material runtime. Stats16 trước sửa mới:156/66/57.7 ở568×320 (khác độ phân giải mốc010). Cần bấm Lot Mechanics nút4 rồi Run All/ảnh29–30 lại. P2 City/Racing và P3 chưa triển khai; asset City/Racing người làm đã nhập giữ nguyên, chỉ dọn qua Project theo danh sách duyệt trước commit. Đã tạo asset/gán catalog trong Play.unity; Run All518/0/1 theo ảnh25/11, hai warning do test fallback đã xác nhận stack log. Còn Console khi Play/ảnh/Stats. `[FILE/ẢNH/LOG 25/11; phiếu011]`
 - **Test:** nạp cả 25 JSON → solver C# → so `minMoves` trong JSON.
 
 ---
@@ -327,12 +327,12 @@ Assets/_Project/
 │  │     └─ StepSearch.cs       # WinSearch/PathSearch theo ngân sách node
 │  ├─ Game/                     # asmdef "SqueakyLane.Game" → tham chiếu Core
 │  │  ├─ LevelJsonLoader.cs     # JSON → LevelDef + LevelInfo trong cùng một lần parse; DTO cùng file
-│  │  ├─ LevelSetup.cs          # dữ liệu thường → giờ, gợi ý, tutorial; không nhận ScriptableObject
+│  │  ├─ LevelSetup.cs          # dữ liệu thường → giờ, tutorial; không nhận ScriptableObject
 │  │  ├─ TutorialData.cs        # 019: đọc bài tập, nhận ra cơ chế của màn
 │  │  ├─ TutorialRunner.cs      # 019: bước hiện tại, lệnh nào được phép
 │  │  ├─ GameSession.cs         # snapshot, lịch sử Undo/Restart, dùng lại SolverMove
-│  │  ├─ LevelTimer.cs          # dt từ ngoài, giới hạn mỗi tick theo GameConfig; phạt Undo/Hint, sao
-│  │  ├─ SearchServices.cs      # SearchBudget theo ms, StuckDetector, HintProvider
+│  │  ├─ LevelTimer.cs          # dt từ ngoài, giới hạn mỗi tick theo GameConfig; phạt Undo, sao
+│  │  ├─ SearchServices.cs      # SearchBudget theo ms, StuckDetector
 │  │  ├─ Navigator.cs           # luồng chọn/chơi/pause/thắng/thua; trả lệnh
 │  │  ├─ ProgressStore.cs       # sao tốt nhất và công tắc âm/rung
 │  │  ├─ GameConfig.cs
@@ -364,9 +364,7 @@ Assets/_Project/
 │     ├─ PlayTools.cs          # Sync dùng kho thiết kế nếu có, nếu chưa có dùng 31 mẫu golden
 │     ├─ LevelEditorWindow.cs  # lưới, thuộc tính, preview riêng, Undo bản nháp, config ngoài Play
 │     ├─ LevelDesignIO.cs      # schema JSON, kiểm/lưu/xuất/thứ tự; không ghi golden
-│     ├─ Toy{Mechanics,Town,Look}Tools.cs  # dựng mesh/material/prefab cơ chế, đạo cụ phố, mảng sơn xe
-│     └─ CitySetupTools, MainMenuTools, StuckEdgeTools  # phố, main menu, viền đỏ kẹt xe
-├─ Resources/Tutorial/          # 019: mỗi file một bãi tập + các bước
+│     └─ Car{Outline,Eyes}Tools.cs  # dựng lưới viền và lưới mắt; chạy lại khi thêm hoặc đổi xe
 ├─ Resources/Levels/            # 34 JSON màn thử; level_order chỉ chạy 12 màn (xem dưới), chưa phải 25 màn cuối
 ├─ LevelDesign/                 # kho thiết kế ngoài Play: 34 JSON + level_order; Lưu rồi Xuất/Sync
 │                               # [CHỐT 26/11] rút gọn để soát hình: 1,2,3,4,5,6,8,10,20,21,29 (màn cơ chế; bỏ 9 barie, 22–23 chốt vì ngoài 25 màn) + 19 (màn tổng); bản đủ 34 màn: git c3ef1bc
@@ -376,7 +374,7 @@ Assets/_Project/
 └─ Tests/EditMode/              # test luật + so khớp với golden file của prototype
 ```
 
-**Tạo tài nguyên:** asset và UI đã dựng nằm trong repo. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `016 Toy/…` (cơ chế, đạo cụ phố, mảng sơn xe, phố), `016 UI/…` (main menu, viền kẹt xe), `018 UI/Build Combo`, `019 UI/Build Tutorial`, `027 UI/Apply Buttons`, `028 UI/Build Home Buttons`. **017 dọn dự án `[CHỐT 26/11]`:** đã xóa 19 file tool dùng một lần (010–015, `BatchRunner`), HUD gỡ lỗi và Asset Lab; bản đầy đủ ở commit `c596a01` (`git checkout c596a01 -- <đường dẫn>` nếu cần lấy lại). Phần UI HUD/hộp thoại, VFX rửa/bùn, hầm rửa, xe Kenney muốn dựng lại thì phải khôi phục tool từ đó.
+**Tạo tài nguyên:** asset và UI đã dựng nằm trong repo, sửa trực tiếp trong scene/prefab. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `029 Art/Apply Car Eyes`, `030 Art/Setup Car Outline`. **017 và 031 dọn dự án `[CHỐT 26/11, 30/11]`:** tool dùng một lần đã xóa; lấy lại từ commit `c596a01` (tool 010–015) hoặc `183bcd71` (tool 016–030) bằng `git checkout <commit> -- <đường dẫn>`. Tài liệu cũ nhắc menu khác là lịch sử.
 
 **028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
 
@@ -561,6 +559,7 @@ namespace SqueakyLane.Game
 | 029 | Booster mở dần, dạy ngay trên màn, 25 màn có Khó/Siêu khó, cần cẩu 3D | `029-boosters-levels` (mở 28/11 từ `028-phone-feedback`) | Claude, Codex | Đang làm | — | 019, 023, 027, 028 |
 | 028 | Sửa tổng hợp 11 ghi chú sau khi chơi trên điện thoại (một nhánh) | `028-phone-feedback` (mở 27/11 từ `027-buttons-pause-undo`) | Claude, Codex | Đang làm: xong mục 1, 2, 3, 7 và phần bong bóng của mục 6 | — | 021, 027 |
 | 030 | Cảm giác chạm xe, viền xe, bảng và trang chủ động, đế xoay và cổng mới, nút màn biến hình | `030-feel-ui` (mở 30/11 từ `029-boosters-levels`) | Claude, Codex | Đang làm; chưa thử trên điện thoại | — | 029 |
+| 031 | Dọn code: bỏ tool Editor dùng một lần, gợi ý cũ và hàm không ai gọi (menu `Tools/Squeaky Lane/...UI, Toy, VFX` nêu trong tài liệu cũ đã xóa; còn Level Editor, Sync Levels, Car Outline, Car Eyes); bỏ khu phố cũ, phố biển, phố tấm hình (chỉ còn Phố 3D, hết nút đổi khung cảnh ở bảng DEV) và bãi tập `Resources/Tutorial`; tài liệu cũ nhắc các phần này là lịch sử | `031-don-code` (mở 30/11 từ `030-feel-ui`) | Claude | Chờ người làm chơi thử | — | 030 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

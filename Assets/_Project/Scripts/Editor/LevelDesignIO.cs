@@ -32,7 +32,6 @@ namespace SqueakyLane.EditorTools
         public int minMoves = -1;
         public bool solveExhausted = false;
         public float timeLimit = 0;
-        public int hints = 3;
     }
 
     [Serializable]
@@ -232,7 +231,7 @@ namespace SqueakyLane.EditorTools
         }
 
         public static bool HasField(string json, string key) => ObjectFields(json).ContainsKey(key);
-        public static string Serialize(LevelDesignData data, bool timeOverride, bool hintsOverride, string originalJson)
+        public static string Serialize(LevelDesignData data, bool timeOverride, string originalJson)
         {
             var fields = ObjectFields(JsonUtility.ToJson(data, true));
             if (!timeOverride)
@@ -240,17 +239,12 @@ namespace SqueakyLane.EditorTools
                 fields.Remove("timeLimit");
             }
 
-            if (!hintsOverride)
-            {
-                fields.Remove("hints");
-            }
-
             // Giữ metadata ngoài schema của tool. Trường lạ trong cơ chế bị chặn khi mở, không âm thầm làm mất.
             if (!string.IsNullOrWhiteSpace(originalJson))
             {
                 foreach (var pair in ObjectFields(originalJson))
                 {
-                    if (!fields.ContainsKey(pair.Key) && pair.Key != "timeLimit" && pair.Key != "hints")
+                    if (!fields.ContainsKey(pair.Key) && pair.Key != "timeLimit")
                     {
                         fields.Add(pair.Key, pair.Value);
                     }
@@ -302,9 +296,9 @@ namespace SqueakyLane.EditorTools
                 throw new FormatException("Màn thiết kế cần ít nhất một xe.");
             }
 
-            if (data.minMoves < -1 || data.hints < -1 || float.IsNaN(data.timeLimit) || float.IsInfinity(data.timeLimit) || data.timeLimit < 0)
+            if (data.minMoves < -1 || float.IsNaN(data.timeLimit) || float.IsInfinity(data.timeLimit) || data.timeLimit < 0)
             {
-                throw new FormatException("minMoves/hints tối thiểu -1; thời gian phải hữu hạn và không âm.");
+                throw new FormatException("minMoves tối thiểu -1; thời gian phải hữu hạn và không âm.");
             }
 
             return LevelJsonLoader.Load(json, FileName(data.id));
@@ -477,7 +471,7 @@ namespace SqueakyLane.EditorTools
             }
         }
 
-        // Chỉ tách thành viên JSON ở gốc để giữ metadata/độ vắng mặt của timeLimit và hints.
+        // Chỉ tách thành viên JSON ở gốc để giữ metadata/độ vắng mặt của timeLimit.
         // Không dùng replace chuỗi theo tên field: tên ấy có thể xuất hiện trong tên màn hoặc dữ liệu lồng nhau.
         public static Dictionary<string, string> ObjectFields(string json)
         {

@@ -33,7 +33,6 @@ namespace SqueakyLane.Presentation
         public bool Manual { get; set; }
         public float Squint => squint;
         public bool Shown => decal != null && decal.enabled;
-        public Vector2 Look => look;
 
         // direction theo màn hình (y dương lên trên); mắt nhìn theo cho tới khi Ignore.
         public void Attend(Vector2 direction)

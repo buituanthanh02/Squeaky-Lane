@@ -4,7 +4,7 @@ namespace SqueakyLane.Game
 {
     public sealed class LevelTimer
     {
-        private readonly float undoPenalty, hintPenalty, star3, star2;
+        private readonly float undoPenalty, star3, star2;
         private readonly float maxTickSeconds;
         public float TimeLimit { get; }
         public float Remaining { get; private set; }
@@ -12,9 +12,9 @@ namespace SqueakyLane.Game
         public bool IsTimed => TimeLimit > 0;
         public bool IsOver => IsTimed && Remaining <= 0;
 
-        public LevelTimer(float timeLimit, float undoPenalty, float hintPenalty, float star3, float star2, float maxTickSeconds = .25f)
+        public LevelTimer(float timeLimit, float undoPenalty, float star3, float star2, float maxTickSeconds = .25f)
         {
-            if (!Finite(timeLimit) || !Finite(undoPenalty) || !Finite(hintPenalty) || !Finite(star3) || !Finite(star2) || undoPenalty < 0 || hintPenalty < 0 || star2 < 0 || star3 < star2 || star3 > 1 || !Finite(maxTickSeconds) || maxTickSeconds <= 0)
+            if (!Finite(timeLimit) || !Finite(undoPenalty) || !Finite(star3) || !Finite(star2) || undoPenalty < 0 || star2 < 0 || star3 < star2 || star3 > 1 || !Finite(maxTickSeconds) || maxTickSeconds <= 0)
             {
                 throw new ArgumentOutOfRangeException();
             }
@@ -22,7 +22,6 @@ namespace SqueakyLane.Game
             TimeLimit = timeLimit;
             Remaining = Math.Max(0, timeLimit);
             this.undoPenalty = undoPenalty;
-            this.hintPenalty = hintPenalty;
             this.star3 = star3;
             this.star2 = star2;
             this.maxTickSeconds = maxTickSeconds;
@@ -89,14 +88,6 @@ namespace SqueakyLane.Game
             if (IsTimed)
             {
                 Remaining = Math.Max(0, Remaining - undoPenalty);
-            }
-        }
-
-        public void ChargeHint()
-        {
-            if (IsTimed)
-            {
-                Remaining = Math.Max(0, Remaining - hintPenalty);
             }
         }
 

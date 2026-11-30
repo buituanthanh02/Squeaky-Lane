@@ -20,15 +20,8 @@ namespace SqueakyLane.Presentation
         {
             if (ownedMesh != null) { Release(ownedMesh); }
             ReleaseCity();
-            cityMode = theme.CityEnabled;
-            var style = StyleOverride ?? theme.SceneStyle;
-            if ((style == SceneStyle.Lane || style == SceneStyle.Lane3D) && theme.Lane != null && theme.Lane.Ready)
-            {
-                cityMode = true;
-                ConfigureLane(level, theme.Lane, style == SceneStyle.Lane3D && theme.Lane.Ready3D);
-                return;
-            }
-            if (cityMode) { ConfigureCity(level, theme); return; }
+            cityMode = theme.Lane != null && theme.Lane.Ready;
+            if (cityMode) { ConfigureLane(level, theme.Lane); return; }
             ownedMesh = BuildGround(level, theme);
             groundVertices = ownedMesh.vertices;
             minimumX = level.Cols * .5f + theme.GroundMargin;
@@ -52,25 +45,8 @@ namespace SqueakyLane.Presentation
             else { SpawnProps(level, theme, vehicles); }
         }
 
-        // 016: khu phố hoạt hình thay toàn bộ nền/phố/props cũ. Nền dùng MeshFilter của chính object này.
-        // 028: bảng dev đổi theme tạm; null thì theo UiTheme.
-        public SceneStyle? StyleOverride { get; set; }
-
-        private void ConfigureCity(LevelDef level, UiTheme theme)
-        {
-            for (int i = 0; i < props.Count; i++) { Release(props[i]); }
-            props.Clear();
-            var city = CityBuilder.Build(level, theme.StreetInner, theme.StreetWidth, StyleOverride ?? theme.SceneStyle);
-            ownedMesh = city.Ground;
-            GetComponent<MeshFilter>().sharedMesh = ownedMesh;
-            var ground = GetComponent<MeshRenderer>();
-            ground.sharedMaterial = theme.CityGroundMaterial;
-            Flatten(ground);
-            AddCityPart(city.Near, theme.CityPropMaterial);
-            foreach (var mesh in city.Far) { AddCityPart(mesh, theme.CityFillMaterial); }
-        }
-        // 029: phố một lối ra: mặt đất (đường, vỉa, đảo bãi) và một mesh vật trang trí.
-        private void ConfigureLane(LevelDef level, LaneTheme lane, bool solid)
+        // 029: phố một lối ra: mặt đất (đường, vỉa, đảo bãi) rồi phố 3D quanh đường.
+        private void ConfigureLane(LevelDef level, LaneTheme lane)
         {
             for (int i = 0; i < props.Count; i++) { Release(props[i]); }
             props.Clear();
@@ -80,9 +56,7 @@ namespace SqueakyLane.Presentation
             var ground = GetComponent<MeshRenderer>();
             ground.sharedMaterial = lane.GroundMaterial;
             Flatten(ground);
-            if (solid) { AddSolidTown(level, lane, route); return; }
-            // Nằm trên mọi lớp mặt đất để bóng tiếp xúc không chìm.
-            AddCityPart(LaneProps.Build(level, lane, route, CityBuilder.Ground + .012f), lane.PropMaterial);
+            AddSolidTown(level, lane, route);
         }
         // 029: phố 3D: một mesh vật và chính mesh đó vẽ thêm một lần làm bóng (hai draw call).
         private static readonly int RingId = Shader.PropertyToID("_Ring"), GroundId = Shader.PropertyToID("_GroundY");

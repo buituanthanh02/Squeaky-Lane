@@ -97,7 +97,7 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(table, Is.Not.Null);
             var ready = table.Find("Ready");
             var locked = table.Find("Locked");
-            Assert.That(ready, Is.Not.Null, "chạy menu 030 Art/Build Turntable A");
+            Assert.That(ready, Is.Not.Null, "thiếu trong scene hoặc asset");
             Assert.That(locked, Is.Not.Null);
             Assert.That(locked.gameObject.activeSelf, Is.True, "hai xe chiếm kín bàn");
             Assert.That(ready.gameObject.activeSelf, Is.False);

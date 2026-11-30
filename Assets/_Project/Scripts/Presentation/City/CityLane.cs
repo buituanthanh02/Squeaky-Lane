@@ -77,7 +77,6 @@ namespace SqueakyLane.Presentation
             site.Block(-ringX, -ringZ, ringX, ringZ);
             site.Block(-edge, 0, edge, 99);
             BlockWashPads(site, level);
-            beach = false;
             lowDetail = false;
             midDetail = true;
             try

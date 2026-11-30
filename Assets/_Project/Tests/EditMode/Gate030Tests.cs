@@ -45,7 +45,7 @@ namespace SqueakyLane.Tests.EditMode
         {
             var prefab = catalog.Prefab(MechanicKind.ColorGate, color);
             var gate = prefab.GetComponent<GateView>();
-            Assert.That(gate, Is.Not.Null, "chạy menu 030 Art/Build Brush Gates");
+            Assert.That(gate, Is.Not.Null, "thiếu trong scene hoặc asset");
             Assert.That(gate.IsConfigured, Is.True);
             var bounds = SceneThemeView.LocalBounds(prefab);
             Assert.That(bounds.min.x, Is.GreaterThan(-.5f), "cổng liền nhau không đè nhau");

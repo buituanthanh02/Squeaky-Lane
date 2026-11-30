@@ -13,10 +13,6 @@ namespace SqueakyLane.Game
         private float maxTickSeconds = .25f;
         [SerializeField, Min(0), Tooltip("Giây phạt mỗi hoàn tác có hiệu lực.")]
         private float undoPenalty = 3;
-        [SerializeField, Min(0), Tooltip("Số gợi ý cho màn thường.")]
-        private int hintsPerLevel = 3;
-        [SerializeField, Min(0), Tooltip("Giây phạt khi nhận được gợi ý.")]
-        private float hintPenalty = 5;
         [SerializeField, Range(0, 1), Tooltip("Tỷ lệ giờ còn lại để đạt ba sao.")]
         private float star3Ratio = .5f;
         [SerializeField, Range(0, 1), Tooltip("Tỷ lệ giờ còn lại để đạt hai sao.")]
@@ -53,7 +49,6 @@ namespace SqueakyLane.Game
         public int UndosPerAttempt => undosPerAttempt;
         [SerializeField, Min(0), Tooltip("023: số xu thưởng mỗi lần thắng màn thường (029: dùng mua booster).")]
         private int coinsPerWin = 20;
-        public int CoinsPerWin => coinsPerWin;
         [SerializeField, Min(0), Tooltip("029: xu thưởng khi thắng màn Khó.")]
         private int coinsPerHardWin = 30;
         [SerializeField, Min(0), Tooltip("029: xu thưởng khi thắng màn Siêu khó.")]
@@ -112,8 +107,6 @@ namespace SqueakyLane.Game
         public float SecondsPerMove => secondsPerMove;
         public float MaxTickSeconds => maxTickSeconds;
         public float UndoPenalty => undoPenalty;
-        public int HintsPerLevel => hintsPerLevel;
-        public float HintPenalty => hintPenalty;
         public float Star3Ratio => star3Ratio;
         public float Star2Ratio => star2Ratio;
         public int TargetFps => targetFps;
@@ -138,10 +131,8 @@ namespace SqueakyLane.Game
             secondsPerMove = Clean(secondsPerMove, 0, 5);
             maxTickSeconds = Clean(maxTickSeconds, .001f, .25f);
             undoPenalty = Clean(undoPenalty, 0, 3);
-            hintPenalty = Clean(hintPenalty, 0, 5);
             star3Ratio = Mathf.Clamp01(Clean(star3Ratio, 0, .5f));
             star2Ratio = Mathf.Min(star3Ratio, Mathf.Clamp01(Clean(star2Ratio, 0, .2f)));
-            hintsPerLevel = Mathf.Max(0, hintsPerLevel);
             targetFps = Mathf.Max(1, targetFps);
             tutorialLevelsUntimed = Mathf.Max(0, tutorialLevelsUntimed);
             coinsPerWin = Mathf.Max(0, coinsPerWin);

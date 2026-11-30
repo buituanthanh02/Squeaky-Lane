@@ -22,7 +22,6 @@ namespace SqueakyLane.Core.Solver
         private readonly SearchEngine search;
         public PathSearch(LevelDef level, GameState state, int maxStates) { search = new SearchEngine(level, state, maxStates, false, true); }
         public bool IsDone => search.IsDone;
-        public int Explored => search.Explored;
         public int Expanded => search.Expanded;
         // Result=null khi đang chạy, khác với Result.Moves=null khi đã kết thúc nhưng chưa tìm thấy đường.
         public SolveResult Result => search.Result;
@@ -35,7 +34,6 @@ namespace SqueakyLane.Core.Solver
         private readonly SearchEngine search;
         public ShortestSearch(LevelDef level, GameState state, int maxStates) { search = new SearchEngine(level, state, maxStates, true, true); }
         public bool IsDone => search.IsDone;
-        public int Explored => search.Explored;
         public SolveResult Result => search.Result;
         public bool Step(int budget) => search.Step(budget);
     }

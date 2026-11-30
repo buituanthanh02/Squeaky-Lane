@@ -59,7 +59,7 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void Theme_HasEveryLogoPiece()
         {
-            Assert.That(theme.HasWinShow, Is.True, "chạy menu 021 UI/Setup Win Logo");
+            Assert.That(theme.HasWinShow, Is.True, "thiếu trong scene hoặc asset");
             var layout = JsonUtility.FromJson<WinShow.Layout>(theme.WinLogoLayout.text);
             int letters = 0;
             foreach (var piece in layout.pieces)

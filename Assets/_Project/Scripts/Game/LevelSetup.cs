@@ -6,12 +6,11 @@ namespace SqueakyLane.Game
     public readonly struct LevelSetup
     {
         public float TimeLimit { get; }
-        public int Hints { get; }
         public bool IsTutorial { get; }
 
-        public LevelSetup(LevelInfo info, int position, int tutorialLevelsUntimed, float baseSeconds, float secondsPerMove, int unknownMinimumMoves, int hintsPerLevel)
+        public LevelSetup(LevelInfo info, int position, int tutorialLevelsUntimed, float baseSeconds, float secondsPerMove, int unknownMinimumMoves)
         {
-            if (position < 0 || tutorialLevelsUntimed < 0 || baseSeconds < 0 || secondsPerMove < 0 || unknownMinimumMoves < 0 || hintsPerLevel < 0)
+            if (position < 0 || tutorialLevelsUntimed < 0 || baseSeconds < 0 || secondsPerMove < 0 || unknownMinimumMoves < 0)
             {
                 throw new ArgumentOutOfRangeException();
             }
@@ -19,7 +18,6 @@ namespace SqueakyLane.Game
             IsTutorial = position < tutorialLevelsUntimed;
             int minimum = info.MinMoves >= 0 ? info.MinMoves : unknownMinimumMoves;
             TimeLimit = IsTutorial ? 0 : info.TimeLimit ?? baseSeconds + secondsPerMove * minimum;
-            Hints = IsTutorial ? -1 : info.Hints ?? hintsPerLevel;
         }
     }
 }

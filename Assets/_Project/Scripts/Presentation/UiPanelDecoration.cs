@@ -8,15 +8,9 @@ namespace SqueakyLane.Presentation
     [RequireComponent(typeof(Image))]
     public sealed class UiPanelDecoration : BaseMeshEffect
     {
-        [SerializeField] private UiTheme theme;
-        [SerializeField] private bool dialog;
+        [SerializeField] private UiTheme theme = null;
+        [SerializeField] private bool dialog = false;
         private readonly List<UIVertex> stream = new List<UIVertex>(64);
-        public void Configure(UiTheme value, bool isDialog)
-        {
-            theme = value;
-            dialog = isDialog;
-            graphic.SetVerticesDirty();
-        }
         public override void ModifyMesh(VertexHelper helper)
         {
             if (!IsActive() || theme == null) { return; }

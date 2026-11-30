@@ -7,7 +7,7 @@ using SqueakyLane.Game;
 namespace SqueakyLane.Presentation
 {
     // 029: lớp đóng băng giờ — viền băng phủ cả màn hình, tinh thể mọc ở bốn góc, mũ băng trên đồng hồ,
-    // bông tuyết trôi và thẻ đếm ngược. Object được dựng sẵn (menu Editor); bông tuyết tạo một lần lúc chạy.
+    // bông tuyết trôi và thẻ đếm ngược. Object được dựng sẵn (trong scene); bông tuyết tạo một lần lúc chạy.
     // Số cảm giác nằm trong FeelConfig. Không chặn chạm.
     public sealed class FrostView : MonoBehaviour
     {
@@ -36,24 +36,6 @@ namespace SqueakyLane.Presentation
         }
 
         public float Shown => shown;
-
-        public void Configure(CanvasGroup front, CanvasGroup behind, RectTransform screen, RectTransform[] cornerItems, RectTransform snow,
-            Sprite[] flakeSprites, Sprite dotSprite, TMP_Text secondsText, RectTransform fill, FeelConfig config)
-        {
-            group = front;
-            back = behind;
-            bleed = screen;
-            corners = cornerItems;
-            flakeLayer = snow;
-            flakes = flakeSprites;
-            dot = dotSprite;
-            seconds = secondsText;
-            barFill = fill;
-            feel = config;
-            pool = null;
-            cornerSigns = null;
-            Clear();
-        }
 
         private void Awake()
         {
