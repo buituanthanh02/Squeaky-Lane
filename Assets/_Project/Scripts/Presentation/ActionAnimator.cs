@@ -142,7 +142,7 @@ namespace SqueakyLane.Presentation
                         Add(selected, cursor, feel.ExitSeconds * .5f, to, true); cursor += feel.ExitSeconds * .5f;
                         pose.Mud = 0; Add(selected, cursor, feel.ExitSeconds * .5f, pose, true); cursor += feel.ExitSeconds * .5f; break;
                     case MoveEventKind.Exit when board.Road != null:
-                        cursor = DriveOntoRoad(selected, Direction(pose.Yaw) * ev.Sign, cursor);
+                        cursor = DriveOntoRoad(selected, Direction(pose.Yaw) * ev.Sign, cursor, slid > 0);
                         break;
                     case MoveEventKind.Exit when feel.StreetExitEnabled && board.StreetCenterOffset > 0:
                     {
@@ -271,7 +271,8 @@ namespace SqueakyLane.Presentation
             }
         }
         // 029: xe chạy từ cổng ra tim đường, cua theo chiều chạy rồi giao cho hàng xe. Cổng trên gần đường ra thì đi thẳng.
-        private float DriveOntoRoad(int car, Vector3 exitDir, float cursor)
+        // 036: qua cổng, qua cua và trên đường cùng một tốc độ (RoadSpeedCells), xe không khựng ở cua rồi lao đi.
+        private float DriveOntoRoad(int car, Vector3 exitDir, float cursor, bool rolling)
         {
             var road = board.Road;
             var to = poses[car];
@@ -283,21 +284,21 @@ namespace SqueakyLane.Presentation
             // Cổng hai bên: chạy lên. Cổng trên: về phía giữa. Cổng dưới: ra góc gần hơn.
             var along = !vertical ? new Vector3(0, 0, 1) : new Vector3(exitDir.z > 0 ? -side : side, 0, 0);
             float straight = Mathf.Max(0, straightOut ? toCentre : toCentre - radius);
-            to.Position += exitDir * straight;
-            float passSeconds = Mathf.Max(.05f, straight * feel.StepSeconds);
-            Add(car, cursor, passSeconds, to, true); cursor += passSeconds;
+            cursor = DriveThroughGate(car, exitDir, straight, rolling, cursor);
+            to = poses[car];
             if (!straightOut)
             {
                 var turnFrom = to; var centre = turnFrom.Position + along * radius;
                 float fromHeading = turnFrom.Visual, endYaw = YawOf(along);
                 const int TurnSteps = 3;
+                float stepSeconds = radius * Mathf.PI * .5f / feel.RoadSpeedCells / TurnSteps;
                 for (int k = 1; k <= TurnSteps; k++)
                 {
                     float angle = k * 90f / TurnSteps * Mathf.Deg2Rad;
                     var arc = to;
                     arc.Position = centre - along * (radius * Mathf.Cos(angle)) + exitDir * (radius * Mathf.Sin(angle));
                     arc.Yaw = Mathf.LerpAngle(fromHeading, endYaw, (float)k / TurnSteps); arc.Reversed = false;
-                    Add(car, cursor, feel.StreetTurnSeconds / TurnSteps, arc, true); OffBoard(); cursor += feel.StreetTurnSeconds / TurnSteps;
+                    Add(car, cursor, stepSeconds, arc, true); OffBoard(); cursor += stepSeconds;
                     to = arc;
                 }
                 to.Yaw = endYaw;
@@ -307,6 +308,36 @@ namespace SqueakyLane.Presentation
             Add(car, cursor, 0, to); OffBoard();
             var join = draft[draft.Count - 1]; join.JoinSide = side; draft[draft.Count - 1] = join;
             onRoad[car] = true;
+            return cursor;
+        }
+        // 036: đoạn thẳng từ chỗ đứng ra tới đầu cua. Xe đang trượt (tốc độ tối đa 1/StepSeconds) thì hãm đều trong
+        // GateBrakeSeconds xuống tốc độ đường; xe nằm sát cổng thì chạy thẳng tốc độ đường. Luôn thêm ít nhất một đoạn.
+        private float DriveThroughGate(int car, Vector3 direction, float distance, bool rolling, float cursor)
+        {
+            const int Pieces = 3;
+            float road = feel.RoadSpeedCells;
+            float enter = rolling ? Mathf.Max(road, 1 / feel.StepSeconds) : road;
+            float brake = enter > road ? feel.GateBrakeSeconds : 0;
+            var to = poses[car];
+            bool added = false;
+            if (brake > 0 && distance > .001f)
+            {
+                // Đoạn thẳng ngắn hơn quãng hãm thì co đều các nấc cho vừa.
+                float squeeze = Mathf.Min(1, distance / ((enter + road) * .5f * brake));
+                for (int k = 0; k < Pieces; k++)
+                {
+                    float speed = Mathf.Lerp(enter, road, (k + .5f) / Pieces);
+                    float length = speed * brake / Pieces * squeeze;
+                    to.Position += direction * length; distance -= length;
+                    Add(car, cursor, length / speed, to, true); cursor += length / speed; added = true;
+                }
+            }
+            if (!added || distance > .001f)
+            {
+                to.Position += direction * distance;
+                float seconds = added ? distance / road : Mathf.Max(.05f, distance / road);
+                Add(car, cursor, seconds, to, true); cursor += seconds;
+            }
             return cursor;
         }
         private void DriveTraffic(float seconds)
@@ -425,7 +456,8 @@ namespace SqueakyLane.Presentation
                                 if (clip.EventData.Gate.HasValue)
                                 {
                                     var exitGate = board.ColorGateAt(clip.EventData.Gate.Value);
-                                    if (exitGate != null) { exitGate.Pass(Mathf.Max(feel.GateHoldSeconds, board.Car(i).Length * feel.StepSeconds), feel); }
+                                    float perCell = board.Road != null ? 1 / feel.RoadSpeedCells : feel.StepSeconds;
+                                    if (exitGate != null) { exitGate.Pass(Mathf.Max(feel.GateHoldSeconds, board.Car(i).Length * perCell), feel); }
                                 }
                             }
                             board.Car(i).PlayFeel(clip.EventData, clip.Slide);
@@ -467,7 +499,9 @@ namespace SqueakyLane.Presentation
                     if (clip.ConsumedMud >= 0) board.ConsumeMud(clip.ConsumedMud);
                     if (clip.JoinSide != 0)
                     {
-                        traffic.Join(i, clip.JoinSide, new Vector2(to.Position.x, to.Position.z), board.Car(i).Length, to.Color);
+                        // 036: phần nhịp này xe đã đi trong bãi thì hàng xe không cộng thêm lần nữa.
+                        traffic.Join(i, clip.JoinSide, new Vector2(to.Position.x, to.Position.z), board.Car(i).Length, to.Color,
+                            Mathf.Clamp(seconds - (clock - clip.Start), 0, seconds));
                     }
                     lane.Head++;
                 }

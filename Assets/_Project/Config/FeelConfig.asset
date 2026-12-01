@@ -42,7 +42,7 @@ MonoBehaviour:
   hapticBlockedPauseMs: 45
   gatePassEnabled: 1
   gatePostTilt: 34
-  gateHoldSeconds: 0.35
+  gateHoldSeconds: 0.45
   gateSpinDegrees: 900
   gateFoamCount: 4
   touchFeedbackEnabled: 1
@@ -590,10 +590,11 @@ MonoBehaviour:
   streetTurnRadius: 0.5
   streetRunCells: 12
   streetRunSeconds: 0.9
-  roadSpeedCells: 6.5
+  roadSpeedCells: 8
   roadClearanceCells: 0.28
   roadMergeCells: 0.9
-  roadWinHurry: 3
+  roadWinHurry: 1
+  gateBrakeSeconds: 0.1
   mudDripsEnabled: 1
   mudDrip:
     count: 2

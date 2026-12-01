@@ -12,6 +12,8 @@ namespace SqueakyLane.Presentation
         {
             public int Car, Side;
             public float Distance, Travelled, Moved, Length;
+            // 036: thời gian của nhịp đầu đã dùng để chạy trong bãi, nhịp đó chỉ đi phần còn lại.
+            public float Spent;
             public Vector2 Offset;
             public TileColor Color;
             public bool Done;
@@ -38,14 +40,14 @@ namespace SqueakyLane.Presentation
         }
 
         // `point` là chỗ xe đang đứng sau khi cua ra đường; lệch so với tim đường thì được kéo dần về.
-        public void Join(int car, int side, Vector2 point, float length, TileColor color)
+        public void Join(int car, int side, Vector2 point, float length, TileColor color, float spent = 0)
         {
             if (route == null) { return; }
             Remove(car);
             float distance = route.Nearest(side, point);
             riders.Add(new Rider
             {
-                Car = car, Side = side, Distance = distance, Length = length, Color = color,
+                Car = car, Side = side, Distance = distance, Length = length, Color = color, Spent = spent,
                 Offset = point - route.Point(side, distance, out _)
             });
         }
@@ -73,7 +75,8 @@ namespace SqueakyLane.Presentation
             {
                 var rider = riders[i];
                 float left = route.Length - rider.Distance;
-                float target = left - speed * seconds;
+                float target = left - speed * Mathf.Max(0, seconds - rider.Spent);
+                rider.Spent = Mathf.Max(0, rider.Spent - seconds);
                 for (int j = 0; j < i; j++)
                 {
                     var leader = riders[j];

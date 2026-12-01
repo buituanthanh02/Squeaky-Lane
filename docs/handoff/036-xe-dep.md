@@ -73,6 +73,16 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 - Khác trước: màn thường trên header màu xanh ngọc, trang Chọn màn vẫn xanh dương.
 - Chưa kiểm: trên điện thoại; số xu từ 5 chữ số; bề ngang canvas hẹp hơn 940.
 
+## Tốc độ xe ra cổng
+- Người làm gửi nhận xét "có con đi nhanh có con đi chậm" và thấy vấn đề chính là xe bứt tốc lúc thắng. Đo trong Play: xe trên đường 6,5 → 19,5 ngay lúc chạm xe cuối (`GameBootstrap` bật `Hurry` khi Core đã thắng, hình chưa xong); sau cổng còn khựng 3,5 ở cua.
+- Mẫu ảnh động bốn cột (hiện tại; cổng 8; cổng 6,5; cổng 4), người làm chọn **cột 1**: qua cổng còn 8 và giữ nguyên, không bứt tốc.
+- Code: `ActionAnimator.DriveThroughGate` hãm ba nấc trong `GateBrakeSeconds`; thời gian cua = cung ÷ `RoadSpeedCells` (`streetTurnSeconds` chỉ còn cho kiểu chạy phố cũ); cọc cổng giữ theo tốc độ đường; `RoadTraffic.Join(..., spent)` để khung nhập đường không đi hai lần.
+- `FeelConfig` (asset và mặc định): `roadSpeedCells` 6,5 → 8 · `roadWinHurry` 3 → 1 · `gateHoldSeconds` 0,35 → 0,45 · field mới `gateBrakeSeconds` 0,1. Không tạo field "tốc độ qua cổng" riêng: cổng, cua, đường dùng chung một số nên không lệch được.
+- Test mới `RoadSpeed036Tests` (2 bài): một xe ra cổng chỉ chậm một lần rồi giữ tốc độ dù đã thắng; asset không tăng tốc lúc thắng.
+- Kiểm: EditMode 777 test — 776 qua, 0 đỏ, 1 bỏ qua. Play màn 3, đo từng khung: sau cổng 7,65–8,18 ô/giây ở cả bốn xe, kể cả sau lần chạm cuối; xe cuối khuất sau 2,88 giây (trùng mẫu). Tự giải màn 3, 4, 16 đều tới bảng Thắng; Console 0 lỗi/cảnh báo; PlayerPrefs 0 khác biệt.
+- Chưa kiểm: trên điện thoại; cảm giác chờ bảng Thắng lâu hơn.
+- Phát hiện khi đo (chưa sửa, đang chờ chọn phương án VFX): tia nước hầm rửa gần như không thấy; ở cổng bên, xe ra ngoài màn hình một nửa lúc rửa; trạm rửa trên ô bãi không màn nào trong 25 màn dùng.
+
 ## Test và kết quả
 - EditMode (sau phần mép mắt): 767 test — 766 qua, 0 đỏ, 1 bỏ qua (bài đo Profiler thủ công). Thêm `Eyes029Tests.EyeShapes_BendSmoothlyAcrossTheVisiblePart` (độ gãy giữa ba đỉnh liền nhau dưới 30 mm; lưới cũ 87–127 mm, lưới mới 12–21 mm).
 - Play sau phần mép mắt: xếp đủ 12 loại xe trên màn 16, quay phải, quay trái, nheo và nhắm; không thấy mép răng cưa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo sau khi thoát Play. Lúc làm có một lỗi Console do lệnh kiểm của Claude gọi menu không tồn tại (không đổi gì).
@@ -108,3 +118,7 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 2026-12-01 15:32 · Claude → Người làm · [BÁO]: đã vào game header bộ 2; EditMode 774/0/1; chưa commit, chưa thử máy.
 2026-12-01 15:58 · Người làm → Claude · [TRẢ LỜI]: cho commit.
 2026-12-01 15:58 · Claude → Người làm · [BÁO]: commit header vào 036-xe-dep; không đưa file font TMP, `CityMap.cs`, `finish_gate.png`, `make-level-map-*`; chưa thử máy.
+2026-12-01 16:30 · Người làm → Claude · [TRẢ LỜI]: tốc độ chọn cột 1.
+2026-12-01 16:30 · Claude → Người làm · [BÁO]: đã vào game tốc độ cột 1; EditMode 776/0/1; chưa commit, chưa thử máy.
+2026-12-01 16:32 · Người làm → Claude · [TRẢ LỜI]: cho commit.
+2026-12-01 16:32 · Claude → Người làm · [BÁO]: commit phần tốc độ vào 036-xe-dep; chưa thử máy.
