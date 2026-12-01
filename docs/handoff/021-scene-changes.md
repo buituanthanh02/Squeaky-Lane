@@ -370,3 +370,11 @@ Dưới `Canvas/UIRoot/SafeArea/029 Booster Dialogs/Buy/Card`:
 |---|---|---|
 | `Mua` | `RectTransform.m_SizeDelta` | (520; 148) → (640; 148) |
 | `Mua/013 ButtonVisual/Text (TMP)` | `RectTransform` `offsetMin.x`, `offsetMax.x` | 14,4; -14,4 → 20; -140 (chừa chỗ cho đồng xu) |
+
+## 036 — Khay booster (01/12, Claude qua MCP, `execute_code`, đã lưu scene và nạp lại)
+Dưới `Canvas/UIRoot/SafeArea/Playing`:
+| Object | Component · field | Cũ → mới |
+|---|---|---|
+| `036 Booster Tray` (mới, sibling 1: sau `029 Frost Back`, trước các nút) | `RectTransform` | neo đáy kín ngang, pivot (0,5; 0), `anchoredPosition` (0; -240), `sizeDelta` (24; 512) |
+| `036 Booster Tray` | `Image` | `sprite` `booster_tray`, Sliced, `raycastTarget` tắt |
+| `UndoButton`, `029 Freeze`, `029 Crane`, `029 Solve` | `RectTransform.anchoredPosition.y` | 142 → 138 |

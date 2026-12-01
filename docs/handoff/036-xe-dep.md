@@ -49,6 +49,19 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 - Kiểm: EditMode 769 test — 768 qua, 0 đỏ, 1 bỏ qua. Play màn 1, 2, 10, 25 (bãi 5×5, 4×5, 5×6): gạch khớp ô và cổng; máy tự giải màn 2 tới thắng. PlayerPrefs 0 khác biệt.
 - Chưa kiểm: trên điện thoại (độ rõ của bọt, tương phản), fps.
 
+## Cảnh xa và khay booster
+- Mẫu dựng trong game: cảnh xa E1/E2/E3, người làm nêu nút xanh sẽ lẫn vào cảnh; booster F1 khay / F2 chuyển tối / F3 nút tím; xem thêm cách đặt của Car Match và Sand Loop. Chọn **E2 + F1**.
+- `M_TownSolid.mat`: `_Desaturate` 0,62 → 0,12 · `_HazeAmount` 0,66 → 0,22 · `_FadeNear` 2,1 → 3 · `_FadeFar` 6,2 → 8.
+- `tools/make-booster-tray.py` (mới) vẽ `Art/UI/Booster/booster_tray.png`; scene thêm `036 Booster Tray` (ghi ở `021-scene-changes.md`).
+- Thêm `Hud036Tests.BoosterTray_SitsBehindEveryBoosterButton_AndCoversTheBottomEdge`.
+- Kiểm: EditMode 770 test — 769 qua, 0 đỏ, 1 bỏ qua. Play: màn 10, lớp đóng băng giờ, hộp mở booster, bài trỏ nút ở màn 5, nút khóa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo.
+- Đánh đổi: viền băng ở đáy bị khay che gần hết.
+- **Cân hàng nút (G1):** `Presentation/BoosterRowCenter.cs` (mới) đặt tâm nút theo phần màn dưới vùng an toàn; khay cao 500 → 512. Mẫu G3 (khay nổi) không được chọn.
+- Kiểm lại: EditMode 774 test — 773 qua, 0 đỏ, 1 bỏ qua (thêm ca công thức cân). Đo trên ảnh: giả lập iPhone 68/70 đơn vị, kiểu Android (kéo `SafeArea` xuống đáy lúc Play) 29/31; bài trỏ nút màn 5 vẫn đúng nút (chụp trước lần chỉnh viền).
+- **Sửa sau khi người làm chơi thử trên máy giả lập:** bản cân đầu để số đếm thò dưới vùng an toàn 13 đơn vị. Nay đáy số đếm cách mép an toàn ít nhất 16 (`safeMargin`), khay tự cao thêm để vẫn cân. EditMode 775 test — 774 qua, 0 đỏ, 1 bỏ qua. Play màn 6: giả lập iPhone phần thấp nhất của hàng nút cao hơn mép an toàn 16, khay 570; kiểu Android khay 512, nút 138; đổi qua lại thì khay co giãn đúng.
+- **Chốt cuối:** người làm yêu cầu cân theo khung vùng an toàn, không theo phần màn hiển thị được. Bỏ component dời nút; bốn nút y 142 → 138 trong scene, khay 512; thay hai test cũ bằng `Hud036Tests.BoosterRow_IsCentredBetweenTheTrayTopAndTheSafeAreaBottom`. EditMode 771 test — 770 qua, 0 đỏ, 1 bỏ qua. Play màn 6 giả lập iPhone: đo trên ảnh trên 29, dưới 31 đơn vị. Các số đo ở những gạch trên là của hai cách trước. File `BoosterRowCenter.cs` không còn dùng, đã xóa bằng `git rm` sau khi người làm đồng ý; EditMode chạy lại 770/0/1. Trong lúc biên dịch lại sau khi xóa, Editor đang Play nên Console có loạt `NullReferenceException` do nạp lại script giữa lượt chơi; một lượt Play mới (màn 6) không còn lỗi.
+- Chưa kiểm: trên điện thoại; chụm phóng bãi xuống dưới khay.
+
 ## Test và kết quả
 - EditMode (sau phần mép mắt): 767 test — 766 qua, 0 đỏ, 1 bỏ qua (bài đo Profiler thủ công). Thêm `Eyes029Tests.EyeShapes_BendSmoothlyAcrossTheVisiblePart` (độ gãy giữa ba đỉnh liền nhau dưới 30 mm; lưới cũ 87–127 mm, lưới mới 12–21 mm).
 - Play sau phần mép mắt: xếp đủ 12 loại xe trên màn 16, quay phải, quay trái, nheo và nhắm; không thấy mép răng cưa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo sau khi thoát Play. Lúc làm có một lỗi Console do lệnh kiểm của Claude gọi menu không tồn tại (không đổi gì).
@@ -75,3 +88,9 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 2026-12-01 14:02 · Claude → Người làm · [BÁO]: đã vào game mẫu B (mép mắt liền); EditMode 766/0/1; chưa commit, chưa thử máy.
 2026-12-01 14:17 · Claude → Người làm · [BÁO]: đã commit 036 (f93f14c4); nền bãi mẫu 2B đã vào game, EditMode 768/0/1, chưa commit, chưa thử máy.
 2026-12-01 14:20 · Người làm → Claude · [BÁO]: commit nền bãi; các sửa làm đẹp tiếp theo vẫn ở nhánh 036-xe-dep, không mở 037.
+2026-12-01 14:38 · Claude → Người làm · [BÁO]: đã vào game cảnh xa E2 và khay booster F1; EditMode 769/0/1; chưa commit, chưa thử máy.
+2026-12-01 14:53 · Claude → Người làm · [BÁO]: hàng nút đã cân giữa khay (G1); EditMode 773/0/1; phần cảnh xa + khay chưa commit, chưa thử máy.
+2026-12-01 14:56 · Claude → Người làm · [BÁO]: sửa số đếm booster thò khỏi vùng an toàn; EditMode 774/0/1; vẫn chưa commit.
+2026-12-01 15:00 · Claude → Người làm · [BÁO]: nút cân theo khung vùng an toàn; EditMode 770/0/1; chưa commit. [HỎI]: cho xóa `BoosterRowCenter.cs` (+ .meta) không?
+2026-12-01 15:02 · Người làm → Claude · [TRẢ LỜI]: cho xóa file và commit.
+2026-12-01 15:02 · Claude → Người làm · [BÁO]: đã xóa, commit cảnh xa + khay booster vào 036-xe-dep; chưa thử máy.

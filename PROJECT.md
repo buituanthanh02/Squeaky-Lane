@@ -107,6 +107,8 @@ Người làm đã tạo project 3D trống và sẽ bổ sung thông tin sau. *
 
 **036 — Nền bãi gạch mờ `[CHỐT 01/12, người làm chọn mẫu 2B; chờ chơi thử trên máy]`:** mặt bãi ở phố đổi từ lưới phẳng có vạch sang **ô cờ bo tròn mờ**, tông tím xanh nằm giữa màu đường và vỉa hè, vài cụm bọt xà phòng mờ; viền bãi từ trắng tím sang be hồng `#EBD8D2` cùng tông mép đường. Người làm chê mẫu gạch sáng bóng là "phản sáng, bóng quá" và yêu cầu nền phải hợp phố. Ảnh `Art/Mechanics/Lot/lot_tiles.png` (1024, phủ 4×4 ô rồi lặp) vẽ bằng `tools/make-lot-art.py`. `UiTheme.cityLotTiles` và `cityLotTileSpan` giữ ảnh; để trống `cityLotTiles` thì quay về mặt bãi phẳng có vạch (`cityLot`, `cityLotLines`). Lưới bãi (`LotSurfaceView`) có UV 1 đơn vị = 1 ô; `BoardView.TintLot` gắn ảnh bằng property block và làm vạch trong suốt, không tạo material lúc chạy.
 
+**036 — Cảnh xa rõ lại và khay booster `[CHỐT 01/12, người làm chọn E2 + F1; chờ chơi thử trên máy]`:** (1) cảnh xa không còn bạc xám như đang khóa: `Art/Town/M_TownSolid.mat` bớt đậm ở xa 0,62 → 0,12, ngả sương 0,66 → 0,22, bắt đầu từ 2,1 → 3 ô và hết ở 6,2 → 8 ô (bóng `M_TownShadow` giữ nguyên). (2) Cảnh rõ thì nút xanh lá lẫn vào cỏ cây (người làm nêu), nên thanh booster có **khay tím đậm viền be** `036 Booster Tray` dưới `Canvas/UIRoot/SafeArea/Playing`, vẽ trên lớp viền băng và dưới các nút, không nhận chạm, kéo quá đáy vùng an toàn. Ảnh `Art/UI/Booster/booster_tray.png` (9-slice 70/8/70/80) vẽ bằng `tools/make-booster-tray.py`. Đã cân nhắc nền chuyển tối, nút đổi tím và kiểu Car Match (nút nhỏ trên nền trơn, bỏ dãy nhà sau thanh booster); người làm chọn khay. (3) **Hàng nút cân giữa vùng an toàn** `[CHỐT 01/12, người làm: phải ở trung tâm so với khung safe play, không phải so với phần màn hiển thị được]`: bốn nút đặt cố định trong scene ở y = 138 tính từ đáy vùng an toàn, nên khoảng từ viền khay tới đỉnh nút bằng khoảng từ đáy số đếm tới mép vùng an toàn trên mọi máy (đo trên ảnh 29/31 đơn vị). Phần khay dưới vùng an toàn (vạch Home) chỉ là nền. Đã bỏ hai cách trước (tính cả phần dưới vùng an toàn) cùng component dời nút lúc chạy.
+
 ---
 
 ## 4. Camera và hình học 3D
@@ -574,7 +576,7 @@ namespace SqueakyLane.Game
 | 033 | Tiếng ra cổng leo thang theo số xe, tiếng riêng cho xe cuối, nhạc hạ nhỏ | chung nhánh `032-cai-dat` `[CHỐT 30/11]` | Claude | Chờ người làm nghe | — | 032 |
 | 034 | Trang Chọn màn thành con đường lên mây, nhớ màn đang đứng, sửa ô Khó hóa xanh khi vuốt (bản tạm, bản đồ có cảnh để sau) | chung nhánh `032-cai-dat` | Claude | Chờ người làm chơi thử | — | 029 |
 | 035 | Sửa lỗi bảng DEV, "Mua & dùng" booster, tặng 2 lượt, dạy chụm hai ngón ở màn 2 | `035-dev-booster` (mở 01/12 từ `032-cai-dat`) | Claude | Chờ người làm chơi thử | — | 019, 029 |
-| 036 | Xe đẹp hơn: viền 1,0, sơn bớt bóng, xe tải đồ chơi thùng hở có dải màu như xe con; viền phố 0,5; mép mắt liền | `036-xe-dep` (mở 01/12 từ `035-dev-booster`) | Claude | Chờ người làm chơi thử | — | 010, 029, 030 |
+| 036 | Xe đẹp hơn: viền 1,0, sơn bớt bóng, xe tải đồ chơi thùng hở có dải màu như xe con; viền phố 0,5; mép mắt liền; nền bãi gạch mờ; cảnh xa rõ lại và khay booster | `036-xe-dep` (mở 01/12 từ `035-dev-booster`) | Claude | Chờ người làm chơi thử | — | 010, 029, 030 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 
