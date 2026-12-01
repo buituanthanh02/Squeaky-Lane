@@ -62,6 +62,17 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 - **Chốt cuối:** người làm yêu cầu cân theo khung vùng an toàn, không theo phần màn hiển thị được. Bỏ component dời nút; bốn nút y 142 → 138 trong scene, khay 512; thay hai test cũ bằng `Hud036Tests.BoosterRow_IsCentredBetweenTheTrayTopAndTheSafeAreaBottom`. EditMode 771 test — 770 qua, 0 đỏ, 1 bỏ qua. Play màn 6 giả lập iPhone: đo trên ảnh trên 29, dưới 31 đơn vị. Các số đo ở những gạch trên là của hai cách trước. File `BoosterRowCenter.cs` không còn dùng, đã xóa bằng `git rm` sau khi người làm đồng ý; EditMode chạy lại 770/0/1. Trong lúc biên dịch lại sau khi xóa, Editor đang Play nên Console có loạt `NullReferenceException` do nạp lại script giữa lượt chơi; một lượt Play mới (màn 6) không còn lỗi.
 - Chưa kiểm: trên điện thoại; chụm phóng bãi xuống dưới khay.
 
+## Header màn chơi
+- Người làm thấy header cũ lệch, xem game mẫu và chọn kiểu xếp khối cát: bánh răng góc trên phải, thêm ô xu, bỏ số nước, tối giản. Qua ba vòng mẫu (bộ màu, sương mỏng và ngắn, nhiều màu) chọn **bộ 2 "khung kem như nút booster"**.
+- `tools/make-header-art.py` (mới) vẽ 8 ảnh `Art/UI/Header/hud_*` (xu, đồng hồ thường và sắp hết giờ, ba tên màn, bánh răng, sương).
+- Scene: xem mục "036 — Header màn chơi" trong `021-scene-changes.md`.
+- `UiTheme.asset`: `clockNormal` → `hud_clock` · `clockLow` → `hud_clock_low` · `clockTextNormal` tím đậm → trắng.
+- Code: `NavigationView.hudCoins` (field mới, trống thì không có ô xu); `RefreshCoins` ghi cả ô xu ở menu lẫn trên header.
+- `Hud036Tests` thêm bốn bài: một hàng không chồng nhau, ẩn số nước và sương nằm dưới, xu được ghi lên header, `hudCoins` đã nối trong scene.
+- Kiểm: EditMode 775 test — 774 qua, 0 đỏ, 1 bỏ qua. Play (giả lập iPhone 1284×2778): màn 1 (không tính giờ, ∞), màn 6, màn 10 (tên màn đỏ), đóng băng giờ, mua booster xe cẩu (xu 660 → 560, dải nhắm nằm dưới hàng trên), còn 8 giây (đồng hồ đỏ). PlayerPrefs 0 khác biệt (92 khóa). Console sau khi thoát Play chỉ có một dòng của cầu MCP (`WebSocket is not initialised`).
+- Khác trước: màn thường trên header màu xanh ngọc, trang Chọn màn vẫn xanh dương.
+- Chưa kiểm: trên điện thoại; số xu từ 5 chữ số; bề ngang canvas hẹp hơn 940.
+
 ## Test và kết quả
 - EditMode (sau phần mép mắt): 767 test — 766 qua, 0 đỏ, 1 bỏ qua (bài đo Profiler thủ công). Thêm `Eyes029Tests.EyeShapes_BendSmoothlyAcrossTheVisiblePart` (độ gãy giữa ba đỉnh liền nhau dưới 30 mm; lưới cũ 87–127 mm, lưới mới 12–21 mm).
 - Play sau phần mép mắt: xếp đủ 12 loại xe trên màn 16, quay phải, quay trái, nheo và nhắm; không thấy mép răng cưa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo sau khi thoát Play. Lúc làm có một lỗi Console do lệnh kiểm của Claude gọi menu không tồn tại (không đổi gì).
@@ -94,3 +105,6 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 2026-12-01 15:00 · Claude → Người làm · [BÁO]: nút cân theo khung vùng an toàn; EditMode 770/0/1; chưa commit. [HỎI]: cho xóa `BoosterRowCenter.cs` (+ .meta) không?
 2026-12-01 15:02 · Người làm → Claude · [TRẢ LỜI]: cho xóa file và commit.
 2026-12-01 15:02 · Claude → Người làm · [BÁO]: đã xóa, commit cảnh xa + khay booster vào 036-xe-dep; chưa thử máy.
+2026-12-01 15:32 · Claude → Người làm · [BÁO]: đã vào game header bộ 2; EditMode 774/0/1; chưa commit, chưa thử máy.
+2026-12-01 15:58 · Người làm → Claude · [TRẢ LỜI]: cho commit.
+2026-12-01 15:58 · Claude → Người làm · [BÁO]: commit header vào 036-xe-dep; không đưa file font TMP, `CityMap.cs`, `finish_gate.png`, `make-level-map-*`; chưa thử máy.

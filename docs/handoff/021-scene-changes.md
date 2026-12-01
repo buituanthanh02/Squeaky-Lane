@@ -378,3 +378,28 @@ Dưới `Canvas/UIRoot/SafeArea/Playing`:
 | `036 Booster Tray` (mới, sibling 1: sau `029 Frost Back`, trước các nút) | `RectTransform` | neo đáy kín ngang, pivot (0,5; 0), `anchoredPosition` (0; -240), `sizeDelta` (24; 512) |
 | `036 Booster Tray` | `Image` | `sprite` `booster_tray`, Sliced, `raycastTarget` tắt |
 | `UndoButton`, `029 Freeze`, `029 Crane`, `029 Solve` | `RectTransform.anchoredPosition.y` | 142 → 138 |
+
+## 036 — Header màn chơi, mẫu bộ 2 (01/12, Claude qua MCP, `execute_code`, đã lưu scene và nạp lại)
+Dưới `Canvas/UIRoot/SafeArea/Playing`:
+| Object | Component · field | Cũ → mới |
+|---|---|---|
+| `036 Header Fog` (mới, sibling 1) | `RectTransform` · `Image` | neo (0; 1)–(1; 1), pivot (0,5; 1), pos (0; 200), size (60; 440); `sprite` `hud_fog`, không nhận chạm |
+| `036 CoinPill` (mới) | `RectTransform` | neo (0; 1), pivot giữa, pos (170; -174), size (262; 100); con `036 Shadow`, `Nền` (`hud_coin`, Sliced), `Xu` (`coin_3d`, pos (34; 4), 112×112), `Số xu` (TMP chép từ `LevelTitle`, cỡ 54, pos (32; 3), `sizeDelta` (-92; -10), không nhận chạm) |
+| `013 ClockPill` | `RectTransform` | neo (0; 1) → (0,5; 1); pivot (0; 1) → giữa; pos (40; -36) → (0; -174); size (300; 108) → (300; 118) |
+| `013 ClockPill/036 Shadow` (mới, sibling 0) | `Image` | `hud_clock`, màu (0,1; 0,05; 0,25; 0,28), giãn kín, lệch (0; -8), không nhận chạm |
+| `ClockFill` | `RectTransform` · `Image` | pos (0,54; -2,69), size (1,08; 5,38) → 0; `bg_coin_holder` → `hud_clock`, Sliced |
+| `ClockText` | `TMP_Text` · `RectTransform` | font ExtraBold → `Baloo2-Bold`, material → HudSmall; tự cỡ tắt, 59,9 → 68; màu trắng; pos (32; 0) → (30; 3), `sizeDelta` (-92; -12) → (-80; -10) |
+| `021 ClockIcon` | `RectTransform` | pos (32; 4) → (28; 8), size (112; 134) → (104; 124) |
+| `013 LevelPill` | `RectTransform` | neo và pivot (0,5; 1) → (1; 1); pos (0; -128) → (-36; -124); size (360; 122) → (262; 100) |
+| `013 LevelPill/013 Skin` | `Image` | `bg_header_blue` → `hud_level_normal`, Simple → Sliced; thêm con anh em `036 Shadow` |
+| `LevelTitle` | `TMP_Text` · `RectTransform` | cỡ 56 → 48, tự cỡ tắt; pos (0; 0) → (0; 4) |
+| `DifficultyView` (trên object `029 Difficulty`) | `hudSprites` | `bg_header_blue`, `cell_hard`, `cell_super` → `hud_level_normal`, `hud_level_hard`, `hud_level_super` |
+| `PauseButton` | `RectTransform` · `Image.raycastPadding` | pos (-40; -36) → (-30; -12), size (124; 124) → (96; 100); padding 0 → -20 bốn phía (giữ vùng chạm lớn) |
+| `PauseButton/013 ButtonVisual/013 Body` | `Image` | `bg_popup_blue` → `hud_gear`, Sliced → Simple |
+| `PauseButton/013 ButtonVisual/013 Icon` | `RectTransform` | pos (0; 0) → (0; 5), size 82 → 64 |
+| `013 MovesPill` | `CanvasGroup` (mới) | alpha 0, không chặn chạm, không tương tác (object vẫn bật) |
+| `029 Frost/Mũ đồng hồ` | `RectTransform` | neo (0; 1) → (0,5; 1); pos (26; -26) → (-164; -105) |
+| `029 Frost/Thẻ` | `RectTransform.anchoredPosition.y` | -244 → -252 |
+| `NavigationView` | `hudCoins` | trống → `036 CoinPill/Số xu` |
+
+Thứ tự anh em sau khi đổi: `029 Frost Back`, `036 Header Fog`, `036 Booster Tray`, `PauseButton`, `UndoButton`, `029 Freeze`, `029 Crane`, `029 Solve`, `036 CoinPill`, `013 LevelPill`, `013 ClockPill`, `013 MovesPill`, rồi các lớp thông báo như cũ.

@@ -19,6 +19,7 @@ namespace SqueakyLane.Presentation
         private LevelNode[] levelNodes;
         [Header("Chữ và thanh giờ")]
         [SerializeField] private TMP_Text levelTitle, clockText, movesText, messageText, wonText, lostText;
+        [SerializeField, Tooltip("036: số xu trên header màn chơi; trống thì header không có ô xu.")] private TMP_Text hudCoins = null;
         [SerializeField] private Image clockFill;
         [SerializeField] private Color normalClock = new Color(.3f, .8f, 1), lowClock = new Color(1, .3f, .35f);
         [SerializeField, Tooltip("Skin013; thiếu giữ hiển thị cũ. Không sở hữu điều hướng.")] private UiTheme theme = null;
@@ -261,7 +262,7 @@ namespace SqueakyLane.Presentation
             // 034: có màn đang đứng đã lưu thì theo nó; chưa có thì là màn mở khóa đầu tiên chưa có sao.
             int current = Array.IndexOf(ids, progress.CurrentLevel);
             homeIndex = current >= 0 && progress.IsUnlocked(ids, current, unlockAll) ? current : nextLevelIndex;
-            if (reward != null) { reward.SetTotal(progress.Coins); }
+            RefreshCoins(progress.Coins);
             // 029: số hiển thị là vị trí trong danh sách (1–25), không phải id của file màn.
             // Có DifficultyView thì chính nó ghi số màn, độ khó và đổi hình nút.
             // 030: đang diễn cú đổi số thì để nút giữ số cũ, tới lúc lóe mới đổi; chọn màn khác thì cắt ngang.
@@ -495,8 +496,12 @@ namespace SqueakyLane.Presentation
             int total = Mathf.Max(0, Mathf.CeilToInt(seconds));
             return (total / 60).ToString("00") + ":" + (total % 60).ToString("00");
         }
-        // 029: ô xu ở menu cập nhật ngay sau khi mua booster.
-        public void RefreshCoins(int coins) { if (reward != null) { reward.SetTotal(coins); } }
+        // 029: ô xu ở menu cập nhật ngay sau khi mua booster. 036: cả ô xu trên header màn chơi.
+        public void RefreshCoins(int coins)
+        {
+            if (reward != null) { reward.SetTotal(coins); }
+            if (hudCoins != null) { hudCoins.text = coins.ToString(); }
+        }
         public void ShowMessage(string message)
         {
             if (theme == null || !theme.HasHudSkin || messageBubble == null) { return; }

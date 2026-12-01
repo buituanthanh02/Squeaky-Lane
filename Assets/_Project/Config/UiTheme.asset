@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: UiTheme
   m_EditorClassIdentifier: 
   titleFont: {fileID: 11400000, guid: dd86be55f6076414098d1a911be49889, type: 2}
-  clockNormal: {fileID: 21300000, guid: a95c39de577a7c849b590259c1c97b94, type: 3}
-  clockLow: {fileID: 21300000, guid: 248444c967404ff48af386b85fb97161, type: 3}
+  clockNormal: {fileID: 21300000, guid: 5ad89f0267891e44ab778b432dfd7580, type: 3}
+  clockLow: {fileID: 21300000, guid: 8ef57aa2e9f55774ca811d7db1b48e02, type: 3}
   hudOutline: {fileID: 2100000, guid: a9e57e5d0bb78184199919d011fdd1d4, type: 2}
   hudSmall: {fileID: 2100000, guid: 2f39ec56e499fb24993959d658fe43d0, type: 2}
   cardText: {fileID: 2100000, guid: 58221865d0e1b0f45a05c16887743c27, type: 2}
@@ -174,7 +174,7 @@ MonoBehaviour:
   - {r: 0.65, g: 0.92, b: 0.24, a: 1}
   - {r: 1, g: 0.36, b: 0.63, a: 1}
   - {r: 0.27, g: 0.78, b: 1, a: 1}
-  clockTextNormal: {r: 0.14901961, g: 0.12941177, b: 0.30588236, a: 1}
+  clockTextNormal: {r: 1, g: 1, b: 1, a: 1}
   clockTextLow: {r: 1, g: 1, b: 1, a: 1}
   rewardBannerSeconds: 0.26
   rewardGlowDegrees: 28
