@@ -54,6 +54,8 @@ namespace SqueakyLane.Presentation
             }
             var mesh = new Mesh { name = "Bãi + vạch + bó vỉa", indexFormat = vertices.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(vertices);
+            // UV nhìn từ trên xuống, 1 đơn vị = 1 ô và mép ô rơi vào số nguyên, để ảnh gạch khớp lưới ô.
+            mesh.SetUVs(0, vertices.ConvertAll(v => new Vector2(v.x + level.Cols * .5f, v.z + level.Rows * .5f)));
             mesh.subMeshCount = 3;
             for (int i = 0; i < 3; i++) { mesh.SetTriangles(triangles[i], i); }
             mesh.RecalculateNormals();

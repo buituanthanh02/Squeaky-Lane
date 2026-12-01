@@ -71,7 +71,9 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(-40, 40), Tooltip("Hạ chữ Combo bao nhiêu pixel hình gốc để chân chữ ngang chân số.")] private float comboWordDrop = 5;
         [SerializeField, Range(1, 4), Tooltip("Cỡ quầng sáng theo chiều cao chữ số.")] private float comboBurstScale = 1.9f;
         [SerializeField, Range(60, 400)] private float popupDigitHeight = 175;
-        [SerializeField, Tooltip("Màu mặt bãi, vạch và bó vỉa khi dùng phố.")] private Color cityLot = Hex("737CA3"), cityLotLines = Hex("98A0C4"), cityLotCurb = Hex("E4E0F2");
+        [SerializeField, Tooltip("Màu mặt bãi, vạch và bó vỉa khi dùng phố.")] private Color cityLot = Hex("737CA3"), cityLotLines = Hex("98A0C4"), cityLotCurb = Hex("EBD8D2");
+        [SerializeField, Tooltip("036: ảnh gạch mặt bãi khi dùng phố (tools/make-lot-art.py), tự mang màu và ranh ô. Trống thì tô cityLot và vẽ vạch.")] private Texture2D cityLotTiles = null;
+        [SerializeField, Range(1, 8), Tooltip("Mỗi cạnh ảnh gạch phủ bao nhiêu ô bãi.")] private int cityLotTileSpan = 4;
         [Header("016 · Nút bàn xoay")]
         [SerializeField] private Sprite tableRotateBadge = null;
         [SerializeField, Range(.2f, .8f), Tooltip("Đường kính huy hiệu theo đường kính vùng chạm của bàn xoay.")] private float tableBadgeRatio = DefaultTableBadgeRatio;
@@ -281,6 +283,8 @@ namespace SqueakyLane.Presentation
         public Color CityLot => cityLot;
         public Color CityLotLines => cityLotLines;
         public Color CityLotCurb => cityLotCurb;
+        public Texture2D CityLotTiles => cityLotTiles;
+        public int CityLotTileSpan => cityLotTileSpan;
         public bool StreetsEnabled => laneTheme != null && laneTheme.Ready || streetsEnabled && roadMaterial != null;
         public float StreetInner => streetInner;
         public float StreetWidth => streetWidth;

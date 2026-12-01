@@ -247,11 +247,24 @@ namespace SqueakyLane.Presentation
         private void TintLot(MeshRenderer renderer)
         {
             if (renderer == null || !IsLane) { return; }
-            var colors = new[] { sceneTheme.CityLot, sceneTheme.CityLotLines, sceneTheme.CityLotCurb };
+            // 036: ảnh gạch tự mang màu và ranh ô, nên mặt bãi không nhuộm thêm và vạch được làm trong suốt.
+            var tiles = sceneTheme.CityLotTiles;
+            var colors = tiles != null
+                ? new[] { Color.white, new Color(1, 1, 1, 0), sceneTheme.CityLotCurb }
+                : new[] { sceneTheme.CityLot, sceneTheme.CityLotLines, sceneTheme.CityLotCurb };
             var tint = new MaterialPropertyBlock();
             for (int i = 0; i < colors.Length && i < renderer.sharedMaterials.Length; i++)
             {
+                tint.Clear();
                 tint.SetColor("_Color", colors[i]);
+                if (i == 0 && tiles != null)
+                {
+                    // UV của lưới bãi tính theo ô, ảnh phủ CityLotTileSpan ô mỗi cạnh.
+                    float scale = 1f / sceneTheme.CityLotTileSpan;
+                    tint.SetTexture("_MainTex", tiles);
+                    tint.SetVector("_MainTex_ST", new Vector4(scale, scale, 0, 0));
+                }
+
                 renderer.SetPropertyBlock(tint, i);
             }
         }

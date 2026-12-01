@@ -100,7 +100,9 @@ MonoBehaviour:
   popupDigitHeight: 175
   cityLot: {r: 0.4509804, g: 0.4862745, b: 0.6392157, a: 1}
   cityLotLines: {r: 0.59607846, g: 0.627451, b: 0.76862746, a: 1}
-  cityLotCurb: {r: 0.89411765, g: 0.8784314, b: 0.9490196, a: 1}
+  cityLotCurb: {r: 0.92156863, g: 0.84705883, b: 0.8235294, a: 1}
+  cityLotTiles: {fileID: 2800000, guid: 6a08d569661cd174c976495d35197c17, type: 3}
+  cityLotTileSpan: 4
   tableRotateBadge: {fileID: 21300000, guid: a559d069c0d311b4abcd91a326ff98e1, type: 3}
   tableBadgeRatio: 0.49
   tableBadgeLaneOffset: 0.65
@@ -125,6 +127,8 @@ MonoBehaviour:
   tutorialTapPeriod: 1.2
   tutorialTapApproach: 36
   tutorialDragPeriod: 2
+  tutorialPinchReach: {x: 60, y: 250}
+  tutorialPinchPeriod: 2.4
   praiseFontSize: 92
   praiseTop: {r: 1, g: 1, b: 1, a: 1}
   praiseBottom: {r: 1, g: 0.79, b: 0.16, a: 1}

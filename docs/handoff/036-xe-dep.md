@@ -40,6 +40,15 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
   - Chạy lại `029 Art/Apply Car Eyes`: đổi 12 file `Art/Cars/Eyes/eyes_*.asset`, trùng 0,000 mm với mẫu đã chọn. Scene và FeelConfig không đổi.
   - Mẫu C (mặt cong toán học) bị loại vì vài xe mất một đoạn viền.
 
+## Nền bãi (thêm vào nhánh này theo lời người làm: không mở 037)
+- Mẫu dựng trong game: vòng 1 (gạch sáng bóng, ô cờ, nhựa đường) bị chê bóng quá; vòng 2 chọn **2B** (ô cờ mờ có bọt, viền be).
+- `tools/make-lot-art.py` (mới) vẽ `Art/Mechanics/Lot/lot_tiles.png` 1024×1024, 4×4 ô.
+- `LotSurfaceView.BuildMesh` thêm UV theo ô; `BoardView.TintLot` gắn ảnh và ẩn vạch; `UiTheme` thêm `cityLotTiles`, `cityLotTileSpan`.
+- `UiTheme.asset`: `cityLotTiles` trống → `lot_tiles` · `cityLotTileSpan` 4 · `cityLotCurb` #E4E0F2 → #EBD8D2. Lưu lại asset cũng ghi thêm hai field 035 chưa có trong file (`tutorialPinchReach`, `tutorialPinchPeriod`, đúng mặc định trong code).
+- Thêm `MechanicCatalogTests.SurfaceUvCountsCells_AndLotTilesRepeat`.
+- Kiểm: EditMode 769 test — 768 qua, 0 đỏ, 1 bỏ qua. Play màn 1, 2, 10, 25 (bãi 5×5, 4×5, 5×6): gạch khớp ô và cổng; máy tự giải màn 2 tới thắng. PlayerPrefs 0 khác biệt.
+- Chưa kiểm: trên điện thoại (độ rõ của bọt, tương phản), fps.
+
 ## Test và kết quả
 - EditMode (sau phần mép mắt): 767 test — 766 qua, 0 đỏ, 1 bỏ qua (bài đo Profiler thủ công). Thêm `Eyes029Tests.EyeShapes_BendSmoothlyAcrossTheVisiblePart` (độ gãy giữa ba đỉnh liền nhau dưới 30 mm; lưới cũ 87–127 mm, lưới mới 12–21 mm).
 - Play sau phần mép mắt: xếp đủ 12 loại xe trên màn 16, quay phải, quay trái, nheo và nhắm; không thấy mép răng cưa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo sau khi thoát Play. Lúc làm có một lỗi Console do lệnh kiểm của Claude gọi menu không tồn tại (không đổi gì).
@@ -64,3 +73,5 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 2026-12-01 11:33 · Claude → Người làm · [BÁO]: xong viền 1,0, sơn E, xe tải thùng hở thon trên nhánh 036-xe-dep; chưa commit, chưa thử máy.
 2026-12-01 12:00 · Claude → Người làm · [BÁO]: thêm viền phố 0,5 (đã giảm, 49.000–54.000 tam giác); EditMode 764/0/1. Lượt Play cuối làm khóa squeaky-lane.music đổi 1 → 0, chưa rõ nguyên nhân.
 2026-12-01 14:02 · Claude → Người làm · [BÁO]: đã vào game mẫu B (mép mắt liền); EditMode 766/0/1; chưa commit, chưa thử máy.
+2026-12-01 14:17 · Claude → Người làm · [BÁO]: đã commit 036 (f93f14c4); nền bãi mẫu 2B đã vào game, EditMode 768/0/1, chưa commit, chưa thử máy.
+2026-12-01 14:20 · Người làm → Claude · [BÁO]: commit nền bãi; các sửa làm đẹp tiếp theo vẫn ở nhánh 036-xe-dep, không mở 037.

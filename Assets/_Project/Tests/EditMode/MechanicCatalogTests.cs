@@ -140,6 +140,36 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        // 036: ảnh gạch phải lặp đúng theo ô, kể cả bãi có số ô lẻ.
+        [TestCase(4, 4)]
+        [TestCase(5, 6)]
+        public void SurfaceUvCountsCells_AndLotTilesRepeat(int cols, int rows)
+        {
+            var mesh = LotSurfaceView.BuildMesh(new LevelDefBuilder(cols, rows).Build(), catalog.Settings);
+            try
+            {
+                var vertices = mesh.vertices;
+                var uv = mesh.uv;
+                Assert.That(uv.Length, Is.EqualTo(vertices.Length));
+                for (int i = 0; i < uv.Length; i++)
+                {
+                    Assert.That(uv[i].x, Is.EqualTo(vertices[i].x + cols * .5f).Within(.0001f));
+                    Assert.That(uv[i].y, Is.EqualTo(vertices[i].z + rows * .5f).Within(.0001f));
+                }
+
+                var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
+                Assert.That(theme.CityLotTiles, Is.Not.Null, "thiếu ảnh gạch trong UiTheme");
+                Assert.That(theme.CityLotTiles.wrapMode, Is.EqualTo(TextureWrapMode.Repeat));
+                Assert.That(theme.CityLotTiles.width, Is.EqualTo(theme.CityLotTiles.height));
+                Assert.That(Mathf.IsPowerOfTwo(theme.CityLotTiles.width), Is.True);
+                Assert.That(theme.CityLotTileSpan, Is.EqualTo(4), "ảnh vẽ 4×4 ô");
+            }
+            finally
+            {
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
