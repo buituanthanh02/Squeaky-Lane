@@ -71,7 +71,7 @@ namespace SqueakyLane.Presentation
             var origin = new Vector2(area.center.x + (Chance(index, 1) - .5f) * .34f * area.width, area.yMin - Sink);
             float angle = (90 + (Chance(index, 2) - .5f) * 26) * Mathf.Deg2Rad;
             float reach = area.height * Mathf.Lerp(.95f, 1.3f, Chance(index, 3));
-            float head = reach * EaseOut(t / StreakRise), tail = reach * EaseOut((t - StreakLag) / StreakRise);
+            float head = reach * Ease.OutQuad(t / StreakRise), tail = reach * Ease.OutQuad((t - StreakLag) / StreakRise);
             if (head - tail < 4) { return; }
             var along = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             var across = new Vector2(-along.y, along.x);
@@ -160,12 +160,6 @@ namespace SqueakyLane.Presentation
             Add(mesh, at + length - width, colour);
             mesh.AddTriangle(first, first + 1, first + 2);
             mesh.AddTriangle(first + 2, first + 3, first);
-        }
-
-        private static float EaseOut(float t)
-        {
-            float left = 1 - Mathf.Clamp01(t);
-            return 1 - left * left;
         }
 
         private static Color Fade(Color tint, float alpha)

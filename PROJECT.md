@@ -221,7 +221,7 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 ## 7. Level
 
 ### 7.0. Bộ 25 màn 029 `[CHỐT 28/11 nhịp và id; nội dung chờ chơi thử]`
-- `level_order` chạy **id 101–125** (id mới để sao đã lưu của bộ cũ không gán nhầm); số màn hiển thị là **vị trí** 1–25. Màn 1–34 cũ vẫn nằm trong repo cho test và đối chiếu.
+- `level_order` chạy **id 101–125** (id mới để sao đã lưu của bộ cũ không gán nhầm); số màn hiển thị là **vị trí** 1–25. Màn 1–34 cũ **đã xóa** khỏi `Resources/Levels` và `LevelDesign` (035, 01/12, người làm duyệt; trước đó vẫn bị đóng vào APK); bản đối chiếu còn ở `docs/golden` (màn 1–31).
 - Nhịp: 1–3 học chạm/vuốt (không giờ) · 4 bùn + cổng nước · 5 Đóng băng · 6 vũng bùn · 7 Xe cẩu · 8 bàn xoay · 10 KHÓ · 11 Giải hộ · 12 đèn · 15 SIÊU KHÓ · 16 xe tải · 18 KHÓ · 19 cổng tường · 20 SIÊU KHÓ · 22 trụ xoay · 24 KHÓ · 25 SIÊU KHÓ. Sau màn khó là màn thường. Không dùng cọc, barie, chốt, vòi xịt trong bãi, bùn văng, vũng sơn.
 - File màn có `difficulty` (`normal`/`hard`/`super`, chỉ đổi hình và xu thưởng 20/30/40) và `timeLimit` riêng (rộng hơn công thức 6.4).
 - Tạo màn: `tools/levelgen/` (Node, dùng `logic.js`): `handmade.js` (màn dạy), `specs.js` + `run.js` (máy sinh), `build.js --write` ghi JSON. Test `Levels029Tests` kiểm bằng solver C#.
@@ -365,8 +365,8 @@ Assets/_Project/
 │     ├─ LevelEditorWindow.cs  # lưới, thuộc tính, preview riêng, Undo bản nháp, config ngoài Play
 │     ├─ LevelDesignIO.cs      # schema JSON, kiểm/lưu/xuất/thứ tự; không ghi golden
 │     └─ Car{Outline,Eyes}Tools.cs  # dựng lưới viền và lưới mắt; chạy lại khi thêm hoặc đổi xe
-├─ Resources/Levels/            # 34 JSON màn thử; level_order chỉ chạy 12 màn (xem dưới), chưa phải 25 màn cuối
-├─ LevelDesign/                 # kho thiết kế ngoài Play: 34 JSON + level_order; Lưu rồi Xuất/Sync
+├─ Resources/Levels/            # 25 màn id 101–125 + level_order (từ 01/12 không còn màn cũ 1–34)
+├─ LevelDesign/                 # kho thiết kế ngoài Play: cùng 25 màn + level_order; Lưu rồi Xuất/Sync
 │                               # [CHỐT 26/11] rút gọn để soát hình: 1,2,3,4,5,6,8,10,20,21,29 (màn cơ chế; bỏ 9 barie, 22–23 chốt vì ngoài 25 màn) + 19 (màn tổng); bản đủ 34 màn: git c3ef1bc
 ├─ Config/                      # GameConfig, FeelConfig, CameraConfig, VisualPalette, SfxCatalog + BlockMaterial
 ├─ Prefabs/                     # GameRoot.prefab, LevelButton.prefab
@@ -374,7 +374,7 @@ Assets/_Project/
 └─ Tests/EditMode/              # test luật + so khớp với golden file của prototype
 ```
 
-**Tạo tài nguyên:** asset và UI đã dựng nằm trong repo, sửa trực tiếp trong scene/prefab. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `029 Art/Apply Car Eyes`, `030 Art/Setup Car Outline`. **017 và 031 dọn dự án `[CHỐT 26/11, 30/11]`:** tool dùng một lần đã xóa; lấy lại từ commit `c596a01` (tool 010–015) hoặc `183bcd71` (tool 016–030) bằng `git checkout <commit> -- <đường dẫn>`. Tài liệu cũ nhắc menu khác là lịch sử.
+**Tạo tài nguyên:** asset và UI đã dựng nằm trong repo, sửa trực tiếp trong scene/prefab. Menu còn lại trong `Tools/Squeaky Lane`: Level Editor, Sync Levels, `029 Art/Apply Car Eyes`, `030 Art/Setup Car Outline`. **017 và 031 dọn dự án `[CHỐT 26/11, 30/11]`:** tool dùng một lần đã xóa; lấy lại từ commit `c596a01` (tool 010–015) hoặc `183bcd71` (tool 016–030) bằng `git checkout <commit> -- <đường dẫn>`. Tài liệu cũ nhắc menu khác là lịch sử. **035 dọn asset `[CHỐT 01/12, người làm duyệt]`:** xóa 419 file không vào bản build (khoảng 31 MB): bộ Kenney City/Racing (`Art/Mechanics/Kenney`), 6 xe Kenney, sprite Sand Puzzle không dùng (`Art/UI/Library`, phần còn thừa của `Sprites`, `Sprites/Pack`), tranh menu cũ, phố 2D, tiếng và nút AssetCar đã thay, `Confetti`, material và shader viền xe cũ (`Art/Cars/Toy`, `ToyLitOutline`), hình 2D đã có bản 3D. Danh sách: `Logs/036-delete-list.txt` (không commit); lấy lại bằng `git checkout 6e23e5bb -- <đường dẫn>`. Các mục cũ trong file này nhắc tới chúng là lịch sử.
 
 **028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
 

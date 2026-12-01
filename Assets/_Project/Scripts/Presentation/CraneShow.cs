@@ -107,7 +107,8 @@ namespace SqueakyLane.Presentation
             var lift = new Vector3(0, feel.CraneLiftCells, 0);
             for (float t = 0; t < 1; t += Step(running, feel.CraneLiftSeconds))
             {
-                float e = Back(t);
+                // Vọt quá một chút rồi lắng: cảm giác dây căng.
+                float e = Ease.OutBack(t, 1.2f);
                 Pose(park, grab + lift * e);
                 Carry(item, home + lift * e, facing, size, 0);
                 yield return null;
@@ -145,12 +146,6 @@ namespace SqueakyLane.Presentation
 
         private static float Smooth(float t) => Mathf.SmoothStep(0, 1, Mathf.Clamp01(t));
 
-        // Vọt quá một chút rồi lắng: cảm giác dây căng.
-        private static float Back(float t)
-        {
-            float u = Mathf.Clamp01(t) - 1;
-            return 1 + 2.2f * u * u * u + 1.2f * u * u;
-        }
 
         // Xe cẩu đứng ở `ground`, đầu gắp ở `grip`: cần và cáp tự nối hai điểm.
         private void Pose(Vector3 ground, Vector3 grip)

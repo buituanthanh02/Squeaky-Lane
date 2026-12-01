@@ -128,7 +128,7 @@ namespace SqueakyLane.Presentation
             if (splashCard != null)
             {
                 float land = Mathf.Clamp01(t / .25f);
-                splashCard.localScale = Vector3.one * Mathf.Lerp(1.7f, 1, 1 - (1 - land) * (1 - land));
+                splashCard.localScale = Vector3.one * Mathf.Lerp(1.7f, 1, Ease.OutQuad(land));
             }
         }
 

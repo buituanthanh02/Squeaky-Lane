@@ -39,7 +39,7 @@ MonoBehaviour:
   freezeUnlockLevel: 5
   craneUnlockLevel: 7
   solveUnlockLevel: 11
-  boosterGrant: 3
+  boosterGrant: 2
   freezePrice: 40
   cranePrice: 100
   solvePrice: 120

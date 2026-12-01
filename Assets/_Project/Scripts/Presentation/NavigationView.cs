@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -205,7 +205,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (mainMenu != null) { Group(mainMenu, open); }
+            if (mainMenu != null) { UnityObjects.Show(mainMenu, open); }
             SetMenuSettings(false);
         }
         private void SetMenuSettings(bool open)
@@ -216,7 +216,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (menuSettings != null) { Group(menuSettings, open && MainMenuOpen); }
+            if (menuSettings != null) { UnityObjects.Show(menuSettings, open && MainMenuOpen); }
         }
         // Ô màn đang chơi tới đổi sang sprite nổi bật; các ô khác giữ sprite gốc của prefab.
         private void HighlightLevel(Button button, bool current)
@@ -306,18 +306,18 @@ namespace SqueakyLane.Presentation
         }
         public void ShowScreen(ScreenState state)
         {
-            Group(levelSelect, state == ScreenState.LevelSelect);
+            UnityObjects.Show(levelSelect, state == ScreenState.LevelSelect);
             if (pager != null)
             {
                 // Ba trang cùng sống trong trạng thái Chọn màn; rời đi thì lần sau về đứng ở trang Chọn màn.
                 bool menu = state == ScreenState.LevelSelect;
-                if (mainMenu != null) { Group(mainMenu, menu); }
-                if (menuSettings != null) { Group(menuSettings, menu); }
+                if (mainMenu != null) { UnityObjects.Show(mainMenu, menu); }
+                if (menuSettings != null) { UnityObjects.Show(menuSettings, menu); }
                 if (!menu) { pager.Go(MenuPager.Levels, true); }
             }
             else if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
-            Group(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
-            Group(paused, state == ScreenState.Paused); Group(won, state == ScreenState.Won); Group(lost, state == ScreenState.Lost && failedDialog == null);
+            UnityObjects.Show(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
+            UnityObjects.Show(paused, state == ScreenState.Paused); UnityObjects.Show(won, state == ScreenState.Won); UnityObjects.Show(lost, state == ScreenState.Lost && failedDialog == null);
             // 026: hết giờ dùng chung hộp Thất bại, chỉ khác dòng chữ.
             bool timeUp = state == ScreenState.Lost && failedDialog != null;
             if (failedMessage != null && (timeUp || state == ScreenState.Failed))
@@ -325,11 +325,11 @@ namespace SqueakyLane.Presentation
                 // Câu dài hơn thu nhỏ để vẫn nằm một dòng trong ô.
                 failedMessage.text = timeUp ? "Hết giờ!" : OutOfUndos ? "<size=68%>Hết lượt hoàn tác!</size>" : "Thất bại!";
             }
-            if (stuckDialog != null) { Group(stuckDialog, state == ScreenState.Stuck); }
-            if (failedDialog != null) { Group(failedDialog, state == ScreenState.Failed || timeUp); }
+            if (stuckDialog != null) { UnityObjects.Show(stuckDialog, state == ScreenState.Stuck); }
+            if (failedDialog != null) { UnityObjects.Show(failedDialog, state == ScreenState.Failed || timeUp); }
             if (confirmDialog != null)
             {
-                Group(confirmDialog, state == ScreenState.ConfirmLeave);
+                UnityObjects.Show(confirmDialog, state == ScreenState.ConfirmLeave);
                 if (state == ScreenState.ConfirmLeave && confirmAcceptLabel != null) { confirmAcceptLabel.text = LeaveText(LeaveAction); }
             }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
@@ -389,8 +389,6 @@ namespace SqueakyLane.Presentation
             if (action == NavigationAction.Restart) { return "Chơi lại"; }
             return action == NavigationAction.Home ? "Về trang chủ" : "Chọn màn";
         }
-        private static void Group(CanvasGroup group, bool visible)
-        { group.alpha = visible ? 1 : 0; group.interactable = visible; group.blocksRaycasts = visible; }
         public bool HasStuckEdge => stuckEdge != null;
         public float StuckPeriod => theme != null ? theme.StuckPulseSeconds : .9f;
         public void ShowStuck(bool visible)

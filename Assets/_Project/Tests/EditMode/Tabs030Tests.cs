@@ -94,9 +94,9 @@ namespace SqueakyLane.Tests.EditMode
             foreach (var name in new[] { "030 TabBox", "030 Divider A", "030 Sparkle" }) { Assert.That(yaml, Does.Contain("m_Name: " + name)); }
             foreach (var old in new[] { "Sprites/Pack/bg_main_nav", "Sprites/Pack/bg_main_nav_bg", "Sprites/Pack/ic_main_home", "Library/ic_calendar", "Library/ic_main_settings" })
             {
+                // 036: các ảnh mượn đã bị xóa khỏi repo; còn file thì scene vẫn không được trỏ tới.
                 var guid = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/UI/" + old + ".png");
-                Assert.That(guid, Is.Not.Empty, old);
-                Assert.That(yaml, Does.Not.Contain(guid), old + " còn trong scene");
+                if (!string.IsNullOrEmpty(guid)) { Assert.That(yaml, Does.Not.Contain(guid), old + " còn trong scene"); }
             }
         }
 

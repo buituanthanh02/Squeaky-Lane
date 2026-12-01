@@ -85,7 +85,7 @@ namespace SqueakyLane.Presentation
                 // Bật quá cỡ rồi về 1; cùng nhịp với chữ Combo.
                 float pop = Mathf.Clamp01(item.Age / feel.ComboPopSeconds);
                 item.Root.localScale = Vector3.one * ComboSummary.Overshoot(pop, feel.ComboPunchScale);
-                float rise = 1 - (1 - t) * (1 - t);
+                float rise = Ease.OutQuad(t);
                 item.Root.anchoredPosition = item.Start - layer.rect.center + Vector2.up * (theme.PraiseRise * rise);
                 item.Group.alpha = t < .7f ? 1 : 1 - (t - .7f) / .3f;
                 for (int k = 0; k < Sparks; k++)

@@ -126,7 +126,7 @@ namespace SqueakyLane.Presentation
             }
 
             float size = rect.rect.height;
-            float spread = 1 - (1 - hit) * (1 - hit);
+            float spread = Ease.OutQuad(hit);
             if (ring != null)
             {
                 ring.enabled = hit < 1;

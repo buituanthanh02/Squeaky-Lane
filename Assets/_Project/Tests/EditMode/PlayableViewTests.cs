@@ -1,3 +1,4 @@
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -212,8 +213,9 @@ namespace SqueakyLane.Tests.EditMode
 
         private void CheckPhoneCamera(int levelId, int? zoomDirection, bool onLane)
         {
-            var json = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Resources/Levels/level_{levelId:00}.json");
-            var level = LevelJsonLoader.Load(json.text, json.name);
+            // 036: màn cũ (dưới 100) chỉ còn ở docs/golden; màn đang chơi đọc trong Resources.
+            string json = levelId < 100 ? File.ReadAllText(GoldenFiles.Level(levelId)) : AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Resources/Levels/level_{levelId}.json").text;
+            var level = LevelJsonLoader.Load(json, "level_" + levelId);
             var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
             var mechanics = AssetDatabase.LoadAssetAtPath<MechanicCatalog>("Assets/_Project/Config/MechanicCatalog.asset");
             var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");

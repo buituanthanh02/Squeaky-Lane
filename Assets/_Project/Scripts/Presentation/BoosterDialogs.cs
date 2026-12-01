@@ -74,7 +74,7 @@ namespace SqueakyLane.Presentation
                 unlockText.text = text;
             }
 
-            Group(unlock, true);
+            UnityObjects.Show(unlock, true);
         }
 
         public void ShowBuy(Sprite icon, string title, string text, int price, int coins, Action accept, Action cancel)
@@ -115,7 +115,7 @@ namespace SqueakyLane.Presentation
                 buyButton.interactable = enough;
             }
 
-            Group(buy, true);
+            UnityObjects.Show(buy, true);
         }
 
         // Nút Back của Android: chỉ hộp mua đóng được; hộp mở khóa phải bấm Tiếp tục.
@@ -131,8 +131,8 @@ namespace SqueakyLane.Presentation
         {
             UnlockOpen = BuyOpen = false;
             unlockDone = buyAccept = buyCancel = null;
-            Group(unlock, false);
-            Group(buy, false);
+            UnityObjects.Show(unlock, false);
+            UnityObjects.Show(buy, false);
         }
 
         private void Update()
@@ -152,8 +152,7 @@ namespace SqueakyLane.Presentation
             {
                 // Bật to quá một chút rồi lắng lại.
                 float t = Mathf.Clamp01(age / popSeconds);
-                float back = 1 + 2.70158f * Mathf.Pow(t - 1, 3) + 1.70158f * Mathf.Pow(t - 1, 2);
-                unlockPop.localScale = Vector3.one * Mathf.Max(0, back);
+                unlockPop.localScale = Vector3.one * Mathf.Max(0, Ease.OutBack(t));
             }
         }
 
@@ -165,15 +164,5 @@ namespace SqueakyLane.Presentation
             next?.Invoke();
         }
 
-        private static void Group(CanvasGroup group, bool visible)
-        {
-            if (group == null)
-            {
-                return;
-            }
-
-            group.alpha = visible ? 1 : 0;
-            group.interactable = group.blocksRaycasts = visible;
-        }
     }
 }

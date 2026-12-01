@@ -139,7 +139,7 @@ namespace SqueakyLane.Presentation
                 }
             }
 
-            float eased = 1 - (1 - grow) * (1 - grow);
+            float eased = Ease.OutQuad(grow);
             float size = Mathf.Lerp(feel.FrostCornerStartScale, 1, eased);
             for (int i = 0; i < corners.Length; i++)
             {

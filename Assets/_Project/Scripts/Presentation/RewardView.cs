@@ -158,7 +158,7 @@ namespace SqueakyLane.Presentation
             var spread = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (theme.CoinBurstRadius * (.45f + .55f * Mathf.Repeat(i * .618f, 1)));
             // Nửa đầu nổ tung ra, nửa sau lao nhanh dần về ô tiền.
             float burst = Mathf.Clamp01(t / .35f), pull = Mathf.Clamp01((t - .35f) / .65f);
-            var position = Vector2.Lerp(start, spread, 1 - (1 - burst) * (1 - burst));
+            var position = Vector2.Lerp(start, spread, Ease.OutQuad(burst));
             coin.rectTransform.anchoredPosition = Vector2.Lerp(position, end, pull * pull);
             coin.rectTransform.localScale = Vector3.one * Mathf.Lerp(Mathf.Clamp01(t * 6), .55f, pull);
             return false;
@@ -179,7 +179,7 @@ namespace SqueakyLane.Presentation
             var start = centre + new Vector2(0, 83);
             var hang = centre + new Vector2(Mathf.Cos(angle) * reach * 1.25f, pop.CoinHangHeight - Mathf.Sin(angle) * reach * .55f);
             float u = Mathf.Clamp01((flyAge - born) / pop.CoinRiseSeconds);
-            var position = Vector2.Lerp(start, hang, 1 - (1 - u) * (1 - u) * (1 - u));
+            var position = Vector2.Lerp(start, hang, Ease.OutCubic(u));
             position.y += 30 * Mathf.Sin(u * Mathf.PI) + 9 * Mathf.Sin(flyAge * 6 + i);
             if (p > 0)
             {

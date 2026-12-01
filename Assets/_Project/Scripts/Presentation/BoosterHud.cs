@@ -68,13 +68,7 @@ namespace SqueakyLane.Presentation
 
         public void ShowAim(bool visible, string message)
         {
-            if (aim == null)
-            {
-                return;
-            }
-
-            aim.alpha = visible ? 1 : 0;
-            aim.interactable = aim.blocksRaycasts = visible;
+            UnityObjects.Show(aim, visible);
             if (visible && aimText != null)
             {
                 aimText.text = message;

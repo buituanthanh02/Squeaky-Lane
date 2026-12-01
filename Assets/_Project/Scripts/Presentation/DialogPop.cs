@@ -29,7 +29,7 @@ namespace SqueakyLane.Presentation
             if (t < Peak)
             {
                 float u = t / Peak;
-                return Mathf.Lerp(startScale, overScale, 1 - (1 - u) * (1 - u));
+                return Mathf.Lerp(startScale, overScale, Ease.OutQuad(u));
             }
 
             return Mathf.Lerp(overScale, 1, Mathf.SmoothStep(0, 1, (t - Peak) / (1 - Peak)));

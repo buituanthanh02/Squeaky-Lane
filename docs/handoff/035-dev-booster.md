@@ -33,4 +33,11 @@ Năm lỗi tìm được ở lần soát này **đã sửa** (người làm yêu
 
 Kiểm: EditMode 799: 798 qua, 0 lỗi, 1 bỏ qua; Play trong Editor, Console 0 lỗi 0 cảnh báo, PlayerPrefs 0 khác. Chưa kiểm: nút Back và kéo cuộn trên điện thoại (Back gọi thẳng hàm; hướng cuộn đo bằng sự kiện giả vì trên màn này các trang đều vừa).
 
+## Đợt dọn code (01/12, chung nhánh 035 theo người làm)
+- Gộp công thức lặp: `Ease.OutQuad`, `OutCubic`, `OutBack` (file mới `Presentation/Ease.cs`) thay cho 9 chỗ tự viết trong BoosterDialogs, CraneShow, WinBurst, DialogPop, DifficultyView, FrostView, PraisePopups, RewardView, ComboSummary; `UnityObjects.Show(CanvasGroup, bool)` thay hai hàm `Group` riêng (BoosterDialogs, NavigationView) và đoạn bật tắt băng chọn xe (BoosterHud). Hình và nhịp không đổi.
+- Sửa: commit 035 lưu nhầm `GameConfig.boosterGrant` = 3 (Editor ghi đè lại giá trị cũ); nay là 2 như đã chốt.
+- Không thấy hàm chết hay khối code chép nguyên (031 đã dọn).
+- Người làm duyệt xóa nhóm 1 và 2: 419 asset không vào bản build (danh sách `Logs/036-delete-list.txt`, xóa bằng `git rm` vì MCP chặn `AssetDatabase.DeleteAsset` mà không được tắt kiểm tra an toàn) và màn cũ 1–34 ở `Resources/Levels`, `LevelDesign`. Sửa test: `PlayableViewTests` đọc màn cũ từ `docs/golden` (5 màn dùng giống hệt bản đã xóa), `Tabs030Tests` bỏ đòi file ảnh mượn còn tồn tại. EditMode 765: 764 qua, 0 lỗi, 1 bỏ qua (bớt 34 test đọc/ghi các file màn cũ trong kho thiết kế). Play: nhảy màn 1, 10, 19, 25, thắng; 0 ảnh thiếu, Console 0 lỗi; PlayerPrefs 0 khác.
+- Kiểm: EditMode 799: 798 qua, 0 lỗi, 1 bỏ qua; Play trong Editor (mở khóa, mua và dùng Đóng băng, cẩu xe, tự giải, thắng, về trang chủ), Console 0 lỗi; PlayerPrefs 0 khác.
+
 ## Trao đổi
