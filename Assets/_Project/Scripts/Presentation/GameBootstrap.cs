@@ -69,6 +69,7 @@ namespace SqueakyLane.Presentation
         // 028: phóng to bãi.
         private readonly CameraZoom zoom = new CameraZoom();
         private float edgeZoom = 1;
+        private float taughtZoom;
         private GameSession session;
         private LevelTimer timer;
         private UndoAllowance undos;
@@ -108,7 +109,7 @@ namespace SqueakyLane.Presentation
         {
             input.Command += Apply;
             input.Pinched += OnPinch;
-            input.PinchEnded += zoom.EndPinch;
+            input.PinchEnded += OnPinchEnded;
             tableButtons.Command += Apply;
             feedback.Connect(input, animator, navigationView);
             ConnectEffects();
@@ -148,7 +149,7 @@ namespace SqueakyLane.Presentation
         {
             input.Command -= Apply;
             input.Pinched -= OnPinch;
-            input.PinchEnded -= zoom.EndPinch;
+            input.PinchEnded -= OnPinchEnded;
             tableButtons.Command -= Apply;
             feedback.Disconnect();
             if (comboFeedback != null)
@@ -312,6 +313,7 @@ namespace SqueakyLane.Presentation
             FitBoardCamera();
             tutorial.Begin(lesson, board, boardCamera, session);
             zoom.Reset(AutoZoom());
+            taughtZoom = 0;
             SetMessage("Chạm nửa xe để chạy");
             mechanicsDirty = false;
             lastCountdownSecond = -1;
@@ -466,8 +468,11 @@ namespace SqueakyLane.Presentation
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                if (BackFromDevPanel())
+                {
+                }
                 // Đang chiếu logo thắng thì nút Back chỉ bỏ qua phần trình diễn.
-                if (winShow != null && winShow.Playing)
+                else if (winShow != null && winShow.Playing)
                 {
                     winShow.Skip();
                 }
@@ -712,8 +717,22 @@ namespace SqueakyLane.Presentation
 
         private void OnPinch(float factor, Vector2 middle, Vector2 moved)
         {
-            if (session == null || tutorial.Active) { return; }
+            if (session == null || !tutorial.AllowsZoom) { return; }
+            float before = zoom.Zoom;
             zoom.Pinch(factor, middle, moved, new Vector2(Screen.width, Screen.height), cameraConfig.PinchMaxZoom);
+            // 035: bước dạy phóng to cộng dồn mức đã đổi thật, nên chụm lúc đã thu hết cỡ thì chưa tính.
+            if (tutorial.TeachingZoom) { taughtZoom += Mathf.Abs(zoom.Zoom - before); }
+        }
+
+        private void OnPinchEnded()
+        {
+            zoom.EndPinch();
+            // Đợi nhấc tay mới qua bước, để dòng chữ không đổi khi người chơi còn đang kéo.
+            if (tutorial.TeachingZoom && taughtZoom >= gameConfig.TutorialPinchChange)
+            {
+                taughtZoom = 0;
+                tutorial.Zoomed();
+            }
         }
 
         private void RefreshHud()
@@ -865,6 +884,12 @@ namespace SqueakyLane.Presentation
                         break;
                     case NavigationCommandKind.ShowScreen:
                         navigationView.LeaveAction = navigator.PendingLeave;
+                        // 035: hết giờ hay kẹt lúc đang chọn xe cho cẩu thì dọn băng chọn xe trước khi mở hộp.
+                        if (command.Screen != ScreenState.Playing && command.Screen != ScreenState.Paused && command.Screen != ScreenState.ConfirmLeave)
+                        {
+                            DropAim();
+                        }
+
                         navigationView.ShowScreen(command.Screen);
                         // Nền tối của màn thắng chỉ ở lại phía sau bảng Thắng.
                         if (command.Screen != ScreenState.Won)

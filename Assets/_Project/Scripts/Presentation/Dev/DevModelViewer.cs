@@ -29,7 +29,10 @@ namespace SqueakyLane.Presentation
         private Camera view;
         private GameObject stage, shown;
         private CarView shownCar;
-        private float yaw = 35, pitch = 35, size = 1.8f, pinch;
+        private float yaw = 35, pitch = 35, size = PropSize, pinch;
+        // Người xem đã tự phóng thì giữ mức đó khi đổi model.
+        private bool zoomed;
+        private const float PropSize = 1.8f, FitMargin = .4f;
         private Vector2 last;
         private bool holding;
 
@@ -122,7 +125,18 @@ namespace SqueakyLane.Presentation
             if (shownCar != null) { shownCar.Hit(shownCar.PositiveDirection); }
         }
 
-        public void Zoom(float factor) { size = Mathf.Clamp(size * factor, .6f, 4.5f); }
+        public void Zoom(float factor)
+        {
+            size = Mathf.Clamp(size * factor, .6f, 4.5f);
+            zoomed = true;
+        }
+
+        // Màn dọc hẹp: cỡ khung tính theo bề ngang để xe dài không bị cắt hai bên khi xoay.
+        private void Fit(bool car, int length)
+        {
+            if (zoomed || view == null) { return; }
+            size = car ? Mathf.Clamp((length * .5f + FitMargin) / Mathf.Max(.1f, view.aspect), PropSize, 4.5f) : PropSize;
+        }
 
         private void Show(int index)
         {
@@ -137,6 +151,7 @@ namespace SqueakyLane.Presentation
             var model = models[Index];
             shown = Instantiate(model.Prefab, stage.transform, false);
             shownCar = null;
+            Fit(model.Car, model.Truck ? 3 : 2);
             if (model.Car)
             {
                 shownCar = shown.GetComponent<CarView>();

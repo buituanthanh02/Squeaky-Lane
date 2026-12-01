@@ -88,6 +88,8 @@ namespace SqueakyLane.Presentation
 
         public bool AllowsUndo => runner == null || (shown != null && runner.AllowsUndo);
         public bool AllowsBooster(BoosterKind kind) => runner == null || (shown != null && runner.AllowsBooster(kind));
+        public bool AllowsZoom => runner == null || (shown != null && runner.AllowsZoom);
+        public bool TeachingZoom => shown != null && shown.Action == TutorialAction.Pinch;
 
         public bool AllowsCrane(int car)
         {
@@ -101,6 +103,7 @@ namespace SqueakyLane.Presentation
         public void Undone() { Advance(() => runner.Undone()); }
         public void BoosterUsed(BoosterKind kind) { Advance(() => runner.BoosterUsed(kind)); }
         public void Craned() { Advance(() => runner.Craned()); }
+        public void Zoomed() { Advance(() => runner.Zoomed()); }
 
         // Gọi trong LateUpdate, sau khi nút bàn xoay đã cập nhật vị trí. visible = đang chơi và không che bởi hộp thoại.
         public void Tick(bool visible, bool busy)
@@ -132,8 +135,9 @@ namespace SqueakyLane.Presentation
                 if (TryRect(step.Focus[i], out var rect)) { holes.Add(rect); }
             }
 
-            // Bước tự chơi không phủ tối: người chơi cần nhìn cả bãi.
-            view.Track(holes, step.Action != TutorialAction.Win, EdgeInset(), Guide(step));
+            // Bước tự chơi và bước phóng to không phủ tối: người chơi cần nhìn cả bãi.
+            bool dim = step.Action != TutorialAction.Win && step.Action != TutorialAction.Pinch;
+            view.Track(holes, dim, EdgeInset(), Guide(step));
         }
 
         private TutorialPointer Guide(TutorialStep step)
@@ -149,6 +153,7 @@ namespace SqueakyLane.Presentation
                 case TutorialAction.RotatePylon: return TutorialPointer.Tap(Screen(board.PylonPosition(step.Target)));
                 case TutorialAction.Undo: return TutorialPointer.Tap(RectOf(navigation.UndoRect).center);
                 case TutorialAction.Crane: return TutorialPointer.Tap(CarRect(step.Target).center);
+                case TutorialAction.Pinch: return TutorialPointer.Pinch(BoardPoint((session.Level.Rows - 1) * .5f, (session.Level.Cols - 1) * .5f, LotSurfaceView.Top));
                 case TutorialAction.Booster:
                     var slot = navigation.BoosterRect((BoosterKind)step.Target);
                     return slot != null ? TutorialPointer.Tap(RectOf(slot).center) : default;

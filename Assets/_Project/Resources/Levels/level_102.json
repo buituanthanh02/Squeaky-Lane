@@ -79,6 +79,10 @@
         ]
       },
       {
+        "action": "pinch",
+        "text": "Dùng 2 ngón để phóng to, thu nhỏ"
+      },
+      {
         "action": "win",
         "text": "Chọn thứ tự cho khéo"
       }

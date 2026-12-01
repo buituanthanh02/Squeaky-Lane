@@ -35,6 +35,9 @@ namespace SqueakyLane.Game
         private float nearCarCells = .35f;
         [SerializeField, Range(.005f, .2f), Tooltip("030: hai ngón phải tách hoặc chụm quá phần này của cạnh ngắn màn thì mới là phóng to.")]
         private float pinchStartRatio = .025f;
+        [SerializeField, Range(.02f, 1), Tooltip("035: bước dạy phóng to qua khi người chơi đã đổi mức phóng ít nhất chừng này (1 = cỡ thường).")]
+        private float tutorialPinchChange = .15f;
+        public float TutorialPinchChange => tutorialPinchChange;
         [SerializeField, Min(9), Tooltip("Đường kính vùng chạm nút bàn xoay, mm; cần thử máy thật.")]
         private float tableTouchMillimeters = 9;
         [SerializeField, Tooltip("Mở mọi màn cho lead thử; tắt để màn kế chỉ mở sau khi thắng màn trước theo level_order.")]
@@ -64,7 +67,7 @@ namespace SqueakyLane.Game
         [SerializeField, Min(1), Tooltip("Màn mở khóa Giải hộ.")]
         private int solveUnlockLevel = 11;
         [SerializeField, Min(0), Tooltip("Số lượt tặng khi mở khóa (bước dạy dùng một lượt).")]
-        private int boosterGrant = 3;
+        private int boosterGrant = 2;
         [SerializeField, Min(0), Tooltip("Giá mua một lượt Đóng băng giờ (xu).")]
         private int freezePrice = 40;
         [SerializeField, Min(0), Tooltip("Giá mua một lượt Xe cẩu (xu).")]
@@ -157,6 +160,7 @@ namespace SqueakyLane.Game
             swipeAxisMinDot = Mathf.Clamp(Clean(swipeAxisMinDot, .3f, .5f), .3f, .95f);
             nearCarCells = Mathf.Clamp(Clean(nearCarCells, 0, .35f), 0, .6f);
             pinchStartRatio = Mathf.Clamp(Clean(pinchStartRatio, .005f, .025f), .005f, .2f);
+            tutorialPinchChange = Mathf.Clamp(Clean(tutorialPinchChange, .02f, .15f), .02f, 1);
             tableTouchMillimeters = Clean(tableTouchMillimeters, 9, 9);
             lowTimeRatio = Mathf.Clamp01(Clean(lowTimeRatio, 0, .2f));
         }

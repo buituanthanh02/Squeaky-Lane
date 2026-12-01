@@ -93,6 +93,7 @@ const booster = (kind, text) => ({ action: 'booster', booster: kind, text, focus
 const lessons = {
   102: () => lesson('l102', 2, ['always'], [
     next('Đi nhầm? Bấm Hoàn tác để lùi một nước', ['undo']),
+    { action: 'pinch', text: 'Dùng 2 ngón để phóng to, thu nhỏ' },
     win('Chọn thứ tự cho khéo'),
   ]),
   105: () => lesson('l105', 5, ['booster'], [

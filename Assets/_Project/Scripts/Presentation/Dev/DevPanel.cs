@@ -10,7 +10,10 @@ namespace SqueakyLane.Presentation
     {
         private enum Tab { Performance, Levels, Progress, Models, Display }
 
-        private const float Width = 1080;
+        // DragSlop: ngón đi quá chừng này (đơn vị bảng) thì là cuộn, không còn là bấm.
+        private const float Width = 1080, CloseWidth = 90, DragSlop = 24, ScrollbarReach = 32;
+        private float dragLast, dragged;
+        private bool dragging;
         private static readonly string[] TabNames = { "Hiệu năng", "Màn chơi", "Tiến trình", "Xem model", "Hiển thị" };
         private static readonly int ShadowOffId = Shader.PropertyToID("_SqlShadowOff");
 
@@ -20,7 +23,7 @@ namespace SqueakyLane.Presentation
         private EventSystem events;
         private Tab tab;
         private Vector2 scroll;
-        private GUIStyle button, label, box, small, row;
+        private GUIStyle button, tabButton, label, box, small, row;
         private bool pinned;
         // Xóa toàn bộ tiến trình phải bấm hai lần.
         private bool confirmReset;
@@ -37,6 +40,8 @@ namespace SqueakyLane.Presentation
             events = EventSystem.current;
             if (events != null) { events.enabled = false; }
             game.DevHold = true;
+            // Đóng bảng lúc đang xem model thì bàn xem đã bị dọn: dựng lại khi mở.
+            if (tab == Tab.Models) { OpenViewer(); }
         }
 
         public void Close()
@@ -82,16 +87,23 @@ namespace SqueakyLane.Presentation
         {
             if (game == null) { return; }
             Styles();
-            float scale = Mathf.Max(.2f, Mathf.Min(Screen.width, Screen.height * .6f) / Width);
+            float scale = Scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             float width = Screen.width / scale, height = Screen.height / scale;
-            // Vùng an toàn đổi từ gốc dưới trái sang gốc trên trái của IMGUI.
-            float top = (Screen.height - Screen.safeArea.yMax) / scale;
+            float top = SafeTop;
 
             if (!IsOpen)
             {
-                if (GUI.Button(new Rect(width * .5f - 80, top + 6, 160, 62), "DEV", button)) { Open(); }
-                if (pinned && stats != null) { GUI.Label(new Rect(width * .5f - 260, top + 70, 520, 50), PinnedLine(), small); }
+                // Đang ẩn giao diện để quay video: nút DEV vẫn bấm được nhưng không vẽ gì.
+                bool hidden = game.DevHideHud;
+                if (GUI.Button(OpenButton, hidden ? "" : "DEV", hidden ? GUIStyle.none : button)) { Open(); }
+                if (!hidden && pinned && stats != null)
+                {
+                    var line = new Rect(width * .5f - 260, top + 72, 520, 50);
+                    GUI.Box(line, GUIContent.none, box);
+                    GUI.Label(line, PinnedLine(), small);
+                }
+
                 return;
             }
 
@@ -104,12 +116,14 @@ namespace SqueakyLane.Presentation
 
             GUI.Box(area, GUIContent.none, box);
             GUILayout.BeginArea(new Rect(area.x + 14, area.y + 14, area.width - 28, area.height - 28));
+            // Đứng trước mọi nút để còn thấy được cú nhấn trước khi nút nuốt mất.
+            DragScroll(area.width - 28 - ScrollbarReach);
             GUILayout.BeginHorizontal();
-            var chosen = (Tab)GUILayout.Toolbar((int)tab, TabNames, button, GUILayout.Height(82));
-            bool close = GUILayout.Button("X", button, GUILayout.Width(90), GUILayout.Height(82));
+            // Ghim bề rộng thanh trang: để tự co thì nó đẩy nút X ra ngoài mép bảng.
+            var chosen = (Tab)GUILayout.Toolbar((int)tab, TabNames, tabButton, GUILayout.Height(82), GUILayout.Width(area.width - 28 - CloseWidth - 12));
+            bool close = GUILayout.Button("X", button, GUILayout.Width(CloseWidth), GUILayout.Height(82));
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
-            DragScroll();
             scroll = GUILayout.BeginScrollView(scroll);
             switch (tab)
             {
@@ -135,10 +149,19 @@ namespace SqueakyLane.Presentation
             if (close) { Close(); }
         }
 
+        private static float Scale => Mathf.Max(.2f, Mathf.Min(Screen.width, Screen.height * .6f) / Width);
+        // Vùng an toàn đổi từ gốc dưới trái sang gốc trên trái của IMGUI.
+        private static float SafeTop => (Screen.height - Screen.safeArea.yMax) / Scale;
+        private static Rect OpenButton => new Rect(Screen.width / Scale * .5f - 80, SafeTop + 6, 160, 62);
+
+        // Điểm chạm (pixel, gốc dưới trái) có rơi vào nút DEV hoặc bảng đang mở không.
+        public bool Covers(Vector2 screen) => IsOpen || OpenButton.Contains(new Vector2(screen.x, Screen.height - screen.y) / Scale);
+
         private void Styles()
         {
             if (button != null) { return; }
             button = new GUIStyle(GUI.skin.button) { fontSize = 34, wordWrap = true };
+            tabButton = new GUIStyle(button) { fontSize = 30 };
             label = new GUIStyle(GUI.skin.label) { fontSize = 32, wordWrap = true, richText = true };
             small = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             // Chữ đứng cùng hàng với nút thì canh giữa theo chiều cao.
@@ -152,11 +175,30 @@ namespace SqueakyLane.Presentation
             GUI.skin.verticalScrollbarThumb.fixedWidth = 24;
         }
 
-        // ScrollView của IMGUI không kéo được bằng ngón tay: cộng thêm quãng kéo vào vị trí cuộn.
-        private void DragScroll()
+        // ScrollView của IMGUI không kéo được bằng ngón tay: trang đi theo ngón (kéo lên thì cuộn xuống).
+        // Nhấn từ mép phải (barX trở ra) là kéo thanh cuộn: để thanh tự lo.
+        private void DragScroll(float barX)
         {
             var current = Event.current;
-            if (current.type == EventType.MouseDrag) { scroll.y += current.delta.y; }
+            if (current.rawType == EventType.MouseDown)
+            {
+                dragLast = current.mousePosition.y;
+                dragged = 0;
+                dragging = current.mousePosition.x < barX;
+            }
+            else if (current.rawType == EventType.MouseUp)
+            {
+                dragging = false;
+            }
+            else if (dragging && current.type == EventType.MouseDrag)
+            {
+                float step = dragLast - current.mousePosition.y;
+                dragLast = current.mousePosition.y;
+                scroll.y = Mathf.Max(0, scroll.y + step);
+                dragged += Mathf.Abs(step);
+                // Đã là kéo cuộn thì nhả tay không bấm nút nằm dưới ngón.
+                if (dragged > DragSlop) { GUIUtility.hotControl = 0; }
+            }
         }
 
         private string PinnedLine() => string.Format("{0:0} FPS · {1:0.0} ms · {2}", stats.AverageFps, stats.FrameMs, Megabytes(stats.GameMemoryMb));
@@ -225,13 +267,13 @@ namespace SqueakyLane.Presentation
             if (Button("Màn sau >")) { Close(); game.DevJump(game.DevIndex + 1); }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (Button("Thắng ngay")) { Close(); game.DevWin(); }
-            if (Button("Hết giờ")) { Close(); game.DevTimeUp(); }
-            if (Button("Kẹt xe")) { Close(); game.DevStuck(); }
+            if (Button("Thắng ngay") && game.DevWin()) { Close(); }
+            if (Button("Hết giờ") && game.DevTimeUp()) { Close(); }
+            if (Button("Kẹt xe") && game.DevStuck()) { Close(); }
             GUILayout.EndHorizontal();
             if (Button("Tự giải màn này")) { Close(); game.DevSolve(); }
             game.DevFreezeTime = Switch("Giờ đứng yên", game.DevFreezeTime);
-            game.DevUnlimited = Switch("Hoàn tác và booster không giới hạn (từ lượt nạp sau)", game.DevUnlimited);
+            game.DevUnlimited = Switch("Không giới hạn: booster ngay, hoàn tác từ lượt nạp sau", game.DevUnlimited);
             game.DevUnlockAll = Switch("Mở mọi màn", game.DevUnlockAll);
             GUILayout.Label("Lượt đã dùng lệnh ở trang này không ghi sao, xu hay kỷ lục.", label);
         }
@@ -310,7 +352,7 @@ namespace SqueakyLane.Presentation
             bool shadows = Shader.GetGlobalFloat(ShadowOffId) < .5f;
             Shader.SetGlobalFloat(ShadowOffId, Switch("Bóng đổ", shadows) ? 0 : 1);
             game.DevEffects = Switch("Hiệu ứng hạt trên bãi", game.DevEffects);
-            game.DevHideHud = Switch("Ẩn giao diện sau khi đóng bảng (quay video; mở DEV để hiện lại)", game.DevHideHud);
+            game.DevHideHud = Switch("Ẩn giao diện và nút DEV sau khi đóng bảng (quay video; chạm chỗ nút DEV để mở lại)", game.DevHideHud);
             Line("Giới hạn khung hình", Application.targetFrameRate.ToString());
             GUILayout.BeginHorizontal();
             if (Button("30 FPS")) { Application.targetFrameRate = 30; }

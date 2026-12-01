@@ -6,7 +6,7 @@ using SqueakyLane.Core.Model;
 namespace SqueakyLane.Game
 {
     // Việc người chơi phải làm để qua một bước.
-    public enum TutorialAction { Next, Move, RotateTable, RotatePylon, Undo, Win, Booster, Crane }
+    public enum TutorialAction { Next, Move, RotateTable, RotatePylon, Undo, Win, Booster, Crane, Pinch }
     public enum TutorialGesture { Any, Tap, Swipe }
     // Thứ được chiếu sáng. Gate dùng Edge + A (hàng/cột); Cell dùng A,B = hàng,cột; còn lại A = chỉ số.
     public enum TutorialTargetKind { Car, Cell, Gate, Table, Pylon, Undo, Clock, Booster }
@@ -119,6 +119,7 @@ namespace SqueakyLane.Game
                 case "win": action = TutorialAction.Win; break;
                 case "booster": action = TutorialAction.Booster; break;
                 case "crane": action = TutorialAction.Crane; break;
+                case "pinch": action = TutorialAction.Pinch; break;
                 default: throw Bad(source, field + ".action", "không biết " + data.action);
             }
 

@@ -177,6 +177,25 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(commands.Count, Is.EqualTo(expected ? 1 : 0));
         }
 
+        // 035: chạm vào chỗ bị nút DEV che thì xe nằm dưới không nhận lệnh.
+        [Test]
+        public void BlockedAreaSwallowsTheTouch()
+        {
+            var point = On(0);
+            input.Blocked = at => Vector2.Distance(at, point) < 1;
+            input.Press(0, point);
+            input.Resolve();
+            input.Lift(0, point);
+            input.Resolve();
+            Assert.That(commands, Is.Empty);
+            input.Blocked = null;
+            input.Press(0, point);
+            input.Resolve();
+            input.Lift(0, point);
+            input.Resolve();
+            Assert.That(commands.Count, Is.EqualTo(1));
+        }
+
         [Test]
         public void TouchedCarReactsUntilShortlyAfterRelease()
         {

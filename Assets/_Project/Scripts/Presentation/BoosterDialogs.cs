@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SqueakyLane.Presentation
 {
-    // 029: hai hộp của booster — "Tính năng mới" (lúc mở khóa) và "Mua 1 lượt" (lúc hết lượt).
+    // 029: hai hộp của booster — "Tính năng mới" (lúc mở khóa) và "Mua & dùng" (lúc hết lượt).
     public sealed class BoosterDialogs : MonoBehaviour
     {
         [Header("Tính năng mới")]
@@ -102,7 +102,7 @@ namespace SqueakyLane.Presentation
 
             if (buyPrice != null)
             {
-                buyPrice.text = "Mua  " + price;
+                buyPrice.text = "Mua & dùng  " + price;
             }
 
             if (buyCoins != null)

@@ -363,3 +363,10 @@ Dưới `UIRoot/SafeArea/LevelSelect`:
 | `Content/034 Car` (mới) | `Image` `bar_icon_wash`, 185×185 |
 
 `NavigationView.levelMap` gán `LevelMap`. `LevelButton.prefab`: `transition` → None; con `034 Halo`, `013 Body`, `Text`, `034 Stars`, `034 Badge`; thêm `LevelNode`, `UiButtonPress.face` = `013 Body`.
+
+## 035 — Nút "Mua & dùng" (01/12, Claude qua MCP, `execute_code`, đã lưu scene và nạp lại)
+Dưới `Canvas/UIRoot/SafeArea/029 Booster Dialogs/Buy/Card`:
+| Object | Component · field | Cũ → mới |
+|---|---|---|
+| `Mua` | `RectTransform.m_SizeDelta` | (520; 148) → (640; 148) |
+| `Mua/013 ButtonVisual/Text (TMP)` | `RectTransform` `offsetMin.x`, `offsetMax.x` | 14,4; -14,4 → 20; -140 (chừa chỗ cho đồng xu) |

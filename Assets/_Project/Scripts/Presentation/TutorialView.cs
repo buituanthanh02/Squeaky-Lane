@@ -6,10 +6,10 @@ using UnityEngine.UI;
 
 namespace SqueakyLane.Presentation
 {
-    // Bàn tay chỉ dẫn trên màn hình: chạm tại From, hoặc kéo từ From tới To (tọa độ pixel).
+    // Bàn tay chỉ dẫn trên màn hình: chạm tại From, kéo từ From tới To, hoặc hai tay tách và chụm quanh From (tọa độ pixel).
     public readonly struct TutorialPointer
     {
-        public enum Mode { None, Tap, Drag }
+        public enum Mode { None, Tap, Drag, Pinch }
 
         public Mode Kind { get; }
         public Vector2 From { get; }
@@ -24,6 +24,7 @@ namespace SqueakyLane.Presentation
 
         public static TutorialPointer Tap(Vector2 at) => new TutorialPointer(Mode.Tap, at, at);
         public static TutorialPointer Drag(Vector2 from, Vector2 to) => new TutorialPointer(Mode.Drag, from, to);
+        public static TutorialPointer Pinch(Vector2 center) => new TutorialPointer(Mode.Pinch, center, center);
     }
 
     // 019: chỉ hiển thị lớp tối, viền sáng, bàn tay và dòng chữ. Không biết bài tập hay luật chơi.
@@ -43,6 +44,8 @@ namespace SqueakyLane.Presentation
         private bool visible, waitingTap, placeBubble;
         private TutorialPointer pointer;
         private Vector2 bubbleHome;
+        // 035: bàn tay thứ hai của bước dạy phóng to, nhân từ bàn tay trong scene khi cần.
+        private Image secondHand;
 
         public event Action Continue, Skip;
 
@@ -130,6 +133,7 @@ namespace SqueakyLane.Presentation
 
             if (shade != null) { shade.raycastTarget = false; }
             if (hand != null) { hand.enabled = false; }
+            if (secondHand != null) { secondHand.enabled = false; }
         }
 
         private void Open()
@@ -142,6 +146,7 @@ namespace SqueakyLane.Presentation
             group.interactable = true;
             group.blocksRaycasts = true;
             hand.enabled = false;
+            if (secondHand != null) { secondHand.enabled = false; }
         }
 
         private void Animate()
@@ -164,9 +169,16 @@ namespace SqueakyLane.Presentation
         {
             var rect = hand.rectTransform;
             var root = (RectTransform)transform;
+            if (secondHand != null && pointer.Kind != TutorialPointer.Mode.Pinch) { secondHand.enabled = false; }
             if (pointer.Kind == TutorialPointer.Mode.None)
             {
                 hand.enabled = false;
+                return;
+            }
+
+            if (pointer.Kind == TutorialPointer.Mode.Pinch)
+            {
+                AnimatePinch(root);
                 return;
             }
 
@@ -206,6 +218,38 @@ namespace SqueakyLane.Presentation
 
             hand.enabled = hand.sprite != null;
             hand.color = new Color(1, 1, 1, alpha);
+        }
+
+        // 035: hai ngón nằm chéo nhau quanh tâm bãi, tách ra → giữ → chụm lại → giữ.
+        // Ảnh bàn tay chỉ lên trái, nên tay góc dưới phải để nguyên, tay góc trên trái quay nửa vòng.
+        private void AnimatePinch(RectTransform root)
+        {
+            if (secondHand == null)
+            {
+                secondHand = Instantiate(hand, hand.transform.parent, false);
+                secondHand.name = hand.name + " 2";
+                secondHand.transform.SetSiblingIndex(hand.transform.GetSiblingIndex() + 1);
+            }
+
+            float t = Mathf.Repeat(handAge, theme.TutorialPinchPeriod) / theme.TutorialPinchPeriod;
+            float spread = t < .35f ? Mathf.SmoothStep(0, 1, t / .35f) : t < .5f ? 1 : t < .85f ? Mathf.SmoothStep(1, 0, (t - .5f) / .35f) : 0;
+            var reach = new Vector2(1, -1).normalized * Mathf.Lerp(theme.TutorialPinchReach.x, theme.TutorialPinchReach.y, spread);
+            var center = Local(root, pointer.From);
+            Place(hand, center + reach, 0);
+            Place(secondHand, center - reach, 180);
+        }
+
+        private void Place(Image image, Vector2 tip, float turn)
+        {
+            var rect = image.rectTransform;
+            image.sprite = theme.TutorialDragHand;
+            rect.pivot = theme.TutorialDragPivot;
+            rect.sizeDelta = theme.TutorialDragSize;
+            rect.localScale = Vector3.one;
+            rect.localRotation = Quaternion.Euler(0, 0, turn);
+            rect.anchoredPosition = tip;
+            image.enabled = image.sprite != null;
+            image.color = Color.white;
         }
 
         // Chọn chỗ đặt chữ (trên hoặc dưới) che vùng sáng ít nhất.

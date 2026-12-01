@@ -105,6 +105,11 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(.6f, 3)] private float tutorialTapPeriod = 1.2f;
         [SerializeField, Range(0, 150)] private float tutorialTapApproach = 36;
         [SerializeField, Range(1, 4)] private float tutorialDragPeriod = 2;
+        [SerializeField, Tooltip("035: bước dạy phóng to — khoảng cách từ tâm bãi tới đầu ngón lúc chụm và lúc tách (đơn vị Canvas).")]
+        private Vector2 tutorialPinchReach = new Vector2(60, 250);
+        [SerializeField, Range(1, 5), Tooltip("035: một nhịp tách rồi chụm (giây).")] private float tutorialPinchPeriod = 2.4f;
+        public Vector2 TutorialPinchReach => tutorialPinchReach;
+        public float TutorialPinchPeriod => Mathf.Max(1, tutorialPinchPeriod);
         public float TutorialRingWidth => tutorialRingWidth;
         public float TutorialRingPulseSeconds => Mathf.Max(.4f, tutorialRingPulseSeconds);
         public float TutorialRingAlphaMin => tutorialRingAlphaMin;

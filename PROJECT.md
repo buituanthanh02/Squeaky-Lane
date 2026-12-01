@@ -199,7 +199,7 @@ Raycast vào xe → lấy điểm trúng → chiếu lên **trục thân xe tron
 - **021-01 — Bố cục theo game mẫu `[27/11, người làm yêu cầu; chờ chơi thử]`:** HUD: đồng hồ (pill kem, icon đồng hồ) góc trái trên, số nước ngay dưới, "Màn N" ở giữa thấp hơn một hàng, bánh răng vuông góc phải, hai booster vuông viền kem ở đáy với số ở góc dưới phải, không nhãn chữ. Khung hộp thoại xanh viền kem. Tạm dừng: công tắc âm/rung trong ô riêng phía trên các nút. Cài đặt ở menu là **một trang kín màn** trong menu ba trang `[CHỐT 27/11, người làm yêu cầu ở 028, thay hộp thoại nhỏ; xem mục 028 dưới]`. Bỏ công tắc lặp ở Chọn màn. **Hộp thoại mở và đóng ngay, chỉ che đen khi nạp hoặc gỡ bãi.** Bảng Thắng: màn cuối chỉ còn một nút "Chọn màn", màn không tính giờ không ghi giờ còn. Main menu: logo thay chữ tên game, tranh xe hồng lao ra khỏi trạm rửa `menu_wash_exit` (Codex; từ 025 xe có **mắt trên kính đục**, bản không mặt cũ còn trong lịch sử Git). Dựng bằng menu `021 UI/Apply Layout` (chạy lại sau `016 UI/Build Main Menu` và `019 UI/Build Tutorial`). Phiếu `docs/handoff/021-01-ui-layout.md`.
 
 ### 6.5. Hướng dẫn `[CHỐT 28/11, thay bãi tập riêng chốt 26/11]`
-- **Dạy ngay trên màn thật:** file màn có thêm object `lesson` thì các bước chiếu trên chính bãi đó (lớp tối, bàn tay, một dòng chữ); đồng hồ đứng khi đang dắt tay, xong các bước thì chơi tiếp. Bỏ qua và "Xem lại hướng dẫn" giữ nguyên. `Resources/Tutorial/lesson_*.json` (bãi tập cũ) không còn được game nạp, chờ người làm cho xóa.
+- **Dạy ngay trên màn thật:** file màn có thêm object `lesson` thì các bước chiếu trên chính bãi đó (lớp tối, bàn tay, một dòng chữ); đồng hồ đứng khi đang dắt tay, xong các bước thì chơi tiếp. Bỏ qua giữ nguyên ("Xem lại hướng dẫn" chỉ còn ở bảng DEV từ 032). **035 `[CHỐT 01/12, người làm yêu cầu; chờ chơi thử]`:** màn 2 dạy **chụm hai ngón** (bước `pinch`: hai bàn tay tách rồi chụm giữa bãi, không phủ tối), qua bước khi người chơi nhấc tay sau khi đã đổi mức phóng ít nhất `GameConfig.tutorialPinchChange`; phóng to ăn ở bước này và ở các bước chơi tự do, các bước khác vẫn giữ khung. `Resources/Tutorial/lesson_*.json` (bãi tập cũ) không còn được game nạp, chờ người làm cho xóa.
 - Cơ chế phải được dạy ở màn đầu tiên dùng nó (test `Tutorial019Tests`). Bước mới: `booster` (bấm ô booster) và `crane` (chọn xe để cẩu).
 - Số hình ở `UiTheme` nhóm 019; dựng UI bằng menu `019 UI/Build Tutorial`. Phiếu `docs/handoff/019-tutorial.md`, `029-boosters-levels.md`.
 
@@ -213,7 +213,7 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 | Xe cẩu | màn 7 | Chọn một xe, cẩu nhấc ra khỏi bãi. Solver kiểm trước: sẽ kẹt (hoặc chưa chắc) thì báo, không trừ lượt. Không tính là một nước (đèn không đổi); Hoàn tác không lùi qua lần cẩu |
 | Giải hộ | màn 11 | Tìm đường ít nước nhất rồi đi giúp 3 nước; không tìm được thì không trừ lượt |
 
-- Mở khóa tặng 3 lượt (bước dạy dùng 1). Lượt lưu chung mọi màn. Hết lượt: mua 1 lượt bằng xu (băng 40, cẩu 100, giải hộ 120). Dùng booster vẫn tính sao. Đã kẹt (hộp Kẹt xe) thì không dùng booster cứu.
+- Mở khóa tặng 2 lượt `[CHỐT 01/12, thay 3]` (bước dạy dùng 1). Lượt lưu chung mọi màn. Hết lượt: bảng mua có nút **"Mua & dùng"** (băng 40, cẩu 100, giải hộ 120), mua xong booster chạy ngay `[CHỐT 01/12, thay "mua rồi bấm lại"]`; cẩu thì vào chế độ chọn xe, hủy chọn hoặc không tìm được đường thì lượt vừa mua vẫn còn. Ô hết lượt **giữ dấu "+"**, không hiện giá trên ô `[CHỐT 01/12, người làm chọn sau khi xem ba mẫu ô giá]`. Hoàn tác không mua được. Dùng booster vẫn tính sao. Đã kẹt (hộp Kẹt xe) thì không dùng booster cứu.
 - Số ở `GameConfig` nhóm 029; nhịp cẩu ở `FeelConfig` nhóm 029; UI dựng bằng menu `029 UI/Build Boosters` (chạy sau mọi menu UI cũ), hình `[CHỐT 28/11]` ở `Art/UI/Booster` (icon, ô mở/khóa, bàn tay, băng chữ, ô màn khó), đưa vào bằng `029 UI/Apply Booster Art`; phiếu `029-a`.
 
 ---
@@ -569,6 +569,7 @@ namespace SqueakyLane.Game
 | 032 | Trang Cài đặt có nút X, công tắc Nhạc và nhạc nền; bỏ nút Xem lại hướng dẫn | `032-cai-dat` (mở 30/11 từ `031-don-code`) | Claude | Chờ người làm nghe và chơi thử | — | 029 |
 | 033 | Tiếng ra cổng leo thang theo số xe, tiếng riêng cho xe cuối, nhạc hạ nhỏ | chung nhánh `032-cai-dat` `[CHỐT 30/11]` | Claude | Chờ người làm nghe | — | 032 |
 | 034 | Trang Chọn màn thành con đường lên mây, nhớ màn đang đứng, sửa ô Khó hóa xanh khi vuốt (bản tạm, bản đồ có cảnh để sau) | chung nhánh `032-cai-dat` | Claude | Chờ người làm chơi thử | — | 029 |
+| 035 | Sửa lỗi bảng DEV, "Mua & dùng" booster, tặng 2 lượt, dạy chụm hai ngón ở màn 2 | `035-dev-booster` (mở 01/12 từ `032-cai-dat`) | Claude | Chờ người làm chơi thử | — | 019, 029 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

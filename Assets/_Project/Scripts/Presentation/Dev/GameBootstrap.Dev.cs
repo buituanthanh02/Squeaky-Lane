@@ -14,6 +14,7 @@ namespace SqueakyLane.Presentation
         // Lượt hiện tại đã dùng lệnh dev.
         private bool devTouched;
         private float devSpeed = 1;
+        private Coroutine devSolving;
 
         public string DevStatus { get; private set; }
         public IReadOnlyList<int> DevOrder => order;
@@ -24,7 +25,18 @@ namespace SqueakyLane.Presentation
         public UiTheme DevTheme => navigationView.Theme;
         public FeelConfig DevFeel => feelConfig;
         public VisualPalette DevPalette => palette;
-        public bool DevUnlimited { get; set; }
+        private bool devUnlimited;
+        // 035: booster được miễn phí ngay khi bật, nên lượt đang chơi cũng phải bị đánh dấu ngay.
+        public bool DevUnlimited
+        {
+            get => devUnlimited;
+            set
+            {
+                devUnlimited = value;
+                if (value) { devTouched = true; }
+            }
+        }
+
         private bool devUnlockAll;
         public bool DevUnlockAll
         {
@@ -68,6 +80,8 @@ namespace SqueakyLane.Presentation
             get => devEffects;
             set
             {
+                // Bảng DEV gán lại giá trị ở mỗi lượt vẽ: chỉ nối lại hiệu ứng khi công tắc thật sự đổi.
+                if (devEffects == value) { return; }
                 devEffects = value;
                 if (feelEffects == null) { return; }
                 feelEffects.gameObject.SetActive(value);
@@ -90,6 +104,16 @@ namespace SqueakyLane.Presentation
             if (!gameConfig.DevTools) { return; }
             devPanel = gameObject.AddComponent<DevPanel>();
             devPanel.Initialize(this);
+            // Nút DEV vẽ bằng IMGUI nên bãi không tự biết: chạm vào nó thì không chạm xe nằm dưới.
+            input.Blocked = devPanel.Covers;
+        }
+
+        // Nút Back của Android khi đang mở bảng DEV: đóng bảng, không tác động vào game phía sau.
+        private bool BackFromDevPanel()
+        {
+            if (devPanel == null || !devPanel.IsOpen) { return false; }
+            devPanel.Close();
+            return true;
         }
 
         private void ShowHud(bool visible) { if (canvas != null) { canvas.enabled = visible; } }
@@ -113,6 +137,13 @@ namespace SqueakyLane.Presentation
         {
             while (transitioning) { yield return null; }
             bool unlocked = devUnlockAll;
+            // Hộp "Rời màn?" không nhận lệnh rời: đóng nó trước rồi mới nhảy.
+            if (navigator.Screen == ScreenState.ConfirmLeave)
+            {
+                Navigate(NavigationAction.Resume, -1);
+                while (transitioning) { yield return null; }
+            }
+
             if (navigator.Screen != ScreenState.LevelSelect)
             {
                 navigator.LeaveCostsLife = false;
@@ -126,23 +157,29 @@ namespace SqueakyLane.Presentation
             devUnlockAll = unlocked;
         }
 
-        public void DevWin() { Force(NavigationAction.Won); }
-        public void DevTimeUp() { Force(NavigationAction.Lost); }
+        // Các lệnh này trả false khi chưa làm được, để bảng DEV ở lại và hiện lý do.
+        public bool DevWin() => Force(NavigationAction.Won);
+        public bool DevTimeUp() => Force(NavigationAction.Lost);
 
-        public void DevStuck()
+        public bool DevStuck()
         {
-            if (!CanPlay || session == null) { DevStatus = "Vào một màn trước."; return; }
+            if (!CanPlay || session == null) { DevStatus = "Vào một màn trước."; return false; }
+            // Hộp Kẹt xe cần có nước để lùi, không thì nút Hoàn tác của hộp không làm gì được.
+            if (session.UndoCount == 0) { DevStatus = "Đi ít nhất một nước rồi mới thử Kẹt xe."; return false; }
             devTouched = true;
+            DevStatus = null;
             SetStuck(true);
             Navigate(NavigationAction.Stuck, -1);
+            return true;
         }
 
-        private void Force(NavigationAction end)
+        private bool Force(NavigationAction end)
         {
-            if (!CanPlay || session == null) { DevStatus = "Vào một màn trước."; return; }
+            if (!CanPlay || session == null) { DevStatus = "Vào một màn trước."; return false; }
             devTouched = true;
             DevStatus = null;
             Navigate(end, -1);
+            return true;
         }
 
         public void DevSolve()
@@ -151,7 +188,9 @@ namespace SqueakyLane.Presentation
             devTouched = true;
             // Bỏ phần dạy để lệnh tự giải không bị chặn.
             tutorial.End();
-            StartCoroutine(Solve(session));
+            // Bấm lại thì bỏ lượt tự giải cũ, không để hai bên cùng đi.
+            if (devSolving != null) { StopCoroutine(devSolving); }
+            devSolving = StartCoroutine(Solve(session));
         }
 
         // 029: trang Tiến trình. Xu, booster, sao và bài hướng dẫn ghi thẳng vào máy;
@@ -183,6 +222,7 @@ namespace SqueakyLane.Presentation
         public void DevAddUndos(int count)
         {
             if (!InAttempt()) { return; }
+            if (undos.Remaining < 0) { DevStatus = "Lượt này hoàn tác đã không giới hạn."; return; }
             devTouched = true;
             undos.Add(count);
             navigationView.OutOfUndos = false;
@@ -264,25 +304,38 @@ namespace SqueakyLane.Presentation
 
         private IEnumerator Solve(GameSession target)
         {
-            DevStatus = "Đang tìm đường…";
-            while (animator.IsBusy) { yield return null; }
-            var search = new PathSearch(target.Level, target.State, gameConfig.SearchMaxStates);
-            while (!search.IsDone)
+            // Hoàn tác hay tự đi giữa chừng thì đường cũ không còn đúng: quay lại tìm đường từ thế mới.
+            while (session == target && !target.IsWin)
             {
-                var budget = SearchBudget.Start(8);
-                while (!search.IsDone && !budget.Expired) { search.Step(1); }
-                yield return null;
-            }
+                DevStatus = "Đang tìm đường…";
+                while (animator.IsBusy) { yield return null; }
+                var expected = target.State;
+                var search = new PathSearch(target.Level, expected, gameConfig.SearchMaxStates);
+                while (!search.IsDone)
+                {
+                    var budget = SearchBudget.Start(8);
+                    while (!search.IsDone && !budget.Expired) { search.Step(1); }
+                    yield return null;
+                }
 
-            var moves = search.Result.Moves;
-            if (moves == null || moves.Count == 0) { DevStatus = "Không tìm được đường thắng từ thế này."; yield break; }
-            DevStatus = "Đang tự giải " + moves.Count + " nước";
-            foreach (var move in moves)
-            {
-                // Người chơi đổi màn hoặc mở hộp thoại thì chờ; đổi sang lượt khác thì bỏ.
-                while (session == target && (animator.IsBusy || !CanPlay || devHold)) { yield return null; }
-                if (session != target || target.IsWin) { break; }
-                Apply(move);
+                if (session == target && target.State == expected)
+                {
+                    var moves = search.Result.Moves;
+                    if (moves == null || moves.Count == 0) { DevStatus = "Không tìm được đường thắng từ thế này."; yield break; }
+                    DevStatus = "Đang tự giải " + moves.Count + " nước";
+                    foreach (var move in moves)
+                    {
+                        // Người chơi mở hộp thoại thì chờ; đổi sang lượt khác thì bỏ.
+                        while (session == target && (animator.IsBusy || !CanPlay || devHold)) { yield return null; }
+                        if (session != target || target.IsWin || target.State != expected) { break; }
+                        Apply(move);
+                        // Nước không ăn thì cũng coi như lệch đường.
+                        if (target.State == expected) { break; }
+                        expected = target.State;
+                        yield return null;
+                    }
+                }
+
                 yield return null;
             }
 

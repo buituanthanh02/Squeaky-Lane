@@ -48,6 +48,8 @@ namespace SqueakyLane.Presentation
         private float pinchApart;
         private Vector2 pinchMiddle;
         public bool IsPinching => pinching;
+        // 035: vùng màn hình bị thứ nằm ngoài uGUI che (nút DEV): ngón nhấn ở đó không chạm bãi.
+        public Func<Vector2, bool> Blocked { get; set; }
 
         public void Initialize(Camera camera, BoardView view, GameConfig settings)
         { boardCamera = camera; board = view; config = settings; CancelAll(); }
@@ -99,7 +101,7 @@ namespace SqueakyLane.Presentation
         {
             if (!Accepting) { return; }
             Drop(id);
-            if (OverUI(position) || !boardCamera.pixelRect.Contains(position)) { return; }
+            if (OverUI(position) || !boardCamera.pixelRect.Contains(position) || Blocked != null && Blocked(position)) { return; }
             var finger = new Finger { Id = id, Start = position, Now = position };
             if (pinching) { finger.Spent = true; fingers.Add(finger); return; }
             var ray = boardCamera.ScreenPointToRay(position);

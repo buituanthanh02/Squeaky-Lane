@@ -52,6 +52,12 @@ namespace SqueakyLane.Game
         public bool AllowsCrane(int car) => Current != null && (Current.Action == TutorialAction.Win
             || Current.Action == TutorialAction.Crane && Current.Target == car);
 
+        // 035: chụm hai ngón chỉ ăn ở bước dạy phóng to và lúc chơi tự do; các bước khác giữ khung cho vùng sáng khớp.
+        public bool AllowsZoom => Current != null && (Current.Action == TutorialAction.Win || Current.Action == TutorialAction.Pinch);
+
+        // Gọi khi người chơi đã phóng to hoặc thu nhỏ đủ rõ.
+        public void Zoomed() => Advance(TutorialAction.Pinch);
+
         // Gọi khi người chơi vừa dùng booster được phép.
         public void BoosterUsed(BoosterKind kind)
         {

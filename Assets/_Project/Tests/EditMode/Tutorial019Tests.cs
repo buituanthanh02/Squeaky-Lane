@@ -42,6 +42,10 @@ namespace SqueakyLane.Tests.EditMode
                     case TutorialAction.Next:
                         runner.Next();
                         break;
+                    case TutorialAction.Pinch:
+                        Assert.That(runner.AllowsZoom, Is.True);
+                        runner.Zoomed();
+                        break;
                     case TutorialAction.Booster:
                         var kind = (BoosterKind)step.Target;
                         Assert.That(runner.AllowsBooster(kind), Is.True);
@@ -182,6 +186,29 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(runner.AllowsCrane((target + 1) % lesson.Board.Cars.Count), Is.False);
             runner.Craned();
             Assert.That(runner.IsDone, Is.True);
+        }
+
+        // 035: màn 2 dạy chụm hai ngón; ở bước đó chỉ phóng to mới qua được.
+        [Test]
+        public void SecondLevel_TeachesPinch_AndOnlyZoomingPassesIt()
+        {
+            var lesson = LessonOf(Order()[1]);
+            var runner = new TutorialRunner(lesson);
+            Assert.That(lesson.Steps.Any(s => s.Action == TutorialAction.Pinch), Is.True);
+            Assert.That(runner.AllowsZoom, Is.False, "bước giải thích giữ khung cho vùng sáng khớp");
+            runner.Zoomed();
+            Assert.That(runner.Index, Is.Zero);
+            while (runner.Current.Action != TutorialAction.Pinch) { runner.Next(); }
+            int at = runner.Index;
+            Assert.That(runner.AllowsZoom, Is.True);
+            Assert.That(runner.IsGuiding, Is.True, "đang dạy thì đồng hồ đứng");
+            Assert.That(runner.Allows(new SolverMove(SolverMoveKind.MoveCar, 0, 1), false), Is.False);
+            Assert.That(runner.AllowsUndo, Is.False);
+            runner.Next();
+            Assert.That(runner.Index, Is.EqualTo(at), "chạm màn hình không qua được");
+            runner.Zoomed();
+            Assert.That(runner.Current.Action, Is.EqualTo(TutorialAction.Win));
+            Assert.That(runner.AllowsZoom, Is.True, "chơi tự do vẫn phóng được");
         }
 
         [Test]

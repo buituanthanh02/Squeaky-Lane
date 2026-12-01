@@ -27,6 +27,7 @@ MonoBehaviour:
   swipeAxisMinDot: 0.5
   nearCarCells: 0.35
   pinchStartRatio: 0.025
+  tutorialPinchChange: 0.15
   tableTouchMillimeters: 9
   unlockAll: 1
   lowTimeRatio: 0.2

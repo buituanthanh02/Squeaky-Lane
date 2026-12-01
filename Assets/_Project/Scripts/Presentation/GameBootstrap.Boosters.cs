@@ -276,13 +276,17 @@ namespace SqueakyLane.Presentation
             var slot = Hud.Slot(kind);
             Popups.ShowBuy(slot != null ? slot.Icon : null, BoosterName(kind), BoosterText(kind), gameConfig.BoosterPrice(kind), progress.Coins, () =>
             {
-                if (inventory.TryBuy(kind))
+                if (!inventory.TryBuy(kind))
                 {
-                    feedback.Play(SoundCue.Coin);
-                    navigationView.RefreshCoins(progress.Coins);
+                    RefreshHud();
+                    return;
                 }
 
+                feedback.Play(SoundCue.Coin);
+                navigationView.RefreshCoins(progress.Coins);
                 RefreshHud();
+                // 035: mua là dùng luôn. Không dùng được (hủy cẩu, không tìm ra đường) thì lượt vừa mua vẫn còn.
+                UseBooster(kind);
             }, null);
             ApplyPlayGate();
             RefreshHud();
@@ -299,6 +303,21 @@ namespace SqueakyLane.Presentation
             Hud.ShowAim(false, null);
             ApplyPlayGate();
             RefreshHud();
+        }
+
+        // Lượt ngã ngũ hoặc kẹt: bỏ chế độ chọn xe, kể cả khi đang dạy. Lượt cẩu chưa bị trừ.
+        private void DropAim()
+        {
+            if (!Aiming)
+            {
+                return;
+            }
+
+            stage = BoosterStage.Idle;
+            if (Hud != null)
+            {
+                Hud.ShowAim(false, null);
+            }
         }
 
         // Nút Back của Android khi đang mở hộp booster hoặc đang chọn xe.
