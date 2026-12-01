@@ -24,7 +24,8 @@ namespace SqueakyLane.EditorTools
         // Khung vẽ chung của các lớp mắt: hình thang ô kính nằm trong khung 512×256 này.
         private const float Width = 512, Height = 256, GlassTop = 20, GlassBottom = 236, TopHalfPixels = 180, BottomHalfPixels = 236;
         private const int Columns = 24, Rows = 14;
-        private const float Lift = .02f, Reach = .25f, Depth = .07f;
+        // Mắt nổi trên vỏ một chút; đỉnh ra quá CoveredAcross nằm ngoài phần hình nhìn thấy.
+        private const float Lift = .022f, CoveredAcross = 1.05f;
 
         private static readonly string[] Layers = { "eye_white", "eye_mask", "eye_iris", "lid_open", "lid_squint", "lid_lower", "lid_closed" };
         private static readonly string[] Slots = { "_White", "_Mask", "_Iris", "_LidOpen", "_LidSquint", "_LidLower", "_LidClosed" };
@@ -89,7 +90,9 @@ namespace SqueakyLane.EditorTools
                     { TileColor.Pink, "#F70A86" }, { TileColor.Purple, "#9C30EE" }, { TileColor.Yellow, "#F7C205" },
                 };
                 if (!lids.TryGetValue(color, out var paint)) { return false; }
-                glass = Shape(new Vector2(.870f, .305f), new Vector2(1.046f, .086f), .233f, .233f, 1.1f, 1.18f, .14f, .08f, paint);
+                // 036: xe tải đồ chơi dựng bằng khối, kính đo sẵn trong ToyTruckTools (thay số đo xe Kenney cũ).
+                if (!ColorUtility.TryParseHtmlString(paint, out var lid)) { return false; }
+                glass = ToyTruckTools.Windshield(lid);
                 return true;
             }
 
@@ -128,7 +131,7 @@ namespace SqueakyLane.EditorTools
             target.FindPropertyRelative("lid").colorValue = glass.lid;
         }
 
-        // Lưới ô vuông trải khung vẽ lên mặt kính, mỗi đỉnh ép sát vỏ xe; lưu trong không gian của lưới thân.
+        // Lưới ô vuông trải khung vẽ lên mặt kính, uốn mượt theo vỏ xe (EyeRelief); lưu trong không gian của lưới thân.
         private static Mesh Bake(GameObject prefab, CarCatalog.Windshield glass, string path)
         {
             MeshFilter body = null;
@@ -152,6 +155,8 @@ namespace SqueakyLane.EditorTools
             var toBody = toRoot.inverse;
             var vertices = new Vector3[(Columns + 1) * (Rows + 1)];
             var uv = new Vector2[vertices.Length];
+            var flats = new Vector3[Rows + 1, Columns + 1];
+            var covered = new bool[Rows + 1, Columns + 1];
             for (int row = 0; row <= Rows; row++)
             {
                 for (int column = 0; column <= Columns; column++)
@@ -160,11 +165,20 @@ namespace SqueakyLane.EditorTools
                     float down = (y - GlassTop) / (GlassBottom - GlassTop);
                     float clamped = Mathf.Clamp01(down);
                     float across = (x - Width * .5f) / Mathf.Lerp(TopHalfPixels, BottomHalfPixels, clamped);
-                    var flat = Vector3.LerpUnclamped(glass.top, glass.bottom, down)
+                    flats[row, column] = Vector3.LerpUnclamped(glass.top, glass.bottom, down)
                         + new Vector3(0, 0, across * Mathf.Lerp(glass.topHalf, glass.bottomHalf, clamped));
-                    int index = row * (Columns + 1) + column;
-                    vertices[index] = toBody.MultiplyPoint3x4(Press(points, faces, flat, normal) + normal * Lift);
-                    uv[index] = new Vector2(x / Width, 1 - y / Height);
+                    covered[row, column] = row > 0 && row < Rows && Mathf.Abs(across) <= CoveredAcross;
+                    uv[row * (Columns + 1) + column] = new Vector2(x / Width, 1 - y / Height);
+                }
+            }
+
+            var offsets = EyeRelief.Offsets(points, faces, flats, covered, normal);
+            for (int row = 0; row <= Rows; row++)
+            {
+                for (int column = 0; column <= Columns; column++)
+                {
+                    var point = flats[row, column] + normal * (offsets[row, column] + Lift);
+                    vertices[row * (Columns + 1) + column] = toBody.MultiplyPoint3x4(point);
                 }
             }
 
@@ -191,38 +205,6 @@ namespace SqueakyLane.EditorTools
             if (created) { AssetDatabase.CreateAsset(mesh, path); }
             else { EditorUtility.SetDirty(mesh); }
             return mesh;
-        }
-
-        // Bắn tia từ ngoài vào theo pháp tuyến kính; không trúng gần mặt phẳng kính thì giữ điểm phẳng.
-        private static Vector3 Press(Vector3[] points, int[] faces, Vector3 flat, Vector3 normal)
-        {
-            var origin = flat + normal * Reach;
-            var direction = -normal;
-            float nearest = Reach + Depth;
-            bool hit = false;
-            for (int i = 0; i < faces.Length; i += 3)
-            {
-                var a = points[faces[i]];
-                var edge1 = points[faces[i + 1]] - a;
-                var edge2 = points[faces[i + 2]] - a;
-                var p = Vector3.Cross(direction, edge2);
-                float determinant = Vector3.Dot(edge1, p);
-                if (determinant > -1e-8f && determinant < 1e-8f) { continue; }
-                var s = origin - a;
-                float u = Vector3.Dot(s, p) / determinant;
-                if (u < 0 || u > 1) { continue; }
-                var q = Vector3.Cross(s, edge1);
-                float v = Vector3.Dot(direction, q) / determinant;
-                if (v < 0 || u + v > 1) { continue; }
-                float distance = Vector3.Dot(edge2, q) / determinant;
-                if (distance > Reach - Depth && distance < nearest)
-                {
-                    nearest = distance;
-                    hit = true;
-                }
-            }
-
-            return hit ? origin + direction * nearest : flat;
         }
 
         private static Material BuildMaterial()

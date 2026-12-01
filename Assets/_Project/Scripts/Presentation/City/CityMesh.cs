@@ -48,6 +48,65 @@ namespace SqueakyLane.Presentation
                 for (int i = 0; i < other.V.Count; i++) { V.Add(m.MultiplyPoint3x4(other.V[i])); N.Add(normals.MultiplyVector(other.N[i]).normalized); U.Add(other.U[i]); }
                 foreach (int index in other.T) { T.Add(first + index); }
             }
+            // 036: viền "vỏ lộn ngược": bản sao của cụm phình ra theo pháp tuyến, lật mặt tam giác nên chỉ thấy phần
+            // thò ra quanh mép, tô màu Line. Pháp tuyến gộp theo vị trí đỉnh để chỗ gấp khúc (mái, mái hiên) không hở viền.
+            // Chỉ viền khối đủ lớn (thân nhà, mái, tán cây, dù): cửa sổ, cửa, hoa, búi cỏ nằm trong khối hoặc quá nhỏ
+            // nên bỏ, giữ phố trong ngân sách tam giác.
+            // toCamera: hướng về camera (camera phố cố định góc): mặt vỏ quay về camera luôn bị cắt sau khi lật mặt nên bỏ luôn.
+            public void AppendHull(Mb other, Matrix4x4 m, float width, float minSize, Vector3 toCamera)
+            {
+                if (width <= 0 || other.V.Count == 0) { return; }
+                var normals = m.inverse.transpose;
+                var points = new Vector3[other.V.Count];
+                var merged = new Dictionary<Vector3Int, Vector3>(other.V.Count);
+                for (int i = 0; i < points.Length; i++)
+                {
+                    points[i] = m.MultiplyPoint3x4(other.V[i]);
+                    var key = Vector3Int.RoundToInt(points[i] * 1000);
+                    var n = normals.MultiplyVector(other.N[i]).normalized;
+                    merged[key] = merged.TryGetValue(key, out var sum) ? sum + n : n;
+                }
+
+                // Mỗi hình khối (Block, Ball, Face4…) có bộ đỉnh riêng: gom tam giác dùng chung đỉnh thành một khối.
+                var parent = new int[points.Length];
+                for (int i = 0; i < parent.Length; i++) { parent[i] = i; }
+                int Find(int i) { while (parent[i] != i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
+                for (int i = 0; i < other.T.Count; i += 3)
+                {
+                    int a = Find(other.T[i]);
+                    parent[Find(other.T[i + 1])] = a;
+                    parent[Find(other.T[i + 2])] = a;
+                }
+
+                var low = new Dictionary<int, Vector3>();
+                var high = new Dictionary<int, Vector3>();
+                for (int i = 0; i < points.Length; i++)
+                {
+                    int root = Find(i);
+                    low[root] = low.TryGetValue(root, out var l) ? Vector3.Min(l, points[i]) : points[i];
+                    high[root] = high.TryGetValue(root, out var h) ? Vector3.Max(h, points[i]) : points[i];
+                }
+
+                var remap = new int[points.Length];
+                for (int i = 0; i < points.Length; i++)
+                {
+                    int root = Find(i);
+                    var size = high[root] - low[root];
+                    if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < minSize) { remap[i] = -1; continue; }
+                    var n = merged[Vector3Int.RoundToInt(points[i] * 1000)].normalized;
+                    remap[i] = Add(points[i] + n * width, n, C.Line);
+                }
+
+                for (int i = 0; i < other.T.Count; i += 3)
+                {
+                    int a = remap[other.T[i]];
+                    if (a < 0) { continue; }
+                    int b = remap[other.T[i + 1]], c = remap[other.T[i + 2]];
+                    // Giữ dư 0,2 để mặt gần mép bóng (nơi viền hiện ra) không bị cắt.
+                    if (Vector3.Dot(Vector3.Cross(V[b] - V[a], V[c] - V[a]).normalized, toCamera) > .2f) { continue; }
+                    Tri(a, c, b);
+                }
+            }
             public Mesh ToMesh(string name)
             {
                 var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt16 };
@@ -134,9 +193,9 @@ namespace SqueakyLane.Presentation
         }
         private static void Box(Mb mb, float cx, float y0, float cz, float w, float h, float d, C color, float r = .03f)
             => Block(mb, cx, cz, w, d, y0, y0 + h, R(r), r, color, color);
-        private static void Slab(Mb mb, float cx, float cz, float w, float d, float y, Vector4 radius, C color, float line = 0)
+        private static void Slab(Mb mb, float cx, float cz, float w, float d, float y, Vector4 radius, C color, float line = 0, C lineColor = C.Line)
         {
-            if (line > 0) { Cap(mb, Shape(cx, cz, w + line * 2, d + line * 2, radius + R(line), 0), y - .001f, C.Line); }
+            if (line > 0) { Cap(mb, Shape(cx, cz, w + line * 2, d + line * 2, radius + R(line), 0), y - .001f, lineColor); }
             Cap(mb, Shape(cx, cz, w, d, radius, 0), y, color);
         }
         private static void Ball(Mb mb, Vector3 centre, Vector3 radii, C color, int lat = 7, int lon = 12)

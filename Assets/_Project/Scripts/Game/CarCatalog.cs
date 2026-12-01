@@ -24,6 +24,8 @@ namespace SqueakyLane.Game
             public GameObject carPrefab;
             public GameObject truckPrefab;
             public Material material;
+            [Tooltip("036: material riêng của xe tải (dải màu của xe tải dựng bằng menu 036 Art/Build Toy Truck); trống thì dùng Material.")]
+            public Material truckMaterial;
             [Header("029 — Mắt trên kính (lưới dựng bằng menu 029 Art/Apply Car Eyes)")]
             public Windshield carGlass;
             public Windshield truckGlass;
@@ -32,6 +34,7 @@ namespace SqueakyLane.Game
 
             public Mesh Eyes(bool truck) => truck ? truckEyes : carEyes;
             public Color Lid(bool truck) => truck ? truckGlass.lid : carGlass.lid;
+            public Material MaterialFor(bool truck) => truck && truckMaterial != null ? truckMaterial : material;
         }
 
         [SerializeField, Tooltip("Mỗi màu một dòng; hai prefab cùng dùng material/colormap của màu đó.")]

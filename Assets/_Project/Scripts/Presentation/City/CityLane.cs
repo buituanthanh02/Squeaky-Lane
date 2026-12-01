@@ -19,12 +19,14 @@ namespace SqueakyLane.Presentation
             public readonly Mb Mesh = new Mb();
             private readonly List<Rect> blocked = new List<Rect>(12);
             private readonly List<Rect> taken = new List<Rect>(64);
-            private readonly float sin, cos;
+            private readonly float sin, cos, outline, outlineMinSize;
 
-            public LaneSite(float tilt)
+            public LaneSite(float tilt, float outline, float outlineMinSize)
             {
                 sin = Mathf.Sin(tilt * Mathf.Deg2Rad);
                 cos = Mathf.Cos(tilt * Mathf.Deg2Rad);
+                this.outline = outline;
+                this.outlineMinSize = outlineMinSize;
             }
 
             // Vùng cấm tính theo toạ độ màn: u = x, v = z·sin + y·cos.
@@ -49,7 +51,10 @@ namespace SqueakyLane.Presentation
                 var foot = Rect.MinMaxRect(minX + .08f, minZ + .08f, maxX - .08f, maxZ - .08f);
                 foreach (var other in taken) { if (foot.Overlaps(other)) { return false; } }
                 taken.Add(foot);
-                Mesh.Append(item.Solid, Matrix4x4.Translate(new Vector3(0, Ground, 0)) * matrix);
+                var placed = Matrix4x4.Translate(new Vector3(0, Ground, 0)) * matrix;
+                Mesh.Append(item.Solid, placed);
+                // 036: viền riêng từng vật (nhà, cây, dù, ghế); mảng lát sát đất (Pad, Lot) không viền.
+                Mesh.AppendHull(item.Solid, placed, outline, outlineMinSize, new Vector3(0, sin, -cos));
                 return true;
             }
 
@@ -71,7 +76,7 @@ namespace SqueakyLane.Presentation
 
         public static Mesh BuildLane(LevelDef level, LaneTheme theme, RoadRoute route)
         {
-            var site = new LaneSite(theme.ViewTilt);
+            var site = new LaneSite(theme.ViewTilt, theme.SolidOutline, theme.SolidOutlineMinSize);
             float edge = theme.RoadWidth * .5f + theme.CurbWidth + LaneMargin;
             float ringX = route.HalfX + edge, ringZ = route.HalfZ + edge;
             site.Block(-ringX, -ringZ, ringX, ringZ);

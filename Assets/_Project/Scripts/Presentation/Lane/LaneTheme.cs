@@ -37,6 +37,10 @@ namespace SqueakyLane.Presentation
 
         [SerializeField] private Material solidMaterial = null;
         [SerializeField] private Material solidShadowMaterial = null;
+        [SerializeField, Range(0, .06f), Tooltip("036: bề dày viền tối (màu Line của palette phố) quanh từng nhà, cây, đồ vật; đơn vị thế giới, 0,016 ≈ viền xe 1,0 ở màn 5×5; người làm chọn 0,008 (≈ 0,5). 0 = không viền.")]
+        private float solidOutline = .008f;
+        [SerializeField, Range(0, 1), Tooltip("036: chỉ viền khối có cạnh lớn nhất từ chừng này trở lên (đơn vị thế giới): bỏ cửa sổ, cửa, hoa, búi cỏ để giữ ngân sách tam giác.")]
+        private float solidOutlineMinSize = .3f;
 
         public float RoadWidth => roadWidth;
         public float CurbWidth => curbWidth;
@@ -56,6 +60,8 @@ namespace SqueakyLane.Presentation
         public bool Ready => groundMaterial != null && solidMaterial != null && solidShadowMaterial != null;
         public Material SolidMaterial => solidMaterial;
         public Material SolidShadowMaterial => solidShadowMaterial;
+        public float SolidOutline => solidOutline;
+        public float SolidOutlineMinSize => solidOutlineMinSize;
         // Từ mép bãi tới mép ngoài của vỉa quanh đường.
         public float Reach => roadGap + roadWidth + curbWidth;
 

@@ -461,7 +461,7 @@ namespace SqueakyLane.Presentation
                 for (int i = 0; i < modelRenderers.Length; i++)
                 {
                     modelRenderers[i].SetPropertyBlock(null);
-                    modelRenderers[i].sharedMaterial = entry.material;
+                    modelRenderers[i].sharedMaterial = entry.MaterialFor(truck);
                 }
             }
             else

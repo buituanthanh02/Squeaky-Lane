@@ -95,9 +95,10 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(animator.IsBusy, Is.False);
         }
 
-        [TestCase("Car_pink")]
-        [TestCase("Car_blue_truck")]
-        public void KenneyWheelsRollBothWaysWithoutOrbitingAndReset(string prefabName)
+        // 036: xe tải đồ chơi có ba trục bánh (6 bánh), xe con giữ 4.
+        [TestCase("Car_pink", 4)]
+        [TestCase("Car_blue_truck", 6)]
+        public void KenneyWheelsRollBothWaysWithoutOrbitingAndReset(string prefabName, int wheels)
         {
             string path = "Assets/_Project/Prefabs/Cars/" + prefabName + ".prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -131,7 +132,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(wheel.localPosition, Is.EqualTo(position));
                 Assert.That(wheel.localRotation, Is.EqualTo(rotation));
             }
-            Assert.That(count, Is.EqualTo(4));
+            Assert.That(count, Is.EqualTo(wheels));
         }
 
         [Test]

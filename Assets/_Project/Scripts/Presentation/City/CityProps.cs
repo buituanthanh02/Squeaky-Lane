@@ -59,7 +59,8 @@ namespace SqueakyLane.Presentation
         {
             Shadow(c.Flat, x, z, .92f, .8f, .4f, C.WalkShade);
             Block(c.Solid, x, z, .92f, .82f, 0, .17f, R(.41f), .05f, C.Stone, C.White);
-            Slab(c.Solid, x, z, .72f, .62f, .172f, R(.31f), C.Glass, .02f);
+            // 036: vành quanh mặt nước xanh đậm (thay màu Line gần đen, nặng hơn hẳn viền phố 0,5).
+            Slab(c.Solid, x, z, .72f, .62f, .172f, R(.31f), C.Glass, .02f, C.GateBlue);
             Block(c.Solid, x, z, .15f, .15f, .17f, .44f, R(.075f), .02f, C.Stone, C.Stone);
             Block(c.Solid, x, z, .46f, .42f, .42f, .52f, R(.21f), .04f, C.Stone, C.White);
             Slab(c.Solid, x, z, .32f, .28f, .522f, R(.14f), C.Glass);

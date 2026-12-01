@@ -46,6 +46,46 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        // 036: lưới mắt ép đỉnh gãy bậc (cong hơn 80 mm giữa ba đỉnh liền nhau) làm mép mắt răng cưa.
+        [Test]
+        public void EyeShapes_BendSmoothlyAcrossTheVisiblePart([Values(false, true)] bool truck)
+        {
+            const int columns = 25, rows = 15;
+            foreach (var color in Colors)
+            {
+                var entry = Catalog.Find(color);
+                var glass = truck ? entry.truckGlass : entry.carGlass;
+                var slope = glass.bottom - glass.top;
+                var normal = new Vector3(-slope.y, slope.x, 0).normalized;
+                var car = Object.Instantiate(Catalog.Prefab(color, truck));
+                try
+                {
+                    var body = Array.Find(car.GetComponentsInChildren<MeshFilter>(true), part => part.name == "body").transform;
+                    var vertices = entry.Eyes(truck).vertices;
+                    Assert.That(vertices.Length, Is.EqualTo(columns * rows));
+                    Func<int, int, float> height = (row, column) => Vector3.Dot(
+                        car.transform.InverseTransformPoint(body.TransformPoint(vertices[row * columns + column])) - glass.top, normal);
+                    float worst = 0;
+                    // Bỏ hàng và cột ngoài rìa: phần hình trong suốt.
+                    for (int row = 2; row < rows - 2; row++)
+                    {
+                        for (int column = 2; column < columns - 2; column++)
+                        {
+                            float here = 2 * height(row, column);
+                            worst = Mathf.Max(worst, Mathf.Abs(height(row, column - 1) - here + height(row, column + 1)),
+                                Mathf.Abs(height(row - 1, column) - here + height(row + 1, column)));
+                        }
+                    }
+
+                    Assert.That(worst, Is.LessThan(.03f), color + (truck ? " tải" : ""));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(car);
+                }
+            }
+        }
+
         [Test]
         public void Eyes_SitOnTheBodyOnce_AndAreRebuiltWhenTheCarIsRepainted([Values(false, true)] bool truck)
         {

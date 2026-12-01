@@ -2654,7 +2654,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mask: {fileID: 2100000, guid: 4829f01128663bc408f2f668ccc9b9e9, type: 2}
   line: {fileID: 2100000, guid: ad2c16a9cf9fd67478472224f563bda3, type: 2}
-  width: 2.4
+  width: 1
   tints:
   - color: 0
     line: {r: 0.36, g: 0.04, b: 0.22, a: 1}

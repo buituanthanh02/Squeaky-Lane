@@ -32,3 +32,5 @@ MonoBehaviour:
   groundMaterial: {fileID: 2100000, guid: 25a20e92fa599aa439642ea8aceee30e, type: 2}
   solidMaterial: {fileID: 2100000, guid: 48d34a0326cb5ef4ab4444aa19cf59e5, type: 2}
   solidShadowMaterial: {fileID: 2100000, guid: 339fd791953790e4c9323cd49ad87404, type: 2}
+  solidOutline: 0.008
+  solidOutlineMinSize: 0.3
