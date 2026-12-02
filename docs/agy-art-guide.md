@@ -30,6 +30,7 @@ Các màu khác (xu cam, màn xanh ngọc, nút xanh lá, khung kem): lấy mẫ
 
 ## 5. Giới hạn của sandbox (đo 02/12, phiếu 036-b) — đọc trước khi nhận việc
 agy chạy với `--sandbox` trên Windows nên **không tự chạy được script tạo ảnh**: Python có Pillow/numpy (miniconda của máy) nằm ngoài vùng đọc của nó (`Access is denied`), các bản Python khác thiếu `PIL`/`numpy`, và tiến trình con bị chặn ghi vào `Assets/`. Lần 036-b nó mất khoảng 7,5 phút dò Python rồi viết shim, hết giờ mà chưa ra ảnh.
+Đã thử đặt miniconda vào vùng làm việc (`agy --add-dir C:\Users\ASUS\miniconda3`, 02/12): import Pillow 12.3.0 và numpy 2.5.3 chạy được, **nhưng tiến trình con vẫn bị chặn ghi** vào cả `Logs/` lẫn `Assets/` (`PermissionError`). Vậy rào thật là ghi file từ lệnh chạy trong `--sandbox`, không phải vị trí Python.
 Cách làm từ giờ: **agy chỉ viết script** (`tools/make-<tên>-art.py`; công cụ `write_file` của nó ghi được) rồi nộp; **Claude chạy script**, import vào Unity và gửi lại ảnh chụp trong game nếu cần chỉnh. Đừng dò Python hay chạy script. Việc nhỏ đặt `AGY_TIMEOUT` 300–400 s.
 
 ## 4. Việc Claude làm sau khi agy giao
