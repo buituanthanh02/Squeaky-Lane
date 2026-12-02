@@ -275,7 +275,7 @@ namespace SqueakyLane.Presentation
         // Chưa trừ lượt, chưa đổi gì trong bãi; chỉ nút xác nhận mới dùng thật.
         private bool TryBeginPreview(BoosterKind kind)
         {
-            if (Hud == null || session == null || tutorial.IsGuiding)
+            if (Hud == null || session == null)
             {
                 return false;
             }
@@ -301,8 +301,8 @@ namespace SqueakyLane.Presentation
             var slot = kind == BoosterKind.Undo ? null : Hud.Slot(kind);
             stage = BoosterStage.Previewing;
             previewKind = kind;
-            Hud.ShowPreview(kind == BoosterKind.Undo ? Hud.UndoIcon : (slot != null ? slot.Icon : null), BoosterName(kind), text, feelConfig.PreviewTitleColor(kind), ConfirmName(kind));
-            Hud.Highlight(kind == BoosterKind.Undo ? navigationView.UndoRect : (slot != null ? slot.Rect : null), feelConfig.PreviewSlotScale);
+            Hud.ShowPreview(kind == BoosterKind.Undo ? Hud.UndoIcon : (slot != null ? slot.Icon : null), BoosterName(kind), text, feelConfig.PreviewTitleColor(kind), ConfirmName(kind),
+                kind == BoosterKind.Undo ? navigationView.UndoRect : (slot != null ? slot.Rect : null), feelConfig.PreviewSlotScale, navigationView.ClockRect);
             SetMessage("");
             ApplyPlayGate();
             RefreshHud();
@@ -425,19 +425,15 @@ namespace SqueakyLane.Presentation
             }
 
             feedback.Play(SoundCue.Hint);
-            // 036: Đóng băng và Giải hộ không dùng ngay khi chạm mà vào xem trước; bài dạy (đang dắt tay) vẫn dùng ngay như Hoàn tác.
-            if (kind != BoosterKind.Crane && !tutorial.IsGuiding)
+            // 036: Đóng băng và Giải hộ không dùng ngay khi chạm mà vào xem trước, cả lúc chơi thường lẫn lúc đang dạy.
+            if (kind != BoosterKind.Crane)
             {
                 if (!TryBeginPreview(kind))
                 {
                     return;
                 }
             }
-            else if (kind == BoosterKind.Freeze)
-            {
-                UseFreeze();
-            }
-            else if (kind == BoosterKind.Crane)
+            else
             {
                 stage = BoosterStage.Aiming;
                 SetMessage("");
@@ -445,10 +441,6 @@ namespace SqueakyLane.Presentation
                 // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe (và đã có khung sáng của bài dạy).
                 Hud.ShowAim(!tutorial.IsGuiding, AimMessage);
                 craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
-            }
-            else
-            {
-                BeginSolve();
             }
 
             ApplyPlayGate();
@@ -546,7 +538,7 @@ namespace SqueakyLane.Presentation
                 return true;
             }
 
-            if ((Aiming || Previewing) && CanPlay && !tutorial.IsGuiding)
+            if (CanPlay && (Previewing || Aiming && !tutorial.IsGuiding))
             {
                 CancelAim();
                 return true;

@@ -15808,6 +15808,7 @@ MonoBehaviour:
   previewIcon: {fileID: 2059566920}
   previewTitle: {fileID: 44503937}
   previewText: {fileID: 3268604}
+  cancelIcon: {fileID: 21300000, guid: be14fe8d05743694094f03eca9d8cff3, type: 3}
   undoIcon: {fileID: 21300000, guid: 35a43b6d1af81364ea073173b0408e1f, type: 3}
 --- !u!1 &764121305
 GameObject:

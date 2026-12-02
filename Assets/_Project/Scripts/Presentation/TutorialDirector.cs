@@ -20,6 +20,7 @@ namespace SqueakyLane.Presentation
         private GameSession session;
         private TutorialRunner runner;
         private TutorialStep shown;
+        private bool suspendedView;
 
         public event Action SkipRequested;
         // Không có view trong scene thì bỏ hẳn hướng dẫn, game chạy như trước.
@@ -71,6 +72,7 @@ namespace SqueakyLane.Presentation
         public void Hide()
         {
             shown = null;
+            suspendedView = false;
             if (view != null) { view.Hide(); }
         }
 
@@ -106,9 +108,28 @@ namespace SqueakyLane.Presentation
         public void Zoomed() { Advance(() => runner.Zoomed()); }
 
         // Gọi trong LateUpdate, sau khi nút bàn xoay đã cập nhật vị trí. visible = đang chơi và không che bởi hộp thoại.
-        public void Tick(bool visible, bool busy)
+        // suspended: đang xem trước một booster. Ẩn lời hướng dẫn cho bảng xem trước rộng chỗ nhưng vẫn giữ bước hiện tại,
+        // để nút xác nhận còn được phép dùng booster; xem trước xong (hủy) thì hiện lại bước.
+        public void Tick(bool visible, bool busy, bool suspended = false)
         {
             if (view == null || board == null) { return; }
+            if (suspended && visible && runner != null && !runner.IsDone && shown != null)
+            {
+                if (!suspendedView)
+                {
+                    suspendedView = true;
+                    view.Hide();
+                }
+
+                return;
+            }
+
+            if (suspendedView)
+            {
+                suspendedView = false;
+                shown = null;
+            }
+
             // Bước tự chơi giữ nguyên dòng chữ khi xe đang chạy; các bước khác đợi xe dừng để chiếu đúng chỗ.
             bool freePlay = shown != null && shown.Action == TutorialAction.Win;
             if (!visible || (busy && !freePlay) || runner == null || runner.IsDone)

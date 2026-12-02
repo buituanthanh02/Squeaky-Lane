@@ -1004,7 +1004,7 @@ namespace SqueakyLane.Presentation
             tableButtons.UpdatePositions();
             if (session != null)
             {
-                tutorial.Tick(CanPlay && !clockPaused && !session.IsWin && !IntroOpen && !BoosterBusy, animator.IsBusy || mechanicsDirty);
+                tutorial.Tick(CanPlay && !clockPaused && !session.IsWin && !IntroOpen && !BoosterBusy, animator.IsBusy || mechanicsDirty, Previewing);
             }
         }
 
