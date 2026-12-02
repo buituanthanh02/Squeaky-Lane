@@ -403,3 +403,6 @@ Dưới `Canvas/UIRoot/SafeArea/Playing`:
 | `NavigationView` | `hudCoins` | trống → `036 CoinPill/Số xu` |
 
 Thứ tự anh em sau khi đổi: `029 Frost Back`, `036 Header Fog`, `036 Booster Tray`, `PauseButton`, `UndoButton`, `029 Freeze`, `029 Crane`, `029 Solve`, `036 CoinPill`, `013 LevelPill`, `013 ClockPill`, `013 MovesPill`, rồi các lớp thông báo như cũ.
+
+## 036 — Rửa xe ở hầm cổng nước (02/12)
+Không sửa scene hay prefab. `WashShow` do `FeelEffects` tạo lúc chạy; material và số nằm ở `FeelConfig.asset` (`washShow`).

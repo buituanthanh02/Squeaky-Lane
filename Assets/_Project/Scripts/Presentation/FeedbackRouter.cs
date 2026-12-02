@@ -47,6 +47,7 @@ namespace SqueakyLane.Presentation
             animator.EventStarted += VisualEvent;
             animator.CarStarted += CarStarted;
             animator.WashStarted += Washing;
+            animator.TunnelLeft += Shone;
             if (navigation != null)
             {
                 navigation.ButtonClicked += UiClicked;
@@ -68,6 +69,7 @@ namespace SqueakyLane.Presentation
                 animator.EventStarted -= VisualEvent;
                 animator.CarStarted -= CarStarted;
                 animator.WashStarted -= Washing;
+                animator.TunnelLeft -= Shone;
             }
 
             if (navigation != null)
@@ -165,6 +167,8 @@ namespace SqueakyLane.Presentation
         }
         private void CarStarted() => Play(SoundCue.Move);
         private void Washing() => Play(SoundCue.Spray);
+        // 036: tiếng "ting" khi xe lùi ra khỏi hầm, sạch bóng.
+        private void Shone(CarView car) => Play(SoundCue.Shine);
         private void UiClicked() => Play(SoundCue.Ui);
         private void SoundChanged(bool enabled)
         {

@@ -24,6 +24,9 @@ namespace SqueakyLane.Presentation
         public event System.Action Cancelled;
         // 016: xe bắt đầu bò qua trạm rửa ở ô vòi xịt (tiếng rửa phát lúc này, không đợi tới khi rửa xong).
         public event System.Action WashStarted;
+        // 036: xe bắt đầu bò vào hầm cổng nước (thời gian bò, thời gian tới khi lùi ra tới nơi) và lúc đã lùi ra sạch.
+        public event System.Action<CarView, WashStationView, float, float> TunnelEntered;
+        public event System.Action<CarView> TunnelLeft;
         // Đặt trước EventStarted: sự kiện Spray này đã được nghe từ lúc xe vào trạm.
         public bool SprayAlreadyHeard { get; private set; }
         // Số ô xe vừa trượt trước khi dừng, đặt ngay trước khi bắn CarEventStarted/EventStarted của chính sự kiện đó.
@@ -118,14 +121,14 @@ namespace SqueakyLane.Presentation
                     {
                         // 015: cổng nước có hầm rửa: xe bò xuyên hẳn qua hầm ra thảm ngoài bãi (cả thân qua cổng),
                         // đứng một nhịp rồi lùi về mép bãi; Step lùi tiếp theo luật Core như cũ. Không đổi luật, chỉ thêm hình.
-                        to.Position += Direction(pose.Yaw) * (ev.Sign * (board.Car(selected).Length + feel.WashGateExtraCells)); to.Mud = 0;
+                        to.Position += Direction(pose.Yaw) * (ev.Sign * feel.WashGateReachCells); to.Mud = 0;
                         Add(selected, cursor, feel.WashGateCrawlSeconds, to, true);
                         var gateClip = draft[draft.Count - 1]; gateClip.Crawl = true; gateClip.WashGate = true; draft[draft.Count - 1] = gateClip;
                         cursor += feel.WashGateCrawlSeconds;
                         if (feel.WashGatePauseSeconds > 0) { Add(selected, cursor, feel.WashGatePauseSeconds, to); cursor += feel.WashGatePauseSeconds; }
                         // Lùi từ thảm là bứt tốc từ chỗ đứng yên: chia theo từng ô trên đường cong gia tốc (mỗi ô tuyến tính
                         // như Step thường), rồi các ô lùi tiếp theo nối tiếp đường cong đó (accelBase) để không nhảy tốc.
-                        float back = board.Car(selected).Length + feel.WashGateExtraCells, done = 0;
+                        float back = feel.WashGateReachCells, done = 0;
                         var backFrom = to; pose.Mud = 0;
                         while (done < back - .0001f)
                         {
@@ -134,7 +137,11 @@ namespace SqueakyLane.Presentation
                             float span = feel.SpanDuration(done, next);
                             Add(selected, cursor, span, mid, true); Curve(done, next); cursor += span; done = next;
                         }
-                        accelStep = 0; accelBase = back;
+                        // 036: lùi ra sạch thì khựng một nhịp khoe rồi mới chạy tiếp, bứt tốc lại từ đứng yên.
+                        Add(selected, cursor, feel.WashGateShineSeconds, pose);
+                        var cleanClip = draft[draft.Count - 1]; cleanClip.Shine = true; draft[draft.Count - 1] = cleanClip;
+                        cursor += feel.WashGateShineSeconds;
+                        accelStep = 0; accelBase = feel.WashGateShineSeconds > 0 ? 0 : back;
                         break;
                     }
                     case MoveEventKind.Water:
@@ -440,10 +447,18 @@ namespace SqueakyLane.Presentation
                         if (clip.Crawl)
                         {
                             // Xe bắt đầu bò qua trạm rửa: lắc theo chổi, bùn trôi giữa chừng, chổi quay + xịt bọt.
-                            board.Car(i).BeginWash(clip.Duration);
+                            board.Car(i).BeginWash(clip.Duration, clip.WashGate);
                             if (!clip.WashGate) { WashStarted?.Invoke(); }
                             var station = clip.WashGate ? board.WashGateAt(clip.EventData.Gate.Value) : board.WashStationAt(clip.EventData.R, clip.EventData.C);
-                            if (station != null) { station.Begin(clip.Duration, feel.WashRollerSpinDegrees); }
+                            // 036: ở hầm, chổi quay tới khi xe lùi ra tới nơi.
+                            float busy = clip.WashGate ? clip.Duration + feel.WashGatePauseSeconds + feel.TimeToCell(feel.WashGateReachCells) : clip.Duration;
+                            if (station != null) { station.Begin(busy, feel.WashRollerSpinDegrees); }
+                            if (station != null && clip.WashGate) { TunnelEntered?.Invoke(board.Car(i), station, clip.Duration, busy); }
+                        }
+                        if (clip.Shine)
+                        {
+                            board.Car(i).Celebrate();
+                            TunnelLeft?.Invoke(board.Car(i));
                         }
                         if (clip.HasEvent)
                         {
@@ -552,7 +567,7 @@ namespace SqueakyLane.Presentation
         private sealed class Lane { public readonly List<Clip> Clips = new List<Clip>(64); public int Head; public float End; }
         // Yaw là trục chạy theo luật (dùng tính đường đi); Visual là hướng đầu xe nhìn thấy.
         private struct Pose { public Vector3 Position; public float Yaw, Scale; public TileColor Color; public int Mud; public bool Alive, Reversed; public float Visual => Reversed ? Yaw + 180 : Yaw; }
-        private struct Clip { public int Car, ConsumedMud, StartSign, Slide, JoinSide; public bool Accelerate; public float ShrinkStart, CurveFrom, CurveTo; public float Start, Duration, RollDistance, RollProgress; public float End => Start + Duration; public Pose From, To; public Rect Swept; public bool Started, HasEvent, StartsMove, Crawl, WashGate, Washed; public MoveEventKind EventKind; public StopReason? Reason; public MoveEvent EventData; }
+        private struct Clip { public int Car, ConsumedMud, StartSign, Slide, JoinSide; public bool Accelerate; public float ShrinkStart, CurveFrom, CurveTo; public float Start, Duration, RollDistance, RollProgress; public float End => Start + Duration; public Pose From, To; public Rect Swept; public bool Started, HasEvent, StartsMove, Crawl, WashGate, Washed, Shine; public MoveEventKind EventKind; public StopReason? Reason; public MoveEvent EventData; }
         private struct PylonClip { public int Index; public float Start, End, From, To; public bool Started; }
     }
 }

@@ -71,7 +71,7 @@ namespace SqueakyLane.Tests.EditMode
         [Test]
         public void CarDrivesFullyThroughGateThenBacksIntoLot()
         {
-            Set(feel, "washGateExtraCells", .3f);
+            Set(feel, "washGateReachCells", 1.35f);
             Set(feel, "washGateCrawlSeconds", 1f);
             Set(feel, "washGatePauseSeconds", .1f);
             var session = Bind();
@@ -89,12 +89,41 @@ namespace SqueakyLane.Tests.EditMode
                 washing |= station.IsActive;
             }
             Assert.That(washing, Is.True, "Chổi/vòi của hầm phải chạy khi xe đi qua");
-            Assert.That(farthest - car.Length * .5f, Is.GreaterThan(edge + .25f), "Đuôi xe phải ra hẳn ngoài mép bãi (cả thân qua cổng)");
+            // 036: xe chui hầm vừa đủ qua hai vòm, cả xe còn trong màn hình.
+            Assert.That(farthest + car.Length * .5f, Is.EqualTo(edge + 1.35f).Within(.02f), "Đầu xe tiến đúng quãng vào hầm");
             Assert.That(animator.IsBusy, Is.False);
             Assert.That(car.transform.localPosition.x, Is.EqualTo(board.Position(session.State.CarAt(0), car.Length).x).Within(.001f),
                 "Kết thúc đúng chỗ Core trả về (lùi về cột 0)");
             Assert.That(session.State.CarAt(0).Mud, Is.Zero);
             Assert.That(car.HasMud, Is.False);
+        }
+
+        // 036: màn rửa chỉ chạy đúng một lần mỗi lượt vào hầm, và xe khựng lại khoe sau khi lùi ra sạch.
+        [Test]
+        public void TunnelEvents_FireOnceEach_AndTheCarHoldsStillToShowOff()
+        {
+            Set(feel, "washGateShineSeconds", .4f);
+            var session = Bind();
+            var car = board.Car(0);
+            int entered = 0, left = 0;
+            float busy = 0;
+            animator.TunnelEntered += (view, station, crawl, until) => { entered++; busy = until; Assert.That(left, Is.Zero, "vào hầm phải trước khi ra"); };
+            animator.TunnelLeft += view => { left++; Assert.That(entered, Is.EqualTo(1)); };
+            const float dt = .01f;
+            float leftAt = -1, movedAt = -1, x = car.transform.localPosition.x;
+            for (int i = 0; i < 600 && animator.IsBusy; i++)
+            {
+                animator.Advance(dt);
+                float now = car.transform.localPosition.x;
+                if (left == 1 && leftAt < 0) { leftAt = i * dt; x = now; }
+                else if (leftAt >= 0 && movedAt < 0 && Mathf.Abs(now - x) > .005f) { movedAt = i * dt; }
+            }
+
+            Assert.That(entered, Is.EqualTo(1));
+            Assert.That(left, Is.EqualTo(1));
+            Assert.That(busy, Is.GreaterThan(feel.WashGateCrawlSeconds + feel.WashGatePauseSeconds), "chổi quay tới khi xe lùi ra tới nơi");
+            Assert.That(movedAt - leftAt, Is.GreaterThanOrEqualTo(.4f - .03f), "xe phải khựng lại sau khi sạch");
+            Assert.That(session.State.CarAt(0).Mud, Is.Zero);
         }
 
         // Lỗi người làm quay video 26/11: lùi khỏi thảm chậm rồi các ô lùi sau nhảy lên tốc độ tối đa.
@@ -103,6 +132,8 @@ namespace SqueakyLane.Tests.EditMode
         public void BackingOutAcceleratesSmoothlyWithoutSpeedJump()
         {
             Set(feel, "washGatePauseSeconds", .1f);
+            // 036: nhịp khựng khoe sau khi lùi ra là dừng có chủ đích; bài này soi đoạn lùi liền mạch khi không khựng.
+            Set(feel, "washGateShineSeconds", 0f);
             var builder = new LevelDefBuilder(6, 1);
             builder.Cars.Add(new CarDef(Axis.Horizontal, 0, 4, TileColor.Pink, mud: 1));
             builder.Gates.Add(new GateDef(GateEdge.Right, 0, TileColor.Water));

@@ -27,6 +27,9 @@ namespace SqueakyLane.Presentation
         private PraisePopups praise;
         private RectTransform textLayer;
         private int praiseIndex;
+        // 036: nước, bọt và sao ở hầm cổng nước; lưới của nó nằm ở gốc cảnh, tạo một lần.
+        private WashShow wash;
+        public WashShow Wash => wash;
         public int LiveCount
         {
             get
@@ -77,7 +80,21 @@ namespace SqueakyLane.Presentation
             }
             animator.CarEventStarted += OnCarEvent;
             animator.Cancelled += Clear;
+            animator.TunnelEntered += OnTunnelEntered;
+            animator.TunnelLeft += OnTunnelLeft;
+            if (wash == null) { wash = new GameObject("036 Wash Show").AddComponent<WashShow>(); }
+            wash.Initialize(config, camera);
             Clear();
+        }
+
+        private void OnTunnelEntered(CarView car, WashStationView station, float crawl, float until)
+        {
+            if (wash != null && station.TryArches(out var front, out var back)) { wash.Begin(car, front, back, crawl, until); }
+        }
+
+        private void OnTunnelLeft(CarView car)
+        {
+            if (wash != null) { wash.Finish(car); }
         }
 
         private void OnCarEvent(CarView car, MoveEvent ev)
@@ -86,6 +103,9 @@ namespace SqueakyLane.Presentation
             var position = car.transform.position + direction * (car.Length * .5f);
             // Ô vòi xịt có trạm rửa (WashStationView) tự phun bọt suốt lượt bò qua: bỏ cú xịt chung cũ để khỏi phun hai lần.
             bool washedByStation = ev.Kind == MoveEventKind.Spray && board != null && board.HasWashStations;
+            // 036: hầm cổng nước đã có màn rửa riêng thì bỏ cú xịt chung.
+            washedByStation |= ev.Kind == MoveEventKind.Water && wash != null && wash.Ready && board != null && ev.Gate.HasValue
+                && board.WashGateAt(ev.Gate.Value) != null;
             if ((ev.Kind == MoveEventKind.Water || ev.Kind == MoveEventKind.Spray) && feel.WaterParticlesEnabled && !washedByStation)
             {
                 if (ev.Kind == MoveEventKind.Spray) { position = car.transform.position; }
@@ -242,6 +262,7 @@ namespace SqueakyLane.Presentation
                 if (systems[i] != null && systems[i].particleCount > 0) { systems[i].Simulate(seconds, false, false, false); }
             }
             if (praise != null) { praise.Advance(seconds, feel); }
+            if (wash != null) { wash.Advance(seconds); }
             shakeTime += seconds;
             if (boardCamera != null && feel.ShakeEnabled && shakeTime < feel.ShakeSeconds)
             {
@@ -269,6 +290,7 @@ namespace SqueakyLane.Presentation
             shakeTime = float.MaxValue;
             shakeScale = 1;
             if (praise != null) { praise.Clear(); }
+            if (wash != null) { wash.Clear(); }
             if (systems == null) { return; }
             for (int i = 0; i < systems.Length; i++)
             {
@@ -286,6 +308,8 @@ namespace SqueakyLane.Presentation
             {
                 animator.CarEventStarted -= OnCarEvent;
                 animator.Cancelled -= Clear;
+                animator.TunnelEntered -= OnTunnelEntered;
+                animator.TunnelLeft -= OnTunnelLeft;
             }
             Clear();
             animator = null;
@@ -293,6 +317,7 @@ namespace SqueakyLane.Presentation
         private void OnDisable() { Disconnect(); }
         private void OnDestroy()
         {
+            if (wash != null) { UnityObjects.Release(wash.gameObject); }
             if (praise != null) { praise.Dispose(); }
         }
     }

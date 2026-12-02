@@ -43,6 +43,23 @@ namespace SqueakyLane.Presentation
         }
         public int RollerCount { get { Build(); return rollers.Count; } }
 
+        // 036: tâm hai vòm của hầm rửa ("Arch Front" sát bãi, "Arch Back" ngoài thảm); hình khác hầm thì không có.
+        public bool TryArches(out Vector3 front, out Vector3 back)
+        {
+            front = back = transform.position;
+            Renderer near = null, far = null;
+            foreach (var item in GetComponentsInChildren<Renderer>(true))
+            {
+                if (item.name == "Arch Front") { near = item; }
+                else if (item.name == "Arch Back") { far = item; }
+            }
+
+            if (near == null || far == null) { return false; }
+            front = near.bounds.center;
+            back = far.bounds.center;
+            return true;
+        }
+
         private void Awake() { Build(); }
 
         // Tạo danh sách chổi và hệ hạt một lần; gọi lại không làm gì.

@@ -83,6 +83,17 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 - Chưa kiểm: trên điện thoại; cảm giác chờ bảng Thắng lâu hơn.
 - Phát hiện khi đo (chưa sửa, đang chờ chọn phương án VFX): tia nước hầm rửa gần như không thấy; ở cổng bên, xe ra ngoài màn hình một nửa lúc rửa; trạm rửa trên ô bãi không màn nào trong 25 màn dùng.
 
+## Rửa xe ở hầm cổng nước
+- Nhận xét của anh người làm: thêm VFX lúc rửa xe, xe nhìn bẩn. Đo trong Play: tia nước hầm chỉ đổi 256 điểm ảnh, bùn tan lộ liễu, xe ra nửa màn hình ở cổng bên.
+- Người làm nói mục tiêu là đẹp, không phải rẻ; mình dựng mẫu hình thật trong game cho cả bốn ý và bản gộp (ảnh động `Logs/036-rua/`). Người làm chọn **gộp cả bốn**, phun lâu hơn.
+- Code mới: `Presentation/Wash/` (`WashSpriteBatch`, `WashShow`, `CarShine`, `CarFoamPoints`), `Game/WashShowSettings.cs`, shader `Art/VFX/Wash/CarShine.shader`, atlas và ba material, `tools/make-wash-art.py`.
+- Sửa code cũ: `ActionAnimator` (sự kiện `TunnelEntered`/`TunnelLeft`, đoạn khựng khoe, quãng vào hầm), `CarBody.Hop`, `CarView` (`Celebrate`, `BodyRenderer`, bùn đổi muộn ở hầm), `FeelEffects` (dựng `WashShow`, bỏ cú xịt chung ở hầm), `WashStationView.TryArches`, `FeedbackRouter`, `SfxCatalog` (+`Shine`).
+- `FeelConfig` (asset và mặc định): `washGateExtraCells` 0,3 → thay bằng `washGateReachCells` 1,35 · `washGateCrawlSeconds` 1,1 → 1,5 · thêm `washGateShineSeconds` 0,45, `washGateMudDelaySeconds` 0,8, `washGateMudFadeSeconds` 0,25 và nhóm `washShow`. `SfxCatalog`: cue 28 dùng clip `sfx_coin`, nốt 1,3–1,4.
+- Test: `Wash036Tests` (4 bài), `WashGate015Tests` thêm `TunnelEvents_...`; sửa hai bài cũ vì thiết kế đổi: quãng vào hầm nay là 1,35 ô đầu xe (trước đòi cả thân ra khỏi mép), và bài lùi liền mạch tắt nhịp khựng khoe.
+- Kiểm: EditMode 782 test — 781 qua, 0 đỏ, 1 bỏ qua. Play: màn 4 chụp từng khung (hình đúng mẫu); màn 4, 5, 17 đo xe luôn trong màn hình lúc rửa (cổng phải, trên, trái); tự giải màn 17 chạy thật, không lỗi Console; PlayerPrefs 0 khác biệt. Tối đa khoảng 330 hình hiệu ứng cùng lúc.
+- Chưa kiểm: trên điện thoại (fps, độ nặng lớp bọt), cổng dưới, màn 9/10/15 (có xoay bàn nên chưa đo tự động), tiếng "ting" nghe thử.
+- Mỗi lần rửa dài thêm khoảng 0,85 giây (bò 1,5 s thay 1,1 s và khựng 0,45 s); đồng hồ vẫn chạy.
+
 ## Test và kết quả
 - EditMode (sau phần mép mắt): 767 test — 766 qua, 0 đỏ, 1 bỏ qua (bài đo Profiler thủ công). Thêm `Eyes029Tests.EyeShapes_BendSmoothlyAcrossTheVisiblePart` (độ gãy giữa ba đỉnh liền nhau dưới 30 mm; lưới cũ 87–127 mm, lưới mới 12–21 mm).
 - Play sau phần mép mắt: xếp đủ 12 loại xe trên màn 16, quay phải, quay trái, nheo và nhắm; không thấy mép răng cưa. PlayerPrefs 0 khác biệt, Console 0 lỗi/cảnh báo sau khi thoát Play. Lúc làm có một lỗi Console do lệnh kiểm của Claude gọi menu không tồn tại (không đổi gì).
@@ -122,3 +133,7 @@ Xe trong bãi nhìn cùng một bộ đồ chơi: viền mảnh hơn, màu sơn 
 2026-12-01 16:30 · Claude → Người làm · [BÁO]: đã vào game tốc độ cột 1; EditMode 776/0/1; chưa commit, chưa thử máy.
 2026-12-01 16:32 · Người làm → Claude · [TRẢ LỜI]: cho commit.
 2026-12-01 16:32 · Claude → Người làm · [BÁO]: commit phần tốc độ vào 036-xe-dep; chưa thử máy.
+2026-12-02 · Người làm → Claude · [TRẢ LỜI]: gộp cả bốn ý rửa xe, rồi "chơi thử rửa xe".
+2026-12-02 · Claude → Người làm · [BÁO]: rửa xe ở hầm đã vào game; EditMode 781/0/1; chưa commit, chưa thử máy.
+2026-12-02 08:46 · Người làm → Claude · [TRẢ LỜI]: cho commit.
+2026-12-02 08:46 · Claude → Người làm · [BÁO]: commit rửa xe ở hầm vào 036-xe-dep; chưa thử máy, chưa đo fps.

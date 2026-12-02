@@ -292,8 +292,12 @@ namespace SqueakyLane.Game
         public int WashRainBurst => washRainBurst;
         public float WashRainTailSeconds => washRainTailSeconds;
         [Header("015 — Cổng rửa: xe chạy xuyên qua hầm cổng nước rồi lùi vào bãi (lùi = bứt tốc từ chỗ đứng yên theo Accel Cells)")]
-        [SerializeField, Range(0, 1.5f), Tooltip("Xe chạy ra quá mép bãi thêm bao nhiêu ô ngoài chiều dài thân (0 = đuôi xe vừa ra khỏi mép bãi, cả thân đã qua cổng).")] private float washGateExtraCells = .3f;
-        [SerializeField, Range(.2f, 3), Tooltip("Thời gian xe bò từ mép bãi xuyên qua hầm ra thảm, giây (chổi quay + xịt bọt trong lúc này).")] private float washGateCrawlSeconds = 1.1f;
+        [SerializeField, Range(.6f, 3), Tooltip("Đầu xe tiến qua mép bãi bao nhiêu ô khi vào hầm; 1,35 thì cả xe còn trong màn hình. Lùi ra đúng quãng đó.")] private float washGateReachCells = 1.35f;
+        [SerializeField, Range(.2f, 3), Tooltip("Thời gian xe bò từ mép bãi xuyên qua hầm ra thảm, giây (chổi quay + xịt bọt trong lúc này).")] private float washGateCrawlSeconds = 1.5f;
+        [SerializeField, Range(0, 1.5f), Tooltip("036: xe lùi ra sạch rồi khựng lại khoe (sao nổ, vệt sáng, nảy), giây.")] private float washGateShineSeconds = .45f;
+        [SerializeField, Range(0, 2), Tooltip("036: ở hầm rửa, bùn bắt đầu đổi sau từng ấy giây (lúc bọt đã phủ).")] private float washGateMudDelaySeconds = .8f;
+        [SerializeField, Range(.05f, 2), Tooltip("036: ở hầm rửa, bùn mờ hết trong từng ấy giây.")] private float washGateMudFadeSeconds = .25f;
+        [SerializeField, Tooltip("036: nước, bọt, sao và vệt sáng ở hầm rửa.")] private WashShowSettings washShow = new WashShowSettings();
         [SerializeField, Range(0, 1), Tooltip("Xe đứng lại trên thảm ngoài hầm trước khi lùi, giây.")] private float washGatePauseSeconds = .15f;
         [Header("016 — Xe ra cổng chạy theo phố tới lối ra gần nhất (khi UiTheme bật phố)")]
         [SerializeField, Tooltip("Tắt = xe ra cổng lướt thẳng rồi thu nhỏ như 012.")] private bool streetExitEnabled = true;
@@ -404,7 +408,11 @@ namespace SqueakyLane.Game
         public float WashMudDelaySeconds => washMudDelaySeconds;
         public float WashMudFadeSeconds => washMudFadeSeconds;
         public float WashRollerSpinDegrees => washRollerSpinDegrees;
-        public float WashGateExtraCells => washGateExtraCells;
+        public float WashGateReachCells => washGateReachCells;
+        public float WashGateShineSeconds => washGateShineSeconds;
+        public float WashGateMudDelaySeconds => washGateMudDelaySeconds;
+        public float WashGateMudFadeSeconds => washGateMudFadeSeconds;
+        public WashShowSettings WashShow => washShow;
         public bool StreetExitEnabled => streetExitEnabled;
         public float StreetTurnSeconds => streetTurnSeconds;
         public float StreetTurnRadius => streetTurnRadius;
@@ -609,7 +617,12 @@ namespace SqueakyLane.Game
             washRainBubbleSize = Limit(washRainBubbleSize, .1f, 2, 1.05f);
             washRainBurst = Mathf.Clamp(washRainBurst, 0, 30);
             washRainTailSeconds = Limit(washRainTailSeconds, 0, 2, .5f);
-            washGateExtraCells = Limit(washGateExtraCells, 0, 1.5f, .3f);
+            washGateReachCells = Limit(washGateReachCells, .6f, 3, 1.35f);
+            washGateShineSeconds = Limit(washGateShineSeconds, 0, 1.5f, .45f);
+            washGateMudDelaySeconds = Limit(washGateMudDelaySeconds, 0, 2, .8f);
+            washGateMudFadeSeconds = Limit(washGateMudFadeSeconds, .05f, 2, .25f);
+            if (washShow == null) { washShow = new WashShowSettings(); }
+            washShow.Validate();
             streetTurnSeconds = Limit(streetTurnSeconds, .1f, 1, .22f);
             streetTurnRadius = Limit(streetTurnRadius, .2f, 1.5f, .5f);
             streetRunCells = Limit(streetRunCells, 3, 30, 12);
@@ -619,7 +632,7 @@ namespace SqueakyLane.Game
             roadMergeCells = Limit(roadMergeCells, .1f, 3, .9f);
             roadWinHurry = Limit(roadWinHurry, 1, 4, 1);
             gateBrakeSeconds = Limit(gateBrakeSeconds, 0, .5f, .1f);
-            washGateCrawlSeconds = Limit(washGateCrawlSeconds, .2f, 3, 1.1f);
+            washGateCrawlSeconds = Limit(washGateCrawlSeconds, .2f, 3, 1.5f);
             washGatePauseSeconds = Limit(washGatePauseSeconds, 0, 1, .15f);
             mudDrip.Validate();
             mudSplash.Validate();

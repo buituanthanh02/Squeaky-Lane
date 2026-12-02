@@ -26,6 +26,8 @@ namespace SqueakyLane.Presentation
         // 030: ngón đang chạm xe — nhún một nhịp và nhích nhẹ theo hướng kéo (theo trục thân của root).
         private float pressTime = float.MaxValue, pull, pullTarget;
         private const float PullSeconds = .07f;
+        // 036: nảy lên khoe khi vừa rửa sạch.
+        private float hopTime = float.MaxValue, hopSeconds = 1, hopHeight;
 
         public void Bind(FeelConfig config, Transform model, Transform mud)
         {
@@ -141,6 +143,13 @@ namespace SqueakyLane.Presentation
 
         public void Press() { pressTime = 0; }
 
+        public void Hop(float height, float seconds)
+        {
+            hopHeight = height;
+            hopSeconds = Mathf.Max(.05f, seconds);
+            hopTime = 0;
+        }
+
         // amount: -1..1 theo trục +X của root; 0 là trả về chỗ cũ.
         public void PullTowards(float amount) { pullTarget = Mathf.Clamp(amount, -1, 1); }
 
@@ -159,6 +168,7 @@ namespace SqueakyLane.Presentation
             washTime += seconds;
             hitTime += seconds;
             wobbleTime += seconds;
+            if (hopTime < float.MaxValue) { hopTime += seconds; }
             if (pressTime < float.MaxValue) { pressTime += seconds; }
             pull = Mathf.MoveTowards(pull, pullTarget, seconds / PullSeconds);
             float pitch = 0;
@@ -192,6 +202,16 @@ namespace SqueakyLane.Presentation
                 float wobble = wobbleAmount * feel.CrashWobble(wobbleTime);
                 roll += wobble;
                 yaw = wobble * feel.CrashWobbleYawRatio;
+                if (hopTime < hopSeconds)
+                {
+                    // Bật lên theo nửa hình sin, thân vươn cao lúc đầu rồi nén lại lúc rơi.
+                    float u = hopTime / hopSeconds;
+                    float stretch = Mathf.Sin(u * Mathf.PI * 2);
+                    offset.y += hopHeight * Mathf.Sin(u * Mathf.PI);
+                    scale.x *= 1 - .07f * stretch;
+                    scale.y *= 1 + .13f * stretch;
+                    scale.z *= 1 - .07f * stretch;
+                }
             }
             if (feel.TouchFeedbackEnabled)
             {
@@ -235,7 +255,7 @@ namespace SqueakyLane.Presentation
 
         public void ResetPose()
         {
-            pitchTime = squashTime = mudTime = washTime = hitTime = wobbleTime = pressTime = float.MaxValue;
+            pitchTime = squashTime = mudTime = washTime = hitTime = wobbleTime = pressTime = hopTime = float.MaxValue;
             pull = pullTarget = 0;
             pitchDuration = 1;
             pitchAmount = rollAngle = wobbleAmount = 0;

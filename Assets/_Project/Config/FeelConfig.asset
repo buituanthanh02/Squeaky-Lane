@@ -582,8 +582,28 @@ MonoBehaviour:
   exitScale: 1.45
   praiseInset: 1.9
   exitJitter: 0.45
-  washGateExtraCells: 0.3
-  washGateCrawlSeconds: 1.1
+  washGateReachCells: 1.35
+  washGateCrawlSeconds: 1.5
+  washGateShineSeconds: 0.45
+  washGateMudDelaySeconds: 0.8
+  washGateMudFadeSeconds: 0.25
+  washShow:
+    enabled: 1
+    spriteMaterial: {fileID: 2100000, guid: 153f250910aaafa42b0bbea0b76fa3db, type: 2}
+    glowMaterial: {fileID: 2100000, guid: b0df270d017aad14883338719cd28457, type: 2}
+    shineMaterial: {fileID: 2100000, guid: 586dc7fb49dc3e547b0c65a14b4ea35d, type: 2}
+    capacity: 900
+    waterDensity: 1
+    foamCount: 80
+    foamSize: {x: 0.19, y: 0.34}
+    eyeClearance: 0.1
+    bubblesPerSecond: 12
+    starCount: 12
+    glintCount: 11
+    ringSize: 3.7
+    hopHeight: 0.34
+    hopSeconds: 0.42
+    shineSeconds: 0.44
   washGatePauseSeconds: 0.15
   streetExitEnabled: 1
   streetTurnSeconds: 0.22

@@ -32,6 +32,35 @@ namespace SqueakyLane.Presentation
         // 029: mắt trên kính, con của lưới thân nên nhún nghiêng theo xe và mất theo hình xe khi đổi màu.
         private CarEyes eyes;
         public CarEyes Eyes => eyes;
+        // 036: phần lưới lớn nhất của hình xe, để rải bọt và ánh lấp lánh khi rửa.
+        public Renderer BodyRenderer
+        {
+            get
+            {
+                Renderer largest = null;
+                float most = -1;
+                for (int i = 0; modelRenderers != null && i < modelRenderers.Length; i++)
+                {
+                    if (modelRenderers[i] == null) { continue; }
+                    var size = modelRenderers[i].bounds.size;
+                    float volume = size.x * size.y * size.z;
+                    if (volume > most) { most = volume; largest = modelRenderers[i]; }
+                }
+
+                return largest;
+            }
+        }
+        // 036: vừa rửa sạch ở hầm: xe nảy lên và vệt sáng quét qua sơn.
+        private CarShine shine;
+        public bool Shining => shine != null && shine.Playing;
+        public void Celebrate()
+        {
+            if (feel == null || !feel.WashShow.enabled) { return; }
+            var show = feel.WashShow;
+            if (body != null) { body.Hop(show.hopHeight, show.hopSeconds); }
+            if (shine == null) { shine = new CarShine(); }
+            shine.Play(modelRenderers, show.shineMaterial, show.shineSeconds);
+        }
         // 030: viền đường bao của xe; ngón đang chạm thì thêm vòng sáng, giữ thêm một chút sau khi nhả.
         private CarOutlineStyle outlineStyle;
         private CarOutline outline;
@@ -153,6 +182,7 @@ namespace SqueakyLane.Presentation
         public void AdvanceFeel(float seconds)
         {
             if (body != null) { body.Advance(seconds); }
+            if (shine != null) { shine.Advance(transform.position, seconds); }
             if (roadFx != null) { roadFx.Advance(seconds); }
             if (!held && highlightLeft > 0)
             {
@@ -172,6 +202,7 @@ namespace SqueakyLane.Presentation
             ShowOutline(false);
             if (eyes != null) { eyes.Ignore(); }
             if (body != null) { body.ResetPose(); }
+            if (shine != null) { shine.Stop(); }
             if (roadFx != null) { roadFx.Clear(); }
             fadingMud = false;
             lastDirt = -1;
@@ -186,13 +217,14 @@ namespace SqueakyLane.Presentation
 
         // 014: xe bò qua trạm rửa trong `seconds` giây: thân lắc theo chổi; bùn bắt đầu trôi sau WashMudDelaySeconds
         // (chổi chạm xe trước) và trôi hết trong WashMudFadeSeconds. Sự kiện Spray cuối lượt không bắt đầu lại.
-        public void BeginWash(float seconds)
+        // 036: ở hầm cổng nước bùn đổi muộn hơn, lúc bọt đã phủ kín.
+        public void BeginWash(float seconds, bool tunnel = false)
         {
             if (body != null) { body.BeginWash(seconds); }
             if (feel == null || !feel.MudBodyEnabled || mudAlpha <= 0 || fadingMud) { return; }
             fadingMud = true;
-            fadeDuration = feel.WashMudFadeSeconds;
-            mudFadeTime = -feel.WashMudDelaySeconds;
+            fadeDuration = tunnel ? feel.WashGateMudFadeSeconds : feel.WashMudFadeSeconds;
+            mudFadeTime = -(tunnel ? feel.WashGateMudDelaySeconds : feel.WashMudDelaySeconds);
         }
         private void ApplyMudAlpha()
         {
@@ -455,7 +487,7 @@ namespace SqueakyLane.Presentation
             // Cache sau spawn/đổi dáng, không dò renderer hoặc đổi material mỗi frame. Bỏ qua renderer bùn do chính xe tạo.
             modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true),
                 item => item.name != MudSkinName && item.name != PlanarShadow.ChildName && item.name != CarEyes.ChildName
-                    && item.name != CarOutline.ChildName);
+                    && item.name != CarOutline.ChildName && item.name != CarShine.ChildName);
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)
