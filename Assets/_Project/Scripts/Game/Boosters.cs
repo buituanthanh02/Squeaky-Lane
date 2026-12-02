@@ -117,6 +117,55 @@ namespace SqueakyLane.Game
         }
     }
 
+    // 036: kiểm sẵn mọi xe còn trong bãi, xe nào cẩu đi mà bãi vẫn thắng được. Chia theo frame như CraneCheck;
+    // chỉ xe đã chứng minh được (Ready) mới là "an toàn". Xe chưa kết luận hoặc đã làm kẹt đều không an toàn.
+    public sealed class CraneScan
+    {
+        private readonly CraneCheck[] checks;
+
+        public bool IsDone { get; private set; }
+        public int CarCount => checks.Length;
+
+        public CraneScan(GameSession session, int maxStates)
+        {
+            if (session == null)
+            {
+                throw new ArgumentNullException(nameof(session));
+            }
+
+            checks = new CraneCheck[session.State.CarCount];
+            for (int car = 0; car < checks.Length; car++)
+            {
+                checks[car] = session.State.CarAt(car).Alive ? new CraneCheck(session, car, maxStates) : null;
+            }
+        }
+
+        public void Poll(SearchBudget budget)
+        {
+            if (IsDone)
+            {
+                return;
+            }
+
+            bool pending = false;
+            for (int car = 0; car < checks.Length; car++)
+            {
+                var check = checks[car];
+                if (check == null || check.Status != BoosterSearchStatus.Searching)
+                {
+                    continue;
+                }
+
+                check.Poll(budget);
+                pending |= check.Status == BoosterSearchStatus.Searching;
+            }
+
+            IsDone = !pending;
+        }
+
+        public bool IsSafe(int car) => car >= 0 && car < checks.Length && checks[car] != null && checks[car].Status == BoosterSearchStatus.Ready;
+    }
+
     // Giải hộ: tìm đường ít nước nhất rồi lấy vài nước đầu. Bãi quá lớn thì chuyển sang tìm nhanh
     // (vẫn là đường thắng, chỉ không chắc ngắn nhất).
     public sealed class SolvePlan

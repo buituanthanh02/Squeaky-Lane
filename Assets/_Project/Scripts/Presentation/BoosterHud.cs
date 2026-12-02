@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,6 +22,8 @@ namespace SqueakyLane.Presentation
         [SerializeField, Min(.01f)] private float frostFadeSeconds = .35f;
         [Header("036 — Tia sáng từ ô booster tới thứ nó tác động")]
         [SerializeField] private BoosterBeam beam = null;
+        [Header("036 — Khung sáng chọn xe")]
+        [SerializeField] private AimFocusView focus = null;
 
         private int shownSecond = -1;
         private bool frozen;
@@ -78,8 +81,30 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 036: lớp tối và khung sáng quanh các xe được chọn (pixel màn hình). Chưa dựng trong scene thì bỏ qua.
+        public void ShowFocus(List<Rect> screenRects)
+        {
+            if (focus != null)
+            {
+                focus.Show(screenRects);
+            }
+        }
+
+        public void HideFocus()
+        {
+            if (focus != null)
+            {
+                focus.Hide();
+            }
+        }
+
         public void ShowAim(bool visible, string message)
         {
+            if (!visible)
+            {
+                HideFocus();
+            }
+
             UnityObjects.Show(aim, visible);
             if (visible && aimText != null)
             {

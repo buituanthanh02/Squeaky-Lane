@@ -125,6 +125,35 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(session.State.CarAt(0).Alive, Is.True, "kiểm không đụng bãi thật");
         }
 
+        // 036: quét một lần cho cả bãi; xe xanh dương (không có cổng) chỉ cẩu mới đưa đi được nên cẩu xe hồng làm kẹt.
+        [Test]
+        public void CraneScan_MarksOnlyTheCarsThatKeepTheLotSolvable()
+        {
+            var session = new GameSession(Board("{\"side\":\"r\",\"i\":2,\"color\":\"pink\"}",
+                "{\"axis\":\"h\",\"r\":0,\"c\":0,\"color\":\"blue\",\"len\":2},{\"axis\":\"h\",\"r\":2,\"c\":0,\"color\":\"pink\",\"len\":2}"));
+            var scan = new CraneScan(session, MaxStates);
+            Assert.That(scan.IsDone, Is.False, "chưa chia frame nào thì chưa xong");
+            while (!scan.IsDone) { scan.Poll(SearchBudget.Start(50)); }
+            Assert.That(scan.CarCount, Is.EqualTo(2));
+            Assert.That(scan.IsSafe(0), Is.True, "cẩu xe xanh: xe hồng vẫn ra được");
+            Assert.That(scan.IsSafe(1), Is.False, "cẩu xe hồng: xe xanh không có cổng, bãi kẹt");
+            Assert.That(scan.IsSafe(-1), Is.False);
+            Assert.That(scan.IsSafe(2), Is.False);
+            Assert.That(session.State.CarAt(1).Alive, Is.True, "quét không đụng bãi thật");
+        }
+
+        [Test]
+        public void CraneScan_SkipsCarsAlreadyOutOfTheLot()
+        {
+            var session = new GameSession(Board("{\"side\":\"r\",\"i\":0,\"color\":\"blue\"},{\"side\":\"r\",\"i\":2,\"color\":\"pink\"}",
+                "{\"axis\":\"h\",\"r\":0,\"c\":0,\"color\":\"blue\",\"len\":2},{\"axis\":\"h\",\"r\":2,\"c\":0,\"color\":\"pink\",\"len\":2}"));
+            Assert.That(session.Apply(new SolverMove(SolverMoveKind.MoveCar, 1, 1)).Moved, Is.True);
+            var scan = new CraneScan(session, MaxStates);
+            while (!scan.IsDone) { scan.Poll(SearchBudget.Start(50)); }
+            Assert.That(scan.IsSafe(1), Is.False, "xe đã ra khỏi bãi");
+            Assert.That(scan.IsSafe(0), Is.True);
+        }
+
         [Test]
         public void SolvePlan_GivesTheFirstCorrectMoves()
         {

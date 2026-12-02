@@ -18,6 +18,10 @@ namespace SqueakyLane.Presentation
         private BoosterStage stage;
         private Coroutine boosterRoutine;
         private CraneShow craneShow;
+        // 036: quét sẵn xe nào cẩu đi mà bãi còn thắng được; chỉ những xe đó được khoét khung sáng.
+        private CraneScan craneScan;
+        private readonly List<BoxCollider> focusBoxes = new List<BoxCollider>(8);
+        private readonly List<Rect> focusRects = new List<Rect>(8);
 
         private BoosterHud Hud => navigationView.Boosters;
         private BoosterDialogs Popups => navigationView.Dialogs;
@@ -77,6 +81,7 @@ namespace SqueakyLane.Presentation
             }
 
             stage = BoosterStage.Idle;
+            craneScan = null;
             unlocks.Clear();
             if (craneShow != null)
             {
@@ -201,6 +206,58 @@ namespace SqueakyLane.Presentation
             {
                 Hud.TickFrost(timer.FreezeRemaining, deltaTime);
             }
+
+            TickAimFocus();
+        }
+
+        private const string AimMessage = "Chạm vào xe cần cẩu";
+
+        // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
+        private void TickAimFocus()
+        {
+            if (!Aiming || craneScan == null || Hud == null)
+            {
+                if (!Aiming)
+                {
+                    craneScan = null;
+                }
+
+                return;
+            }
+
+            if (!craneScan.IsDone)
+            {
+                craneScan.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds));
+                if (!craneScan.IsDone)
+                {
+                    return;
+                }
+
+                // Hộp va chạm lấy một lần khi quét xong, để mỗi frame chỉ tính lại vị trí trên màn hình.
+                focusBoxes.Clear();
+                for (int car = 0; car < craneScan.CarCount; car++)
+                {
+                    focusBoxes.Add(craneScan.IsSafe(car) ? board.Car(car).GetComponent<BoxCollider>() : null);
+                }
+            }
+
+            focusRects.Clear();
+            for (int car = 0; car < focusBoxes.Count; car++)
+            {
+                if (focusBoxes[car] != null && focusBoxes[car].gameObject.activeInHierarchy)
+                {
+                    focusRects.Add(CarScreenRect.Of(focusBoxes[car], boardCamera));
+                }
+            }
+
+            Hud.ShowFocus(focusRects);
+        }
+
+        // Xe làm bãi kẹt: lắc lư từ chối, không nói thêm gì. Người chơi thấy xe đang tối nên hiểu ngay.
+        private void RefuseCrane(int car)
+        {
+            feedback.Play(SoundCue.StopWall);
+            board.Car(car).Hit(boardCamera.transform.right);
         }
 
         // Trong lúc dạy mà hết lượt (bật lại hướng dẫn) thì cho dùng thử miễn phí.
@@ -252,8 +309,9 @@ namespace SqueakyLane.Presentation
                 stage = BoosterStage.Aiming;
                 SetMessage("");
                 tutorial.BoosterUsed(kind);
-                // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe.
-                Hud.ShowAim(!tutorial.IsGuiding, "Chạm vào xe cần cẩu");
+                // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe (và đã có khung sáng của bài dạy).
+                Hud.ShowAim(!tutorial.IsGuiding, AimMessage);
+                craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
             }
             else
             {
@@ -354,6 +412,12 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            if (craneScan != null && craneScan.IsDone && !craneScan.IsSafe(car))
+            {
+                RefuseCrane(car);
+                return;
+            }
+
             stage = BoosterStage.Busy;
             Hud.ShowAim(false, null);
             ApplyPlayGate();
@@ -377,10 +441,11 @@ namespace SqueakyLane.Presentation
             if (check.Status != BoosterSearchStatus.Ready)
             {
                 // Chưa trừ lượt; cho chọn xe khác.
-                feedback.Play(SoundCue.StopWall);
+                // Quét sẵn đã bỏ sót (chạm xe lúc đang quét): xe lắc từ chối, quay lại chọn xe khác.
+                RefuseCrane(car);
                 stage = BoosterStage.Aiming;
                 boosterRoutine = null;
-                Hud.ShowAim(true, check.WouldStick ? "Cẩu xe này sẽ kẹt! Chọn xe khác" : "Chưa chắc an toàn, chọn xe khác");
+                Hud.ShowAim(true, AimMessage);
                 ApplyPlayGate();
                 yield break;
             }
@@ -440,6 +505,7 @@ namespace SqueakyLane.Presentation
                         yield return null;
                     }
 
+                    yield return FocusMove(move);
                     PlayMove(target, move);
                     while (animator.IsBusy)
                     {
@@ -458,6 +524,48 @@ namespace SqueakyLane.Presentation
             boosterRoutine = null;
             ApplyPlayGate();
             RefreshHud();
+        }
+
+        // 036: khoanh sáng xe (bàn xoay, trụ) sắp đi một khoảng ngắn trước mỗi nước của Giải hộ, để mắt kịp theo.
+        private IEnumerator FocusMove(SolverMove move)
+        {
+            if (Hud == null || feelConfig.SolveFocusSeconds <= 0)
+            {
+                yield break;
+            }
+
+            float end = Time.unscaledTime + feelConfig.SolveFocusSeconds;
+            while (Time.unscaledTime < end)
+            {
+                focusRects.Clear();
+                if (!TryMoveRect(move, out var rect))
+                {
+                    yield break;
+                }
+
+                focusRects.Add(rect);
+                Hud.ShowFocus(focusRects);
+                yield return null;
+            }
+
+            Hud.HideFocus();
+        }
+
+        private bool TryMoveRect(SolverMove move, out Rect rect)
+        {
+            rect = default;
+            switch (move.Kind)
+            {
+                case SolverMoveKind.MoveCar:
+                    rect = CarScreenRect.Of(board, boardCamera, move.Index);
+                    return true;
+                case SolverMoveKind.RotateTable:
+                    return tableButtons.TryGetButtonRect(move.Index, out rect);
+                default:
+                    var point = (Vector2)boardCamera.WorldToScreenPoint(board.PylonPosition(move.Index));
+                    rect = Rect.MinMaxRect(point.x - 60, point.y - 60, point.x + 60, point.y + 60);
+                    return true;
+            }
         }
 
         // Một nước do máy đi: cùng đường diễn như người chơi, bỏ qua giới hạn của bài dạy.

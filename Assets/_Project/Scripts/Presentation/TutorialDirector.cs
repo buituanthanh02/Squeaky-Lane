@@ -210,19 +210,7 @@ namespace SqueakyLane.Presentation
             }
         }
 
-        private Rect CarRect(int index)
-        {
-            var box = board.Car(index).GetComponent<BoxCollider>();
-            var half = box.size * .5f;
-            var rect = new Rect(Screen(box.transform.TransformPoint(box.center)), Vector2.zero);
-            for (int i = 0; i < 8; i++)
-            {
-                var corner = box.center + Vector3.Scale(half, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                rect = Include(rect, Screen(box.transform.TransformPoint(corner)));
-            }
-
-            return rect;
-        }
+        private Rect CarRect(int index) => CarScreenRect.Of(board, camera, index);
 
         // Khối chữ nhật theo ô bãi (hàng/cột thực), cao thêm height đơn vị.
         private Rect CellsRect(float top, float left, float bottom, float right, float height)

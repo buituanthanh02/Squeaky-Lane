@@ -267,6 +267,22 @@ namespace SqueakyLane.Game
         public float BadgePopScale => badgePopScale;
         public float BadgePopSeconds => badgePopSeconds;
 
+        [Header("036 — Khung sáng chọn xe của booster (Xe cẩu, Giải hộ)")]
+        [SerializeField, Range(0, 80), Tooltip("Lề khung sáng quanh xe (pixel màn hình canvas). Hướng dẫn dùng 10; ở đây rộng hơn để dễ nhìn.")] private float aimHolePadding = 24;
+        [SerializeField, Range(0, 40), Tooltip("Độ dày viền sáng quanh khung (hướng dẫn dùng 8).")] private float aimRingWidth = 14;
+        [SerializeField, Range(0, 120), Tooltip("Bo góc khung sáng.")] private float aimCornerRadius = 40;
+        [SerializeField, Range(.05f, 1), Tooltip("Lớp tối và khung hiện lên, giây.")] private float aimFadeSeconds = .2f;
+        [SerializeField, Range(.4f, 3), Tooltip("Viền sáng nhấp nháy một nhịp, giây.")] private float aimPulseSeconds = 1.1f;
+        [SerializeField, Range(0, 1), Tooltip("Độ đậm thấp nhất của viền khi nhấp nháy.")] private float aimRingAlphaMin = .5f;
+        [SerializeField, Range(0, 1), Tooltip("Giải hộ: xe sắp đi được khoanh sáng bao lâu trước mỗi nước, giây (0 = tắt).")] private float solveFocusSeconds = .3f;
+        public float AimHolePadding => aimHolePadding;
+        public float AimRingWidth => aimRingWidth;
+        public float AimCornerRadius => aimCornerRadius;
+        public float AimFadeSeconds => Mathf.Max(.05f, aimFadeSeconds);
+        public float AimPulseSeconds => Mathf.Max(.4f, aimPulseSeconds);
+        public float AimRingAlphaMin => aimRingAlphaMin;
+        public float SolveFocusSeconds => solveFocusSeconds;
+
         [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
         [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
         [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;
