@@ -219,8 +219,6 @@ namespace SqueakyLane.Presentation
             TickAimFocus();
         }
 
-        private const string AimMessage = "Chạm vào xe cần cẩu";
-
         // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
         private void TickAimFocus()
         {
@@ -438,13 +436,23 @@ namespace SqueakyLane.Presentation
                 stage = BoosterStage.Aiming;
                 SetMessage("");
                 tutorial.BoosterUsed(kind);
-                // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe (và đã có khung sáng của bài dạy).
-                Hud.ShowAim(!tutorial.IsGuiding, AimMessage);
+                // Không còn băng chữ "Chạm vào xe cần cẩu" (đồng hồ băng che mất, và khung sáng quanh xe đã đủ chỉ). Ô xe cẩu phình lên
+                // và thành dấu X để hủy; đang dạy thì khung sáng của bài dạy lo phần chỉ dẫn nên không đổi ô.
+                AimCraneSlot();
                 craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
             }
 
             ApplyPlayGate();
             RefreshHud();
+        }
+
+        private void AimCraneSlot()
+        {
+            var slot = tutorial.IsGuiding ? null : Hud.Slot(BoosterKind.Crane);
+            if (slot != null)
+            {
+                Hud.Highlight(slot.Rect, feelConfig.PreviewSlotScale);
+            }
         }
 
         private void UseFreeze()
@@ -587,7 +595,7 @@ namespace SqueakyLane.Presentation
                 RefuseCrane(car);
                 stage = BoosterStage.Aiming;
                 boosterRoutine = null;
-                Hud.ShowAim(true, AimMessage);
+                AimCraneSlot();
                 ApplyPlayGate();
                 yield break;
             }

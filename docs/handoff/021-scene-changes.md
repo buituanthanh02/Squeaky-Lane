@@ -418,3 +418,12 @@ Scene `Play.unity`, dưới `Canvas/UIRoot/SafeArea/Playing`:
 | `036 Preview Info/Mô tả` (mới) | `TextMeshProUGUI` | Baloo2-Bold, vật liệu `CardText`, cỡ 42, chữ tím sẫm của vật liệu `CardText`; canh trái |
 | `Playing` · `BoosterHud` | `undoConfirm` → `confirm` | đổi tên field (`FormerlySerializedAs`), vẫn trỏ nút xác nhận |
 | `Playing` · `BoosterHud` | `previewInfo`, `previewIcon`, `previewTitle`, `previewText`, `undoIcon`, `cancelIcon` | trống → `036 Preview Info` và các con; `undoIcon` = `ic_boost_undo`; `cancelIcon` = `btn_close` |
+
+## 036 — Vòng chỉnh xem trước booster (02/12, lần 3)
+| Đường dẫn | Component · field | Cũ → mới |
+|---|---|---|
+| `Playing/036 Booster Confirm/013 ButtonVisual/013 Body` | `Image.sprite` | `btn_green` → `btn_yellow` (nút vàng) |
+| `016 MainMenu` (object chứa `MenuPager`) | `MenuPager.gap` | 90 → 46 |
+| `Config/FeelConfig.asset` | `undoGhostMaterial` | `M_UndoGhost` → `M_UndoHologram` |
+| `Config/FeelConfig.asset` | `undoGhostAlpha`, `undoHologramMix`, `undoHologramColor`, `aimShadeAlpha` | 0,5 → 0,85; mới 0,6; mới (0,15; 0,85; 1); mới 0,82 |
+Băng chữ `029 Aim` (Xe cẩu) vẫn nằm trong scene nhưng code không còn hiện.

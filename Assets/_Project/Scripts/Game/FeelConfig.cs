@@ -275,6 +275,8 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.4f, 3), Tooltip("Viền sáng nhấp nháy một nhịp, giây.")] private float aimPulseSeconds = 1.1f;
         [SerializeField, Range(0, 1), Tooltip("Độ đậm thấp nhất của viền khi nhấp nháy.")] private float aimRingAlphaMin = .5f;
         [SerializeField, Range(0, 1), Tooltip("Giải hộ: xe sắp đi được khoanh sáng bao lâu trước mỗi nước, giây (0 = tắt).")] private float solveFocusSeconds = .3f;
+        [SerializeField, Range(0, 1), Tooltip("Độ đậm của lớp tối phủ ngoài khung sáng (xem trước booster, chọn xe cẩu, giải hộ). Game mẫu tối khoảng 0,8.")] private float aimShadeAlpha = .82f;
+        public float AimShadeAlpha => aimShadeAlpha;
         public float AimHolePadding => aimHolePadding;
         public float AimRingWidth => aimRingWidth;
         public float AimCornerRadius => aimCornerRadius;
@@ -288,6 +290,10 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.05f, 1), Tooltip("Độ đậm của bản sao xe (0,05 gần như vô hình, 1 đặc).")] private float undoGhostAlpha = .5f;
         public Material UndoGhostMaterial => undoGhostMaterial;
         public float UndoGhostAlpha => undoGhostAlpha;
+        [SerializeField, Tooltip("Màu hologram của bóng xe (xanh băng). Vạch quét, nhiễu, giật ngang chỉnh trên material hologram.")] private Color undoHologramColor = new Color(.45f, .95f, 1f, 1);
+        [SerializeField, Range(0, 1), Tooltip("Pha màu hologram vào màu xe: 0 = giữ màu xe, 1 = hoàn toàn màu hologram.")] private float undoHologramMix = .4f;
+        public Color UndoHologramColor => undoHologramColor;
+        public float UndoHologramMix => undoHologramMix;
 
         [Header("036 — Bảng xem trước booster (Đóng băng, Giải hộ, Hoàn tác)")]
         [SerializeField, Tooltip("Màu tiêu đề bảng xem trước của Đóng băng (băng xanh, cùng tông tia sáng).")] private Color previewFreezeColor = new Color(.44f, .91f, 1f, 1);

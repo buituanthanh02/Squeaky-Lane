@@ -5,7 +5,7 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 036: bản sao xe mờ nằm ở chỗ xe đứng TRƯỚC nước đi gần nhất, hiện lúc xem trước Hoàn tác để người chơi thấy xe sẽ về đâu.
+    // 036: hologram của xe (đúng dáng xe, mờ, vạch quét và nhiễu; shader SqueakyLane/Hologram) nằm ở chỗ xe đứng TRƯỚC nước đi gần nhất, hiện lúc xem trước Hoàn tác để người chơi thấy xe sẽ về đâu.
     // Class thường do GameBootstrap sở hữu. Dựng khi bấm xem trước và hủy khi đóng (không giữ object giữa các lần, không chạy mỗi frame).
     public sealed class UndoGhosts
     {
@@ -63,6 +63,8 @@ namespace SqueakyLane.Presentation
             rootTransform.SetParent(car.transform.parent, false);
             rootTransform.localPosition = board.Position(state, car.Length);
             rootTransform.localRotation = Quaternion.Euler(0, BoardView.Yaw(state.Axis), 0);
+            // Màu xe pha chút xanh hologram: vẫn nhận ra xe nào, nhưng nhìn là hình chiếu chứ không phải xe thật.
+            tint = Color.Lerp(tint, feel.UndoHologramColor, feel.UndoHologramMix);
             tint.a = feel.UndoGhostAlpha;
             block = block ?? new MaterialPropertyBlock();
             block.SetColor("_Color", tint);

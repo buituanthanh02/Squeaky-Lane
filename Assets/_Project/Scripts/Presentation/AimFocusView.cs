@@ -34,6 +34,10 @@ namespace SqueakyLane.Presentation
 
             if (!enabled)
             {
+                // Lớp tối đậm hơn trước (0,62 → theo FeelConfig) để chỗ được khoét nổi hẳn lên.
+                var shadeColor = shade.color;
+                shadeColor.a = feel.AimShadeAlpha;
+                shade.color = shadeColor;
                 Fit();
                 age = 0;
                 group.alpha = 0;

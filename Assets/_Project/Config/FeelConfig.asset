@@ -582,8 +582,15 @@ MonoBehaviour:
   aimPulseSeconds: 1.1
   aimRingAlphaMin: 0.5
   solveFocusSeconds: 0.3
-  undoGhostMaterial: {fileID: 2100000, guid: e7514a1218531464a9b8dec4008a82b6, type: 2}
-  undoGhostAlpha: 0.5
+  aimShadeAlpha: 0.82
+  undoGhostMaterial: {fileID: 2100000, guid: daff4882cb293c14e865236bdd25e73b, type: 2}
+  undoGhostAlpha: 0.85
+  undoHologramColor: {r: 0.15, g: 0.85, b: 1, a: 1}
+  undoHologramMix: 0.6
+  previewFreezeColor: {r: 0.44, g: 0.91, b: 1, a: 1}
+  previewSolveColor: {r: 0.84, g: 0.61, b: 1, a: 1}
+  previewUndoColor: {r: 1, g: 0.76, b: 0.28, a: 1}
+  previewSlotScale: 1.14
   carEyesEnabled: 1
   carEyesMaterial: {fileID: 2100000, guid: 2b112dfed921b72468f075c56a4b8772, type: 2}
   eyeFacing: {x: -0.55, y: -0.15}
