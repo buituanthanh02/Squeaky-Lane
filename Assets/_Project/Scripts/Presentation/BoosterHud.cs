@@ -19,6 +19,8 @@ namespace SqueakyLane.Presentation
         [SerializeField] private CanvasGroup frost = null;
         [SerializeField] private TMP_Text frostText = null;
         [SerializeField, Min(.01f)] private float frostFadeSeconds = .35f;
+        [Header("036 — Tia sáng từ ô booster tới thứ nó tác động")]
+        [SerializeField] private BoosterBeam beam = null;
 
         private int shownSecond = -1;
         private bool frozen;
@@ -64,6 +66,16 @@ namespace SqueakyLane.Presentation
             }
 
             return null;
+        }
+
+        // 036: tia bay từ ô của booster tới target (đồng hồ). Chưa dựng tia trong scene thì bỏ qua.
+        public void PlayBeam(BoosterKind kind, RectTransform target)
+        {
+            var slot = Slot(kind);
+            if (beam != null && slot != null)
+            {
+                beam.Play(slot.Rect, target);
+            }
         }
 
         public void ShowAim(bool visible, string message)

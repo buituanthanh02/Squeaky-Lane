@@ -208,7 +208,14 @@ namespace SqueakyLane.Presentation
 
         private bool Pay(BoosterKind kind)
         {
-            return DevUnlimited || inventory.Consume(kind) || Free;
+            bool paid = DevUnlimited || inventory.Consume(kind) || Free;
+            var slot = paid && Hud != null ? Hud.Slot(kind) : null;
+            if (slot != null)
+            {
+                slot.Pop(feelConfig.BadgePopScale, feelConfig.BadgePopSeconds);
+            }
+
+            return paid;
         }
 
         private void UseBooster(BoosterKind kind)
@@ -262,6 +269,8 @@ namespace SqueakyLane.Presentation
         {
             if (timer.Freeze(gameConfig.FreezeSeconds) && Pay(BoosterKind.Freeze))
             {
+                // 036: tia sáng nối nút với đồng hồ để người mới hiểu nút này làm gì.
+                Hud.PlayBeam(BoosterKind.Freeze, navigationView.ClockRect);
                 tutorial.BoosterUsed(BoosterKind.Freeze);
             }
         }

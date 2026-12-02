@@ -249,6 +249,24 @@ namespace SqueakyLane.Game
         public float FrostFlakeSpin => frostFlakeSpin;
         public float FrostCenterAlpha => frostCenterAlpha;
 
+        [Header("036 — Tia sáng từ nút Đóng băng lên đồng hồ")]
+        [SerializeField, Range(.1f, 1.2f), Tooltip("Đầu tia bay từ nút tới đồng hồ, giây.")] private float beamSeconds = .4f;
+        [SerializeField, Range(0, 400), Tooltip("Đường bay cong ra bao xa khỏi đường thẳng (đơn vị canvas); 0 là bay thẳng.")] private float beamArc = 130;
+        [SerializeField, Range(.01f, .1f), Tooltip("Mỗi đốm đuôi chậm hơn đốm trước bao lâu, giây.")] private float beamTrailSpacing = .03f;
+        [SerializeField, Tooltip("Cỡ đầu tia và cỡ đốm đuôi đầu tiên (đơn vị canvas); đuôi nhỏ dần.")] private Vector2 beamSize = new Vector2(96, 56);
+        [SerializeField, Range(.05f, 1), Tooltip("Vòng sáng nổ ra ở đồng hồ khi tia tới, giây.")] private float beamFlashSeconds = .35f;
+        [SerializeField, Range(60, 600), Tooltip("Cỡ vòng sáng ở đồng hồ lúc nổ to nhất (đơn vị canvas).")] private float beamFlashSize = 300;
+        [SerializeField, Range(1, 2), Tooltip("Số lượt trên ô booster phồng lên bao nhiêu lần khi vừa bị trừ.")] private float badgePopScale = 1.45f;
+        [SerializeField, Range(.05f, 1), Tooltip("Thời gian số lượt phồng rồi lắng lại, giây.")] private float badgePopSeconds = .3f;
+        public float BeamSeconds => beamSeconds;
+        public float BeamArc => beamArc;
+        public float BeamTrailSpacing => beamTrailSpacing;
+        public Vector2 BeamSize => beamSize;
+        public float BeamFlashSeconds => beamFlashSeconds;
+        public float BeamFlashSize => beamFlashSize;
+        public float BadgePopScale => badgePopScale;
+        public float BadgePopSeconds => badgePopSeconds;
+
         [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
         [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
         [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;

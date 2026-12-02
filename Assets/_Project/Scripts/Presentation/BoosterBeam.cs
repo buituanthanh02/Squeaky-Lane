@@ -1,0 +1,145 @@
+using UnityEngine;
+using UnityEngine.UI;
+using SqueakyLane.Game;
+
+namespace SqueakyLane.Presentation
+{
+    // 036: tia sáng bay từ ô booster tới thứ nó tác động (Đóng băng → đồng hồ), rồi nổ một vòng sáng ở đích.
+    // Mắt người chơi đi theo tia từ nút tới kết quả nên hiểu "chạm nút này thì đồng hồ đứng".
+    // Các Image đầu, đuôi, vòng sáng dựng sẵn trong scene; không tạo object lúc chạy, không chặn chạm.
+    // Chỉ chạy Update trong lúc đang diễn (xong thì tự tắt component).
+    public sealed class BoosterBeam : MonoBehaviour
+    {
+        [SerializeField, Tooltip("Đầu tia.")] private Image head = null;
+        [SerializeField, Tooltip("Các đốm đuôi, gần đầu trước; càng xa càng nhỏ và nhạt.")] private Image[] trail = System.Array.Empty<Image>();
+        [SerializeField, Tooltip("Vòng sáng nổ ra ở đích.")] private Image flash = null;
+        [SerializeField] private FeelConfig feel = null;
+
+        private Vector2 from, to, control;
+        private float age;
+
+        public bool IsPlaying => enabled;
+
+        private void Awake()
+        {
+            Stop();
+        }
+
+        // source/target là hai RectTransform bất kỳ trên cùng canvas; vị trí tính theo tâm của chúng.
+        public void Play(RectTransform source, RectTransform target)
+        {
+            if (feel == null || head == null || source == null || target == null)
+            {
+                return;
+            }
+
+            from = LocalCenter(source);
+            to = LocalCenter(target);
+            var dir = to - from;
+            var middle = (from + to) * .5f;
+            var bow = dir.sqrMagnitude > .01f ? new Vector2(-dir.y, dir.x).normalized * feel.BeamArc : Vector2.zero;
+            // Cong về phía giữa màn hình để tia không bay ra sát mép.
+            control = (middle + bow).sqrMagnitude <= (middle - bow).sqrMagnitude ? middle + bow : middle - bow;
+            age = 0;
+            enabled = true;
+            Pose();
+        }
+
+        public void Stop()
+        {
+            enabled = false;
+            Hide(head);
+            Hide(flash);
+            for (int i = 0; i < trail.Length; i++)
+            {
+                Hide(trail[i]);
+            }
+        }
+
+        private void Update()
+        {
+            age += Time.unscaledDeltaTime;
+            Pose();
+        }
+
+        private void Pose()
+        {
+            float flight = Mathf.Max(.05f, feel.BeamSeconds);
+            float t = age / flight;
+            var size = feel.BeamSize;
+            if (t < 1)
+            {
+                Place(head, Point(t), size.x, 1);
+                for (int i = 0; i < trail.Length; i++)
+                {
+                    float behind = t - (i + 1) * feel.BeamTrailSpacing / flight;
+                    if (behind <= 0)
+                    {
+                        Hide(trail[i]);
+                        continue;
+                    }
+
+                    float fade = 1 - (i + 1f) / (trail.Length + 1);
+                    Place(trail[i], Point(behind), Mathf.Lerp(size.y, size.y * .3f, 1 - fade), fade);
+                }
+            }
+            else
+            {
+                Hide(head);
+                for (int i = 0; i < trail.Length; i++)
+                {
+                    Hide(trail[i]);
+                }
+            }
+
+            float burst = (age - flight) / Mathf.Max(.05f, feel.BeamFlashSeconds);
+            if (burst >= 1)
+            {
+                Stop();
+            }
+            else if (burst > 0 && flash != null)
+            {
+                Place(flash, to, Mathf.Lerp(feel.BeamFlashSize * .35f, feel.BeamFlashSize, Ease.OutCubic(burst)), 1 - burst);
+            }
+        }
+
+        // Đường cong bậc hai; t đi nhanh dần rồi hãm nhẹ khi tới đích.
+        private Vector2 Point(float t)
+        {
+            float s = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t));
+            float u = 1 - s;
+            return u * u * from + 2 * u * s * control + s * s * to;
+        }
+
+        private static void Place(Image image, Vector2 at, float size, float alpha)
+        {
+            if (image == null)
+            {
+                return;
+            }
+
+            image.enabled = true;
+            // localPosition (không phải anchoredPosition) vì LocalCenter tính theo điểm pivot của object cha.
+            image.rectTransform.localPosition = new Vector3(at.x, at.y, 0);
+            image.rectTransform.sizeDelta = new Vector2(size, size);
+            var color = image.color;
+            color.a = Mathf.Clamp01(alpha);
+            image.color = color;
+        }
+
+        private static void Hide(Image image)
+        {
+            if (image != null)
+            {
+                image.enabled = false;
+            }
+        }
+
+        // Tâm của rect, tính trong hệ tọa độ của object này (các Image con neo giữa).
+        private Vector2 LocalCenter(RectTransform rect)
+        {
+            var space = (RectTransform)transform;
+            return space.InverseTransformPoint(rect.TransformPoint(rect.rect.center));
+        }
+    }
+}

@@ -87,7 +87,8 @@ const levels = [
   },
 ];
 
-const booster = (kind, text) => ({ action: 'booster', booster: kind, text, focus: ['booster:' + kind] });
+// extra: vật bị booster tác động cũng được khoét sáng (đóng băng → đồng hồ) để người mới thấy nút và kết quả liên quan nhau.
+const booster = (kind, text, extra = []) => ({ action: 'booster', booster: kind, text, focus: ['booster:' + kind, ...extra] });
 
 // Lời dạy gắn vào màn do máy sinh; nhận màn (và xe cần cẩu) để chỉ đúng chỗ.
 const lessons = {
@@ -97,7 +98,7 @@ const lessons = {
     win('Chọn thứ tự cho khéo'),
   ]),
   105: () => lesson('l105', 5, ['booster'], [
-    booster('freeze', 'Chạm để đóng băng đồng hồ'),
+    booster('freeze', 'Chạm để đóng băng đồng hồ', ['clock']),
     win('Đồng hồ đứng yên 10 giây. Dọn bãi thôi!', ['clock']),
   ]),
   106: (level) => lesson('l106', 6, ['puddle'], [

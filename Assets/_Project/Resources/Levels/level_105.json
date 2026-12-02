@@ -100,7 +100,8 @@
         "booster": "freeze",
         "text": "Chạm để đóng băng đồng hồ",
         "focus": [
-          "booster:freeze"
+          "booster:freeze",
+          "clock"
         ]
       },
       {

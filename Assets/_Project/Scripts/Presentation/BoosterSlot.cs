@@ -22,6 +22,7 @@ namespace SqueakyLane.Presentation
 
         private int shownCount = int.MinValue, shownLevel = -1;
         private bool shownOpen, applied;
+        private float popAge, popSeconds = 1, popScale = 1;
 
         public BoosterKind Kind => kind;
         public RectTransform Rect => (RectTransform)transform;
@@ -33,6 +34,35 @@ namespace SqueakyLane.Presentation
             if (button != null)
             {
                 button.onClick.AddListener(() => Pressed?.Invoke(kind));
+            }
+
+            // Update chỉ chạy trong lúc huy hiệu đang phồng.
+            enabled = false;
+        }
+
+        // 036: huy hiệu số lượt phồng lên rồi lắng lại khi vừa bị trừ một lượt, để mắt thấy lượt hao đi.
+        public void Pop(float scale, float seconds)
+        {
+            if (badge == null)
+            {
+                return;
+            }
+
+            popScale = scale;
+            popSeconds = Mathf.Max(.05f, seconds);
+            popAge = 0;
+            enabled = true;
+        }
+
+        private void Update()
+        {
+            popAge += Time.unscaledDeltaTime;
+            float t = popAge / popSeconds;
+            bool done = t >= 1;
+            badge.transform.localScale = Vector3.one * (done ? 1 : 1 + (popScale - 1) * Mathf.Sin(t * Mathf.PI));
+            if (done)
+            {
+                enabled = false;
             }
         }
 
