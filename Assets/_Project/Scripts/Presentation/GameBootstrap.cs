@@ -397,8 +397,9 @@ namespace SqueakyLane.Presentation
 
         public void Undo()
         {
-            // 036: chạm nút lần nữa lúc đang xem trước thì hủy xem trước.
-            if (Previewing)
+            // 036: chạm lại nút Hoàn tác lúc đang xem trước nó thì hủy. Đang xem trước booster khác thì chuyển sang Hoàn tác.
+            bool switching = Previewing && previewKind != BoosterKind.Undo;
+            if (Previewing && !switching)
             {
                 CancelAim();
                 return;
@@ -407,15 +408,20 @@ namespace SqueakyLane.Presentation
             // 036: chạm nút thì xem trước (bóng xe ở chỗ cũ, ngoài bãi tối) rồi bấm nút xác nhận mới lùi thật; bài dạy vẫn lùi ngay.
             if (CanPreviewUndo())
             {
-                if (Aiming)
+                if (Aiming || Previewing)
                 {
                     CancelAim();
                 }
 
-                if (TryBeginUndoPreview())
+                if (TryBeginPreview(BoosterKind.Undo))
                 {
                     return;
                 }
+            }
+            else if (switching)
+            {
+                CancelAim();
+                return;
             }
 
             UndoNow();

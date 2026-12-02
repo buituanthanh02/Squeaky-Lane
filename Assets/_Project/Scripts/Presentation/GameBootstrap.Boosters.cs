@@ -21,13 +21,15 @@ namespace SqueakyLane.Presentation
         // 036: quét sẵn xe nào cẩu đi mà bãi còn thắng được; chỉ những xe đó được khoét khung sáng.
         private CraneScan craneScan;
         private readonly UndoGhosts undoGhosts = new UndoGhosts();
+        // 036: booster đang xem trước (Đóng băng, Giải hộ, Hoàn tác). Chỉ có nghĩa khi stage = Previewing.
+        private BoosterKind previewKind;
         private readonly List<BoxCollider> focusBoxes = new List<BoxCollider>(8);
         private readonly List<Rect> focusRects = new List<Rect>(8);
 
         private BoosterHud Hud => navigationView.Boosters;
         private BoosterDialogs Popups => navigationView.Dialogs;
         private bool Aiming => stage == BoosterStage.Aiming;
-        // 036: đang xem trước Hoàn tác (đồng hồ vẫn chạy, bãi khóa, chờ bấm nút xác nhận hoặc hủy).
+        // 036: đang xem trước một booster (đồng hồ vẫn chạy, bãi khóa, chờ bấm nút xác nhận hoặc hủy).
         private bool Previewing => stage == BoosterStage.Previewing;
         private bool BoosterBusy => stage == BoosterStage.Busy;
 
@@ -47,7 +49,7 @@ namespace SqueakyLane.Presentation
             {
                 Hud.Pressed += UseBooster;
                 Hud.AimCancelled += CancelAim;
-                Hud.UndoConfirmed += ConfirmUndo;
+                Hud.Confirmed += ConfirmPreview;
             }
 
             if (Popups != null)
@@ -63,7 +65,7 @@ namespace SqueakyLane.Presentation
             {
                 Hud.Pressed -= UseBooster;
                 Hud.AimCancelled -= CancelAim;
-                Hud.UndoConfirmed -= ConfirmUndo;
+                Hud.Confirmed -= ConfirmPreview;
             }
 
             if (Popups != null)
@@ -176,7 +178,7 @@ namespace SqueakyLane.Presentation
                 case BoosterKind.Freeze: return "Đồng hồ đứng yên " + Mathf.RoundToInt(gameConfig.FreezeSeconds) + " giây.";
                 case BoosterKind.Crane: return "Chọn một xe, cẩu nhấc ra khỏi bãi.";
                 case BoosterKind.Solve: return "Xe tự chạy " + gameConfig.SolveSteps + " nước đúng.";
-                default: return "Lùi lại một nước.";
+                default: return "Lùi nước vừa đi.";
             }
         }
 
@@ -196,7 +198,8 @@ namespace SqueakyLane.Presentation
                 }
 
                 bool open = DevUnlimited || inventory.IsUnlocked(kind);
-                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind) && !Previewing && (!Aiming || kind == BoosterKind.Crane);
+                // 036: đang chọn xe hoặc xem trước thì ô nào cũng bấm được: bấm lại ô đang chọn là hủy, bấm ô khác là đổi sang booster đó.
+                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind);
                 if (kind == BoosterKind.Freeze)
                 {
                     usable &= timer.IsTimed && !timer.IsFrozen;
@@ -221,11 +224,11 @@ namespace SqueakyLane.Presentation
         // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
         private void TickAimFocus()
         {
-            // 036: xem trước Hoàn tác: cả bãi sáng, ngoài bãi tối (bám theo bãi khi người chơi phóng to).
+            // 036: xem trước: Đóng băng khoanh đồng hồ (thứ bị tác động); Giải hộ và Hoàn tác khoanh cả bãi (bám theo bãi khi người chơi phóng to).
             if (Previewing && Hud != null)
             {
                 focusRects.Clear();
-                focusRects.Add(LotScreenRect.Of(board, boardCamera));
+                focusRects.Add(previewKind == BoosterKind.Freeze ? BoosterHud.ScreenRect(navigationView.ClockRect) : LotScreenRect.Of(board, boardCamera));
                 Hud.ShowFocus(focusRects);
                 return;
             }
@@ -268,22 +271,52 @@ namespace SqueakyLane.Presentation
             Hud.ShowFocus(focusRects);
         }
 
-        // 036: vào xem trước Hoàn tác: bóng xe ở chỗ đứng trước nước vừa đi, ngoài bãi tối, nút xác nhận giữa màn.
-        private bool TryBeginUndoPreview()
+        // 036: vào xem trước một booster: lớp tối khoét thứ bị tác động, bảng "tên + làm gì", ô booster phình lên và nút xác nhận giữa màn.
+        // Chưa trừ lượt, chưa đổi gì trong bãi; chỉ nút xác nhận mới dùng thật.
+        private bool TryBeginPreview(BoosterKind kind)
         {
-            if (Hud == null || tutorial.IsGuiding || session == null || !session.TryPeekUndo(out var previous))
+            if (Hud == null || session == null || tutorial.IsGuiding)
             {
                 return false;
             }
 
+            string text = BoosterText(kind);
+            if (kind == BoosterKind.Undo)
+            {
+                if (!session.TryPeekUndo(out var previous))
+                {
+                    return false;
+                }
+
+                // Bóng xe ở chỗ đứng trước nước vừa đi.
+                undoGhosts.Show(board, previous, session.State, palette, feelConfig);
+                int penalty = Mathf.RoundToInt(gameConfig.UndoPenalty);
+                text = timer.IsTimed && penalty > 0 ? "Lùi nước vừa đi · −" + penalty + " giây" : "Lùi nước vừa đi";
+            }
+            else if (kind == BoosterKind.Freeze && (!timer.IsTimed || timer.IsFrozen))
+            {
+                return false;
+            }
+
+            var slot = kind == BoosterKind.Undo ? null : Hud.Slot(kind);
             stage = BoosterStage.Previewing;
-            undoGhosts.Show(board, previous, session.State, palette, feelConfig);
-            int penalty = Mathf.RoundToInt(gameConfig.UndoPenalty);
-            Hud.ShowUndoPreview(true, timer.IsTimed && penalty > 0 ? "Lùi nước vừa đi · −" + penalty + " giây" : "Lùi nước vừa đi");
+            previewKind = kind;
+            Hud.ShowPreview(kind == BoosterKind.Undo ? Hud.UndoIcon : (slot != null ? slot.Icon : null), BoosterName(kind), text, feelConfig.PreviewTitleColor(kind), ConfirmName(kind));
+            Hud.Highlight(kind == BoosterKind.Undo ? navigationView.UndoRect : (slot != null ? slot.Rect : null), feelConfig.PreviewSlotScale);
             SetMessage("");
             ApplyPlayGate();
             RefreshHud();
             return true;
+        }
+
+        private static string ConfirmName(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return "Đóng băng";
+                case BoosterKind.Solve: return "Giải hộ";
+                default: return "Hoàn tác";
+            }
         }
 
         private void EndPreview()
@@ -299,15 +332,39 @@ namespace SqueakyLane.Presentation
             RefreshHud();
         }
 
-        private void ConfirmUndo()
+        // Bấm nút xác nhận: bỏ chế độ xem trước rồi mới dùng booster thật.
+        private void ConfirmPreview()
         {
             if (!Previewing)
             {
                 return;
             }
 
+            var kind = previewKind;
             EndPreview();
-            UndoNow();
+            switch (kind)
+            {
+                case BoosterKind.Freeze:
+                    feedback.Play(SoundCue.Hint);
+                    UseFreeze();
+                    break;
+                case BoosterKind.Solve:
+                    feedback.Play(SoundCue.Hint);
+                    BeginSolve();
+                    break;
+                default:
+                    UndoNow();
+                    break;
+            }
+
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        private void BeginSolve()
+        {
+            stage = BoosterStage.Busy;
+            boosterRoutine = StartCoroutine(SolveForPlayer(session));
         }
 
         // Xe làm bãi kẹt: lắc lư từ chối, không nói thêm gì. Người chơi thấy xe đang tối nên hiểu ngay.
@@ -339,10 +396,21 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (Aiming || Previewing)
+            // 036: bấm lại đúng ô đang chọn là hủy; bấm ô khác thì bỏ cái đang chọn rồi chuyển sang ô đó.
+            if (Previewing && previewKind == kind || Aiming && kind == BoosterKind.Crane)
             {
                 CancelAim();
                 return;
+            }
+
+            if (Aiming || Previewing)
+            {
+                if (tutorial.IsGuiding)
+                {
+                    return;
+                }
+
+                CancelAim();
             }
 
             if (!DevUnlimited && !inventory.IsUnlocked(kind))
@@ -357,7 +425,15 @@ namespace SqueakyLane.Presentation
             }
 
             feedback.Play(SoundCue.Hint);
-            if (kind == BoosterKind.Freeze)
+            // 036: Đóng băng và Giải hộ không dùng ngay khi chạm mà vào xem trước; bài dạy (đang dắt tay) vẫn dùng ngay như Hoàn tác.
+            if (kind != BoosterKind.Crane && !tutorial.IsGuiding)
+            {
+                if (!TryBeginPreview(kind))
+                {
+                    return;
+                }
+            }
+            else if (kind == BoosterKind.Freeze)
             {
                 UseFreeze();
             }
@@ -372,8 +448,7 @@ namespace SqueakyLane.Presentation
             }
             else
             {
-                stage = BoosterStage.Busy;
-                boosterRoutine = StartCoroutine(SolveForPlayer(session));
+                BeginSolve();
             }
 
             ApplyPlayGate();

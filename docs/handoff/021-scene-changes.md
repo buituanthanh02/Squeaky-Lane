@@ -406,3 +406,15 @@ Thứ tự anh em sau khi đổi: `029 Frost Back`, `036 Header Fog`, `036 Boost
 
 ## 036 — Rửa xe ở hầm cổng nước (02/12)
 Không sửa scene hay prefab. `WashShow` do `FeelEffects` tạo lúc chạy; material và số nằm ở `FeelConfig.asset` (`washShow`).
+
+## 036 — Xem trước booster (02/12)
+Scene `Play.unity`, dưới `Canvas/UIRoot/SafeArea/Playing`:
+| Đường dẫn | Component · field | Cũ → mới |
+|---|---|---|
+| `036 Undo Confirm` | `GameObject.name` | → `036 Booster Confirm` (dùng chung cho Đóng băng, Giải hộ, Hoàn tác; nhãn do code điền) |
+| `036 Preview Info` (mới, sau `029 Aim`) | `Image` (banner_tip) · `CanvasGroup` | nhân bản từ `029 Aim`, bỏ nút X; neo trên giữa, pos (0; -250), size (960; 250); alpha 0, không chặn chạm |
+| `036 Preview Info/Biểu tượng` (mới) | `Image` | 180×180 ở bên trái, sprite do code gán |
+| `036 Preview Info/Tên` (mới) | `TextMeshProUGUI` | Baloo2-ExtraBold, vật liệu `HudOutline`, cỡ 66, canh trái; màu do code đặt theo booster |
+| `036 Preview Info/Mô tả` (mới) | `TextMeshProUGUI` | Baloo2-Bold, vật liệu `CardText`, cỡ 42, chữ tím sẫm của vật liệu `CardText`; canh trái |
+| `Playing` · `BoosterHud` | `undoConfirm` → `confirm` | đổi tên field (`FormerlySerializedAs`), vẫn trỏ nút xác nhận |
+| `Playing` · `BoosterHud` | `previewInfo`, `previewIcon`, `previewTitle`, `previewText`, `undoIcon` | trống → `036 Preview Info` và các con; `undoIcon` = `ic_boost_undo` |

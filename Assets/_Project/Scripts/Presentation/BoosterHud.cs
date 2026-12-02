@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using SqueakyLane.Game;
 
@@ -24,18 +25,25 @@ namespace SqueakyLane.Presentation
         [SerializeField] private BoosterBeam beam = null;
         [Header("036 — Khung sáng chọn xe")]
         [SerializeField] private AimFocusView focus = null;
-        [Header("036 — Xem trước Hoàn tác")]
-        [SerializeField, Tooltip("Nút xác nhận giữa màn, hiện cùng băng chữ lúc xem trước.")] private Button undoConfirm = null;
+        [Header("036 — Xem trước booster (Đóng băng, Giải hộ, Hoàn tác)")]
+        [SerializeField, FormerlySerializedAs("undoConfirm"), Tooltip("Nút xác nhận giữa màn, hiện cùng bảng giới thiệu lúc xem trước. Bấm mới dùng booster.")] private Button confirm = null;
+        [SerializeField, Tooltip("Bảng giới thiệu: biểu tượng, tên và một dòng nói booster làm gì.")] private CanvasGroup previewInfo = null;
+        [SerializeField] private Image previewIcon = null;
+        [SerializeField] private TMP_Text previewTitle = null, previewText = null;
+        [SerializeField, Tooltip("Biểu tượng Hoàn tác (nút Hoàn tác không phải ô booster nên không tự lấy được).")] private Sprite undoIcon = null;
 
         private int shownSecond = -1;
         private bool frozen;
         // Lớp băng đầy đủ (viền, tuyết, thẻ đếm). Chưa dựng trong scene thì dùng lớp phủ đơn giản.
         private FrostView frostView;
-
+        // 036: nút đang được xem trước (phình lên) và nhãn nút xác nhận.
+        private RectTransform highlighted;
+        private TMP_Text confirmLabel;
 
         public event Action<BoosterKind> Pressed;
         public event Action AimCancelled;
-        public event Action UndoConfirmed;
+        public event Action Confirmed;
+        public Sprite UndoIcon => undoIcon;
 
         private void Awake()
         {
@@ -52,9 +60,10 @@ namespace SqueakyLane.Presentation
                 aimCancel.onClick.AddListener(() => AimCancelled?.Invoke());
             }
 
-            if (undoConfirm != null)
+            if (confirm != null)
             {
-                undoConfirm.onClick.AddListener(() => UndoConfirmed?.Invoke());
+                confirm.onClick.AddListener(() => Confirmed?.Invoke());
+                confirmLabel = confirm.GetComponentInChildren<TMP_Text>(true);
             }
 
             ShowAim(false, null);
@@ -106,14 +115,60 @@ namespace SqueakyLane.Presentation
             }
         }
 
-        // 036: băng chữ + nút xác nhận của chế độ xem trước Hoàn tác.
-        public void ShowUndoPreview(bool visible, string message)
+        // 036: bảng giới thiệu + nút xác nhận của chế độ xem trước. Booster chỉ được dùng khi bấm nút này.
+        public void ShowPreview(Sprite icon, string title, string text, Color titleColor, string confirmText)
         {
-            ShowAim(visible, message);
-            if (undoConfirm != null)
+            if (previewIcon != null)
             {
-                undoConfirm.gameObject.SetActive(visible);
+                previewIcon.sprite = icon;
+                previewIcon.enabled = icon != null;
             }
+
+            if (previewTitle != null)
+            {
+                previewTitle.text = title;
+                previewTitle.color = titleColor;
+            }
+
+            if (previewText != null)
+            {
+                previewText.text = text;
+            }
+
+            UnityObjects.Show(previewInfo, true);
+            if (confirmLabel != null)
+            {
+                confirmLabel.text = confirmText;
+            }
+
+            if (confirm != null)
+            {
+                confirm.gameObject.SetActive(true);
+            }
+        }
+
+        // 036: ô booster đang xem trước phình lên để người chơi thấy mình vừa chạm nút nào. null = trả mọi nút về cỡ cũ.
+        public void Highlight(RectTransform target, float scale)
+        {
+            if (highlighted != null)
+            {
+                highlighted.localScale = Vector3.one;
+            }
+
+            highlighted = target;
+            if (highlighted != null)
+            {
+                highlighted.localScale = Vector3.one * scale;
+            }
+        }
+
+        // Hình chữ nhật (pixel màn hình) bao cả con của một phần tử HUD; canvas là Screen Space Overlay nên tọa độ thế giới chính là pixel.
+        public static Rect ScreenRect(RectTransform target)
+        {
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(target);
+            var low = target.TransformPoint(bounds.min);
+            var high = target.TransformPoint(bounds.max);
+            return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
         }
 
         public void ShowAim(bool visible, string message)
@@ -121,9 +176,11 @@ namespace SqueakyLane.Presentation
             if (!visible)
             {
                 HideFocus();
-                if (undoConfirm != null)
+                UnityObjects.Show(previewInfo, false);
+                Highlight(null, 1);
+                if (confirm != null)
                 {
-                    undoConfirm.gameObject.SetActive(false);
+                    confirm.gameObject.SetActive(false);
                 }
             }
 

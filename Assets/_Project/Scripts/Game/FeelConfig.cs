@@ -289,6 +289,23 @@ namespace SqueakyLane.Game
         public Material UndoGhostMaterial => undoGhostMaterial;
         public float UndoGhostAlpha => undoGhostAlpha;
 
+        [Header("036 — Bảng xem trước booster (Đóng băng, Giải hộ, Hoàn tác)")]
+        [SerializeField, Tooltip("Màu tiêu đề bảng xem trước của Đóng băng (băng xanh, cùng tông tia sáng).")] private Color previewFreezeColor = new Color(.44f, .91f, 1f, 1);
+        [SerializeField, Tooltip("Màu tiêu đề bảng xem trước của Giải hộ (tím, cùng tông biểu tượng).")] private Color previewSolveColor = new Color(.84f, .61f, 1f, 1);
+        [SerializeField, Tooltip("Màu tiêu đề bảng xem trước của Hoàn tác (cam).")] private Color previewUndoColor = new Color(1f, .76f, .28f, 1);
+        [SerializeField, Range(1, 1.4f), Tooltip("Ô booster đang được xem trước phình lên bao nhiêu lần so với các ô khác (1 = không phình).")] private float previewSlotScale = 1.14f;
+        public float PreviewSlotScale => previewSlotScale;
+
+        public Color PreviewTitleColor(BoosterKind kind)
+        {
+            switch (kind)
+            {
+                case BoosterKind.Freeze: return previewFreezeColor;
+                case BoosterKind.Solve: return previewSolveColor;
+                default: return previewUndoColor;
+            }
+        }
+
         [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
         [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
         [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;
