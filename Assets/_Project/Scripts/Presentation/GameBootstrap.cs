@@ -397,6 +397,35 @@ namespace SqueakyLane.Presentation
 
         public void Undo()
         {
+            // 036: chạm nút lần nữa lúc đang xem trước thì hủy xem trước.
+            if (Previewing)
+            {
+                CancelAim();
+                return;
+            }
+
+            // 036: chạm nút thì xem trước (bóng xe ở chỗ cũ, ngoài bãi tối) rồi bấm nút xác nhận mới lùi thật; bài dạy vẫn lùi ngay.
+            if (CanPreviewUndo())
+            {
+                if (Aiming)
+                {
+                    CancelAim();
+                }
+
+                if (TryBeginUndoPreview())
+                {
+                    return;
+                }
+            }
+
+            UndoNow();
+        }
+
+        private bool CanPreviewUndo() =>
+            CanPlay && !DeadEnd && !IntroOpen && !BoosterBusy && session != null && !session.IsWin && tutorial.AllowsUndo && undos.CanUse;
+
+        private void UndoNow()
+        {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
             if (!CanPlay || DeadEnd || IntroOpen || BoosterBusy || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
@@ -753,7 +782,7 @@ namespace SqueakyLane.Presentation
         private void ApplyPlayGate()
         {
             bool playing = HudOpen && !IntroOpen && !BoosterBusy;
-            bool boardOpen = playing && !Aiming && (tutorial == null || tutorial.AcceptsBoard);
+            bool boardOpen = playing && !Aiming && !Previewing && (tutorial == null || tutorial.AcceptsBoard);
             // 029: đang chọn xe cho cẩu thì chạm vào bãi chỉ để chọn xe.
             input.Picking = playing && Aiming;
             input.Accepting = boardOpen || input.Picking;

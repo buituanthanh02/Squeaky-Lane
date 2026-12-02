@@ -27,6 +27,13 @@ namespace SqueakyLane.Game
             }
             return result;
         }
+        // 036: trạng thái bãi nếu Hoàn tác ngay bây giờ (không lùi thật), để xem trước.
+        public bool TryPeekUndo(out GameState previous)
+        {
+            previous = history.Count > 0 ? history.Peek() : null;
+            return previous != null;
+        }
+
         public bool Undo()
         {
             if (history.Count == 0) return false;

@@ -142,6 +142,22 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(session.State.CarAt(1).Alive, Is.True, "quét không đụng bãi thật");
         }
 
+        // 036: xem trước Hoàn tác lấy trạng thái trước nước gần nhất mà không lùi thật.
+        [Test]
+        public void TryPeekUndo_ShowsThePreviousState_WithoutUndoing()
+        {
+            var session = new GameSession(Board("{\"side\":\"r\",\"i\":0,\"color\":\"blue\"}",
+                "{\"axis\":\"h\",\"r\":0,\"c\":0,\"color\":\"blue\",\"len\":2}"));
+            Assert.That(session.TryPeekUndo(out _), Is.False, "chưa đi nước nào thì không có gì để xem");
+            Assert.That(session.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, 1)).Moved, Is.True);
+            Assert.That(session.TryPeekUndo(out var previous), Is.True);
+            Assert.That(previous.CarAt(0).Alive, Is.True, "trước nước đi, xe còn trong bãi");
+            Assert.That(session.State.CarAt(0).Alive, Is.False, "xem trước không lùi: xe vẫn đã ra");
+            Assert.That(session.UndoCount, Is.EqualTo(1));
+            Assert.That(session.Undo(), Is.True);
+            Assert.That(session.State.CarAt(0).Alive, Is.True);
+        }
+
         [Test]
         public void CraneScan_SkipsCarsAlreadyOutOfTheLot()
         {

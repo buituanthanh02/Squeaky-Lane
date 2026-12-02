@@ -283,6 +283,12 @@ namespace SqueakyLane.Game
         public float AimRingAlphaMin => aimRingAlphaMin;
         public float SolveFocusSeconds => solveFocusSeconds;
 
+        [Header("036 — Xem trước Hoàn tác (bản sao xe mờ ở chỗ cũ)")]
+        [SerializeField, Tooltip("Material của bản sao (Sprites/Default, trong suốt, không đổ bóng). Trống thì không hiện bản sao.")] private Material undoGhostMaterial = null;
+        [SerializeField, Range(.05f, 1), Tooltip("Độ đậm của bản sao xe (0,05 gần như vô hình, 1 đặc).")] private float undoGhostAlpha = .5f;
+        public Material UndoGhostMaterial => undoGhostMaterial;
+        public float UndoGhostAlpha => undoGhostAlpha;
+
         [Header("029 — Mắt trên kính xe (xe quay mặt về người chơi)")]
         [SerializeField, Tooltip("Tắt thì xe trong bãi không có mắt.")] private bool carEyesEnabled = true;
         [SerializeField, Tooltip("Material mắt (Art/Cars/Eyes), do menu 029 Art/Apply Car Eyes tạo và gán.")] private Material carEyesMaterial = null;

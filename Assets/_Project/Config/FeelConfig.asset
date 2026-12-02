@@ -567,6 +567,23 @@ MonoBehaviour:
   frostFlakeSway: 46
   frostFlakeSpin: 45
   frostCenterAlpha: 0.55
+  beamSeconds: 0.4
+  beamArc: 130
+  beamTrailSpacing: 0.03
+  beamSize: {x: 96, y: 56}
+  beamFlashSeconds: 0.35
+  beamFlashSize: 300
+  badgePopScale: 1.45
+  badgePopSeconds: 0.3
+  aimHolePadding: 24
+  aimRingWidth: 14
+  aimCornerRadius: 40
+  aimFadeSeconds: 0.2
+  aimPulseSeconds: 1.1
+  aimRingAlphaMin: 0.5
+  solveFocusSeconds: 0.3
+  undoGhostMaterial: {fileID: 2100000, guid: e7514a1218531464a9b8dec4008a82b6, type: 2}
+  undoGhostAlpha: 0.5
   carEyesEnabled: 1
   carEyesMaterial: {fileID: 2100000, guid: 2b112dfed921b72468f075c56a4b8772, type: 2}
   eyeFacing: {x: -0.55, y: -0.15}

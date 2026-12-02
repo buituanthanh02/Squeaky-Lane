@@ -33,6 +33,8 @@ namespace SqueakyLane.Presentation
         private CarEyes eyes;
         public CarEyes Eyes => eyes;
         // 036: phần lưới lớn nhất của hình xe, để rải bọt và ánh lấp lánh khi rửa.
+        // 036: các lưới của hình xe (thân, bánh), để dựng bản sao mờ cho xem trước Hoàn tác. Null khi xe dùng khối dự phòng.
+        public Renderer[] ModelRenderers => modelRenderers;
         public Renderer BodyRenderer
         {
             get

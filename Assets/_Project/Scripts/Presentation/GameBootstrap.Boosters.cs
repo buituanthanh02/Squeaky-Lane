@@ -11,7 +11,7 @@ namespace SqueakyLane.Presentation
     public sealed partial class GameBootstrap
     {
         // Aiming = đang chọn xe (đồng hồ vẫn chạy); Busy = máy đang tính hoặc đang diễn (người chơi chờ).
-        private enum BoosterStage { Idle, Aiming, Busy }
+        private enum BoosterStage { Idle, Aiming, Previewing, Busy }
 
         private BoosterInventory inventory;
         private readonly Queue<BoosterKind> unlocks = new Queue<BoosterKind>();
@@ -20,12 +20,15 @@ namespace SqueakyLane.Presentation
         private CraneShow craneShow;
         // 036: quét sẵn xe nào cẩu đi mà bãi còn thắng được; chỉ những xe đó được khoét khung sáng.
         private CraneScan craneScan;
+        private readonly UndoGhosts undoGhosts = new UndoGhosts();
         private readonly List<BoxCollider> focusBoxes = new List<BoxCollider>(8);
         private readonly List<Rect> focusRects = new List<Rect>(8);
 
         private BoosterHud Hud => navigationView.Boosters;
         private BoosterDialogs Popups => navigationView.Dialogs;
         private bool Aiming => stage == BoosterStage.Aiming;
+        // 036: đang xem trước Hoàn tác (đồng hồ vẫn chạy, bãi khóa, chờ bấm nút xác nhận hoặc hủy).
+        private bool Previewing => stage == BoosterStage.Previewing;
         private bool BoosterBusy => stage == BoosterStage.Busy;
 
         // Đang có băng "Màn khó", bảng "Tính năng mới" hoặc bảng mua: bãi và đồng hồ chờ.
@@ -44,6 +47,7 @@ namespace SqueakyLane.Presentation
             {
                 Hud.Pressed += UseBooster;
                 Hud.AimCancelled += CancelAim;
+                Hud.UndoConfirmed += ConfirmUndo;
             }
 
             if (Popups != null)
@@ -59,6 +63,7 @@ namespace SqueakyLane.Presentation
             {
                 Hud.Pressed -= UseBooster;
                 Hud.AimCancelled -= CancelAim;
+                Hud.UndoConfirmed -= ConfirmUndo;
             }
 
             if (Popups != null)
@@ -82,6 +87,7 @@ namespace SqueakyLane.Presentation
 
             stage = BoosterStage.Idle;
             craneScan = null;
+            undoGhosts.Hide();
             unlocks.Clear();
             if (craneShow != null)
             {
@@ -190,7 +196,7 @@ namespace SqueakyLane.Presentation
                 }
 
                 bool open = DevUnlimited || inventory.IsUnlocked(kind);
-                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind) && (!Aiming || kind == BoosterKind.Crane);
+                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind) && !Previewing && (!Aiming || kind == BoosterKind.Crane);
                 if (kind == BoosterKind.Freeze)
                 {
                     usable &= timer.IsTimed && !timer.IsFrozen;
@@ -215,6 +221,15 @@ namespace SqueakyLane.Presentation
         // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
         private void TickAimFocus()
         {
+            // 036: xem trước Hoàn tác: cả bãi sáng, ngoài bãi tối (bám theo bãi khi người chơi phóng to).
+            if (Previewing && Hud != null)
+            {
+                focusRects.Clear();
+                focusRects.Add(LotScreenRect.Of(board, boardCamera));
+                Hud.ShowFocus(focusRects);
+                return;
+            }
+
             if (!Aiming || craneScan == null || Hud == null)
             {
                 if (!Aiming)
@@ -253,6 +268,48 @@ namespace SqueakyLane.Presentation
             Hud.ShowFocus(focusRects);
         }
 
+        // 036: vào xem trước Hoàn tác: bóng xe ở chỗ đứng trước nước vừa đi, ngoài bãi tối, nút xác nhận giữa màn.
+        private bool TryBeginUndoPreview()
+        {
+            if (Hud == null || tutorial.IsGuiding || session == null || !session.TryPeekUndo(out var previous))
+            {
+                return false;
+            }
+
+            stage = BoosterStage.Previewing;
+            undoGhosts.Show(board, previous, session.State, palette, feelConfig);
+            int penalty = Mathf.RoundToInt(gameConfig.UndoPenalty);
+            Hud.ShowUndoPreview(true, timer.IsTimed && penalty > 0 ? "Lùi nước vừa đi · −" + penalty + " giây" : "Lùi nước vừa đi");
+            SetMessage("");
+            ApplyPlayGate();
+            RefreshHud();
+            return true;
+        }
+
+        private void EndPreview()
+        {
+            stage = BoosterStage.Idle;
+            undoGhosts.Hide();
+            if (Hud != null)
+            {
+                Hud.ShowAim(false, null);
+            }
+
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        private void ConfirmUndo()
+        {
+            if (!Previewing)
+            {
+                return;
+            }
+
+            EndPreview();
+            UndoNow();
+        }
+
         // Xe làm bãi kẹt: lắc lư từ chối, không nói thêm gì. Người chơi thấy xe đang tối nên hiểu ngay.
         private void RefuseCrane(int car)
         {
@@ -282,7 +339,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (Aiming)
+            if (Aiming || Previewing)
             {
                 CancelAim();
                 return;
@@ -361,6 +418,12 @@ namespace SqueakyLane.Presentation
 
         private void CancelAim()
         {
+            if (Previewing)
+            {
+                EndPreview();
+                return;
+            }
+
             if (!Aiming || tutorial.IsGuiding)
             {
                 return;
@@ -375,6 +438,18 @@ namespace SqueakyLane.Presentation
         // Lượt ngã ngũ hoặc kẹt: bỏ chế độ chọn xe, kể cả khi đang dạy. Lượt cẩu chưa bị trừ.
         private void DropAim()
         {
+            if (Previewing)
+            {
+                stage = BoosterStage.Idle;
+                undoGhosts.Hide();
+                if (Hud != null)
+                {
+                    Hud.ShowAim(false, null);
+                }
+
+                return;
+            }
+
             if (!Aiming)
             {
                 return;
@@ -396,7 +471,7 @@ namespace SqueakyLane.Presentation
                 return true;
             }
 
-            if (Aiming && CanPlay && !tutorial.IsGuiding)
+            if ((Aiming || Previewing) && CanPlay && !tutorial.IsGuiding)
             {
                 CancelAim();
                 return true;

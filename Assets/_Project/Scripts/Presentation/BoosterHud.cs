@@ -24,6 +24,8 @@ namespace SqueakyLane.Presentation
         [SerializeField] private BoosterBeam beam = null;
         [Header("036 — Khung sáng chọn xe")]
         [SerializeField] private AimFocusView focus = null;
+        [Header("036 — Xem trước Hoàn tác")]
+        [SerializeField, Tooltip("Nút xác nhận giữa màn, hiện cùng băng chữ lúc xem trước.")] private Button undoConfirm = null;
 
         private int shownSecond = -1;
         private bool frozen;
@@ -33,6 +35,7 @@ namespace SqueakyLane.Presentation
 
         public event Action<BoosterKind> Pressed;
         public event Action AimCancelled;
+        public event Action UndoConfirmed;
 
         private void Awake()
         {
@@ -47,6 +50,11 @@ namespace SqueakyLane.Presentation
             if (aimCancel != null)
             {
                 aimCancel.onClick.AddListener(() => AimCancelled?.Invoke());
+            }
+
+            if (undoConfirm != null)
+            {
+                undoConfirm.onClick.AddListener(() => UndoConfirmed?.Invoke());
             }
 
             ShowAim(false, null);
@@ -98,11 +106,25 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 036: băng chữ + nút xác nhận của chế độ xem trước Hoàn tác.
+        public void ShowUndoPreview(bool visible, string message)
+        {
+            ShowAim(visible, message);
+            if (undoConfirm != null)
+            {
+                undoConfirm.gameObject.SetActive(visible);
+            }
+        }
+
         public void ShowAim(bool visible, string message)
         {
             if (!visible)
             {
                 HideFocus();
+                if (undoConfirm != null)
+                {
+                    undoConfirm.gameObject.SetActive(false);
+                }
             }
 
             UnityObjects.Show(aim, visible);
