@@ -193,13 +193,20 @@ MonoBehaviour:
   loadingSeconds: 0.85
   loadingFadeSeconds: 0.22
   solveStepPauseSeconds: 0.18
-  craneEnterSeconds: 0.32
+  craneDriveInSeconds: 1.3
+  craneDriveCellsPerSecond: 12
+  craneReachSeconds: 0.45
   craneLowerSeconds: 0.3
   craneGripSeconds: 0.18
   craneLiftSeconds: 0.34
-  craneCarrySeconds: 0.55
+  craneRetractSeconds: 0.4
+  craneTurnSeconds: 0.5
+  craneDriveOutSeconds: 1.2
   craneLiftCells: 0.95
   craneSwayDegrees: 8
+  craneTruckScale: 0.8
+  craneCarrySideCells: 0.8
+  craneCarryHeight: 2.05
   shinePeriodSeconds: 3.3
   shineSweepSeconds: 0.8
   shineWidth: 0.34

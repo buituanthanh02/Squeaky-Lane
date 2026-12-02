@@ -185,21 +185,36 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 1), Tooltip("Thời gian màn đang tải mờ đi, giây.")] private float loadingFadeSeconds = .22f;
         [Header("029 — Booster")]
         [SerializeField, Range(0, 1), Tooltip("Giải hộ: nghỉ giữa hai nước máy đi, giây (để người chơi kịp thấy).")] private float solveStepPauseSeconds = .18f;
-        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: cần cẩu chạy vào, giây.")] private float craneEnterSeconds = .32f;
+        // 036-d: xe cẩu lái vào theo đường quanh bãi (đổi tên hai ô cũ: "chạy vào" thành lái vào, "đưa xe ra" thành chở ra).
+        [SerializeField, Range(.45f, 3), FormerlySerializedAs("craneEnterSeconds"), Tooltip("Xe cẩu: lái vào từ lối ra phía trên tới điểm đường gần xe, tối đa bao nhiêu giây (đường ngắn thì nhanh hơn, theo tốc độ ô/giây bên dưới).")] private float craneDriveInSeconds = 1.3f;
+        [SerializeField, Range(2, 30), Tooltip("Xe cẩu: tốc độ lái vào và chở ra, ô/giây (đường dài thì bị giới hạn bởi số giây tối đa).")] private float craneDriveCellsPerSecond = 12;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: cần vươn tới trên đầu xe cần gắp, giây.")] private float craneReachSeconds = .45f;
         [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: thả đầu gắp xuống xe, giây.")] private float craneLowerSeconds = .3f;
         [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: càng kẹp lại, xe nhún, giây.")] private float craneGripSeconds = .18f;
         [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: nhấc xe lên, giây.")] private float craneLiftSeconds = .34f;
-        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: đưa xe ra khỏi bãi, giây.")] private float craneCarrySeconds = .55f;
+        [SerializeField, Range(.05f, 2), Tooltip("Xe cẩu: thu cần, đưa xe bị cẩu về trên đầu xe cẩu, giây.")] private float craneRetractSeconds = .4f;
+        [SerializeField, Range(.1f, 2), Tooltip("Xe cẩu: quay đầu tại chỗ nửa vòng để chạy ra, giây.")] private float craneTurnSeconds = .5f;
+        [SerializeField, Range(.45f, 3), FormerlySerializedAs("craneCarrySeconds"), Tooltip("Xe cẩu: chở xe ra khuất màn, tối đa bao nhiêu giây.")] private float craneDriveOutSeconds = 1.2f;
         [SerializeField, Range(0, 3), Tooltip("Xe cẩu: đáy xe được nhấc cao bao nhiêu ô.")] private float craneLiftCells = .95f;
         [SerializeField, Range(0, 30), Tooltip("Xe cẩu: xe đung đưa khi được đưa đi, độ.")] private float craneSwayDegrees = 8;
+        [SerializeField, Range(.4f, 1), Tooltip("Xe cẩu: cỡ cả xe cẩu so với bản gốc (dài 1,75 ô); đường quanh bãi chỉ rộng ~0,7 ô nên cần thu nhỏ.")] private float craneTruckScale = .8f;
+        [SerializeField, Range(0, 2), Tooltip("Xe cẩu: xe bị cẩu nằm lệch khỏi tâm xe cẩu về phía bãi bao nhiêu ô (để cần không xuyên qua xe).")] private float craneCarrySideCells = .8f;
+        [SerializeField, Range(1.4f, 3), Tooltip("Xe cẩu: độ cao đầu gắp lúc chở xe (đáy xe cao hơn thân xe cẩu).")] private float craneCarryHeight = 2.05f;
         public float SolveStepPauseSeconds => solveStepPauseSeconds;
-        public float CraneEnterSeconds => craneEnterSeconds;
+        public float CraneDriveInSeconds => craneDriveInSeconds;
+        public float CraneDriveCellsPerSecond => craneDriveCellsPerSecond;
+        public float CraneReachSeconds => craneReachSeconds;
         public float CraneLowerSeconds => craneLowerSeconds;
         public float CraneGripSeconds => craneGripSeconds;
         public float CraneLiftSeconds => craneLiftSeconds;
-        public float CraneCarrySeconds => craneCarrySeconds;
+        public float CraneRetractSeconds => craneRetractSeconds;
+        public float CraneTurnSeconds => craneTurnSeconds;
+        public float CraneDriveOutSeconds => craneDriveOutSeconds;
         public float CraneLiftCells => craneLiftCells;
         public float CraneSwayDegrees => craneSwayDegrees;
+        public float CraneTruckScale => craneTruckScale;
+        public float CraneCarrySideCells => craneCarrySideCells;
+        public float CraneCarryHeight => craneCarryHeight;
 
         [Header("029 — Vệt lóa kéo ngang nút màn ở trang chủ")]
         [SerializeField, Range(.5f, 10), Tooltip("Hai lần lóa cách nhau, giây.")] private float shinePeriodSeconds = 3.3f;

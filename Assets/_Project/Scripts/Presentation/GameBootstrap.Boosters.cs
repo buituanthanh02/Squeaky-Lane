@@ -607,11 +607,12 @@ namespace SqueakyLane.Presentation
             Pay(BoosterKind.Crane);
             if (craneShow == null)
             {
-                craneShow = new CraneShow(transform, feelConfig, palette);
+                // 036-d: model xe cẩu là ICraneRig; muốn đổi sang xe cẩu đẹp hơn thì thay dòng new BlockCraneRig này.
+                craneShow = new CraneShow(feelConfig, new BlockCraneRig(palette, feelConfig.CraneTruckScale));
             }
 
             // Tạm dừng hoặc rời lượt giữa chừng thì cẩu đứng yên.
-            yield return craneShow.Play(board, car, () => CanPlay && !clockPaused && !devHold, () => feedback.Play(SoundCue.SelectCar));
+            yield return craneShow.Play(board, car, boardCamera, () => CanPlay && !clockPaused && !devHold, () => feedback.Play(SoundCue.SelectCar));
             target.Crane(car);
             animator.CancelAndSnap(target.State);
             craneShow.Stop();
