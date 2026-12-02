@@ -220,6 +220,8 @@ namespace SqueakyLane.Presentation
         }
 
         // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
+        private const string AimMessage = "Chạm vào xe cần cẩu";
+
         private void TickAimFocus()
         {
             // 036: xem trước: Đóng băng khoanh đồng hồ (thứ bị tác động); Giải hộ và Hoàn tác khoanh cả bãi (bám theo bãi khi người chơi phóng to).
@@ -436,8 +438,9 @@ namespace SqueakyLane.Presentation
                 stage = BoosterStage.Aiming;
                 SetMessage("");
                 tutorial.BoosterUsed(kind);
-                // Không còn băng chữ "Chạm vào xe cần cẩu" (đồng hồ băng che mất, và khung sáng quanh xe đã đủ chỉ). Ô xe cẩu phình lên
-                // và thành dấu X để hủy; đang dạy thì khung sáng của bài dạy lo phần chỉ dẫn nên không đổi ô.
+                // Đang dạy thì dòng hướng dẫn đã nói rồi, không chồng thêm băng chọn xe (và đã có khung sáng của bài dạy).
+                // Băng nằm dưới thẻ đếm ngược băng giá để không bị che. Ô xe cẩu phình lên và thành dấu X để hủy.
+                Hud.ShowAim(!tutorial.IsGuiding, AimMessage);
                 AimCraneSlot();
                 craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
             }
@@ -595,6 +598,7 @@ namespace SqueakyLane.Presentation
                 RefuseCrane(car);
                 stage = BoosterStage.Aiming;
                 boosterRoutine = null;
+                Hud.ShowAim(true, AimMessage);
                 AimCraneSlot();
                 ApplyPlayGate();
                 yield break;
@@ -619,7 +623,8 @@ namespace SqueakyLane.Presentation
             boosterRoutine = null;
             SetStuck(false);
             tutorial.Craned();
-            SetMessage("Đã cẩu xe ra");
+            // Không báo "Đã cẩu xe ra": băng này nằm cùng chỗ với thẻ đếm ngược băng giá nên bị đè, và xe biến mất là người chơi thấy rồi.
+            SetMessage("");
             ApplyPlayGate();
             RefreshHud();
         }

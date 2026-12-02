@@ -423,7 +423,8 @@ Scene `Play.unity`, dưới `Canvas/UIRoot/SafeArea/Playing`:
 | Đường dẫn | Component · field | Cũ → mới |
 |---|---|---|
 | `Playing/036 Booster Confirm/013 ButtonVisual/013 Body` | `Image.sprite` | `btn_green` → `btn_yellow` (nút vàng) |
-| `016 MainMenu` (object chứa `MenuPager`) | `MenuPager.gap` | 90 → 46 |
+| `016 MainMenu` (object chứa `MenuPager`) | `MenuPager.gap` | 90 → 0 |
+| `016 MainMenu/016 MenuSettings/028 Backdrop/016 HeroFloor/016 Hero` | `RectTransform.sizeDelta.x` | 80 → 0 (chiều cao tự co 1882 → 1740) |
+| `Playing/029 Aim` | `RectTransform.anchoredPosition.y` · con `Thôi` · con `Chữ` | -300 → -440; xóa nút X; lề chữ 45/45 → 20/20 |
 | `Config/FeelConfig.asset` | `undoGhostMaterial` | `M_UndoGhost` → `M_UndoHologram` |
 | `Config/FeelConfig.asset` | `undoGhostAlpha`, `undoHologramMix`, `undoHologramColor`, `aimShadeAlpha` | 0,5 → 0,85; mới 0,6; mới (0,15; 0,85; 1); mới 0,82 |
-Băng chữ `029 Aim` (Xe cẩu) vẫn nằm trong scene nhưng code không còn hiện.
