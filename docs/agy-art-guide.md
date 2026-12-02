@@ -28,5 +28,9 @@ Các màu khác (xu cam, màn xanh ngọc, nút xanh lá, khung kem): lấy mẫ
 6. Không chép hình, logo, nhân vật của ai. Không đụng `Assets/_Project/Scripts`, `Play.unity`, `.meta`.
 7. Vùng file chỉ nằm ở phiếu; thấy thiếu gì ghi `[HỎI]`.
 
+## 5. Giới hạn của sandbox (đo 02/12, phiếu 036-b) — đọc trước khi nhận việc
+agy chạy với `--sandbox` trên Windows nên **không tự chạy được script tạo ảnh**: Python có Pillow/numpy (miniconda của máy) nằm ngoài vùng đọc của nó (`Access is denied`), các bản Python khác thiếu `PIL`/`numpy`, và tiến trình con bị chặn ghi vào `Assets/`. Lần 036-b nó mất khoảng 7,5 phút dò Python rồi viết shim, hết giờ mà chưa ra ảnh.
+Cách làm từ giờ: **agy chỉ viết script** (`tools/make-<tên>-art.py`; công cụ `write_file` của nó ghi được) rồi nộp; **Claude chạy script**, import vào Unity và gửi lại ảnh chụp trong game nếu cần chỉnh. Đừng dò Python hay chạy script. Việc nhỏ đặt `AGY_TIMEOUT` 300–400 s.
+
 ## 4. Việc Claude làm sau khi agy giao
 Import vào Unity (Sprite, không nén lệch màu), gắn vào scene, Play chụp ảnh thật, so với ảnh tham chiếu. agy không biết kết quả trong game: nếu sai cỡ hoặc độ sáng thì Claude gửi lại **ảnh chụp trong game kèm lời nhận xét cụ thể** (đo bằng px và màu), không chỉ "chưa đẹp".
