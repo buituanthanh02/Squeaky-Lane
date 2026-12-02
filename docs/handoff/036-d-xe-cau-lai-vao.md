@@ -31,3 +31,4 @@ Chạm xe cẩu vào bãi, quay đầu lệch tâm, xe bị cẩu xuyên thân x
 
 ## Trao đổi
 2026-12-02 17:05 · Claude → Người làm · [BÁO]: xong bản code cho model khối; chờ bạn chơi thử cảnh cẩu và nói muốn chỉnh gì (nhịp, quay đầu, cỡ xe cẩu). Chưa commit push.
+2026-12-02 17:12 · Claude → Người làm · [BÁO]: làm chậm xe cẩu theo yêu cầu: tốc độ 12→7 ô/giây, tối đa lái vào 1,3→2,8 s và chở ra 1,2→2,8 s, vào dùng OutQuad thay OutCubic (hết cảm giác dịch chuyển tức thời), ra tăng tốc t^1,5. Cẩu xe ở dưới bãi (xa nhất) đo ~7,2 s cả cảnh; xe ở trên ngắn hơn. Chỉnh thêm ở FeelConfig: craneDriveCellsPerSecond, craneDriveInSeconds, craneDriveOutSeconds.

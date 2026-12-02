@@ -13,7 +13,7 @@ namespace SqueakyLane.Presentation
     public sealed class CraneShow
     {
         private const float HeadRest = 1.9f, GripHeight = .74f, OpenGap = .16f;
-        private const float BrakeSeconds = .16f, BrakeNodDegrees = 3.5f, MinDriveSeconds = .45f;
+        private const float BrakeSeconds = .16f, BrakeNodDegrees = 3.5f, MinDriveSeconds = .9f;
 
         private readonly FeelConfig feel;
         private readonly ICraneRig rig;
@@ -53,7 +53,8 @@ namespace SqueakyLane.Presentation
             float seconds = Mathf.Clamp(driveDistance / Mathf.Max(1f, feel.CraneDriveCellsPerSecond), MinDriveSeconds, feel.CraneDriveInSeconds);
             for (float t = 0; t < 1; t += Step(running, seconds))
             {
-                var at = path.Point(Mathf.Lerp(startS, stopS, Ease.OutCubic(t)), out var heading);
+                // Phanh êm (OutQuad): đầu quãng chỉ nhanh gấp 2 lần tốc độ trung bình, không còn cảm giác "dịch chuyển tức thời" như OutCubic.
+                var at = path.Point(Mathf.Lerp(startS, stopS, Ease.OutQuad(t)), out var heading);
                 float yaw = Yaw(-heading);
                 rig.PlaceTruck(at, yaw, 0);
                 rig.Reach(at + new Vector3(0, HeadRest, 0), Quaternion.Euler(0, yaw, 0));
@@ -155,7 +156,8 @@ namespace SqueakyLane.Presentation
             seconds = Mathf.Clamp(driveDistance / Mathf.Max(1f, feel.CraneDriveCellsPerSecond), MinDriveSeconds, feel.CraneDriveOutSeconds);
             for (float t = 0; t < 1; t += Step(running, seconds))
             {
-                var at = path.Point(Mathf.Lerp(stopS, startS, t * t), out var heading);
+                // Tăng tốc từ từ: t^1.5 (cuối quãng chỉ nhanh gấp 1,5 lần tốc độ trung bình).
+                var at = path.Point(Mathf.Lerp(stopS, startS, Mathf.Pow(t, 1.5f)), out var heading);
                 // Gỡ vòng 360° để khúc cua không làm xe cẩu xoay ngược một vòng.
                 float yaw = yawStop + 180f + Mathf.DeltaAngle(yawStop + 180f, Yaw(heading));
                 float turned = yaw - yawStop;
