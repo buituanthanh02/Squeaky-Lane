@@ -77,7 +77,7 @@ namespace SqueakyLane.Presentation
 
                 heartRefresh = 0;
             }, null, "Mua 1 tim  ", "Chưa đủ xu. Tim kế hồi sau " + clock + ".", hearts.Count == 0 ? "Hết tim!" : "Thêm tim", feelConfig.HeartLossSeconds + feelConfig.HeartBoughtHold);
-            navigationView.DressBuyDialog(Popups.BuyPanel, progress.Coins, hearts.Count, hearts.Max, hearts.SecondsToNext, feelConfig);
+            navigationView.DressBuyDialog(Popups.BuyPanel, progress.Coins, true, hearts.Count, hearts.Max, hearts.SecondsToNext, feelConfig);
         }
 
         private void TickHearts()

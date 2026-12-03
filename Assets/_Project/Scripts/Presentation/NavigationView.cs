@@ -129,15 +129,20 @@ namespace SqueakyLane.Presentation
         private readonly Dictionary<Transform, CornerPill> coinPills = new Dictionary<Transform, CornerPill>();
         private Transform buyPanel;
 
-        // 039: mọi bảng trong màn đều có xu góc trái và tim góc phải để người chơi luôn thấy mình còn bao nhiêu.
+        // 039: bảng chỉ hiện ô của thứ nó làm thay đổi: Thắng chỉ xu (góc trái); hỏi mất tim, Thất bại,
+        // Kẹt xe chỉ tim (góc phải); Tạm dừng không đổi gì nên không có ô.
         public void ShowHeartStatus(ScreenState state, int count, int max, int secondsToNext, bool lost, int coins, FeelConfig feel)
         {
             var dialog = DialogFor(state);
-            if (dialog == null) { return; }
+            if (dialog == null || state == ScreenState.Paused) { return; }
             var panel = dialog.transform;
             // Bảng Thắng: xu thưởng chưa "Nhận" nên ô còn ghi số cũ, khớp với số xu bay vào ở menu.
-            if (state == ScreenState.Won && reward != null) { coins = Mathf.Max(0, coins - reward.Pending); }
-            ShowCoins(panel, coins, feel);
+            if (state == ScreenState.Won)
+            {
+                ShowCoins(panel, reward != null ? Mathf.Max(0, coins - reward.Pending) : coins, feel);
+                return;
+            }
+
             var pill = HeartPill(panel, feel);
             if (pill == null) { return; }
             string clock = HeartClock(count, max, secondsToNext);
@@ -149,11 +154,18 @@ namespace SqueakyLane.Presentation
             pill.ShowChange(before.ToString(), HeartClock(before, max, secondsToNext), count.ToString(), clock, "-1", feel.HeartLossDelay);
         }
 
-        // 039: hộp mua (booster hay tim): xu góc trái, tim góc phải.
-        public void DressBuyDialog(Transform panel, int coins, int count, int max, int secondsToNext, FeelConfig feel)
+        // 039: hộp mua: booster chỉ tốn xu; mua tim đổi cả xu lẫn tim.
+        public void DressBuyDialog(Transform panel, int coins, bool buysHeart, int count, int max, int secondsToNext, FeelConfig feel)
         {
             buyPanel = panel;
             ShowCoins(panel, coins, feel);
+            if (!buysHeart)
+            {
+                // Hộp dùng chung: lần mua tim trước có thể còn ô tim.
+                if (heartPills.TryGetValue(panel, out var old) && old != null) { old.gameObject.SetActive(false); }
+                return;
+            }
+
             var heartPill = HeartPill(panel, feel);
             if (heartPill == null) { return; }
             heartPill.SetPlus(false);
