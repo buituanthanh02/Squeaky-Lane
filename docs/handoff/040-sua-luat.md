@@ -34,6 +34,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Gậy phép Giải hộ (người làm yêu cầu 03/12):** `WandShow` + `FeelConfig` nhóm 040 Gậy; gậy cắt từ icon (Antigravity lỗi 503), cú bụp Antigravity vẽ (040-b). `OutlineMove` thay `FocusMove` (viền chạm). EditMode 801 qua, 1 bỏ qua; Play màn 11 chạy `BeginSolve` thẳng (không qua bảng xem trước): gậy → bụp → viền → 3 nước; lượt Giải hộ trả lại 15, xu 950.
 
+- **Gậy lượn vòng (người làm chọn 03/12):** bay lên → một vòng tròn → gõ xuống → bụp; dải cầu vồng (`RainbowTrail`, ảnh `rainbow.png` từ bộ Texture2D của người làm vì Antigravity 503, 040-c) mờ dần đến hết. Thay kiểu vẫy hai nhịp. EditMode 801 qua, 1 bỏ qua; Play màn 11: Giải hộ đủ 3 nước, chụp từng thời điểm; chưa xem liền mạch trên máy.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

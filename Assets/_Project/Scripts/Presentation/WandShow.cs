@@ -5,19 +5,23 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 040: gậy phép của Giải hộ: bay từ ô booster lên, vẫy, rồi "bụp" ở đầu sao. Popped = lúc xe được phép chạy;
-    // cú bụp vẫn nở và tan tiếp sau đó. Hai Image tạo một lần rồi dùng lại, không chặn chạm.
+    // 040: gậy phép của Giải hộ: bay từ ô booster lên, lượn một vòng, gõ xuống rồi "bụp" ở đầu sao, kéo theo dải cầu vồng. Popped = lúc xe được phép chạy;
+    // cú bụp và dải vẫn tan tiếp sau đó. Hai Image tạo một lần rồi dùng lại, không chặn chạm.
     public sealed class WandShow : MonoBehaviour
     {
-        // Núm cầm (góc dưới trái của ảnh) là tâm vẫy; sao nằm gần góc trên phải.
+        // Khoảng lấy mẫu đường đi của đầu sao cho dải: dày để vòng tròn không gãy khúc.
+        private const float TrailStep = .015f;
+
+        // Núm cầm (góc dưới trái của ảnh) là tâm xoay; sao nằm gần góc trên phải.
         private static readonly Vector2 Grip = new Vector2(.14f, .12f);
         private static readonly Vector2 Star = new Vector2(.7f, .72f);
 
         private FeelConfig feel;
         private Image wand, pop;
         private Func<bool> running;
-        private Vector2 from, to, popAt;
-        private float age;
+        private RainbowTrail trail;
+        private Vector2 from, popAt;
+        private float age, sampled;
 
         public bool Popped { get; private set; }
 
@@ -37,6 +41,19 @@ namespace SqueakyLane.Presentation
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var show = root.AddComponent<WandShow>();
             show.feel = feel;
+            if (feel.WandTrailSprite != null)
+            {
+                var band = new GameObject("Cầu vồng", typeof(RectTransform), typeof(CanvasRenderer), typeof(RainbowTrail));
+                band.layer = root.layer;
+                var area = (RectTransform)band.transform;
+                area.SetParent(rect, false);
+                area.anchorMin = Vector2.zero;
+                area.anchorMax = Vector2.one;
+                area.offsetMin = area.offsetMax = Vector2.zero;
+                show.trail = band.GetComponent<RainbowTrail>();
+                show.trail.Setup(feel.WandTrailSprite.texture, feel.WandTrailWidth, feel.WandTrailSeconds);
+            }
+
             show.wand = Child(rect, "Gậy", feel.WandSprite, Grip);
             show.pop = Child(rect, "Bụp", feel.WandPopSprite, new Vector2(.5f, .5f));
             show.Stop();
@@ -69,11 +86,14 @@ namespace SqueakyLane.Presentation
 
             transform.SetAsLastSibling();
             from = space.InverseTransformPoint(source.TransformPoint(source.rect.center));
-            // Đặt núm cầm sao cho lúc đứng thẳng đầu sao nằm đúng điểm đích.
-            to = popAt - (Star - Grip) * feel.WandSize;
             running = keepGoing;
-            age = 0;
+            age = sampled = 0;
             Popped = false;
+            if (trail != null)
+            {
+                trail.Clear();
+            }
+
             gameObject.SetActive(true);
             Pose();
             return true;
@@ -97,37 +117,87 @@ namespace SqueakyLane.Presentation
             Pose();
         }
 
-        private void Pose()
+        private float PopTime => feel.WandFlySeconds + feel.WandLoopSeconds + feel.WandStrikeSeconds;
+
+        // Đầu sao, góc và cỡ của gậy tại một thời điểm; popAt là chỗ gõ xuống.
+        private void Path(float time, out Vector2 star, out float angle, out float scale)
         {
-            float fly = feel.WandFlySeconds, wave = feel.WandWaveSeconds;
-            float size = feel.WandSize;
-            if (age < fly)
+            float fly = feel.WandFlySeconds, loop = feel.WandLoopSeconds, radius = feel.WandLoopRadius;
+            var centre = popAt + Vector2.up * (radius * .4f);
+            var top = centre + Vector2.up * radius;
+            scale = 1;
+            if (time < fly)
             {
-                float t = Mathf.SmoothStep(0, 1, age / fly);
-                var at = Vector2.Lerp(from, to, t) + Vector2.up * (Mathf.Sin(t * Mathf.PI) * size * .4f);
-                Place(wand, at, size * Mathf.Lerp(.4f, 1, t), 1, Mathf.Lerp(-40, 0, t));
-                pop.enabled = false;
+                // Bay lên từ ô booster tới đỉnh vòng, tới nơi đang hướng sang trái để nối vào vòng lượn.
+                float t = Mathf.SmoothStep(0, 1, time / fly);
+                var bend = top + Vector2.right * radius * 1.4f;
+                float u = 1 - t;
+                star = u * u * from + 2 * u * t * bend + t * t * top;
+                angle = Mathf.Lerp(-40, 0, t);
+                scale = Mathf.Lerp(.4f, 1, t);
                 return;
             }
 
-            if (age < fly + wave)
+            if (time < fly + loop)
             {
-                // Hai nhịp vẫy.
-                float t = (age - fly) / wave;
-                Place(wand, to, size, 1, Mathf.Sin(t * Mathf.PI * 4) * feel.WandWaveDegrees);
+                float t = (time - fly) / loop;
+                float turn = (90 + 360 * t) * Mathf.Deg2Rad;
+                star = centre + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * radius;
+                // Cuối vòng thì ngả ra sau lấy đà.
+                angle = Mathf.Sin(t * Mathf.PI * 2) * 22 + 35 * Mathf.SmoothStep(0, 1, (t - .75f) * 4);
+                return;
+            }
+
+            float strike = Mathf.Clamp01((time - fly - loop) / Mathf.Max(.01f, feel.WandStrikeSeconds));
+            float fall = strike * strike;
+            // Gõ theo đường cong tiếp từ hướng đang lượn (sang trái), để gậy và dải không gãy góc.
+            var swing = top + Vector2.left * radius * .8f;
+            float rest = 1 - fall;
+            star = rest * rest * top + 2 * rest * fall * swing + fall * fall * popAt;
+            angle = Mathf.Lerp(35, -30, fall);
+        }
+
+        private void Pose()
+        {
+            float hit = PopTime;
+            float size = feel.WandSize;
+            if (trail != null)
+            {
+                while (sampled < Mathf.Min(age, hit))
+                {
+                    sampled = Mathf.Min(sampled + TrailStep, Mathf.Min(age, hit));
+                    Path(sampled, out var mark, out _, out _);
+                    trail.Add(mark, sampled);
+                }
+
+                trail.Advance(age);
+            }
+
+            float burst = (age - hit) / feel.WandPopSeconds;
+            Path(Mathf.Min(age, hit), out var star, out var angle, out var scale);
+            float wide = size * scale;
+            // Ảnh xoay quanh núm cầm: đặt núm sao cho đầu sao nằm đúng trên đường bay.
+            Vector2 grip = star - (Vector2)(Quaternion.Euler(0, 0, angle) * ((Star - Grip) * wide));
+            if (burst < 0)
+            {
+                Place(wand, grip, wide, 1, angle);
                 pop.enabled = false;
                 return;
             }
 
             Popped = true;
-            float burst = (age - fly - wave) / feel.WandPopSeconds;
             if (burst >= 1)
             {
-                Stop();
+                wand.enabled = pop.enabled = false;
+                if (trail == null || trail.IsEmpty)
+                {
+                    Stop();
+                }
+
                 return;
             }
 
-            Place(wand, to, size * (1 + .15f * Mathf.Sin(burst * Mathf.PI)), 1 - burst, 0);
+            Place(wand, grip, wide, 1 - burst, angle);
             Place(pop, popAt, feel.WandPopSize * Mathf.Lerp(.3f, 1, Ease.OutCubic(burst)), 1 - burst * burst, burst * 30);
         }
 

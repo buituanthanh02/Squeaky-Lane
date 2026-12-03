@@ -627,8 +627,12 @@ MonoBehaviour:
   wandSize: 300
   wandPopSize: 560
   wandFlySeconds: 0.45
-  wandWaveSeconds: 0.55
-  wandWaveDegrees: 28
+  wandLoopSeconds: 0.75
+  wandLoopRadius: 230
+  wandStrikeSeconds: 0.22
+  wandTrailSprite: {fileID: 21300000, guid: a31d100fe667a214cb1ada3609b4e8c5, type: 3}
+  wandTrailWidth: 80
+  wandTrailSeconds: 0.8
   wandPopSeconds: 0.5
   aimHolePadding: 24
   aimRingWidth: 14
