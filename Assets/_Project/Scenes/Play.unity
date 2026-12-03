@@ -39818,7 +39818,7 @@ MonoBehaviour:
   - {fileID: 1823931605}
   - {fileID: 480129608}
   - {fileID: 258053271}
-  carOffset: 235
+  carOffset: 255
   focus: 0.42
 --- !u!1 &2086637276
 GameObject:
