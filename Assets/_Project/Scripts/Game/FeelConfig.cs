@@ -319,6 +319,27 @@ namespace SqueakyLane.Game
         [SerializeField, Range(60, 600), Tooltip("Cỡ vòng sáng ở đồng hồ lúc nổ to nhất (đơn vị canvas).")] private float beamFlashSize = 300;
         [SerializeField, Range(1, 2), Tooltip("Số lượt trên ô booster phồng lên bao nhiêu lần khi vừa bị trừ.")] private float badgePopScale = 1.45f;
         [SerializeField, Range(.05f, 1), Tooltip("Thời gian số lượt phồng rồi lắng lại, giây.")] private float badgePopSeconds = .3f;
+        [Header("040 — Pháo hoa tuyết (ảnh do Antigravity tạo); để trống thì dùng tia sáng cũ")]
+        [SerializeField, Tooltip("Quả cầu tuyết bay lên.")] private Sprite fireworkBall = null;
+        [SerializeField, Tooltip("Cú chớp nổ quanh đồng hồ.")] private Sprite fireworkFlash = null;
+        [SerializeField, Tooltip("Các hạt tuyết, tinh thể bung ra khi nổ.")] private Sprite[] fireworkBits = System.Array.Empty<Sprite>();
+        [SerializeField, Range(60, 500), Tooltip("Cỡ quả cầu (đơn vị canvas).")] private float fireworkBallSize = 170;
+        [SerializeField, Range(100, 1000), Tooltip("Cỡ cú chớp lúc to nhất; chỉ quanh đồng hồ.")] private float fireworkFlashSize = 520;
+        [SerializeField, Range(0, 60), Tooltip("Số hạt bung ra.")] private int fireworkBitCount = 22;
+        [SerializeField, Tooltip("Cỡ hạt nhỏ nhất và lớn nhất.")] private Vector2 fireworkBitSize = new Vector2(34, 92);
+        [SerializeField, Range(50, 600), Tooltip("Hạt bung xa nhất bao nhiêu (đơn vị canvas).")] private float fireworkSpread = 290;
+        [SerializeField, Range(0, 300), Tooltip("Hạt rơi thêm xuống trong lúc tan.")] private float fireworkFall = 90;
+        [SerializeField, Range(.2f, 2), Tooltip("Hạt bay và tan trong bao lâu, giây.")] private float fireworkSeconds = .9f;
+        public Sprite FireworkBall => fireworkBall;
+        public Sprite FireworkFlash => fireworkFlash;
+        public Sprite[] FireworkBits => fireworkBits;
+        public float FireworkBallSize => fireworkBallSize;
+        public float FireworkFlashSize => fireworkFlashSize;
+        public int FireworkBitCount => fireworkBitCount;
+        public Vector2 FireworkBitSize => fireworkBitSize;
+        public float FireworkSpread => fireworkSpread;
+        public float FireworkFall => fireworkFall;
+        public float FireworkSeconds => fireworkSeconds;
         public float BeamSeconds => beamSeconds;
         public float BeamArc => beamArc;
         public float BeamTrailSpacing => beamTrailSpacing;
