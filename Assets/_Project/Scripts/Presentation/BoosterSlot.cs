@@ -19,6 +19,8 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Ổ khóa và thẻ 'Màn N' khi chưa mở.")] private GameObject lockRoot = null;
         [SerializeField] private TMP_Text lockText = null;
         [SerializeField] private Sprite openBody = null, lockedBody = null;
+        [SerializeField, Range(0, .5f), Tooltip("038: biểu tượng, huy hiệu, dấu + vừa hiện thì nảy vào trong bao lâu, giây. 0 = hiện ngay.")] private float appearSeconds = .22f;
+        [SerializeField, Range(0, 1), Tooltip("038: nảy từ cỡ này.")] private float appearFrom = .4f;
 
         private int shownCount = int.MinValue, shownLevel = -1;
         private bool shownOpen, applied;
@@ -66,6 +68,16 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        private static bool Active(GameObject target) => target != null && target.activeSelf;
+
+        private void Appear(GameObject target)
+        {
+            if (!Active(target)) { return; }
+            var pop = target.GetComponent<DialogPop>();
+            if (pop == null) { pop = target.AddComponent<DialogPop>(); }
+            pop.Play(appearSeconds, appearFrom, 1.12f);
+        }
+
         // count < 0 = không giới hạn (lệnh dev). usable = bấm được ngay lúc này.
         public void Show(bool open, int count, int unlockLevel, bool usable)
         {
@@ -79,6 +91,11 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // Lần đầu dựng HUD thì hiện sẵn; chỉ những đổi thay sau đó mới nảy.
+            bool animate = applied && appearSeconds > 0 && Application.isPlaying;
+            bool hadIcon = Active(icon != null ? icon.gameObject : null), hadBadge = Active(badge);
+            bool hadPlus = Active(plus), hadLock = Active(lockRoot);
+            bool gained = applied && open && shownOpen && count > shownCount;
             applied = true;
             shownOpen = open;
             shownCount = count;
@@ -118,6 +135,13 @@ namespace SqueakyLane.Presentation
             {
                 plus.SetActive(open && count == 0);
             }
+
+            if (!animate) { return; }
+            if (!hadIcon && icon != null) { Appear(icon.gameObject); }
+            if (!hadLock) { Appear(lockRoot); }
+            if (!hadPlus) { Appear(plus); }
+            // Mua thêm lượt cũng nảy huy hiệu, kể cả khi nó đang hiện.
+            if (!hadBadge || gained) { Appear(badge); }
         }
     }
 }

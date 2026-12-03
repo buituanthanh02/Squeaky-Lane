@@ -26,7 +26,7 @@ Mọi lần mở, đóng, đổi bảng đều có chuyển động; thua và k�
 - Tham khảo thêm (chỉ xem hình): Bounce Blast `jThIxoig38g`, Loop Sort `Vm1RQhx0CqE`, Color Bus Trip `nrlrhx6Gjck`; không thấy cảnh thua → chơi lại.
 
 ## Chưa làm / chưa đổi
-- Ổ khóa, số, dấu + trên ô booster; công tắc cài đặt; dấu kỷ lục: chưa đổi hay chưa soi.
+- Công tắc cài đặt (đã có mờ chuyển của Toggle) và dấu kỷ lục (đã có hoạt hình đóng dấu): giữ nguyên.
 - Nút Dev "Hết giờ" bỏ qua nhịp báo trước (ép thẳng qua Navigator).
 
 ## Test và kết quả
@@ -35,6 +35,8 @@ Mọi lần mở, đóng, đổi bảng đều có chuyển động; thua và k�
 - **Chưa xem hình** (ảnh chụp qua MCP chỉ được một góc). **Chưa thử**: kẹt xe, thắng, mua/mở khóa booster, trên điện thoại.
 
 - Đợt 2: EditMode 789: 788 qua, 0 lỗi, 1 bỏ qua. Play đo theo giá trị: chơi lại từ Tạm dừng ~0,82 s, không có lớp đen; vào màn HUD trượt và xe nảy; số xu đếm 0→20; tiêu đề/ô hình về cỡ thật. **Chưa xem hình**, chưa thử trên điện thoại, chưa chơi lại từ bảng Thua/Kẹt thật.
+
+- Đợt 3: biểu tượng, ổ khóa, dấu +, huy hiệu trên ô booster nảy khi đổi (`BoosterSlot` appearSeconds .22, appearFrom .4); ô booster đang chọn phình dần. EditMode 788/789, 1 bỏ qua. Play: chơi lại từ bảng Thất bại thật (hết giờ) ~0,9 s, đúng thứ tự. Chưa thử trong Play: các nảy của ô booster, bảng Kẹt.
 
 ## Bạn cần hiểu
 - Chặn chạm bằng một Image trong suốt, không dùng `interactable = false`, để nút không nháy sang màu khóa.

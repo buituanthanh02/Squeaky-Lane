@@ -158,8 +158,16 @@ namespace SqueakyLane.Presentation
                 }
             }
 
+            bool changed = selected != highlighted;
             Highlight(selected, selectedScale);
             Spotlight(selected, clock);
+            // 038: ô vừa chọn phình lên dần (nảy sau khi lớp tối đã đo xong vị trí).
+            if (changed && selected != null && selectedScale > 0 && Application.isPlaying && Theme != null)
+            {
+                var pop = selected.GetComponent<DialogPop>();
+                if (pop == null) { pop = selected.gameObject.AddComponent<DialogPop>(); }
+                pop.Play(Theme.DialogPopSeconds, 1 / selectedScale, 1.04f);
+            }
         }
 
         // 036: đẩy lớp tối lên trên các nút HUD, rồi kéo ô vừa chọn, đồng hồ, bảng giới thiệu và nút xác nhận lên trên nó.
@@ -217,6 +225,8 @@ namespace SqueakyLane.Presentation
         {
             if (highlighted != null)
             {
+                var pop = highlighted.GetComponent<DialogPop>();
+                if (pop != null) { pop.Stop(); }
                 highlighted.localScale = Vector3.one;
                 if (highlightedIcon != null)
                 {
