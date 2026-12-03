@@ -21,6 +21,8 @@ namespace SqueakyLane.Presentation
             public CarView Car;
             public CarGesture Gesture;
             public Vector2 Axis;
+            // 040: đã giữ bao lâu, giây.
+            public float Age;
             // Đã ra lệnh xong, hoặc không chạm xe nào: chỉ còn dùng để nhận phóng to.
             public bool Spent, Lifted;
         }
@@ -93,7 +95,7 @@ namespace SqueakyLane.Presentation
                 }
             }
 
-            Resolve();
+            Resolve(Mathf.Min(Time.unscaledDeltaTime, .05f));
         }
 
         // Press/Move/Lift/Drop/Resolve tách khỏi Input để test được thao tác nhiều ngón.
@@ -161,7 +163,7 @@ namespace SqueakyLane.Presentation
         }
 
         // Gọi một lần sau khi đã nạp hết ngón của khung hình.
-        public void Resolve()
+        public void Resolve(float seconds = 0)
         {
             if (!Accepting) { CancelAll(); EndPinch(); return; }
             DetectPinch();
@@ -172,6 +174,7 @@ namespace SqueakyLane.Presentation
             {
                 // Lệnh trước đó trong cùng khung có thể đã khóa bãi hoặc hủy hết cử chỉ.
                 if (!Accepting || !fingers.Contains(finger)) { continue; }
+                finger.Age += seconds;
                 if (!finger.Spent) { Judge(finger); }
                 if (finger.Lifted) { Free(finger); fingers.Remove(finger); }
             }
@@ -186,6 +189,12 @@ namespace SqueakyLane.Presentation
             var car = finger.Car;
             if (car == null || !car.gameObject.activeInHierarchy || OverUI(finger.Now)) { finger.Spent = true; Free(finger); return; }
             bool fire = finger.Lifted ? finger.Gesture.TryRelease(finger.Now, out int sign) : finger.Gesture.TryDrag(finger.Now, out sign);
+            // 040: giữ yên đủ lâu thì coi là chạm và chạy luôn, không đợi nhả tay. Ngón đã nhích (đang bắt đầu vuốt) thì thôi.
+            if (!fire && !finger.Lifted && config.TapHoldSeconds > 0 && finger.Age >= config.TapHoldSeconds
+                && (finger.Now - finger.Start).magnitude < Threshold * .25f)
+            {
+                fire = finger.Gesture.TryRelease(finger.Now, out sign);
+            }
             if (!fire)
             {
                 if (finger.Lifted) { return; }

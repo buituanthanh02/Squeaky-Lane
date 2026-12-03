@@ -10,7 +10,7 @@ namespace SqueakyLane.Game
     // Điều kiện chung: nước đó không xô hay làm bẩn xe khác, và đi xong màn vẫn còn đường thắng.
     public static class TapAssist
     {
-        public static int Resolve(LevelDef level, GameState state, int car, int tapped, int maxStates)
+        public static int Resolve(LevelDef level, GameState state, int car, int tapped, int maxStates, double milliseconds = 1000)
         {
             if (!state.CarAt(car).Alive) return tapped;
             var here = MoveResolver.Move(level, state, car, tapped, false);
@@ -19,7 +19,7 @@ namespace SqueakyLane.Game
             if (!there.Moved) return tapped;
             if (here.Moved && !there.Exited) return tapped;
             if (TouchesOthers(state, there.State, car)) return tapped;
-            return Winnable(level, there.State, maxStates) ? -tapped : tapped;
+            return Winnable(level, there.State, maxStates, milliseconds) ? -tapped : tapped;
         }
 
         private static bool TouchesOthers(GameState before, GameState after, int car)
@@ -35,12 +35,14 @@ namespace SqueakyLane.Game
             return false;
         }
 
-        // Giống dò kẹt nhưng chạy một mạch ngay lúc chạm; chưa chứng minh được (hết ngân sách) thì không tự đổi hướng.
-        private static bool Winnable(LevelDef level, GameState state, int maxStates)
+        // Giống dò kẹt nhưng chạy ngay lúc chạm, có hạn thời gian để xe không khựng;
+        // chưa chứng minh được trong hạn thì không tự đổi hướng.
+        private static bool Winnable(LevelDef level, GameState state, int maxStates, double milliseconds)
         {
             var search = new WinSearch(level, state, maxStates);
-            while (!search.IsDone) search.Step(int.MaxValue);
-            return search.Win;
+            var budget = SearchBudget.Start(milliseconds);
+            while (!search.IsDone && !budget.Expired) search.Step(16);
+            return search.IsDone && search.Win;
         }
     }
 }

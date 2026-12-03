@@ -325,6 +325,34 @@ namespace SqueakyLane.Tests.EditMode
             }
         }
 
+        // 040: lùi nước bằng đường không gọi Refresh (hộp Kẹt xe) thì nút xoay vẫn phải hiện lại.
+        [Test]
+        public void TableButtonsComeBackAfterRewind()
+        {
+            var canvasObject = new GameObject("Test UI", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(root.transform);
+            var builder = new LevelDefBuilder(5, 3);
+            builder.Cars.Add(new CarDef(Axis.Horizontal, 0, 0, TileColor.Pink));
+            builder.Tables.Add(new Cell(0, 0));
+            var session = Bind(builder.Build());
+            using var tableButtons = new TableButtons();
+            tableButtons.Initialize(canvasObject.GetComponent<Canvas>());
+            var settings = ScriptableObject.CreateInstance<GameConfig>();
+            try
+            {
+                tableButtons.Bind(session, board, null, settings);
+                Assert.That(tableButtons.TryGetButtonRect(0, out _), Is.True);
+                Assert.That(session.Apply(new SolverMove(SolverMoveKind.MoveCar, 0, 1)).Moved, Is.True);
+                Assert.That(tableButtons.TryGetButtonRect(0, out _), Is.False);
+                Assert.That(session.RewindTo(0), Is.True);
+                Assert.That(tableButtons.TryGetButtonRect(0, out _), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(settings);
+            }
+        }
+
         [Test]
         public void TableButtonsRespectPlayGate()
         {

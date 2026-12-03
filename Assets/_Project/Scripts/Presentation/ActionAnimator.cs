@@ -203,9 +203,11 @@ namespace SqueakyLane.Presentation
                     }
                     case MoveEventKind.Stop:
                         // Va mạnh hơn khi xe đã trượt dài trước khi dừng.
-                        to.Position += Direction(pose.Yaw) * (ev.Sign * feel.BumpDistance * feel.ImpactScale(slid));
-                        Add(selected, cursor, feel.BumpSeconds * .5f, to); cursor += feel.BumpSeconds * .5f;
-                        Add(selected, cursor, feel.BumpSeconds * .5f, pose); cursor += feel.BumpSeconds * .5f; break;
+                        // 040: hình xe ngắn hơn ô nên chồm tới khi đầu xe chạm thật vật cản rồi mới về giữa.
+                        float reach = ev.Reason == StopReason.Push ? 0 : board.Car(selected).NoseGap + (ev.OtherCar >= 0 ? SideGap(ev.OtherCar, pose.Yaw) : 0);
+                        to.Position += Direction(pose.Yaw) * (ev.Sign * Mathf.Max(reach, feel.BumpDistance * feel.ImpactScale(slid)));
+                        Add(selected, cursor, feel.BumpSeconds * .5f, to); Unreserve(selected, pose); cursor += feel.BumpSeconds * .5f;
+                        Add(selected, cursor, feel.BumpSeconds * .5f, pose); Unreserve(selected, pose); cursor += feel.BumpSeconds * .5f; break;
                     case MoveEventKind.Paint: case MoveEventKind.Mud: case MoveEventKind.Spray:
                         Effect(selected, ev, cursor);
                         if (ev.Kind == MoveEventKind.Spray && feel.WashCrawlSeconds > 0 && e > 0 && events[e - 1].Kind == MoveEventKind.Step)
@@ -498,6 +500,19 @@ namespace SqueakyLane.Presentation
             x *= pose.Scale; z *= pose.Scale;
             return new Rect(pose.Position.x - x * .5f, pose.Position.z - z * .5f, x, z);
         }
+        // 040: cú chồm chỉ là hình, không giữ chỗ sang ô bên cạnh, để lệnh này không phải đợi xe khác vì nó.
+        private void Unreserve(int car, Pose rest)
+        {
+            var clip = draft[draft.Count - 1]; clip.Swept = Bounds(rest, car); draft[draft.Count - 1] = clip;
+        }
+
+        // Khoảng trống phía xe bị đụng: cùng trục thì là đầu/đuôi của nó, khác trục thì là hông (xe rộng 0,78 trong ô 1).
+        private float SideGap(int other, float yaw)
+        {
+            bool inLine = Mathf.Abs(Vector3.Dot(Direction(poses[other].Yaw), Direction(yaw))) > .5f;
+            return inLine ? board.Car(other).NoseGap : (1 - .78f) * .5f;
+        }
+
         private Pose FromState(CarState state, int i, bool reversed) => new Pose { Position = board.Position(state, board.Car(i).Length), Yaw = BoardView.Yaw(state.Axis), Reversed = reversed, Color = state.Color, Mud = state.Mud, Alive = state.Alive, Scale = state.Alive ? 1 : 0 };
         private bool Reversed(GameState state, int car) => headings.TryGetValue(state, out var found) && found[car];
         private void Remember(GameState state)

@@ -111,6 +111,36 @@ namespace SqueakyLane.Presentation
                 if (renderer != null) { PlanarShadow.Cast(renderer.GetComponent<MeshFilter>(), castMaterial); }
             }
         }
+        // 040: xe con giữ tỉ lệ gốc nên hình ngắn hơn số ô nó chiếm. Đo một lần từ lưới thân và bánh.
+        private float visualLength;
+        public float VisualLength
+        {
+            get
+            {
+                if (visualLength > 0) { return visualLength; }
+                float low = float.MaxValue, high = float.MinValue;
+                for (int i = 0; modelRenderers != null && i < modelRenderers.Length; i++)
+                {
+                    var filter = modelRenderers[i] != null ? modelRenderers[i].GetComponent<MeshFilter>() : null;
+                    if (filter == null || filter.sharedMesh == null) { continue; }
+                    var toCar = ToCar(filter.transform);
+                    var box = filter.sharedMesh.bounds;
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        var sign = new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1);
+                        float x = toCar.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, sign)).x;
+                        low = Mathf.Min(low, x);
+                        high = Mathf.Max(high, x);
+                    }
+                }
+
+                // Xe khối dự phòng không có lưới đo được: coi như dài bằng vùng chiếm chỗ.
+                visualLength = high > low ? high - low : Length - .18f;
+                return visualLength;
+            }
+        }
+        // Khoảng trống từ đầu hình tới mép ô cuối xe chiếm.
+        public float NoseGap => Mathf.Max(0, (Length - VisualLength) * .5f);
         public void ConfigureShadow(UiTheme theme)
         {
             if (theme == null) { return; }
@@ -120,7 +150,7 @@ namespace SqueakyLane.Presentation
             BuildOutline();
             if (contactShadow != null) { return; }
             contactShadow = ContactShadowView.Attach(transform, theme,
-                new Vector2(Length * theme.CarShadowLengthRatio, theme.CarShadowWidth), LotSurfaceView.Top);
+                new Vector2(Mathf.Min(Length * theme.CarShadowLengthRatio, VisualLength + theme.CarShadowOverhang), theme.CarShadowWidth), LotSurfaceView.Top);
         }
         public void ConfigureFeel(FeelConfig config)
         {
@@ -132,7 +162,7 @@ namespace SqueakyLane.Presentation
             BuildEyes();
             BindBody();
             // Vệt bánh/đèn dựng một lần cho mỗi xe; thân dài Length - 0,2 ô như bao chiếm chỗ của ActionAnimator.
-            if (roadFx == null && config != null) { roadFx = new CarRoadFx(transform, config, Length - .2f, LotSurfaceView.Top); }
+            if (roadFx == null && config != null) { roadFx = new CarRoadFx(transform, config, Mathf.Min(Length - .2f, VisualLength), LotSurfaceView.Top); }
         }
         // 014: tốc độ có dấu đã chuẩn hóa (+1 chạy tới hết tốc, -1 lùi hết tốc); ActionAnimator gọi mỗi frame.
         public void Drive(float signedSpeed) { if (roadFx != null) { roadFx.Drive(signedSpeed * Facing); } }
@@ -490,6 +520,7 @@ namespace SqueakyLane.Presentation
             modelRenderers = System.Array.FindAll(modelRoot.GetComponentsInChildren<Renderer>(true),
                 item => item.name != MudSkinName && item.name != PlanarShadow.ChildName && item.name != CarEyes.ChildName
                     && item.name != CarOutline.ChildName && item.name != CarShine.ChildName);
+            visualLength = 0;
             if (prefab != null)
             {
                 for (int i = 0; i < modelRenderers.Length; i++)

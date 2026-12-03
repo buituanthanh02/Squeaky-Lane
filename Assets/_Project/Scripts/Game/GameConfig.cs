@@ -28,6 +28,12 @@ namespace SqueakyLane.Game
         [SerializeField, Tooltip("040: chạm vào xe, nếu hướng chạm bị chặn hoặc hướng kia ra cổng ngay thì xe tự đi hướng đó (chỉ khi vẫn còn đường thắng). Vuốt không bị đổi.")]
         private bool tapAssist = true;
         public bool TapAssist => tapAssist;
+        [SerializeField, Range(1, 50), Tooltip("040: lúc chạm, bộ giải được nghĩ tối đa bấy nhiêu mili giây; quá hạn thì xe đi theo nửa đã chạm.")]
+        private float tapAssistMilliseconds = 12;
+        public float TapAssistMilliseconds => tapAssistMilliseconds;
+        [SerializeField, Range(0, .6f), Tooltip("040: giữ yên tay trên xe bấy nhiêu giây thì xe chạy luôn, không đợi nhả. 0 = đợi nhả tay.")]
+        private float tapHoldSeconds = .1f;
+        public float TapHoldSeconds => tapHoldSeconds;
         [SerializeField, Min(1), Tooltip("Số nước tạm tính giờ cho màn 17–19 chưa biết tối ưu.")]
         private int unknownMinimumMoves = 20;
         [SerializeField, Range(.01f, .3f), Tooltip("Ngưỡng vuốt theo cạnh màn hình ngắn, dùng khi DPI không đáng tin.")]

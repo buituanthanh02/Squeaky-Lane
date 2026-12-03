@@ -67,7 +67,7 @@ MonoBehaviour:
   touchSquashHeight: 0.08
   touchSquashWidth: 0.09
   touchLeanCells: 0.12
-  touchOutlineWidth: 5.6
+  touchOutlineWidth: 2.8
   touchOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   touchOutlineHoldSeconds: 0.12
   bodyEnabled: 1
@@ -603,6 +603,16 @@ MonoBehaviour:
   beamFlashSize: 300
   badgePopScale: 1.45
   badgePopSeconds: 0.3
+  fireworkBall: {fileID: 0}
+  fireworkFlash: {fileID: 0}
+  fireworkBits: []
+  fireworkBallSize: 170
+  fireworkFlashSize: 520
+  fireworkBitCount: 22
+  fireworkBitSize: {x: 34, y: 92}
+  fireworkSpread: 290
+  fireworkFall: 90
+  fireworkSeconds: 0.9
   aimHolePadding: 24
   aimRingWidth: 14
   aimCornerRadius: 40

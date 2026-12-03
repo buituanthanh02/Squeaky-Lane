@@ -19,8 +19,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 5a42bf3bdcbd83241a4b6104807cecc5, type: 2}
     truckMaterial: {fileID: 2100000, guid: cad8c99e2f3b7904c9641fb0a0008f4d, type: 2}
     carGlass:
-      top: {x: 0.12056, y: 0.35670003, z: 0}
-      bottom: {x: 0.32424, y: 0.108799994, z: 0}
+      top: {x: 0.07100984, y: 0.49335334, z: 0}
+      bottom: {x: 0.19097735, y: 0.1961212, z: 0}
       topHalf: 0.25623
       bottomHalf: 0.3276
       lid: {r: 0.9098039, g: 0.3529412, b: 0.6509804, a: 1}
@@ -38,8 +38,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: f017bcd21687d6c43980d4db1bde7f3c, type: 2}
     truckMaterial: {fileID: 2100000, guid: 99f617206c5c8454d85f3a962eb7f5f0, type: 2}
     carGlass:
-      top: {x: 0.088120006, y: 0.37112, z: 0}
-      bottom: {x: 0.29602, y: 0.10652, z: 0}
+      top: {x: 0.06943857, y: 0.36480993, z: 0}
+      bottom: {x: 0.23326376, y: 0.10259131, z: 0}
       topHalf: 0.24218999
       bottomHalf: 0.33929998
       lid: {r: 0.039215688, g: 0.5254902, b: 0.9411765, a: 1}
@@ -57,8 +57,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 928db74b7d1d5ec4caa4553ba91b0377, type: 2}
     truckMaterial: {fileID: 2100000, guid: 4e9a16252fee6944ea5276039b3b9cde, type: 2}
     carGlass:
-      top: {x: 0.024160001, y: 0.49168, z: 0}
-      bottom: {x: 0.3172, y: 0.1696, z: 0}
+      top: {x: 0.019472962, y: 0.4185505, z: 0}
+      bottom: {x: 0.2556632, y: 0.1251356, z: 0}
       topHalf: 0.27027
       bottomHalf: 0.33929998
       lid: {r: 0.96862745, g: 0.7921569, b: 0.16862746, a: 1}
@@ -76,8 +76,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 35b21f012d33a3e489fdeabee7afc945, type: 2}
     truckMaterial: {fileID: 2100000, guid: 484c7622afe55844e8d39e02fa5f98b8, type: 2}
     carGlass:
-      top: {x: 0.087680005, y: 0.38549998, z: 0}
-      bottom: {x: 0.26864, y: 0.1245, z: 0}
+      top: {x: 0.06611072, y: 0.39408597, z: 0}
+      bottom: {x: 0.20255457, y: 0.12995398, z: 0}
       topHalf: 0.25037998
       bottomHalf: 0.28313997
       lid: {r: 0.33333334, g: 0.7294118, b: 0.14117648, a: 1}
@@ -95,8 +95,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 5bcc25bfd79235c4a9b956585406d2e7, type: 2}
     truckMaterial: {fileID: 2100000, guid: 169052f1a5d626e4690379c756f2aa61, type: 2}
     carGlass:
-      top: {x: 0.023620002, y: 0.40668, z: 0}
-      bottom: {x: 0.26348, y: 0.14672, z: 0}
+      top: {x: 0.01743156, y: 0.43614715, z: 0}
+      bottom: {x: 0.19444825, y: 0.16578878, z: 0}
       topHalf: 0.24218999
       bottomHalf: 0.3159
       lid: {r: 0.96862745, g: 0.5411765, b: 0, a: 1}
@@ -114,8 +114,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: a287b473392bcce499401ff2db9ae4e1, type: 2}
     truckMaterial: {fileID: 2100000, guid: 6da2d2e38d30cb14eaae05aaa685335f, type: 2}
     carGlass:
-      top: {x: 0.09628001, y: 0.36398, z: 0}
-      bottom: {x: 0.30043998, y: 0.121539995, z: 0}
+      top: {x: 0.06431504, y: 0.4194984, z: 0}
+      bottom: {x: 0.2006939, y: 0.15766321, z: 0}
       topHalf: 0.24569999
       bottomHalf: 0.27962998
       lid: {r: 0.64705884, g: 0.15686275, b: 0.8156863, a: 1}

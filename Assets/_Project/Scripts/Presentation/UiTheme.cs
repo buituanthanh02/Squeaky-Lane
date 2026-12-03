@@ -281,6 +281,9 @@ namespace SqueakyLane.Presentation
         public Vector2 ContactShadowOffset => contactShadowOffset;
         public float CarShadowWidth => carShadowWidth;
         public float CarShadowLengthRatio => carShadowLengthRatio;
+        [SerializeField, Range(0, 1.5f), Tooltip("040: bóng dưới xe dài hơn hình xe nhiều nhất chừng này (ô).")]
+        private float carShadowOverhang = .45f;
+        public float CarShadowOverhang => carShadowOverhang;
         public float TrayThickness => trayThickness;
         public float PavementHighlightWidth => pavementHighlightWidth;
         public float TrayCornerRadius => trayCornerRadius;

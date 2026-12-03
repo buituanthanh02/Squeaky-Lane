@@ -12,13 +12,21 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 - Bộ giải chạy một mạch lúc chạm, giới hạn `searchMaxStates`; **chưa đo thời gian** trên 25 màn.
 - `BoosterBeam` + `FeelConfig` nhóm 040: quả cầu, chớp, hạt bung; chưa gán ảnh nên game vẫn chạy tia cũ.
 
+- **Hết khựng:** chạm không đợi nhả, giữ yên `tapHoldSeconds` 0,1 s là chạy; bộ giải lúc chạm giới hạn `tapAssistMilliseconds` 12 ms. Log lúc dò: tay giữ chuột 217–250 ms, xử lý 0–2 ms.
+- **Viền chạm:** `touchOutlineWidth` 5,6 → 2,8.
+- **Xe dáng gốc:** co `Visual` của 6 prefab xe nhỏ (xanh dương .788×.991, vàng .806×.911, xanh lá .754×1.012, tím .668×1.080, cam .738×1.040, hồng .589×1.199; đáy giữ y=-0,330, bánh tròn lại). Xe tải và collider không đổi. `CarCatalog` chỉnh lại vùng kính; bóng và hiệu ứng đường theo chiều dài hình (`UiTheme.carShadowOverhang` .45). Cú chồm tới chạm đầu thật (`CarView.NoseGap`), không giữ chỗ nên không làm xe khác chờ.
+- **Lỗi mất nút xoay** sau Hoàn tác trong hộp Kẹt xe: `TableButtons` nghe `GameSession.Changed`. Test `TableButtonsComeBackAfterRewind`.
+
 ## Kiểm
+- Sau các sửa trên: EditMode 802: 801 qua, 1 bỏ qua; Console không lỗi, không cảnh báo.
+- Play màn 9: đi 2 nước cho mất nút xoay, `RewindTo(0)` → nút hiện lại, bấm được (gọi thẳng, không qua hộp Kẹt xe).
+- Play màn 7 và 5: chụp đủ 6 màu. Vàng đâm tím: chồm 0,534 ô, mép đầu xe trùng mép hông xe tím. Xu 900, tim 5 trước và sau.
 - EditMode 801: 800 qua, 1 bỏ qua. Console không lỗi, không cảnh báo.
 - Đo `TapAssist` trên 25 màn (dọc đường giải, mọi xe, hai nửa): 912 lần, 1 lần quá 16 ms (40 ms, `level_110` lúc đầu), đo trên PC. Chưa đo trên điện thoại.
 - Play màn 9: chạm nửa "sai" của một xe thì xe đi hướng kia và ra cổng (gọi qua `InputController`, không phải ngón tay thật). Xu 820, tim 5 giữ nguyên.
 - Pháo hoa: Antigravity chưa tạo được ảnh (503), game vẫn chạy tia cũ.
 
 ## Còn lại
-Người làm chơi thử việc 1; gắn ảnh pháo hoa, chụp; dựng mẫu xe dáng gốc cho người làm xem.
+Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; pháo hoa: lần thử lại ra 2/3 ảnh (cầu sai nền, hạt không theo lưới, chớp lỗi 503), chưa gắn.
 
 ## Trao đổi

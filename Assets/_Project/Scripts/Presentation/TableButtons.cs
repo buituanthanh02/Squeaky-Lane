@@ -65,6 +65,8 @@ namespace SqueakyLane.Presentation
                 carFootprints[i] = board.Car(i).GetComponent<BoxCollider>();
             }
 
+            // 040: mọi đường đổi trạng thái (kể cả Hoàn tác trong hộp Kẹt xe, xe cẩu) đều phải cập nhật nút.
+            session.Changed += Refresh;
             var sprite = theme != null ? theme.TableRotateBadge : null;
             for (int i = 0; i < count; i++)
             {
@@ -250,6 +252,7 @@ namespace SqueakyLane.Presentation
 
         private void ReleaseRoot()
         {
+            if (session != null) { session.Changed -= Refresh; }
             if (root != null)
             {
                 root.SetActive(false);
