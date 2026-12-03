@@ -59,6 +59,17 @@ namespace SqueakyLane.Game
         public int CoinsFor(LevelDifficulty difficulty) =>
             difficulty == LevelDifficulty.Super ? coinsPerSuperWin : difficulty == LevelDifficulty.Hard ? coinsPerHardWin : coinsPerWin;
 
+        [Header("039 — Tim")]
+        [SerializeField, Min(1), Tooltip("Số tim tối đa.")]
+        private int maxHearts = 5;
+        [SerializeField, Min(1), Tooltip("Bao lâu hồi một tim, giây (900 = 15 phút).")]
+        private int heartRegenSeconds = 900;
+        [SerializeField, Min(0), Tooltip("Giá mua một tim (xu).")]
+        private int heartPrice = 30;
+        public int MaxHearts => Mathf.Max(1, maxHearts);
+        public int HeartRegenSeconds => Mathf.Max(1, heartRegenSeconds);
+        public int HeartPrice => Mathf.Max(0, heartPrice);
+
         [Header("029 — Booster")]
         [SerializeField, Min(1), Tooltip("Màn (đếm từ 1) mở khóa Đóng băng giờ.")]
         private int freezeUnlockLevel = 5;

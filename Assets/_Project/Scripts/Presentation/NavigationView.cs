@@ -81,6 +81,22 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Nút ở lại: Chơi tiếp và dấu X.")] private Button[] confirmStayButtons = Array.Empty<Button>();
         [SerializeField] private TMP_Text confirmAcceptLabel = null;
         public bool HasConfirmDialog => confirmDialog != null;
+
+        [Header("039 · Ô tim ở menu")]
+        [SerializeField, Tooltip("Số tim ghi giữa hình tim.")] private TMP_Text heartCount = null;
+        [SerializeField, Tooltip("Đếm ngược tới tim kế, hoặc 'Đầy'.")] private TMP_Text heartTimer = null;
+        [SerializeField, Tooltip("Hình tim trơn, dùng cả ở hộp mua.")] private Image heartIcon = null;
+        public Sprite HeartSprite => heartIcon != null ? heartIcon.sprite : null;
+
+        public void RefreshHearts(int count, int max, int secondsToNext)
+        {
+            // Chữ trên hình tim đang tắt (chưa có hình tim trơn) thì ghi số tim chung vào dòng bên cạnh.
+            bool onHeart = heartCount != null && heartCount.gameObject.activeSelf;
+            if (onHeart) { heartCount.text = count.ToString(); }
+            if (heartTimer == null) { return; }
+            string state = count >= max ? "Đầy" : FormatClock(secondsToNext);
+            heartTimer.text = onHeart ? state : count + " · " + state;
+        }
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
         public NavigationAction LeaveAction { get; set; }
         [SerializeField, Tooltip("028: ba trang menu trượt ngang; trống thì menu cũ (Chọn màn nằm dưới, Cài đặt là hộp).")] private MenuPager pager = null;

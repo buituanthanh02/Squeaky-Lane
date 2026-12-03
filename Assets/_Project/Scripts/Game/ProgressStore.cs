@@ -65,6 +65,14 @@ namespace SqueakyLane.Game
             if (amount > 0) Write(Prefix + "coins", Coins - amount);
             return true;
         }
+        // 039: tim và mốc giờ (giây Unix) bắt đầu đếm tim kế; HeartBank giữ luật.
+        public int Hearts(int fallback) => Math.Max(0, storage.GetInt(Prefix + "hearts", fallback));
+        public long HeartSince => storage.GetInt(Prefix + "hearts.since", 0);
+        public void SetHearts(int count, long since)
+        {
+            Write(Prefix + "hearts", Math.Max(0, count));
+            Write(Prefix + "hearts.since", (int)Math.Max(0, Math.Min(int.MaxValue, since)));
+        }
         // 034: màn người chơi đang đứng (id màn). 0 = chưa chọn màn nào, nơi dùng tự suy từ sao.
         public int CurrentLevel
         {

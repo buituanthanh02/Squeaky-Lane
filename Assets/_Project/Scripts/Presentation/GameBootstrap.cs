@@ -95,6 +95,7 @@ namespace SqueakyLane.Presentation
             Application.targetFrameRate = configs.Game.TargetFps;
             Application.runInBackground = true;
             progress = new ProgressStore();
+            hearts = new HeartBank(progress, gameConfig.MaxHearts, gameConfig.HeartRegenSeconds);
             feedback = new FeedbackRouter(sfxPlayer, haptics, feelConfig, progress, musicPlayer);
             tableButtons = new TableButtons();
             tutorial = new TutorialDirector(tutorialView, navigationView, tableButtons);
@@ -299,7 +300,7 @@ namespace SqueakyLane.Presentation
             undos = UndoAllowance.ForAttempt(timer.IsTimed, DevUnlimited ? UndoAllowance.Unlimited : gameConfig.UndosPerAttempt);
             navigationView.OutOfUndos = false;
             // 028: bỏ dở một màn thì mất 1 tim (chỉ là hình).
-            navigator.LeaveCostsLife = navigationView.HasConfirmDialog;
+            navigator.LeaveCostsLife = navigationView.HasConfirmDialog && AtStake(selected);
             CreateSearch();
             board.Build(session.Level, session.State, palette, configs.Cars, configs.Mechanics);
             animator.Initialize(board, feelConfig, session.State);
@@ -507,6 +508,7 @@ namespace SqueakyLane.Presentation
 
         private void Update()
         {
+            TickHearts();
             if (navigationView.RefreshSafeArea() && session != null)
             {
                 FitBoardCamera();
@@ -879,6 +881,12 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // 039: không đủ tim để vào lượt mới thì mời mua thay vì chuyển màn.
+            if (BlockedByHearts(action, index))
+            {
+                return;
+            }
+
             var commands = navigator.Handle(action, index);
             if (commands.Count == 0)
             {
@@ -893,6 +901,7 @@ namespace SqueakyLane.Presentation
                 feedback.Result(false);
             }
 
+            ChargeHeart(action);
             clockPaused = true;
             ApplyPlayGate();
             animator.Paused = navigator.Frozen;

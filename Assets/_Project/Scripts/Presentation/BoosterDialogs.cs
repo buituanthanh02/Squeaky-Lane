@@ -80,11 +80,15 @@ namespace SqueakyLane.Presentation
             UiMotion.Set(unlock, true, Theme, false, true);
         }
 
-        public void ShowBuy(Sprite icon, string title, string text, int price, int coins, Action accept, Action cancel)
+        public void ShowBuy(Sprite icon, string title, string text, int price, int coins, Action accept, Action cancel,
+            string verb = "Mua & dùng  ", string poor = "Chưa đủ xu. Thắng thêm màn để kiếm xu!", string header = "Hết lượt!")
         {
             Hide();
             BuyOpen = true;
             buyAccept = accept;
+            // 039: dải tiêu đề dùng chung cho booster và tim.
+            var heading = buy != null ? buy.transform.Find("Card/Header/Title") : null;
+            if (heading != null) { heading.GetComponent<TMP_Text>().text = header; }
             buyCancel = cancel;
             if (buyIcon != null)
             {
@@ -100,12 +104,12 @@ namespace SqueakyLane.Presentation
             bool enough = coins >= price;
             if (buyText != null)
             {
-                buyText.text = enough ? text : "Chưa đủ xu. Thắng thêm màn để kiếm xu!";
+                buyText.text = enough ? text : poor;
             }
 
             if (buyPrice != null)
             {
-                buyPrice.text = "Mua & dùng  " + price;
+                buyPrice.text = verb + price;
             }
 
             if (buyCoins != null)
@@ -118,6 +122,8 @@ namespace SqueakyLane.Presentation
                 buyButton.interactable = enough;
             }
 
+            // 039: hộp mua tim mở được từ bảng Thất bại và menu nên phải nằm trên các bảng đó.
+            transform.SetAsLastSibling();
             UiMotion.Set(buy, true, Theme, false, true);
         }
 
