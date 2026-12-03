@@ -26,7 +26,9 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 - Play màn 9: chạm nửa "sai" của một xe thì xe đi hướng kia và ra cổng (gọi qua `InputController`, không phải ngón tay thật). Xu 820, tim 5 giữ nguyên.
 - Pháo hoa: Antigravity chưa tạo được ảnh (503), game vẫn chạy tia cũ.
 
+- **Pháo hoa (đã gắn):** ảnh Antigravity vẽ (040-a), Claude bỏ nền đen và cắt 9 hạt bằng script vào `Art/UI/Fireworks040`, gán vào `FeelConfig` nhóm 040. Chụp màn 11 ở ba thời điểm (gọi thẳng hiệu ứng, không tốn lượt booster); xu 950, tim 5 giữ nguyên. EditMode 801 qua, 1 bỏ qua.
+
 ## Còn lại
-Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; pháo hoa: lần thử lại ra 2/3 ảnh (cầu sai nền, hạt không theo lưới, chớp lỗi 503), chưa gắn.
+Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
 ## Trao đổi

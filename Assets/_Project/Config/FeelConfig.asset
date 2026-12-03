@@ -603,9 +603,18 @@ MonoBehaviour:
   beamFlashSize: 300
   badgePopScale: 1.45
   badgePopSeconds: 0.3
-  fireworkBall: {fileID: 0}
-  fireworkFlash: {fileID: 0}
-  fireworkBits: []
+  fireworkBall: {fileID: 21300000, guid: ffaeb96bfe4fae447bf420e15ba5bf7c, type: 3}
+  fireworkFlash: {fileID: 21300000, guid: 4c9a98d9f7f85fc4bb17ac15c1c3271f, type: 3}
+  fireworkBits:
+  - {fileID: 21300000, guid: efae9f7eed027024d93a89d2d56b4d22, type: 3}
+  - {fileID: 21300000, guid: 32a542a22aa662443aa5f2e42324d0a1, type: 3}
+  - {fileID: 21300000, guid: a2eb0fae4f9583e4698e0340d3e22085, type: 3}
+  - {fileID: 21300000, guid: 294f5680b69bf484bbe683fe0dbc5923, type: 3}
+  - {fileID: 21300000, guid: 34dffa3a26b000a44bbb52bb75b6f884, type: 3}
+  - {fileID: 21300000, guid: 675749eb4cc06f04c9f3b6c8dd327075, type: 3}
+  - {fileID: 21300000, guid: 6592d0e6f8300ce498522e53704d579b, type: 3}
+  - {fileID: 21300000, guid: e8babf96a6219cc4d83414cc709be8fc, type: 3}
+  - {fileID: 21300000, guid: 547b2bae48e3f5140aa58b87af89d9b4, type: 3}
   fireworkBallSize: 170
   fireworkFlashSize: 520
   fireworkBitCount: 22

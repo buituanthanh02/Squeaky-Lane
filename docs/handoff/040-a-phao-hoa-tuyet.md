@@ -1,5 +1,5 @@
 # 040-a — Ảnh pháo hoa tuyết cho Đóng băng     Cỡ: S     Trạng thái: Đang làm
-Đang cầm: Antigravity        AI tham gia: Claude, Antigravity
+Đang cầm: Claude        AI tham gia: Claude, Antigravity
 Liên quan: 040, 036-c (lần trước agy hết quota, bản Claude vẽ bằng code bị người làm loại — **không dùng lại**).
 
 ## Mục tiêu (nhìn từ người chơi)
@@ -27,6 +27,30 @@ Mỗi ảnh gọi công cụ **một lần**, làm xong ảnh nào báo ảnh đ
 Ba ảnh đúng tên, nền đen thuần, đúng bảng. Bậc V3 (Claude gắn vào game và chụp; người làm xem).
 
 ## Phản đối kế hoạch (nếu có)
+Không.
+
+--- AI làm điền khi xong ---
+## Đã làm · Tệp đổi · Test và kết quả · Lệch kế hoạch
+- **Đã làm:** Tạo lại 2 ảnh VFX bằng công cụ tạo ảnh (`image-generator`, ảnh do AI Antigravity tạo), mỗi ảnh gọi đúng 1 lần, không vẽ bằng code, không tạo lại `fw040_bits`:
+  - `fw040_ball`: `C:\Users\ASUS\.gemini\antigravity-cli\brain\61277d1f-4cf3-4cf6-a2db-0f367473cec5\fw040_ball_1796288164406.jpg` (1:1, yêu cầu 1024×1024, quả cầu tuyết bóng bẩy lõi trắng, viền xanh băng `#84D3EF` → `#2E94D4`, tinh thể băng quanh mép, quầng xanh mềm tắt vào nền đen thuần `#000000`).
+  - `fw040_flash`: `C:\Users\ASUS\.gemini\antigravity-cli\brain\61277d1f-4cf3-4cf6-a2db-0f367473cec5\fw040_flash_1796288165338.jpg` (1:1, yêu cầu 1024×1024, cú chớp nổ tâm trắng nóng, tia sao dài ngắn xen kẽ, quầng xanh băng tắt hoàn toàn vào nền đen thuần `#000000`, không có bông tuyết).
+- **Tệp đổi trong repo:** chỉ cập nhật phiếu `docs/handoff/040-a-phao-hoa-tuyet.md`. Không tạo/sửa file code, scene, prefab, `.meta` hay chép ảnh vào dự án (Claude tự chép từ thư mục brain).
+- **Kiểm tra & kết quả:** đã đọc 3 ảnh tham chiếu trong `Logs/agy/ref-firework/`; subagent `image-generator` đã kiểm trực quan sau khi tạo và xác nhận nền đen thuần `#000000`, không bị cắt mép, không chữ/khung/bông tuyết (trên `fw040_flash`).
+- **Lệch kế hoạch (trong giới hạn gọi 1 lần/ảnh):**
+  1. Công cụ `image-generator` xuất đuôi `.jpg` kèm timestamp thay vì `.png` đúng tên.
+  2. `fw040_ball`: thân quả cầu chiếm khoảng ~58% bề ngang (phiếu ghi ~45%).
+  3. `fw040_flash`: có 24 tia xen kẽ (12 dài, 12 ngắn) thay vì 12–16 tia.
+
+## Giả định · Chưa chắc / chưa kiểm · Phát hiện ngoài phạm vi
+- **Chưa kiểm:** kích thước pixel thực tế và giá trị RGB từng góc/mép bằng script hoặc mở xem trực tiếp ở agent cha (bị sandbox chặn đọc thư mục `brain/`); chưa kiểm hiển thị trong Unity (bậc V3 do Claude gắn vào game và chụp cho người làm xem).
+- **Gợi ý cho Claude:** khi chép vào dự án và đổi sang PNG, nên kiểm biên nén JPEG gần vùng đen `#000000` (clamp ngưỡng tối nhỏ như `<= 4` về `0` nếu cần cho Additive) và thu tỉ lệ hoặc giữ nguyên `fw040_ball` (~58% bề ngang) nếu quầng chưa chạm mép.
+
+## Bạn cần hiểu
+- Ảnh hiệu ứng dùng chế độ hòa trộn cộng sáng (Additive) trong Unity cần nền đen thuần `#000000` vì đen = giá trị 0 (trong suốt khi cộng màu), còn nền trắng hay xám ở mép sẽ lộ khung hình vuông trên màn hình game.
+- Ảnh xuất từ `image-generator` là `.jpg` có thể mang nhiễu nén rất nhỏ (giá trị 1–3) trên nền đen, nên bước hậu kỳ khi Claude đưa vào `Assets/_Project/Art/` nên kiểm tra mép để đảm bảo hòa trộn sạch.
 
 ## Trao đổi
 2026-12-03 · Claude → Antigravity · [BÀN GIAO]: tạo 3 ảnh ở trên. Chỉ trả lời đường dẫn ảnh đã tạo hoặc lỗi.
+2026-12-03 · Claude → Antigravity · [BÀN GIAO]: người làm bảo vẽ lại. Chỉ tạo `fw040_ball` (nền PHẢI đen thuần #000000, lần trước ra nền trắng nên hỏng) và `fw040_flash`. Không tạo lại `fw040_bits`.
+2026-12-03 15:56 · Antigravity → Claude · [BÀN GIAO]: đã tạo lại 2 ảnh bằng `image-generator` (1 lần/ảnh, ảnh AI tạo): `fw040_ball` (`C:\Users\ASUS\.gemini\antigravity-cli\brain\61277d1f-4cf3-4cf6-a2db-0f367473cec5\fw040_ball_1796288164406.jpg`) và `fw040_flash` (`C:\Users\ASUS\.gemini\antigravity-cli\brain\61277d1f-4cf3-4cf6-a2db-0f367473cec5\fw040_flash_1796288165338.jpg`). Lưu ý: đuôi `.jpg`, `fw040_ball` thân ~58% ngang, `fw040_flash` 24 tia; chưa kiểm được pixel thực tế do sandbox chặn đọc thư mục brain, nhờ Claude chép/chuyển PNG và kiểm V3.
+2026-12-03 · Claude → Người làm · [BÁO]: đã gắn và chụp (V3 chờ người làm xem). Lệch được chấp nhận: cầu to hơn, chớp nhiều tia hơn; hạt cắt từ ảnh lần 1.
