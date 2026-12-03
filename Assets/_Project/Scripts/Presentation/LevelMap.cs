@@ -106,7 +106,7 @@ namespace SqueakyLane.Presentation
             artScale = width / art.Width;
         }
 
-        // Trải các tấm ảnh từ đáy lên, cao theo tỉ lệ ảnh; tắt đường sin; mây vẫn phủ cuối đường.
+        // Trải các tấm ảnh từ đáy lên, cao theo tỉ lệ ảnh; tắt đường sin và dải mây rời: tranh đã có đỉnh mây riêng.
         private void ArrangeArt()
         {
             var content = scroll.content;
@@ -128,12 +128,7 @@ namespace SqueakyLane.Presentation
 
             road.SetCurve(0, 0, 0, 0, total);
             road.gameObject.SetActive(false);
-            float bottom = PointAt(Mathf.Max(0, placed.Count - 1)).y + cloudGap;
-            clouds.anchorMin = Vector2.zero;
-            clouds.anchorMax = new Vector2(1, 0);
-            clouds.pivot = new Vector2(.5f, 0);
-            clouds.anchoredPosition = new Vector2(0, bottom);
-            clouds.sizeDelta = new Vector2(clouds.sizeDelta.x, total + cloudReach - bottom);
+            clouds.gameObject.SetActive(false);
         }
 
         // Đặt xe; màn đang đứng đổi thì hẹn cuộn tới đó lúc trang không hiện, để người đang xem không bị giật.

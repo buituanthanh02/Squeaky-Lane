@@ -33,3 +33,4 @@ Có thể cắt: nắp mây (tạm dùng `034 Clouds` cũ), test. Nếu ảnh t�
 ## Trao đổi
 2026-12-02 16:30 · Người làm → Claude · [HỎI]: (trong chat) dùng bản tạm, đưa bản đồ vào game.
 2026-12-02 16:30 · Claude → Người làm · [BÁO]: bắt đầu 034-e; một AI lái Editor: phiên 037 đang chờ duyệt, không sửa scene.
+2026-12-03 09:20 · Claude → Người làm · [BÁO]: thay bằng bản v4 (người làm duyệt bản gộp): bốn tấm saga_1..4 + saga_path.json mới; scene thêm `034 Saga Art/Saga 4` (Image, raycast tắt), LevelMap.artTiles 3 → 4, carOffset 278 → 215; prefab LevelButton: width 280 → 190, hardWidth 300 → 205, currentWidth 380 → 255, badgeSize 86 → 60, currentBadgeSize 124 → 88, numberSize 68 → 48, currentNumberSize 80 → 60, cỡ chữ sao 46 → 32; LevelMap tắt `034 Clouds` khi có ảnh vẽ; test mới cho bản đồ vẽ (test cũ giữ cho đường dự phòng). EditMode 788/789 (1 bỏ qua theo thiết kế), Play qua MCP chụp màn 1-5, 6-10, 13-17, 19-23, 24-25. Chưa thử trên máy.

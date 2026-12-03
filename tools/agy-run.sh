@@ -15,12 +15,17 @@ EXTRA="${3:-}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/Logs/agy"
 # agy chưa nằm trong PATH sau khi cài (02/12), nên mặc định gọi bằng đường dẫn đầy đủ.
-AGY="${AGY_BIN:-${LOCALAPPDATA:-}/agy/bin/agy.exe}"
+AGY="${AGY_BIN:-${LOCALAPPDATA:-$HOME/AppData/Local}/agy/bin/agy.exe}"
+TRIED="$AGY"
+# Chạy theo lịch Windows (03/12) từng không thấy agy dù file có thật: thử thêm đường dẫn theo HOME.
+if [ ! -x "$AGY" ]; then
+  AGY="$HOME/AppData/Local/agy/bin/agy.exe"
+fi
 if [ ! -x "$AGY" ]; then
   AGY="$(command -v agy || true)"
 fi
 if [ -z "$AGY" ] || [ ! -x "$AGY" ]; then
-  echo "không tìm thấy agy.exe; đặt AGY_BIN hoặc cài lại (xem memory antigravity-agy-cli)" >&2
+  echo "không tìm thấy agy.exe (đã thử '$TRIED', LOCALAPPDATA='${LOCALAPPDATA:-}', HOME='$HOME'); đặt AGY_BIN hoặc cài lại" >&2
   exit 127
 fi
 # Model mặc định gemini-4-neon-high `[CHỐT 02/12: người làm hạ từ xhigh xuống high để đỡ tốn hạn mức]`. Neon và Carbon đều đã chạy được trên gói của người làm (02/12).
@@ -30,7 +35,9 @@ MODEL="${AGY_MODEL:-gemini-4-neon-high}"
 TIMEOUT="${AGY_TIMEOUT:-1500s}"
 # Chỉ ĐỌC Unity: chế độ không giao diện không hỏi được quyền nên mỗi công cụ MCP phải có luật cho phép riêng. KHÔNG cho execute_code, manage_*, Play.
 ALLOW="${AGY_MCP_ALLOW:-mcp(unityMCP/read_console),mcp(unityMCP/find_gameobjects)}"
-SETTINGS="{\"permissions\":{\"allow\":[\"${ALLOW//,/\",\"}\"]}}"
+# [CHỐT 03/12, người làm] dùng công cụ thoải mái nhưng không được đụng dữ liệu ngoài dự án: lệnh trong sandbox tự chạy,
+# lệnh đòi ra ngoài sandbox phải hỏi (chạy không giao diện nên coi như bị từ chối), không cho ghi file ngoài workspace.
+SETTINGS="{\"toolPermission\":\"proceed-in-sandbox\",\"enableTerminalSandbox\":true,\"allowNonWorkspaceAccess\":false,\"permissions\":{\"allow\":[\"${ALLOW//,/\",\"}\"]}}"
 mkdir -p "$OUT"
 PROMPT="$OUT/$NAME.prompt.md"
 
@@ -48,9 +55,10 @@ $EXTRA
 EOF
 
 # Lời nhắc dài và có tiếng Việt nên không truyền qua đối số: chỉ bảo agy đọc file lời nhắc (tránh lỗi mã hóa của Windows).
-# --mode auto + --sandbox: tự duyệt sửa file trong workspace, lệnh chạy trong sandbox; KHÔNG dùng --dangerously-skip-permissions.
+# --mode accept-edits + --sandbox: tự duyệt sửa file TRONG workspace, lệnh chạy trong sandbox. Không dùng --mode auto (nó tự quyết
+# lệnh nào "an toàn" để chạy ngoài sandbox) và KHÔNG dùng --dangerously-skip-permissions.
 cd "$ROOT" || exit 1
-"$AGY" -p "Hãy đọc file Logs/agy/$NAME.prompt.md và làm đúng theo nó." --model "$MODEL" --mode auto --sandbox \
+"$AGY" -p "Hãy đọc file Logs/agy/$NAME.prompt.md và làm đúng theo nó." --model "$MODEL" --mode accept-edits --sandbox \
   --output-format json --print-timeout "$TIMEOUT" --settings "$SETTINGS" > "$OUT/$NAME.json" 2> "$OUT/$NAME.log"
 CODE=$?
 

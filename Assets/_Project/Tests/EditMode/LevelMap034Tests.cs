@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,10 +24,14 @@ namespace SqueakyLane.Tests.EditMode
                 difficulties[9] = LevelDifficulty.Hard;
                 difficulties[14] = LevelDifficulty.Super;
                 var progress = new ProgressStore(new Memory());
-                nav.Initialize(order, progress, true, difficulties);
-
                 var map = copy.GetComponentInChildren<LevelMap>(true);
                 Assert.That(map, Is.Not.Null, "thiếu trong scene hoặc asset");
+                // Test này giữ đường dự phòng tự dựng (không có ảnh bản đồ); bản đồ vẽ sẵn có test riêng bên dưới.
+                var settings = new SerializedObject(map);
+                settings.FindProperty("artPath").objectReferenceValue = null;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                nav.Initialize(order, progress, true, difficulties);
+
                 var nodes = new LevelNode[order.Length];
                 for (int i = 0; i < order.Length; i++)
                 {
@@ -74,22 +79,69 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(nodes[0].Rect.sizeDelta.x, Is.GreaterThan(nodes[1].Rect.sizeDelta.x));
                 Assert.That(map.Car.anchoredPosition.y, Is.EqualTo(nodes[0].Rect.anchoredPosition.y).Within(.5f));
 
-                for (int i = 0; i < order.Length; i++)
-                {
-                    progress.CurrentLevel = order[i];
-                    nav.RefreshLevels(progress, true);
-                    Assert.That(map.Current, Is.EqualTo(i));
-                    Assert.That(Mathf.Abs(map.Car.anchoredPosition.x) + map.Car.sizeDelta.x * .5f, Is.LessThanOrEqualTo(483), "xe trong màn hình, màn " + (i + 1));
-                    Assert.That(Mathf.Abs(nodes[i].Rect.anchoredPosition.x) + nodes[i].Rect.sizeDelta.x * .5f, Is.LessThanOrEqualTo(483), "nút trong màn hình, màn " + (i + 1));
-                    Assert.That(Mathf.Abs(map.Car.anchoredPosition.x - nodes[i].Rect.anchoredPosition.x),
-                        Is.GreaterThan(nodes[i].Rect.sizeDelta.x * .5f + map.Car.sizeDelta.x * .25f), "xe đứng bên cạnh, không che số");
-                }
+                CheckCarBesideEveryLevel(nav, map, nodes, progress, order);
 
                 // Thắng màn cuối thì xe vẫn đứng cạnh màn đó, không chạy vào mây.
                 progress.RecordWin(order[order.Length - 1], 3);
                 nav.RefreshLevels(progress, true);
                 Assert.That(map.Car.anchoredPosition.y, Is.EqualTo(last.anchoredPosition.y).Within(.5f));
             });
+        }
+
+        [Test]
+        public void PaintedMap_ReplacesRoadAndClouds_AndKeepsLevelsOnThePage()
+        {
+            InCopy((nav, copy) =>
+            {
+                var order = Order();
+                var progress = new ProgressStore(new Memory());
+                var map = copy.GetComponentInChildren<LevelMap>(true);
+                var settings = new SerializedObject(map);
+                Assert.That(settings.FindProperty("artPath").objectReferenceValue, Is.Not.Null, "thiếu saga_path.json trong scene");
+                nav.Initialize(order, progress, true, new LevelDifficulty[order.Length]);
+
+                var nodes = new LevelNode[order.Length];
+                for (int i = 0; i < order.Length; i++)
+                {
+                    nodes[i] = Level(copy, order[i]).GetComponent<LevelNode>();
+                    if (i > 0) { Assert.That(nodes[i].Rect.anchoredPosition.y, Is.GreaterThan(nodes[i - 1].Rect.anchoredPosition.y), "đi từ dưới lên"); }
+                }
+
+                var content = (RectTransform)nodes[0].transform.parent;
+                Assert.That(map.Clouds.gameObject.activeSelf, Is.False, "tranh đã có đỉnh mây, không phủ thêm mây rời");
+                Assert.That(copy.GetComponentInChildren<LevelRoad>(true).gameObject.activeSelf, Is.False, "không vẽ đè đường tự dựng");
+
+                var tiles = settings.FindProperty("artTiles");
+                float height = 0;
+                for (int i = 0; i < tiles.arraySize; i++)
+                {
+                    var tile = (RectTransform)tiles.GetArrayElementAtIndex(i).objectReferenceValue;
+                    Assert.That(tile, Is.Not.Null, "thiếu tấm ảnh " + (i + 1));
+                    Assert.That(tile.GetComponent<Image>().sprite, Is.Not.Null, "tấm ảnh " + (i + 1) + " chưa có hình");
+                    Assert.That(tile.GetComponent<Image>().raycastTarget, Is.False, "ảnh không chặn vuốt và chạm");
+                    Assert.That(tile.anchoredPosition.y, Is.EqualTo(height).Within(1f), "tấm " + (i + 1) + " nối sát tấm dưới");
+                    height += tile.sizeDelta.y;
+                }
+
+                Assert.That(height, Is.EqualTo(content.sizeDelta.y).Within(1f), "ảnh phủ vừa đủ chiều cao cuộn");
+                Assert.That(nodes[order.Length - 1].Rect.anchoredPosition.y, Is.LessThan(content.sizeDelta.y * .9f), "màn cuối nằm dưới đỉnh mây");
+                CheckCarBesideEveryLevel(nav, map, nodes, progress, order);
+            });
+        }
+
+        // Màn nào cũng vậy: nút và xe không tràn khỏi màn hình hẹp nhất (966), xe đứng cạnh chứ không che số.
+        private static void CheckCarBesideEveryLevel(NavigationView nav, LevelMap map, LevelNode[] nodes, ProgressStore progress, int[] order)
+        {
+            for (int i = 0; i < order.Length; i++)
+            {
+                progress.CurrentLevel = order[i];
+                nav.RefreshLevels(progress, true);
+                Assert.That(map.Current, Is.EqualTo(i));
+                Assert.That(Mathf.Abs(map.Car.anchoredPosition.x) + map.Car.sizeDelta.x * .5f, Is.LessThanOrEqualTo(483), "xe trong màn hình, màn " + (i + 1));
+                Assert.That(Mathf.Abs(nodes[i].Rect.anchoredPosition.x) + nodes[i].Rect.sizeDelta.x * .5f, Is.LessThanOrEqualTo(483), "nút trong màn hình, màn " + (i + 1));
+                Assert.That(Mathf.Abs(map.Car.anchoredPosition.x - nodes[i].Rect.anchoredPosition.x),
+                    Is.GreaterThan(nodes[i].Rect.sizeDelta.x * .5f + map.Car.sizeDelta.x * .25f), "xe đứng bên cạnh, không che số");
+            }
         }
 
         private static int[] Order()
