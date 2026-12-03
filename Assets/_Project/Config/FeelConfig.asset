@@ -622,6 +622,14 @@ MonoBehaviour:
   fireworkSpread: 420
   fireworkFall: 140
   fireworkSeconds: 1.7
+  wandSprite: {fileID: 21300000, guid: fe6030d3e2996424aa950993d19661ff, type: 3}
+  wandPopSprite: {fileID: 21300000, guid: 4ee02504eb0b28749b0db88ea23a8892, type: 3}
+  wandSize: 300
+  wandPopSize: 560
+  wandFlySeconds: 0.45
+  wandWaveSeconds: 0.55
+  wandWaveDegrees: 28
+  wandPopSeconds: 0.5
   aimHolePadding: 24
   aimRingWidth: 14
   aimCornerRadius: 40

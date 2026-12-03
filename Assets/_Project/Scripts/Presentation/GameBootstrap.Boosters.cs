@@ -127,6 +127,7 @@ namespace SqueakyLane.Presentation
             {
                 Hud.ShowAim(false, null);
                 Hud.ClearFrost();
+                Hud.StopWand();
             }
 
             if (Popups != null)
@@ -765,6 +766,17 @@ namespace SqueakyLane.Presentation
             {
                 Pay(BoosterKind.Solve);
                 SetMessage("");
+                // 040: gậy phép bay từ ô booster lên giữa bãi, vẫy rồi "bụp"; xe bắt đầu chạy từ lúc bụp.
+                if (Hud != null)
+                {
+                    var middle = LotScreenRect.Of(board, boardCamera).center;
+                    var wand = Hud.PlayWand(middle, () => !clockPaused && !devHold);
+                    while (wand != null && !wand.Popped)
+                    {
+                        yield return null;
+                    }
+                }
+
                 foreach (var move in plan.Moves)
                 {
                     // Tạm dừng thì chờ; không đi tiếp khi người chơi chưa quay lại màn.
@@ -773,7 +785,7 @@ namespace SqueakyLane.Presentation
                         yield return null;
                     }
 
-                    yield return FocusMove(move);
+                    yield return OutlineMove(move);
                     PlayMove(target, move);
                     while (animator.IsBusy)
                     {
@@ -794,49 +806,20 @@ namespace SqueakyLane.Presentation
             RefreshHud();
         }
 
-        // 036: khoanh sáng xe (bàn xoay, trụ) sắp đi một khoảng ngắn trước mỗi nước của Giải hộ, để mắt kịp theo.
-        private IEnumerator FocusMove(SolverMove move)
+        // 040: xe sắp đi chỉ hiện viền như lúc người chơi chạm (không tối màn, không khung sáng), giữ một nhịp để mắt kịp theo.
+        private IEnumerator OutlineMove(SolverMove move)
         {
-            if (Hud == null || feelConfig.SolveFocusSeconds <= 0)
+            if (feelConfig.SolveFocusSeconds <= 0 || move.Kind == SolverMoveKind.RotatePylon)
             {
                 yield break;
             }
 
-            float end = Time.unscaledTime + feelConfig.SolveFocusSeconds;
-            while (Time.unscaledTime < end)
-            {
-                focusRects.Clear();
-                if (!TryMoveRect(move, out var rect))
-                {
-                    yield break;
-                }
-
-                focusRects.Add(rect);
-                Hud.ShowFocus(focusRects);
-                yield return null;
-            }
-
-            Hud.HideFocus();
+            var car = board.Car(move.Index);
+            car.Press();
+            yield return new WaitForSecondsRealtime(feelConfig.SolveFocusSeconds);
+            car.LetGo();
         }
 
-        private bool TryMoveRect(SolverMove move, out Rect rect)
-        {
-            rect = default;
-            switch (move.Kind)
-            {
-                case SolverMoveKind.MoveCar:
-                    rect = CarScreenRect.Of(board, boardCamera, move.Index);
-                    return true;
-                case SolverMoveKind.RotateTable:
-                    return tableButtons.TryGetButtonRect(move.Index, out rect);
-                default:
-                    var point = (Vector2)boardCamera.WorldToScreenPoint(board.PylonPosition(move.Index));
-                    rect = Rect.MinMaxRect(point.x - 60, point.y - 60, point.x + 60, point.y + 60);
-                    return true;
-            }
-        }
-
-        // Một nước do máy đi: cùng đường diễn như người chơi, bỏ qua giới hạn của bài dạy.
         private void PlayMove(GameSession target, SolverMove move)
         {
             var before = target.State;

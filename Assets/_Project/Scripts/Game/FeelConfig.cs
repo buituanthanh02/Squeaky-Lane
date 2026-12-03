@@ -340,6 +340,24 @@ namespace SqueakyLane.Game
         public float FireworkSpread => fireworkSpread;
         public float FireworkFall => fireworkFall;
         public float FireworkSeconds => fireworkSeconds;
+
+        [Header("040 Gậy phép Giải hộ")]
+        [SerializeField, Tooltip("Cây gậy (sao ở góc trên phải). Trống thì xe chạy ngay.")] private Sprite wandSprite = null;
+        [SerializeField, Tooltip("Cú bụp ở đầu gậy.")] private Sprite wandPopSprite = null;
+        [SerializeField, Range(80, 600), Tooltip("Cỡ gậy (đơn vị canvas).")] private float wandSize = 300;
+        [SerializeField, Range(100, 1000), Tooltip("Cỡ cú bụp lúc to nhất.")] private float wandPopSize = 560;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Bay từ ô booster lên giữa bãi, giây.")] private float wandFlySeconds = .45f;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Vẫy gậy, giây.")] private float wandWaveSeconds = .55f;
+        [SerializeField, Range(0, 60), Tooltip("Góc vẫy mỗi bên, độ.")] private float wandWaveDegrees = 28;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Cú bụp nở rồi tan, giây.")] private float wandPopSeconds = .5f;
+        public Sprite WandSprite => wandSprite;
+        public Sprite WandPopSprite => wandPopSprite;
+        public float WandSize => wandSize;
+        public float WandPopSize => wandPopSize;
+        public float WandFlySeconds => wandFlySeconds;
+        public float WandWaveSeconds => wandWaveSeconds;
+        public float WandWaveDegrees => wandWaveDegrees;
+        public float WandPopSeconds => wandPopSeconds;
         public float BeamSeconds => beamSeconds;
         public float BeamArc => beamArc;
         public float BeamTrailSpacing => beamTrailSpacing;
@@ -356,7 +374,7 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.05f, 1), Tooltip("Lớp tối và khung hiện lên, giây.")] private float aimFadeSeconds = .2f;
         [SerializeField, Range(.4f, 3), Tooltip("Viền sáng nhấp nháy một nhịp, giây.")] private float aimPulseSeconds = 1.1f;
         [SerializeField, Range(0, 1), Tooltip("Độ đậm thấp nhất của viền khi nhấp nháy.")] private float aimRingAlphaMin = .5f;
-        [SerializeField, Range(0, 1), Tooltip("Giải hộ: xe sắp đi được khoanh sáng bao lâu trước mỗi nước, giây (0 = tắt).")] private float solveFocusSeconds = .3f;
+        [SerializeField, Range(0, 1), Tooltip("Giải hộ: xe sắp đi hiện viền chạm bao lâu trước mỗi nước, giây (0 = tắt).")] private float solveFocusSeconds = .3f;
         [SerializeField, Range(0, 1), Tooltip("Độ đậm của lớp tối phủ ngoài khung sáng (xem trước booster, chọn xe cẩu, giải hộ). Game mẫu tối khoảng 0,8.")] private float aimShadeAlpha = .82f;
         public float AimShadeAlpha => aimShadeAlpha;
         public float AimHolePadding => aimHolePadding;

@@ -37,6 +37,7 @@ namespace SqueakyLane.Presentation
         private bool frozen;
         // Lớp băng đầy đủ (viền, tuyết, thẻ đếm). Chưa dựng trong scene thì dùng lớp phủ đơn giản.
         private FrostView frostView;
+        private WandShow wand;
         // 036: nút đang được xem trước (phình lên) và nhãn nút xác nhận.
         private RectTransform highlighted;
         private Image highlightedIcon;
@@ -100,6 +101,31 @@ namespace SqueakyLane.Presentation
             if (beam != null && slot != null)
             {
                 beam.Play(slot.Rect, target);
+            }
+        }
+
+        // 040: gậy phép của Giải hộ, dựng lúc chạy cạnh tia booster. Chưa có ảnh thì trả null (xe chạy ngay).
+        public WandShow PlayWand(Vector2 screenPoint, System.Func<bool> running)
+        {
+            var slot = Slot(BoosterKind.Solve);
+            if (beam == null || slot == null)
+            {
+                return null;
+            }
+
+            if (wand == null)
+            {
+                wand = WandShow.Create((RectTransform)beam.transform, beam.Feel);
+            }
+
+            return wand != null && wand.Play(slot.Rect, screenPoint, running) ? wand : null;
+        }
+
+        public void StopWand()
+        {
+            if (wand != null)
+            {
+                wand.Stop();
             }
         }
 

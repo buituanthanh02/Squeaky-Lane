@@ -32,6 +32,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - Người làm yêu cầu (03/12): viền băng quanh màn chỉ nở sau khi pháo hoa nổ; Đóng băng dùng chồng được, không cộng dồn giây (mỗi lần vẫn tốn một lượt). `LevelTimer.Freeze`, `BoosterHud.TickFrost`, `BoosterBeam.FireworkInFlight`; bắn chồng thì dọn hạt lượt trước. EditMode 801 qua, 1 bỏ qua. Play màn 11 (gọi thẳng `UseFreeze`, không qua bảng xem trước): đang bay chưa có viền, nổ xong mới có; lần hai lúc còn 6,8 s thì về 10 s; ô booster vẫn bấm được. Lượt Đóng băng trả lại 7, xu 950, tim 4.
 
+- **Gậy phép Giải hộ (người làm yêu cầu 03/12):** `WandShow` + `FeelConfig` nhóm 040 Gậy; gậy cắt từ icon (Antigravity lỗi 503), cú bụp Antigravity vẽ (040-b). `OutlineMove` thay `FocusMove` (viền chạm). EditMode 801 qua, 1 bỏ qua; Play màn 11 chạy `BeginSolve` thẳng (không qua bảng xem trước): gậy → bụp → viền → 3 nước; lượt Giải hộ trả lại 15, xu 950.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

@@ -24,6 +24,7 @@ namespace SqueakyLane.Presentation
         private float[] bitSize, bitSpin;
 
         public bool IsPlaying => enabled;
+        public FeelConfig Feel => feel;
 
         // 040: pháo hoa còn đang bay, chưa nổ tới đích.
         public bool FireworkInFlight => enabled && bits.Length > 0 && age < feel.BeamSeconds;
