@@ -32,7 +32,7 @@ namespace SqueakyLane.Game
         private float tapAssistMilliseconds = 12;
         public float TapAssistMilliseconds => tapAssistMilliseconds;
         [SerializeField, Range(0, .6f), Tooltip("040: giữ yên tay trên xe bấy nhiêu giây thì xe chạy luôn, không đợi nhả. 0 = đợi nhả tay.")]
-        private float tapHoldSeconds = .1f;
+        private float tapHoldSeconds = .15f;
         public float TapHoldSeconds => tapHoldSeconds;
         [SerializeField, Min(1), Tooltip("Số nước tạm tính giờ cho màn 17–19 chưa biết tối ưu.")]
         private int unknownMinimumMoves = 20;

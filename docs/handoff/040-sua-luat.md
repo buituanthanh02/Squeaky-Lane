@@ -12,7 +12,7 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 - Bộ giải chạy một mạch lúc chạm, giới hạn `searchMaxStates`; **chưa đo thời gian** trên 25 màn.
 - `BoosterBeam` + `FeelConfig` nhóm 040: quả cầu, chớp, hạt bung; chưa gán ảnh nên game vẫn chạy tia cũ.
 
-- **Hết khựng:** chạm không đợi nhả, giữ yên `tapHoldSeconds` 0,1 s là chạy; bộ giải lúc chạm giới hạn `tapAssistMilliseconds` 12 ms. Log lúc dò: tay giữ chuột 217–250 ms, xử lý 0–2 ms.
+- **Hết khựng:** chạm không đợi nhả, giữ yên `tapHoldSeconds` 0,15 s là chạy (người làm chơi thử 03/12, đổi từ 0,1; phần còn lại duyệt); bộ giải lúc chạm giới hạn `tapAssistMilliseconds` 12 ms. Log lúc dò: tay giữ chuột 217–250 ms, xử lý 0–2 ms.
 - **Viền chạm:** `touchOutlineWidth` 5,6 → 2,8.
 - **Xe dáng gốc:** co `Visual` của 6 prefab xe nhỏ (xanh dương .788×.991, vàng .806×.911, xanh lá .754×1.012, tím .668×1.080, cam .738×1.040, hồng .589×1.199; đáy giữ y=-0,330, bánh tròn lại). Xe tải và collider không đổi. `CarCatalog` chỉnh lại vùng kính; bóng và hiệu ứng đường theo chiều dài hình (`UiTheme.carShadowOverhang` .45). Cú chồm tới chạm đầu thật (`CarView.NoseGap`), không giữ chỗ nên không làm xe khác chờ.
 - **Lỗi mất nút xoay** sau Hoàn tác trong hộp Kẹt xe: `TableButtons` nghe `GameSession.Changed`. Test `TableButtonsComeBackAfterRewind`.
