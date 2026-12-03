@@ -140,7 +140,7 @@ namespace SqueakyLane.Presentation
                 previewText.text = text;
             }
 
-            UnityObjects.Show(previewInfo, true);
+            UiMotion.Set(previewInfo, true, Theme);
             if (confirmLabel != null)
             {
                 confirmLabel.text = confirmText;
@@ -243,13 +243,16 @@ namespace SqueakyLane.Presentation
             return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
         }
 
+        // 038: như BoosterDialogs.Theme.
+        public UiTheme Theme { get; set; }
+
         public void ShowAim(bool visible, string message)
         {
             if (!visible)
             {
                 HideFocus();
                 RestoreOrder();
-                UnityObjects.Show(previewInfo, false);
+                UiMotion.Set(previewInfo, false, Theme);
                 Highlight(null, 1);
                 if (confirm != null)
                 {
@@ -257,7 +260,7 @@ namespace SqueakyLane.Presentation
                 }
             }
 
-            UnityObjects.Show(aim, visible);
+            UiMotion.Set(aim, visible, Theme);
             if (visible && aimText != null)
             {
                 aimText.text = message;

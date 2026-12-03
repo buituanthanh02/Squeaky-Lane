@@ -77,7 +77,7 @@ namespace SqueakyLane.Presentation
         private int[] order;
         private int selected;
         private string levelName;
-        private float hudIn, stuckWait;
+        private float hudIn, stuckWait, timeUpWait;
         private bool mechanicsDirty;
         private bool CanPlay => !transitioning && navigator != null && navigator.Screen == ScreenState.Playing;
         // 024: đã biết hết đường thắng và có hộp Kẹt xe: khóa bãi, dừng đồng hồ chờ mở hộp.
@@ -318,6 +318,7 @@ namespace SqueakyLane.Presentation
             mechanicsDirty = false;
             lastCountdownSecond = -1;
             stuckWait = 0;
+            timeUpWait = 0;
             animator.Paused = false;
             SetBoardVisible(true);
             BeginIntro();
@@ -437,7 +438,7 @@ namespace SqueakyLane.Presentation
         }
 
         private bool CanPreviewUndo() =>
-            CanPlay && !DeadEnd && !IntroOpen && !BoosterOccupied && session != null && !session.IsWin && tutorial.AllowsUndo && undos.CanUse;
+            CanPlay && !DeadEnd && !IntroOpen && !BoosterOccupied && session != null && !session.IsWin && !timer.IsOver && tutorial.AllowsUndo && undos.CanUse;
 
         private void UndoNow()
         {
@@ -490,6 +491,9 @@ namespace SqueakyLane.Presentation
             {
                 return;
             }
+
+            // 038: vừa phát hiện kẹt thì xe giật mình, bãi rung nhẹ, rồi mới tới hộp.
+            if (stuckWait <= 0) { Jolt(); }
 
             stuckWait += Time.unscaledDeltaTime;
             if (stuckWait >= feelConfig.StuckDialogDelaySeconds)
@@ -649,9 +653,36 @@ namespace SqueakyLane.Presentation
             }
             else if (timer.IsOver)
             {
+                // 038: nhịp báo trước (đồng hồ phồng, xe giật, băng chữ) rồi mới mở bảng. Bãi đã khóa vì hết giờ.
+                if (timeUpWait <= 0)
+                {
+                    Jolt();
+                    navigationView.PulseClock(feelConfig.TimeUpLeadSeconds, feelConfig.TimeUpClockPeak);
+                    SetMessage("Hết giờ!");
+                    feedback.Play(SoundCue.Stuck);
+                }
+
+                timeUpWait += Time.unscaledDeltaTime;
+                if (timeUpWait < feelConfig.TimeUpLeadSeconds)
+                {
+                    return;
+                }
+
                 feedback.Result(false);
                 FinishAttempt(NavigationAction.Lost);
             }
+        }
+
+        // 038: mọi xe còn trong bãi nảy một cái và camera rung nhẹ, báo là lượt chơi có chuyện.
+        private void Jolt()
+        {
+            for (int i = 0; i < board.CarCount; i++)
+            {
+                var car = board.Car(i);
+                if (car != null && car.gameObject.activeSelf) { car.Hit(i % 2 == 0 ? Vector3.right : Vector3.left); }
+            }
+
+            if (feelEffects != null) { feelEffects.Shake(feelConfig.LoseCameraShake); }
         }
 
         private void HideWinShow()
@@ -897,7 +928,16 @@ namespace SqueakyLane.Presentation
             var loading = navigationView.Loading != null && feelConfig.LoadingSeconds > 0 && ChangesPlace(commands) ? navigationView.Loading : null;
             if (loading != null)
             {
-                loading.Show();
+                // 038: màn tải mờ vào thay vì đập vào mặt trong một khung hình.
+                float rise = feelConfig.LoadingFadeInSeconds;
+                loading.SetProgress(0);
+                for (float elapsed = 0; elapsed < rise; elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxLoadingStep))
+                {
+                    loading.SetAlpha(Mathf.Max(.01f, elapsed / rise));
+                    yield return null;
+                }
+
+                loading.SetAlpha(1);
                 yield return Load(loading, 0, .45f, feelConfig.LoadingSeconds * .45f);
             }
             else if (cover)

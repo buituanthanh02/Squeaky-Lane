@@ -184,6 +184,8 @@ namespace SqueakyLane.Presentation
                 button.onClick.AddListener(() => PickLevel(index));
             }
             if (levelMap != null) { levelMap.Arrange(levelNodes); }
+            if (boosterHud != null) { boosterHud.Theme = theme; }
+            if (boosterDialogs != null) { boosterDialogs.Theme = theme; }
             // 016: main menu nằm trên màn Chọn màn (cùng trạng thái LevelSelect của Navigator), nên không đổi luồng điều hướng tầng Game.
             // Bấm giữa lúc nút đang đổi số thì chốt số mới ngay, để chữ trên nút khớp màn sẽ vào.
             if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { if (playPop != null) { playPop.Complete(); } ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
@@ -318,7 +320,9 @@ namespace SqueakyLane.Presentation
             }
             else if (state != ScreenState.LevelSelect) { SetMainMenu(false); }
             UnityObjects.Show(playing, state != ScreenState.LevelSelect); // HUD vẫn thấy sau lớp tối của dialog.
-            UnityObjects.Show(paused, state == ScreenState.Paused); UnityObjects.Show(won, state == ScreenState.Won); UnityObjects.Show(lost, state == ScreenState.Lost && failedDialog == null);
+            // 038: bảng này thay bảng kia (kẹt → thất bại, tạm dừng → xác nhận) thì giữ nguyên lớp tối.
+            bool swap = state != shownScreen && DialogFor(state) != null && DialogFor(shownScreen) != null && DialogFor(state) != DialogFor(shownScreen);
+            Motion(paused, state == ScreenState.Paused, swap); Motion(won, state == ScreenState.Won, swap, true); Motion(lost, state == ScreenState.Lost && failedDialog == null, swap, true);
             // 026: hết giờ dùng chung hộp Thất bại, chỉ khác dòng chữ.
             bool timeUp = state == ScreenState.Lost && failedDialog != null;
             if (failedMessage != null && (timeUp || state == ScreenState.Failed))
@@ -326,11 +330,11 @@ namespace SqueakyLane.Presentation
                 // Câu dài hơn thu nhỏ để vẫn nằm một dòng trong ô.
                 failedMessage.text = timeUp ? "Hết giờ!" : OutOfUndos ? "<size=68%>Hết lượt hoàn tác!</size>" : "Thất bại!";
             }
-            if (stuckDialog != null) { UnityObjects.Show(stuckDialog, state == ScreenState.Stuck); }
-            if (failedDialog != null) { UnityObjects.Show(failedDialog, state == ScreenState.Failed || timeUp); }
+            Motion(stuckDialog, state == ScreenState.Stuck, swap, true);
+            Motion(failedDialog, state == ScreenState.Failed || timeUp, swap, true);
             if (confirmDialog != null)
             {
-                UnityObjects.Show(confirmDialog, state == ScreenState.ConfirmLeave);
+                Motion(confirmDialog, state == ScreenState.ConfirmLeave, swap);
                 if (state == ScreenState.ConfirmLeave && confirmAcceptLabel != null) { confirmAcceptLabel.text = LeaveText(LeaveAction); }
             }
             playing.interactable = playing.blocksRaycasts = state == ScreenState.Playing;
@@ -357,6 +361,8 @@ namespace SqueakyLane.Presentation
             if (shownScreen == ScreenState.LevelSelect && state != shownScreen) { faceIndex = homeIndex; }
             shownScreen = state;
         }
+        private void Motion(CanvasGroup dialog, bool visible, bool swap, bool stagger = false) =>
+            UiMotion.Set(dialog, visible, theme, swap, stagger);
         private CanvasGroup DialogFor(ScreenState state)
         {
             switch (state)
@@ -413,6 +419,14 @@ namespace SqueakyLane.Presentation
         {
             float low = theme != null ? theme.StuckAlphaMin : .2f, high = theme != null ? theme.StuckAlphaMax : 1;
             return Mathf.Lerp(low, high, .5f + .5f * Mathf.Cos(stuckAge / StuckPeriod * 2 * Mathf.PI));
+        }
+        // 038: hết giờ thì đồng hồ phồng một nhịp trước khi bảng hiện.
+        public void PulseClock(float seconds, float peak)
+        {
+            if (clockFill == null || !Application.isPlaying) { return; }
+            var pop = clockFill.GetComponent<DialogPop>();
+            if (pop == null) { pop = clockFill.gameObject.AddComponent<DialogPop>(); }
+            pop.Play(seconds, 1, peak);
         }
         public void SetFade(float alpha)
         { if (fadeOverlay == null) return; var color = fadeOverlay.color; color.a = alpha; fadeOverlay.color = color; fadeOverlay.raycastTarget = alpha > 0; }
@@ -507,7 +521,7 @@ namespace SqueakyLane.Presentation
             if (theme == null || !theme.HasHudSkin || messageBubble == null) { return; }
             messageText.text = message;
             messageAge = 0;
-            messageBubble.alpha = string.IsNullOrEmpty(message) ? 0 : 1;
+            messageBubble.alpha = string.IsNullOrEmpty(message) ? 0 : Application.isPlaying ? .01f : 1;
             messageBubble.interactable = false;
             messageBubble.blocksRaycasts = false;
         }
@@ -520,7 +534,9 @@ namespace SqueakyLane.Presentation
         {
             if (theme == null || messageBubble == null || messageBubble.alpha <= 0) { return; }
             messageAge += deltaTime;
-            messageBubble.alpha = 1 - Mathf.Clamp01((messageAge - theme.MessageHoldSeconds) / theme.MessageFadeSeconds);
+            // 038: bong bóng mờ vào rồi mới giữ và tan.
+            float rise = theme.UiFadeSeconds > 0 ? Mathf.Clamp01(messageAge / theme.UiFadeSeconds) : 1;
+            messageBubble.alpha = Mathf.Min(Mathf.Max(.01f, rise), 1 - Mathf.Clamp01((messageAge - theme.MessageHoldSeconds) / theme.MessageFadeSeconds));
         }
         private void OnDisable()
         {

@@ -199,7 +199,7 @@ MonoBehaviour:
     down: {fileID: 21300000, guid: 853e497be2387f64fb7089901e5eb3cf, type: 3}
   pressedLabelDrop: 7
   dialogPopSeconds: 0.22
-  dialogPopFrom: 0.85
+  dialogPopFrom: 0.72
   dialogPopOver: 1.05
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
   carOutline: {fileID: 11400000, guid: 079e4eb7c0536214e87c6448998105a7, type: 2}

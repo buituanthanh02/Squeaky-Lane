@@ -595,7 +595,7 @@ namespace SqueakyLane.Game
 | 034 | Trang Chọn màn thành con đường lên mây, nhớ màn đang đứng, sửa ô Khó hóa xanh khi vuốt (bản tạm, bản đồ có cảnh để sau) | chung nhánh `032-cai-dat` | Claude | Chờ người làm chơi thử | — | 029 |
 | 035 | Sửa lỗi bảng DEV, "Mua & dùng" booster, tặng 2 lượt, dạy chụm hai ngón ở màn 2 | `035-dev-booster` (mở 01/12 từ `032-cai-dat`) | Claude | Chờ người làm chơi thử | — | 019, 029 |
 | 036 | Xe đẹp hơn: viền 1,0, sơn bớt bóng, xe tải đồ chơi thùng hở có dải màu như xe con; viền phố 0,5; mép mắt liền; nền bãi gạch mờ; cảnh xa rõ lại và khay booster; header một hàng xu · giờ · màn; xe chậm một lần ở cổng, bỏ bứt tốc lúc thắng; rửa xe ở hầm có nước, bọt, sao | `036-xe-dep` (mở 01/12 từ `035-dev-booster`) | Claude | Chờ người làm chơi thử | — | 010, 029, 030 |
-| 038 | Chuyển cảnh và mở/đóng bảng cho mượt | `038-chuyen-canh` (mở 03/12 từ `036-xe-dep`, vì `main` chưa có 036) | Claude | Mới mở, chưa làm | — | 030, 036 |
+| 038 | Chuyển cảnh và mở/đóng bảng cho mượt | `038-chuyen-canh` (mở 03/12 từ `036-xe-dep`, vì `main` chưa có 036) | Claude | Chờ người làm chơi thử | — | 030, 036 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

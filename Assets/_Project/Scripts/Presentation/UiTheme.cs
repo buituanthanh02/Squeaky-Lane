@@ -220,8 +220,23 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("030: hình nút lúc đang giữ (mặt lõm vào viền), ghép theo hình thường.")] private PressedSprite[] pressedSprites = new PressedSprite[0];
         [SerializeField, Range(0, 24), Tooltip("030: chữ lún theo mặt nút khi đang giữ, đơn vị Canvas.")] private float pressedLabelDrop = 8;
         [SerializeField, Range(0, 1), Tooltip("030: bảng mở trong bao lâu, giây. 0 = hiện ngay.")] private float dialogPopSeconds = .22f;
-        [SerializeField, Range(.5f, 1), Tooltip("030: cỡ lúc bắt đầu mở bảng.")] private float dialogPopFrom = .85f;
+        [SerializeField, Range(.5f, 1), Tooltip("030: cỡ lúc bắt đầu mở bảng.")] private float dialogPopFrom = .72f;
         [SerializeField, Range(1, 1.3f), Tooltip("030: cỡ vượt đỉnh khi mở bảng.")] private float dialogPopOver = 1.05f;
+        [Header("038: mở và đóng bảng")]
+        [SerializeField, Range(0, .5f), Tooltip("Lớp tối và bảng mờ vào trong bao lâu, giây. 0 = bật tắt ngay.")] private float uiFadeSeconds = .18f;
+        [SerializeField, Range(.05f, .4f), Tooltip("Bảng tan đi trong bao lâu khi đóng, giây.")] private float uiCloseSeconds = .16f;
+        [SerializeField, Range(.5f, 1), Tooltip("Thẻ co về cỡ này khi đóng.")] private float uiCloseScale = .88f;
+        [SerializeField, Range(0, .6f), Tooltip("Sau khi mở bao lâu thì nút nhận chạm, giây.")] private float uiInputDelay = .25f;
+        [SerializeField, Range(0, .5f), Tooltip("Nút đầu tiên bật ra sau bao lâu, giây (bảng thắng, thua, kẹt, mua).")] private float uiStaggerDelay = .16f;
+        [SerializeField, Range(0, .2f), Tooltip("Hai nút cách nhau bao lâu, giây.")] private float uiStaggerStep = .07f;
+        [SerializeField, Range(.05f, .4f), Tooltip("Một nút bật ra trong bao lâu, giây.")] private float uiStaggerSeconds = .18f;
+        public float UiFadeSeconds => uiFadeSeconds;
+        public float UiCloseSeconds => Mathf.Max(.05f, uiCloseSeconds);
+        public float UiCloseScale => uiCloseScale;
+        public float UiInputDelay => uiInputDelay;
+        public float UiStaggerDelay => uiStaggerDelay;
+        public float UiStaggerStep => uiStaggerStep;
+        public float UiStaggerSeconds => Mathf.Max(.05f, uiStaggerSeconds);
         public float PressedLabelDrop => pressedLabelDrop;
         public float DialogPopSeconds => dialogPopSeconds;
         public float DialogPopFrom => dialogPopFrom;

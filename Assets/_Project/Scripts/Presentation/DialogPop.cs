@@ -35,6 +35,9 @@ namespace SqueakyLane.Presentation
             return Mathf.Lerp(overScale, 1, Mathf.SmoothStep(0, 1, (t - Peak) / (1 - Peak)));
         }
 
+        // 038: dừng giữa chừng và trả thẻ về cỡ thật (trước khi chạy hiệu ứng đóng).
+        public void Stop() { Finish(); }
+
         public void Advance(float delta)
         {
             if (!playing) { return; }

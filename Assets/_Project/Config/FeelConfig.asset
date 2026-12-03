@@ -22,7 +22,7 @@ MonoBehaviour:
   rotateMidScale: 0.65
   transitionSeconds: 0.2
   winDialogDelaySeconds: 0.9
-  stuckDialogDelaySeconds: 0.7
+  stuckDialogDelaySeconds: 0.45
   sfxVolume: 0.7
   musicVolume: 0.35
   musicDuckLevel: 0.3

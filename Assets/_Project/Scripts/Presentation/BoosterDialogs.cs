@@ -52,6 +52,9 @@ namespace SqueakyLane.Presentation
             Hide();
         }
 
+        // 038: NavigationView đưa theme vào để hộp mở và đóng cùng kiểu với các bảng khác.
+        public UiTheme Theme { get; set; }
+
         public void ShowUnlock(Sprite icon, string title, string text, Action done)
         {
             Hide();
@@ -74,7 +77,7 @@ namespace SqueakyLane.Presentation
                 unlockText.text = text;
             }
 
-            UnityObjects.Show(unlock, true);
+            UiMotion.Set(unlock, true, Theme, false, true);
         }
 
         public void ShowBuy(Sprite icon, string title, string text, int price, int coins, Action accept, Action cancel)
@@ -115,7 +118,7 @@ namespace SqueakyLane.Presentation
                 buyButton.interactable = enough;
             }
 
-            UnityObjects.Show(buy, true);
+            UiMotion.Set(buy, true, Theme, false, true);
         }
 
         // Nút Back của Android: chỉ hộp mua đóng được; hộp mở khóa phải bấm Tiếp tục.
@@ -131,8 +134,8 @@ namespace SqueakyLane.Presentation
         {
             UnlockOpen = BuyOpen = false;
             unlockDone = buyAccept = buyCancel = null;
-            UnityObjects.Show(unlock, false);
-            UnityObjects.Show(buy, false);
+            UiMotion.Set(unlock, false, Theme);
+            UiMotion.Set(buy, false, Theme);
         }
 
         private void Update()
