@@ -21,8 +21,6 @@ namespace SqueakyLane.Presentation
         private float age, from;
         private bool opening, closing, swapped, closingCard;
 
-        public bool Closing => closing;
-
         // swap: đang có bảng khác che sẵn, giữ nguyên lớp tối và chỉ đổi thẻ (tránh lóe sáng một nhịp).
         public static void Set(CanvasGroup target, bool visible, UiTheme theme, bool swap = false, bool stagger = false)
         {
@@ -196,9 +194,7 @@ namespace SqueakyLane.Presentation
                 blocker.GetComponent<Image>().color = Color.clear;
                 var rect = (RectTransform)blocker.transform;
                 rect.SetParent(transform, false);
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                UiNodes.Stretch(rect);
             }
 
             if (on) { blocker.transform.SetAsLastSibling(); }

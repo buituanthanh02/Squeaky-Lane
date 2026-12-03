@@ -54,7 +54,6 @@ namespace SqueakyLane.Presentation
         }
         // 036: vừa rửa sạch ở hầm: xe nảy lên và vệt sáng quét qua sơn.
         private CarShine shine;
-        public bool Shining => shine != null && shine.Playing;
         public void Celebrate()
         {
             if (feel == null || !feel.WashShow.enabled) { return; }

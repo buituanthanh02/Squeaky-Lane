@@ -208,12 +208,12 @@ namespace SqueakyLane.Presentation
 
             root = Node("021 WinShow", parent);
             root.SetSiblingIndex(siblingIndex);
-            Stretch(root, 0);
+            UiNodes.Stretch(root, 0);
             group = root.gameObject.AddComponent<CanvasGroup>();
 
             // Nền tối tràn ra ngoài safe area để che cả vùng tai thỏ.
             var shade = Node("Dim", root);
-            Stretch(shade, Bleed);
+            UiNodes.Stretch(shade, Bleed);
             dim = shade.gameObject.AddComponent<Image>();
             var skip = shade.gameObject.AddComponent<Button>();
             skip.transition = Selectable.Transition.None;
@@ -221,13 +221,13 @@ namespace SqueakyLane.Presentation
 
             // Logo và pháo chung một nhóm để tan cùng nhau, không kéo theo nền tối.
             stageRoot = Node("Show", root);
-            Stretch(stageRoot, 0);
+            UiNodes.Stretch(stageRoot, 0);
             stageGroup = stageRoot.gameObject.AddComponent<CanvasGroup>();
             stageGroup.blocksRaycasts = false;
 
             // Pháo vẽ trước logo để chữ luôn nằm trên.
             var fireworks = Node("Burst", stageRoot);
-            Stretch(fireworks, 0);
+            UiNodes.Stretch(fireworks, 0);
             burst = fireworks.gameObject.AddComponent<WinBurst>();
             burst.Configure(theme, feel);
 
@@ -258,14 +258,6 @@ namespace SqueakyLane.Presentation
             var rect = (RectTransform)item.transform;
             rect.SetParent(owner, false);
             return rect;
-        }
-
-        private static void Stretch(RectTransform rect, float bleed)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(-bleed, -bleed);
-            rect.offsetMax = new Vector2(bleed, bleed);
         }
 
         private enum Role { Back, Letter, Word, Deco }

@@ -70,7 +70,5 @@ namespace SqueakyLane.Game
             progress.SetHearts(count + 1, count + 1 >= Max ? 0 : progress.HeartSince);
             return true;
         }
-
-        public void Refill() => progress.SetHearts(Max, 0);
     }
 }

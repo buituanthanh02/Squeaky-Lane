@@ -56,9 +56,7 @@ namespace SqueakyLane.Presentation
             root.transform.SetParent(canvas.transform, false);
             root.transform.SetAsFirstSibling(); // Dialog/fade luôn nằm trên nút chơi.
             var rootRect = root.GetComponent<RectTransform>();
-            rootRect.anchorMin = Vector2.zero;
-            rootRect.anchorMax = Vector2.one;
-            rootRect.offsetMin = rootRect.offsetMax = Vector2.zero;
+            UiNodes.Stretch(rootRect);
             carFootprints = new BoxCollider[session.State.CarCount];
             for (int i = 0; i < carFootprints.Length; i++)
             {

@@ -73,9 +73,7 @@ namespace SqueakyLane.Presentation
             delta = Instantiate(value, ghost, false);
             delta.name = "039 Delta";
             var rect = delta.rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            UiNodes.Stretch(rect);
             delta.alignment = TextAlignmentOptions.Center;
             delta.color = Color.white;
             delta.raycastTarget = false;

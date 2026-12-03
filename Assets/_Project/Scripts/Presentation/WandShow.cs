@@ -32,25 +32,13 @@ namespace SqueakyLane.Presentation
                 return null;
             }
 
-            var root = new GameObject("040 Wand", typeof(RectTransform));
-            root.layer = parent.gameObject.layer;
-            var rect = (RectTransform)root.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var rect = UiNodes.FullArea(parent, "040 Wand");
+            var root = rect.gameObject;
             var show = root.AddComponent<WandShow>();
             show.feel = feel;
             if (feel.WandTrailSprite != null)
             {
-                var band = new GameObject("Cầu vồng", typeof(RectTransform), typeof(CanvasRenderer), typeof(RainbowTrail));
-                band.layer = root.layer;
-                var area = (RectTransform)band.transform;
-                area.SetParent(rect, false);
-                area.anchorMin = Vector2.zero;
-                area.anchorMax = Vector2.one;
-                area.offsetMin = area.offsetMax = Vector2.zero;
-                show.trail = band.GetComponent<RainbowTrail>();
+                show.trail = UiNodes.FullArea(rect, "Cầu vồng", typeof(CanvasRenderer), typeof(RainbowTrail)).GetComponent<RainbowTrail>();
                 show.trail.Setup(feel.WandTrailSprite.texture, feel.WandTrailWidth, feel.WandTrailSeconds);
             }
 
@@ -62,13 +50,7 @@ namespace SqueakyLane.Presentation
 
         private static Image Child(RectTransform parent, string name, Sprite sprite, Vector2 pivot)
         {
-            var item = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            item.layer = parent.gameObject.layer;
-            item.transform.SetParent(parent, false);
-            var image = item.GetComponent<Image>();
-            image.sprite = sprite;
-            image.raycastTarget = false;
-            image.preserveAspect = true;
+            var image = UiNodes.Picture(parent, name, sprite);
             image.rectTransform.pivot = pivot;
             return image;
         }

@@ -44,7 +44,6 @@ namespace SqueakyLane.Presentation
         private int nextId;
 
         public bool Ready => batch != null && settings != null && settings.Ready && view != null;
-        public int SpriteCount => batch != null ? batch.Count : 0;
         public int ActiveWashes
         {
             get
