@@ -44,6 +44,9 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 039: xu thưởng đã cộng vào tổng nhưng chưa bay vào ô tiền.
+        public int Pending => pending;
+
         public void SetTotal(int value)
         {
             total = value;

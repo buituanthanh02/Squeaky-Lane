@@ -31,6 +31,10 @@ namespace SqueakyLane.Presentation
         {
             var clone = Instantiate(source, dialog, false);
             clone.name = name;
+            // Bảng Tạm dừng, Thắng có lớp tối to hơn màn hình: hạ ô xuống đúng phần tràn để vẫn tính từ mép trên.
+            var area = dialog as RectTransform;
+            var screen = dialog.parent as RectTransform;
+            if (area != null && screen != null) { position.y -= Mathf.Max(0, (area.rect.height - screen.rect.height) * .5f); }
             clone.anchoredPosition = position;
             var faded = clone.GetComponent<CanvasGroup>();
             if (faded != null) { faded.alpha = 1; }

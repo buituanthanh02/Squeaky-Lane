@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -123,74 +124,81 @@ namespace SqueakyLane.Presentation
             heartTimer.text = onHeart ? state : count + " · " + state;
         }
 
-        private CornerPill confirmHearts, failedHearts, buyHearts, buyCoinPill, confirmCoins, failedCoins;
+        // 039: ô xu và ô tim chép riêng cho từng bảng, tạo khi bảng mở lần đầu.
+        private readonly Dictionary<Transform, CornerPill> heartPills = new Dictionary<Transform, CornerPill>();
+        private readonly Dictionary<Transform, CornerPill> coinPills = new Dictionary<Transform, CornerPill>();
+        private Transform buyPanel;
 
-        // 039: mọi bảng đều có xu góc trái và tim góc phải để người chơi luôn thấy mình còn bao nhiêu.
+        // 039: mọi bảng trong màn đều có xu góc trái và tim góc phải để người chơi luôn thấy mình còn bao nhiêu.
         public void ShowHeartStatus(ScreenState state, int count, int max, int secondsToNext, bool lost, int coins, FeelConfig feel)
         {
+            var dialog = DialogFor(state);
+            if (dialog == null) { return; }
+            var panel = dialog.transform;
+            // Bảng Thắng: xu thưởng chưa "Nhận" nên ô còn ghi số cũ, khớp với số xu bay vào ở menu.
+            if (state == ScreenState.Won && reward != null) { coins = Mathf.Max(0, coins - reward.Pending); }
+            ShowCoins(panel, coins, feel);
+            var pill = HeartPill(panel, feel);
+            if (pill == null) { return; }
             string clock = HeartClock(count, max, secondsToNext);
-            if (state == ScreenState.ConfirmLeave)
-            {
-                ShowCoins(ref confirmCoins, confirmDialog != null ? confirmDialog.transform : null, coins, feel);
-                var pill = HeartPill(ref confirmHearts, confirmDialog != null ? confirmDialog.transform : null, feel);
-                if (pill != null)
-                {
-                    pill.ShowValue(count.ToString(), clock, true);
-                    pill.SetPlus(count < max, PressHeartPlus);
-                }
-            }
-            else if (state == ScreenState.Failed || state == ScreenState.Lost)
-            {
-                ShowCoins(ref failedCoins, failedDialog != null ? failedDialog.transform : null, coins, feel);
-                var pill = HeartPill(ref failedHearts, failedDialog != null ? failedDialog.transform : null, feel);
-                if (pill == null) { return; }
-                pill.SetPlus(count < max, PressHeartPlus);
-                // Không mất tim (màn dạy, lệnh dev) thì chỉ hiện số đang có.
-                if (!lost) { pill.ShowValue(count.ToString(), clock, false); return; }
-                int before = Mathf.Min(max, count + 1);
-                pill.ShowChange(before.ToString(), HeartClock(before, max, secondsToNext), count.ToString(), clock, "-1", feel.HeartLossDelay);
-            }
+            pill.SetPlus(count < max, PressHeartPlus);
+            bool failed = state == ScreenState.Failed || state == ScreenState.Lost;
+            // Không mất tim (màn dạy, lệnh dev) thì chỉ hiện số đang có; hộp hỏi thì tim đập báo trước.
+            if (!failed || !lost) { pill.ShowValue(count.ToString(), clock, state == ScreenState.ConfirmLeave); return; }
+            int before = Mathf.Min(max, count + 1);
+            pill.ShowChange(before.ToString(), HeartClock(before, max, secondsToNext), count.ToString(), clock, "-1", feel.HeartLossDelay);
         }
 
         // 039: hộp mua (booster hay tim): xu góc trái, tim góc phải.
         public void DressBuyDialog(Transform panel, int coins, int count, int max, int secondsToNext, FeelConfig feel)
         {
-            ShowCoins(ref buyCoinPill, panel, coins, feel);
-            var heartPill = HeartPill(ref buyHearts, panel, feel);
+            buyPanel = panel;
+            ShowCoins(panel, coins, feel);
+            var heartPill = HeartPill(panel, feel);
             if (heartPill == null) { return; }
             heartPill.SetPlus(false);
             heartPill.ShowValue(count.ToString(), HeartClock(count, max, secondsToNext), false);
         }
 
-        // 039: vừa mua được tim: tim +1, xu trừ giá, giống cách diễn lúc mất tim.
+        // 039: vừa mua được tim: tim +1, xu trừ giá, giống cách diễn lúc mất tim. Bảng còn mở phía sau theo số mới.
         public void PlayHeartBought(int count, int max, int secondsToNext, int coins, int price, FeelConfig feel)
         {
             string clock = HeartClock(count, max, secondsToNext);
-            if (buyHearts != null) { buyHearts.ShowChange((count - 1).ToString(), "", count.ToString(), clock, "+1", 0); }
-            if (buyCoinPill != null) { buyCoinPill.ShowChange((coins + price).ToString(), "", coins.ToString(), "", "-" + price, 0); }
-            // Bảng thua còn mở phía sau thì ô tim của nó cũng theo số mới.
-            foreach (var pill in new[] { failedCoins, confirmCoins })
+            foreach (var pair in coinPills)
             {
-                if (pill != null) { pill.ShowValue(coins.ToString(), "", false); }
+                if (pair.Key == buyPanel) { pair.Value.ShowChange((coins + price).ToString(), "", coins.ToString(), "", "-" + price, 0); }
+                else { pair.Value.ShowValue(coins.ToString(), "", false); }
             }
 
-            foreach (var pill in new[] { failedHearts, confirmHearts })
+            foreach (var pair in heartPills)
             {
-                if (pill == null || !pill.gameObject.activeSelf) { continue; }
-                pill.ShowValue(count.ToString(), clock, pill == confirmHearts);
-                pill.SetPlus(count < max, PressHeartPlus);
+                if (pair.Key == buyPanel)
+                {
+                    pair.Value.ShowChange((count - 1).ToString(), "", count.ToString(), clock, "+1", 0);
+                    continue;
+                }
+
+                pair.Value.ShowValue(count.ToString(), clock, confirmDialog != null && pair.Key == confirmDialog.transform);
+                pair.Value.SetPlus(count < max, PressHeartPlus);
             }
         }
 
-        // 039: bảng đang có ô góc thì ô xu, ô tim của menu phía sau mờ đi, khỏi thấy hai ô chồng lệch.
+        // 039: bảng đang có ô góc thì ô xu, ô tim của menu và HUD phía sau mờ đi, khỏi thấy hai ô chồng lệch.
         private void LateUpdate()
         {
             if (heartIcon == null) { return; }
             var heartSource = heartIcon.transform.parent;
-            Fade(heartSource, Mathf.Max(Cover(confirmHearts), Mathf.Max(Cover(failedHearts), Cover(buyHearts))));
-            float coins = Mathf.Max(Cover(buyCoinPill), Mathf.Max(Cover(confirmCoins), Cover(failedCoins)));
+            Fade(heartSource, Cover(heartPills));
+            float coins = Cover(coinPills);
             Fade(heartSource.parent.Find("023 CoinPill"), coins);
             if (hudCoins != null) { Fade(hudCoins.transform.parent, coins); }
+        }
+
+        private static float Cover(Dictionary<Transform, CornerPill> pills)
+        {
+            float most = 0;
+            foreach (var pill in pills.Values) { most = Mathf.Max(most, Cover(pill)); }
+            return most;
         }
 
         private static float Cover(CornerPill pill)
@@ -215,29 +223,31 @@ namespace SqueakyLane.Presentation
 
         private static string HeartClock(int count, int max, int secondsToNext) => count >= max ? "Đầy" : FormatClock(secondsToNext);
 
-        private CornerPill HeartPill(ref CornerPill pill, Transform panel, FeelConfig feel)
+        private CornerPill HeartPill(Transform panel, FeelConfig feel)
         {
-            if (pill == null && panel != null && feel != null && heartCount != null && heartTimer != null && heartIcon != null)
+            if (panel == null || feel == null || heartCount == null || heartTimer == null || heartIcon == null) { return null; }
+            if (!heartPills.TryGetValue(panel, out var pill) || pill == null)
             {
                 pill = CornerPill.Create((RectTransform)heartIcon.transform.parent, panel, "039 Hearts", feel.HeartPillPosition,
                     heartIcon.name, heartIcon.name + "/" + heartCount.name, heartTimer.name, feel);
+                heartPills[panel] = pill;
             }
 
             return pill;
         }
 
-        private void ShowCoins(ref CornerPill pill, Transform panel, int coins, FeelConfig feel)
+        private void ShowCoins(Transform panel, int coins, FeelConfig feel)
         {
-            if (pill == null && panel != null && feel != null && heartIcon != null)
+            if (panel == null || feel == null || heartIcon == null) { return; }
+            if (!coinPills.TryGetValue(panel, out var pill) || pill == null)
             {
                 var source = heartIcon.transform.parent.parent.Find("023 CoinPill") as RectTransform;
-                if (source != null)
-                {
-                    pill = CornerPill.Create(source, panel, "039 Coins", feel.CoinPillPosition, "Xu", "Số tiền", null, feel);
-                }
+                if (source == null) { return; }
+                pill = CornerPill.Create(source, panel, "039 Coins", feel.CoinPillPosition, "Xu", "Số tiền", null, feel);
+                coinPills[panel] = pill;
             }
 
-            if (pill != null) { pill.ShowValue(coins.ToString(), "", false); }
+            pill.ShowValue(coins.ToString(), "", false);
         }
 
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
