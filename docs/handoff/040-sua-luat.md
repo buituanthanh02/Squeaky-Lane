@@ -28,6 +28,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Pháo hoa (đã gắn):** ảnh Antigravity vẽ (040-a), Claude bỏ nền đen và cắt 9 hạt bằng script vào `Art/UI/Fireworks040`, gán vào `FeelConfig` nhóm 040. Chụp màn 11 ở ba thời điểm (gọi thẳng hiệu ứng, không tốn lượt booster); xu 950, tim 5 giữ nguyên. EditMode 801 qua, 1 bỏ qua.
 
+- Người làm xem rồi yêu cầu (03/12): pháo hoa hào nhoáng hơn, tan chậm hơn — `FeelConfig` `fireworkFlashSize` 520→700, `fireworkBitCount` 22→40, `fireworkBitSize` (34,92)→(36,110), `fireworkSpread` 290→420, `fireworkFall` 90→140, `fireworkSeconds` 0,9→1,7, `beamFlashSeconds` 0,35→0,7. `tapHoldSeconds` 0,15→0,2.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

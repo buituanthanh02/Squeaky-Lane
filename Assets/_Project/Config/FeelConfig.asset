@@ -599,7 +599,7 @@ MonoBehaviour:
   beamArc: 130
   beamTrailSpacing: 0.03
   beamSize: {x: 96, y: 56}
-  beamFlashSeconds: 0.35
+  beamFlashSeconds: 0.7
   beamFlashSize: 300
   badgePopScale: 1.45
   badgePopSeconds: 0.3
@@ -616,12 +616,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e8babf96a6219cc4d83414cc709be8fc, type: 3}
   - {fileID: 21300000, guid: 547b2bae48e3f5140aa58b87af89d9b4, type: 3}
   fireworkBallSize: 170
-  fireworkFlashSize: 520
-  fireworkBitCount: 22
-  fireworkBitSize: {x: 34, y: 92}
-  fireworkSpread: 290
-  fireworkFall: 90
-  fireworkSeconds: 0.9
+  fireworkFlashSize: 700
+  fireworkBitCount: 40
+  fireworkBitSize: {x: 36, y: 110}
+  fireworkSpread: 420
+  fireworkFall: 140
+  fireworkSeconds: 1.7
   aimHolePadding: 24
   aimRingWidth: 14
   aimCornerRadius: 40
