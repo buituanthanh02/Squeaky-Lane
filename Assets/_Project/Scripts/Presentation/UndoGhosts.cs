@@ -69,6 +69,10 @@ namespace SqueakyLane.Presentation
             block = block ?? new MaterialPropertyBlock();
             block.SetColor("_Color", tint);
             var carTransform = car.transform;
+            // 036-e: xe đã ra khỏi bãi bị co về cỡ 0 nên không lấy được chỗ đặt lưới (hologram từng vô hình đúng với xe đó):
+            // đo ở cỡ thật rồi trả lại cỡ cũ.
+            var shownScale = carTransform.localScale;
+            carTransform.localScale = Vector3.one;
             var carScale = carTransform.lossyScale;
             var inverseRotation = Quaternion.Inverse(carTransform.rotation);
             foreach (var source in car.ModelRenderers)
@@ -96,6 +100,7 @@ namespace SqueakyLane.Presentation
                 renderer.SetPropertyBlock(block);
             }
 
+            carTransform.localScale = shownScale;
             roots.Add(root);
         }
 

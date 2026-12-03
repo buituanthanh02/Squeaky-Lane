@@ -216,6 +216,18 @@ namespace SqueakyLane.Game
         public float CraneCarrySideCells => craneCarrySideCells;
         public float CraneCarryHeight => craneCarryHeight;
 
+        // 036-e: Hoàn tác tua ngược.
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Hoàn tác: xe chạy lùi về chỗ cũ trong bao lâu, giây.")] private float undoRewindSeconds = .45f;
+        [SerializeField, Range(0, .3f), Tooltip("Hoàn tác: tới nơi thì trườn quá đà bao nhiêu ô rồi về lại (0 = không nhún).")] private float undoLandBump = .08f;
+        [SerializeField, Range(0, 2), Tooltip("Hoàn tác: số giây bị trừ bay từ xe lên đồng hồ trong bao lâu, giây (0 = không hiện).")] private float undoPenaltySeconds = .8f;
+        [SerializeField, Range(.5f, 3), Tooltip("Hoàn tác: cỡ chữ số giây bị trừ so với chữ đồng hồ.")] private float undoPenaltyScale = 1.25f;
+        [SerializeField, Tooltip("Hoàn tác: màu số giây bị trừ.")] private Color undoPenaltyColor = new Color(1f, .42f, .36f, 1);
+        public float UndoRewindSeconds => undoRewindSeconds;
+        public float UndoLandBump => undoLandBump;
+        public float UndoPenaltySeconds => undoPenaltySeconds;
+        public float UndoPenaltyScale => undoPenaltyScale;
+        public Color UndoPenaltyColor => undoPenaltyColor;
+
         [Header("029 — Vệt lóa kéo ngang nút màn ở trang chủ")]
         [SerializeField, Range(.5f, 10), Tooltip("Hai lần lóa cách nhau, giây.")] private float shinePeriodSeconds = 3.3f;
         [SerializeField, Range(.1f, 3), Tooltip("Một vệt đi hết nút trong bao lâu, giây.")] private float shineSweepSeconds = .8f;

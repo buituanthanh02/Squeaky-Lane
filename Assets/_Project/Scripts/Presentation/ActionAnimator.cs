@@ -46,6 +46,8 @@ namespace SqueakyLane.Presentation
         // 029: xe đã ra đường một lối ra. Không tính vào IsBusy: người chơi chạm xe khác ngay được.
         private readonly RoadTraffic traffic = new RoadTraffic();
         private bool[] onRoad;
+        // 036-e: nước đi tạo ra trạng thái này đã đưa xe nào ra khỏi bãi theo hướng nào (0 = không ra); Hoàn tác lùi xe vào lại đúng cổng.
+        private ConditionalWeakTable<GameState, Vector3[]> exits = new ConditionalWeakTable<GameState, Vector3[]>();
         public int CarsOnRoad => traffic.Count;
         // Đã thắng: xe còn trên đường chạy nhanh hơn (FeelConfig).
         public bool Hurry { get; set; }
@@ -58,6 +60,7 @@ namespace SqueakyLane.Presentation
             board = view; feel = config; clock = 0; draft.Clear(); pylons.Clear();
             lanes = new Lane[state.CarCount]; poses = new Pose[state.CarCount]; affected = new bool[state.CarCount];
             headings = new ConditionalWeakTable<GameState, bool[]>();
+            exits = new ConditionalWeakTable<GameState, Vector3[]>();
             onRoad = new bool[state.CarCount];
             for (int i = 0; i < lanes.Length; i++) lanes[i] = new Lane();
             for (int i = 0; i < lanes.Length; i++) { board.Car(i).ConfigureFeel(config); }
@@ -100,10 +103,12 @@ namespace SqueakyLane.Presentation
             int accelStep = 0; // chỉ số ô tính từ lúc (re)lăn bánh: về 0 sau khi bò qua trạm rửa để bứt tốc lại
             float accelBase = 0; // 015: số ô đã đi trên đường cong bứt tốc trước ô accelStep = 0 (lùi khỏi thảm cổng rửa)
             var events = result.Events;
+            var leftBy = new Vector3[poses.Length];
             for (int e = 0; e < events.Count; e++)
             {
                 int firstClip = draft.Count;
                 var ev = events[e]; var pose = poses[selected]; var to = pose;
+                if (ev.Kind == MoveEventKind.Exit) { leftBy[selected] = Direction(pose.Yaw) * ev.Sign; }
                 switch (ev.Kind)
                 {
                     case MoveEventKind.Step:
@@ -244,6 +249,8 @@ namespace SqueakyLane.Presentation
             // Xe đã lên đường do hàng xe điều khiển tiếp, không đặt tư thế "đã rời bãi" (ẩn) của Core.
             for (int i = 0; i < affected.Length; i++) if (affected[i] && !onRoad[i]) Add(i, cursor, 0, FromState(result.State.CarAt(i), i, poses[i].Reversed));
             Remember(result.State);
+            exits.Remove(result.State);
+            exits.Add(result.State, leftBy);
             float start = clock;
             for (int i = 0; i < affected.Length; i++) if (affected[i]) start = Mathf.Max(start, lanes[i].End);
             // Đặt chỗ theo bao quét XZ và thời gian. Bảo thủ: đường giao nhau chờ; đường riêng chạy song song.
@@ -278,6 +285,89 @@ namespace SqueakyLane.Presentation
                 var clip = draft[i]; clip.Start += start; lanes[clip.Car].Clips.Add(clip);
                 lanes[clip.Car].End = Mathf.Max(lanes[clip.Car].End, clip.End);
             }
+        }
+        // 036-e: Hoàn tác "tua ngược": luật đã lùi rồi, đây chỉ là hình — xe chạy lùi từ chỗ đang đứng (`from`) về chỗ cũ (`to`).
+        // Xe đã ra khỏi bãi thì hiện ngay ngoài cổng rồi lùi vào; xe trên bàn xoay quay ngược; trụ quay ngược; tới nơi thì nhún một cái.
+        // Không giữ chỗ chờ nhau (các xe lùi cùng lúc). Chạm nước mới giữa chừng thì nước đó tự xếp sau đoạn lùi của cùng xe.
+        // Trả về số thứ tự xe đầu tiên được tua (-1 nếu chỉ trụ hoặc không có gì) để đặt hiệu ứng phạt giờ.
+        public int Rewind(GameState from, GameState to)
+        {
+            if (lanes == null) { return -1; }
+            CancelAndSnap(from);
+            draft.Clear(); System.Array.Clear(affected, 0, affected.Length);
+            ExitNumber = 0;
+            exits.TryGetValue(from, out var leftBy);
+            float seconds = Mathf.Max(.05f, feel.UndoRewindSeconds);
+            int first = -1;
+            for (int i = 0; i < lanes.Length; i++)
+            {
+                var was = to.CarAt(i); var now = from.CarAt(i);
+                if (!was.Alive) { ExitNumber++; continue; }
+                var target = FromState(was, i, Reversed(to, i));
+                if (now.Alive && was.R == now.R && was.C == now.C && was.Axis == now.Axis && was.Mud == now.Mud && was.Color == now.Color) { poses[i] = target; continue; }
+                if (first < 0) { first = i; }
+                var current = poses[i];
+                var travel = target.Position - current.Position;
+                if (!now.Alive)
+                {
+                    var outside = target;
+                    var direction = leftBy != null ? leftBy[i] : Vector3.zero;
+                    if (direction.sqrMagnitude > .5f)
+                    {
+                        // Ngay ngoài cổng, trên đúng làn của xe.
+                        bool alongX = Mathf.Abs(direction.x) > .5f;
+                        float edge = alongX ? board.Level.Cols * .5f - direction.x * target.Position.x : board.Level.Rows * .5f - direction.z * target.Position.z;
+                        outside.Position += direction * (edge + board.Car(i).Length * .5f + .3f);
+                        outside.Scale = .6f;
+                    }
+                    else { outside.Scale = 0; }
+                    poses[i] = outside;
+                    Add(i, 0, seconds, target, true); Soften();
+                    Land(i, target, target.Position - outside.Position, seconds);
+                }
+                else if (was.Axis != now.Axis)
+                {
+                    // Bàn xoay: đi qua giữa quãng, thu nhỏ như lúc xoay xuôi.
+                    var middle = target;
+                    middle.Position = Vector3.Lerp(current.Position, target.Position, .5f);
+                    middle.Yaw = Mathf.LerpAngle(current.Visual, target.Visual, .5f); middle.Reversed = false; middle.Scale = feel.RotateMidScale;
+                    middle.Mud = current.Mud; middle.Color = current.Color;
+                    Add(i, 0, seconds * .5f, middle); Add(i, seconds * .5f, seconds * .5f, target);
+                }
+                else if (Mathf.Abs(travel.x) > .01f && Mathf.Abs(travel.z) > .01f)
+                {
+                    // Không thẳng hàng (cổng dịch chuyển): co lại ở chỗ này, hiện ra ở chỗ cũ.
+                    var gone = current; gone.Scale = 0; Add(i, 0, seconds * .5f, gone);
+                    var back = target; back.Scale = 0; Add(i, seconds * .5f, 0, back); Add(i, seconds * .5f, seconds * .5f, target);
+                }
+                else
+                {
+                    Add(i, 0, seconds, target, true); Soften();
+                    if (travel.sqrMagnitude > .01f) { Land(i, target, travel, seconds); }
+                }
+            }
+            for (int i = 0; i < draft.Count; i++)
+            {
+                var clip = draft[i]; clip.Start += clock; lanes[clip.Car].Clips.Add(clip);
+                lanes[clip.Car].End = Mathf.Max(lanes[clip.Car].End, clip.End);
+            }
+            for (int p = 0; p < board.Level.Pylons.Count; p++)
+            {
+                int turnedFrom = from.PylonTurnsAt(p), turnedTo = to.PylonTurnsAt(p);
+                if (turnedFrom == turnedTo) { continue; }
+                float angle = turnedFrom * -90;
+                pylons.Add(new PylonClip { Index = p, Start = clock, End = clock + seconds, From = angle, To = angle + Mathf.DeltaAngle(angle, turnedTo * -90) });
+            }
+            return first;
+        }
+        // Đoạn vừa thêm chạy chậm - nhanh - chậm (thấy rõ là xe đang lùi về, không giật).
+        private void Soften() { var clip = draft[draft.Count - 1]; clip.Soft = true; draft[draft.Count - 1] = clip; }
+        // Tới nơi: trườn quá đà một chút rồi về lại.
+        private void Land(int car, Pose target, Vector3 travel, float start)
+        {
+            if (feel.UndoLandBump <= 0) { return; }
+            var over = target; over.Position += travel.normalized * feel.UndoLandBump;
+            Add(car, start, .07f, over); Add(car, start + .07f, .1f, target);
         }
         // 029: xe chạy từ cổng ra tim đường, cua theo chiều chạy rồi giao cho hàng xe. Cổng trên gần đường ra thì đi thẳng.
         // 036: qua cổng, qua cua và trên đường cùng một tốc độ (RoadSpeedCells), xe không khựng ở cua rồi lao đi.
@@ -491,7 +581,7 @@ namespace SqueakyLane.Presentation
                     float t = clip.Duration <= 0 ? 1 : Mathf.Clamp01((clock - clip.Start) / clip.Duration);
                     var from = clip.From; var to = clip.To;
                     // Ra cổng: vị trí theo t² (nhanh dần), cỡ chỉ đổi ở phần đuôi; các đoạn khác tuyến tính như cũ.
-                    float travel = clip.Accelerate ? t * t : t;
+                    float travel = clip.Accelerate ? t * t : clip.Soft ? Mathf.SmoothStep(0, 1, t) : t;
                     // 015: đoạn nằm trên đường cong bứt tốc: vị trí theo CellsAtTime để tốc độ tăng liên tục qua ranh giới ô.
                     if (clip.CurveTo > clip.CurveFrom && clip.Duration > 0)
                     {
@@ -569,7 +659,7 @@ namespace SqueakyLane.Presentation
         private sealed class Lane { public readonly List<Clip> Clips = new List<Clip>(64); public int Head; public float End; }
         // Yaw là trục chạy theo luật (dùng tính đường đi); Visual là hướng đầu xe nhìn thấy.
         private struct Pose { public Vector3 Position; public float Yaw, Scale; public TileColor Color; public int Mud; public bool Alive, Reversed; public float Visual => Reversed ? Yaw + 180 : Yaw; }
-        private struct Clip { public int Car, ConsumedMud, StartSign, Slide, JoinSide; public bool Accelerate; public float ShrinkStart, CurveFrom, CurveTo; public float Start, Duration, RollDistance, RollProgress; public float End => Start + Duration; public Pose From, To; public Rect Swept; public bool Started, HasEvent, StartsMove, Crawl, WashGate, Washed, Shine; public MoveEventKind EventKind; public StopReason? Reason; public MoveEvent EventData; }
+        private struct Clip { public int Car, ConsumedMud, StartSign, Slide, JoinSide; public bool Accelerate; public float ShrinkStart, CurveFrom, CurveTo; public float Start, Duration, RollDistance, RollProgress; public float End => Start + Duration; public Pose From, To; public Rect Swept; public bool Started, HasEvent, StartsMove, Crawl, WashGate, Washed, Shine, Soft; public MoveEventKind EventKind; public StopReason? Reason; public MoveEvent EventData; }
         private struct PylonClip { public int Index; public float Start, End, From, To; public bool Started; }
     }
 }

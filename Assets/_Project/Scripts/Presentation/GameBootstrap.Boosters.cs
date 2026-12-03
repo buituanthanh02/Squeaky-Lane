@@ -25,6 +25,9 @@ namespace SqueakyLane.Presentation
         // 036: quét sẵn xe nào cẩu đi mà bãi còn thắng được; chỉ những xe đó được khoét khung sáng.
         private CraneScan craneScan;
         private readonly UndoGhosts undoGhosts = new UndoGhosts();
+        // 036-e: đã xác nhận Hoàn tác, hologram còn đứng chờ xe lùi về tới; số giây bị trừ đang bay.
+        private bool rewindGhosts;
+        private UndoCostView undoCost;
         // 036: booster đang xem trước (Đóng băng, Giải hộ, Hoàn tác). Chỉ có nghĩa khi stage = Previewing.
         private BoosterKind previewKind;
         private readonly List<BoxCollider> focusBoxes = new List<BoxCollider>(8);
@@ -107,6 +110,12 @@ namespace SqueakyLane.Presentation
             craneScan = null;
             craneShowing = false;
             craneTarget = -1;
+            rewindGhosts = false;
+            if (undoCost != null)
+            {
+                undoCost.Hide();
+            }
+
             undoGhosts.Hide();
             unlocks.Clear();
             if (craneShow != null)
@@ -229,6 +238,16 @@ namespace SqueakyLane.Presentation
 
         private void TickBoosterView(float deltaTime)
         {
+            if (rewindGhosts && !animator.IsBusy)
+            {
+                DropRewindGhosts();
+            }
+
+            if (undoCost != null)
+            {
+                undoCost.Tick(deltaTime);
+            }
+
             if (Hud != null)
             {
                 Hud.TickFrost(timer.FreezeRemaining, deltaTime);
@@ -337,10 +356,45 @@ namespace SqueakyLane.Presentation
             }
         }
 
-        private void EndPreview()
+        private void DropRewindGhosts()
+        {
+            if (rewindGhosts)
+            {
+                rewindGhosts = false;
+                undoGhosts.Hide();
+            }
+        }
+
+        // 036-e: số giây Hoàn tác trừ bay từ xe vừa lùi (hoặc nút Hoàn tác) lên đồng hồ. Màn không tính giờ thì không có.
+        private void ShowUndoCost(int car)
+        {
+            int seconds = Mathf.RoundToInt(gameConfig.UndoPenalty);
+            if (!timer.IsTimed || seconds <= 0 || feelConfig.UndoPenaltySeconds <= 0)
+            {
+                return;
+            }
+
+            if (undoCost == null)
+            {
+                undoCost = new UndoCostView(navigationView.ClockRect, feelConfig);
+            }
+
+            // Chỗ xe sẽ về tới (xe đã ra cổng lúc này chưa hiện nên không lấy theo hình).
+            var start = car >= 0
+                ? (Vector2)boardCamera.WorldToScreenPoint(board.transform.TransformPoint(board.Position(session.State.CarAt(car), board.Car(car).Length)))
+                : BoosterHud.ScreenRect(navigationView.UndoRect).center;
+            undoCost.Play(start, "\u2212" + seconds + "s");
+        }
+
+        // keepGhosts: bấm xác nhận Hoàn tác thì giữ hologram tới khi xe lùi về tới.
+        private void EndPreview(bool keepGhosts = false)
         {
             stage = BoosterStage.Idle;
-            undoGhosts.Hide();
+            if (!keepGhosts)
+            {
+                undoGhosts.Hide();
+            }
+
             if (Hud != null)
             {
                 Hud.ShowAim(false, null);
@@ -359,7 +413,7 @@ namespace SqueakyLane.Presentation
             }
 
             var kind = previewKind;
-            EndPreview();
+            EndPreview(kind == BoosterKind.Undo);
             switch (kind)
             {
                 case BoosterKind.Freeze:
@@ -371,7 +425,15 @@ namespace SqueakyLane.Presentation
                     BeginSolve();
                     break;
                 default:
+                    var before = session.State;
                     UndoNow();
+                    // Lùi được thì hologram đứng chờ xe về tới; không lùi được thì bỏ ngay.
+                    rewindGhosts = session.State != before;
+                    if (!rewindGhosts)
+                    {
+                        undoGhosts.Hide();
+                    }
+
                     break;
             }
 

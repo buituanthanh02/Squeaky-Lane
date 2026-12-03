@@ -366,6 +366,8 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // 036-e: chạm nước mới giữa lúc đang tua thì bỏ hologram ngay.
+            DropRewindGhosts();
             var before = session.State;
             var result = session.Apply(command);
             if (!result.Moved)
@@ -440,19 +442,22 @@ namespace SqueakyLane.Presentation
         private void UndoNow()
         {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
+            var before = session != null ? session.State : null;
             if (!CanPlay || DeadEnd || IntroOpen || BoosterOccupied || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
                 return;
             }
 
             timer.ChargeUndo();
-            animator.CancelAndSnap(session.State);
-            mechanicsDirty = false;
+            // 036-e: xe chạy lùi về chỗ cũ thay vì nhảy tức thì; cơ chế (cổng, bàn, trụ) cập nhật khi xe về tới (mechanicsDirty).
+            int car = animator.Rewind(before, session.State);
+            mechanicsDirty = true;
             tutorial.Undone();
-            SetMessage("Đã hoàn tác");
+            SetMessage("");
             RefreshControls();
             feedback.Play(SoundCue.Undo);
             SetStuck(false);
+            ShowUndoCost(car);
         }
 
         // 024: Hoàn tác trong hộp Kẹt xe — lùi về nước gần nhất còn giải được, mất một phần giờ đang còn.
