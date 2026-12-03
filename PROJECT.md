@@ -184,6 +184,7 @@ Hỗ trợ **cả hai**:
 1. **Chạm nửa xe:** chạm nửa nào, xe chạy về đầu đó.
 2. **Chạm vào xe rồi vuốt** theo hướng muốn đi.
 Camera cố định. Hoàn tác, chơi lại luôn có.
+- **040 — Chạm tự đi `[CHỐT 03/12, người làm; chờ chơi thử]`:** chạm (không phải vuốt) vào xe mà hướng chạm bị chặn ngay, hoặc hướng kia đưa xe ra cổng ngay còn hướng chạm thì không, xe tự đi hướng đó — chỉ khi nước đó không xô hay làm bẩn xe khác và đi xong vẫn còn đường thắng. Vuốt luôn đúng hướng vuốt; đang dạy thì không đổi. Tắt bằng `GameConfig.tapAssist` (`TapAssist`, phiếu `docs/handoff/040-sua-luat.md`).
 - **Vuốt vượt ngưỡng phải ra lệnh ngay khi tay còn giữ trên màn hình**, không đợi nhả tay; mỗi cử chỉ phát tối đa một lệnh, không phát lại lúc nhả. Chạm nhẹ vẫn phân biệt với vuốt. `[CHỐT 23/11]`
 - **030 — cảm giác tay `[CHỐT 30/11 sau khi xem video dựng thử; chưa thử trên điện thoại]`:** ngưỡng vuốt 3% cạnh ngắn màn; vuốt lệch trục tối đa 60° vẫn ăn; chạm trượt cạnh xe trong 0,35 ô bắt xe gần nhất (nút bàn xoay và trụ xoay ưu tiên hơn; **nút bàn xoay chỉ hiện khi có xe trên bàn xoay được** `[30/11, người làm báo bấm nút khó chịu]`, bàn bị kín thì không có nút và chạm vào xe ăn như thường); **mỗi ngón một lệnh**, chỉ phóng to khi hai ngón cùng đi để tách hoặc chụm (`GameConfig` nhóm 030). Ngón chạm xe thì xe nhún, nhích theo ngón tối đa 0,12 ô, viền trắng, mắt nhìn theo; rung theo mức: nhẹ (chạm, xoay, hoàn tác, booster), vừa (dừng, ra cổng, đẩy), mạnh (trượt từ 2 ô rồi dừng), rung đôi khi bị chặn ngay (`FeelConfig` nhóm 030, `Haptics`).
 - **Nhịp kết thúc màn:** dừng đồng hồ khi luật xác định thắng; đợi xe chạy hết hoạt hình, phát chúc mừng rồi chờ thêm `FeelConfig.winDialogDelaySeconds = 0.9` giây trước khi mở bảng thắng. Giá trị asset tăng 0 → 0.5 khi người làm yêu cầu "lâu thêm 1 tí" (23/11), rồi 0.5 → 0.9 để pháo giấy 1 s của 012 hiện gần hết trước bảng thắng (25/11); chỉnh tiếp ngoài Play nếu cần. `[CHỐT 25/11; chưa Play lại sau khi đổi]`
@@ -596,6 +597,7 @@ namespace SqueakyLane.Game
 | 035 | Sửa lỗi bảng DEV, "Mua & dùng" booster, tặng 2 lượt, dạy chụm hai ngón ở màn 2 | `035-dev-booster` (mở 01/12 từ `032-cai-dat`) | Claude | Chờ người làm chơi thử | — | 019, 029 |
 | 036 | Xe đẹp hơn: viền 1,0, sơn bớt bóng, xe tải đồ chơi thùng hở có dải màu như xe con; viền phố 0,5; mép mắt liền; nền bãi gạch mờ; cảnh xa rõ lại và khay booster; header một hàng xu · giờ · màn; xe chậm một lần ở cổng, bỏ bứt tốc lúc thắng; rửa xe ở hầm có nước, bọt, sao | `036-xe-dep` (mở 01/12 từ `035-dev-booster`) | Claude | Chờ người làm chơi thử | — | 010, 029, 030 |
 | 038 | Chuyển cảnh và mở/đóng bảng cho mượt | `038-chuyen-canh` (mở 03/12 từ `036-xe-dep`, vì `main` chưa có 036) | Claude | Chờ người làm chơi thử | — | 030, 036 |
+| 040 | Chạm tự đi; xe về dáng gốc; pháo hoa tuyết Đóng băng | `040-sua-luat` (mở 03/12 từ `038-chuyen-canh`) | Claude, Antigravity | Đang làm; chờ chơi thử | — | 039, 036 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

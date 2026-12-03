@@ -109,7 +109,7 @@ namespace SqueakyLane.Presentation
 
         private void OnEnable()
         {
-            input.Command += Apply;
+            input.Command += ApplyFromInput;
             input.Pinched += OnPinch;
             input.PinchEnded += OnPinchEnded;
             tableButtons.Command += Apply;
@@ -149,7 +149,7 @@ namespace SqueakyLane.Presentation
 
         private void OnDisable()
         {
-            input.Command -= Apply;
+            input.Command -= ApplyFromInput;
             input.Pinched -= OnPinch;
             input.PinchEnded -= OnPinchEnded;
             tableButtons.Command -= Apply;
@@ -348,6 +348,19 @@ namespace SqueakyLane.Presentation
             }
 
             stuck = null;
+        }
+
+        // 040: chạm (không phải vuốt) vào xe thì đổi sang hướng đáng đi nếu có. Đang dạy chạm nửa xe thì giữ nguyên.
+        private void ApplyFromInput(SolverMove command)
+        {
+            if (gameConfig.TapAssist && command.Kind == SolverMoveKind.MoveCar && !input.LastCommandWasSwipe
+                && CanPlay && session != null && !tutorial.Active)
+            {
+                int sign = TapAssist.Resolve(session.Level, session.State, command.Index, command.Sign, gameConfig.SearchMaxStates);
+                command = new SolverMove(SolverMoveKind.MoveCar, command.Index, sign);
+            }
+
+            Apply(command);
         }
 
         public void Apply(SolverMove command)
