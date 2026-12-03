@@ -96,10 +96,12 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, .5f), Tooltip("Viền sáng giữ thêm sau khi nhả hoặc ra lệnh, giây.")] private float touchOutlineHoldSeconds = .12f;
         [Header("040 — Cảnh báo sau Hoàn tác")]
         [SerializeField, Tooltip("Màu viền xe được cảnh báo.")] private Color undoWarnColor = new Color(1, .18f, .16f, 1);
-        [SerializeField, Range(0, 10), Tooltip("Độ rộng viền cảnh báo, pixel trên 1080 dòng.")] private float undoWarnWidth = 7;
-        [SerializeField, Range(0, 6), Tooltip("Viền nhấp nháy bao lâu, giây. 0 = không nhấp nháy.")] private float undoWarnSeconds = 2.4f;
+        [SerializeField, Range(0, 10), Tooltip("Độ rộng viền cảnh báo, pixel trên 1080 dòng.")] private float undoWarnWidth = 4;
+        [SerializeField, Range(0, 6), Tooltip("Viền nhấp nháy bao lâu, giây. 0 = không nhấp nháy.")] private float undoWarnSeconds = 3;
         [SerializeField, Range(.1f, 1), Tooltip("Một nhịp sáng rồi tắt, giây.")] private float undoWarnBlinkSeconds = .4f;
-        [SerializeField, Range(0, 8), Tooltip("Dòng chữ cảnh báo đứng bao lâu trước khi mờ, giây.")] private float undoWarnTextSeconds = 3.5f;
+        [SerializeField, Range(0, 8), Tooltip("Dòng chữ cảnh báo đứng bao lâu trước khi mờ, giây.")] private float undoWarnTextSeconds = 3;
+        [SerializeField, Range(1, 2), Tooltip("Chữ cảnh báo to gấp mấy lần chữ thông báo thường.")] private float undoWarnTextScale = 1.4f;
+        public float UndoWarnTextScale => undoWarnTextScale;
         public float UndoWarnTextSeconds => undoWarnTextSeconds;
         public Color UndoWarnColor => undoWarnColor; public float UndoWarnWidth => undoWarnWidth;
         public float UndoWarnSeconds => undoWarnSeconds; public float UndoWarnBlinkSeconds => Mathf.Max(.1f, undoWarnBlinkSeconds);

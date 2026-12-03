@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using UnityEngine;
 using SqueakyLane.Core.Model;
 using SqueakyLane.Core.Solver;
 using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 040: sau Hoàn tác, nháy đỏ xe liên quan tới nước làm kẹt, nói rõ, và không cho đi lại đúng nước đó.
+    // 040: sau Hoàn tác, nháy đỏ xe sẽ kẹt vì nước vừa lùi, và không cho đi lại đúng nước đó.
     public sealed partial class GameBootstrap
     {
         private UndoWarning undoWarning;
@@ -99,37 +100,25 @@ namespace SqueakyLane.Presentation
             return true;
         }
 
+        // Chỉ xe sẽ kẹt nháy đỏ; chữ ngắn và to. Không riêng xe nào kẹt thì chỉ có chữ.
         private void ShowUndoWarning(UndoWarning warning)
         {
-            bool culprit = warning.Kind == UndoWarningKind.Culprit;
-            if (culprit && warning.Move.Kind == SolverMoveKind.MoveCar)
-            {
-                board.Car(warning.Move.Index).Warn();
-            }
-
             foreach (int car in warning.Trapped)
             {
                 board.Car(car).Warn();
             }
 
-            navigationView.ShowMessage(culprit ? CulpritText(warning) : "Vẫn kẹt, hoàn tác thêm", feelConfig.UndoWarnTextSeconds);
-        }
-
-        private string CulpritText(UndoWarning warning)
-        {
-            var move = warning.Move;
-            string cause = move.Kind == SolverMoveKind.RotateTable ? "Đừng xoay bàn đó"
-                : move.Kind == SolverMoveKind.RotatePylon ? "Đừng xoay trụ đó"
-                : "Đừng cho " + CarName(move.Index) + " đi hướng đó";
-            // Khung thông báo thấp: thu khoảng cách dòng để hai dòng nằm gọn.
-            return "<line-height=72%>" + cause + ":\n"+ TrappedText(warning.Trapped) + " sẽ kẹt";
+            string text = warning.Kind == UndoWarningKind.StillStuck ? "Vẫn kẹt, lùi thêm" : TrappedText(warning.Trapped);
+            string size = Mathf.RoundToInt(feelConfig.UndoWarnTextScale * 100).ToString();
+            navigationView.ShowMessage("<size=" + size + "%>" + text + "</size>", feelConfig.UndoWarnTextSeconds);
         }
 
         private string TrappedText(IReadOnlyList<int> trapped)
         {
-            if (trapped.Count == 0) { return "bãi"; }
-            if (trapped.Count == 1) { return CarName(trapped[0]); }
-            return trapped.Count == 2 ? CarName(trapped[0]) + " và " + CarName(trapped[1]) : trapped.Count + " xe";
+            if (trapped.Count == 0) { return "Sẽ kẹt xe"; }
+            if (trapped.Count > 1) { return trapped.Count + " xe bị kẹt"; }
+            string name = CarName(trapped[0]);
+            return char.ToUpper(name[0]) + name.Substring(1) + " bị kẹt";
         }
 
         private string CarName(int car)

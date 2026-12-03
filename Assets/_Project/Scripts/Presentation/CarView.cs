@@ -211,7 +211,7 @@ namespace SqueakyLane.Presentation
             if (warnLeft > 0) { return; }
             outline.Highlight(visible, feel.TouchOutlineColor, feel.TouchOutlineWidth);
         }
-        // 040: viền đỏ nhấp nháy báo xe liên quan tới nước làm kẹt.
+        // 040: viền đỏ nhấp nháy báo xe sẽ kẹt.
         private float warnLeft;
         public bool Warning => warnLeft > 0;
         public void Warn()

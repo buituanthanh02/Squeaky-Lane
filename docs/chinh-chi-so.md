@@ -49,7 +49,7 @@ Sửa số mặc định trong file `.cs` **không có tác dụng** với ô đ
 | Viền khi chạm | `touchOutlineWidth`, `touchOutlineColor`, `touchOutlineHoldSeconds` |
 | Chờ trước bảng Thắng / Kẹt xe | `winDialogDelaySeconds`, `stuckDialogDelaySeconds` |
 | Âm lượng | `sfxVolume`, `musicVolume` |
-| Cảnh báo sau Hoàn tác | `undoWarnColor`, `undoWarnWidth`, `undoWarnSeconds`, `undoWarnBlinkSeconds`, `undoWarnTextSeconds` |
+| Cảnh báo sau Hoàn tác | `undoWarnColor`, `undoWarnWidth`, `undoWarnSeconds`, `undoWarnBlinkSeconds`, `undoWarnTextSeconds`, `undoWarnTextScale` |
 | Đóng băng: cầu tuyết bay | `beamSeconds`, `beamArc`, `fireworkBallSize` |
 | Đóng băng: cú nổ | `fireworkFlashSize`, `beamFlashSeconds`, `fireworkBitCount`, `fireworkBitSize`, `fireworkSpread`, `fireworkFall`, `fireworkSeconds` |
 | Đóng băng: viền băng quanh màn | `frostFadeSeconds`, `frostGrowSeconds`, `frostFlakeCount` |

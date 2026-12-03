@@ -38,6 +38,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Cảnh báo sau Hoàn tác (người làm yêu cầu và chốt 03/12):** lùi xong thì xét các nước vừa lùi; nước đầu tiên làm bãi hết đường thắng bị coi là thủ phạm: xe vừa đi và xe hết đường ra nháy viền đỏ, hiện "Đừng cho xe X đi hướng đó: xe Y sẽ kẹt", và nước đó bị chặn (không tốn lượt) khi bãi giống hệt lúc đó. Bãi sau khi lùi vẫn kẹt thì báo "Vẫn kẹt, hoàn tác thêm". Áp cho cả nút HUD và hộp Kẹt xe; không áp lúc đang dạy. `ExitScan` (Core), `UndoWarning`/`BlockedMoves` (Game), `GameBootstrap.UndoWarning.cs`, `CarView.Warn`, `FeelConfig` nhóm "040 — Cảnh báo" (chưa ghi vào `.asset`, đang dùng mặc định). Test `UndoWarning040Tests`: 66 nước thủ phạm dọc đường giải, 63 chỉ ra được xe kẹt. Play màn 20: hộp Kẹt xe → Hoàn tác → nháy đỏ + chữ; đi lại nước đó bị chặn; xu 990, tim 5 (một lần đồng hồ chạy hết trong lúc thử, đã đặt lại tim 5). Chưa Play nhánh nút HUD và nhánh "Vẫn kẹt"; chưa thử trên điện thoại.
 
+- Người làm xem rồi đổi (03/12): chỉ xe sẽ kẹt viền đỏ (thay "cả hai"), viền mỏng hơn (`undoWarnWidth` 7→4), nháy rồi tắt sau 3 s (`undoWarnSeconds` 2,4→3), chữ còn "Xe … bị kẹt" và to 1,4 lần (`undoWarnTextScale`), `undoWarnTextSeconds` 3,5→3.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
