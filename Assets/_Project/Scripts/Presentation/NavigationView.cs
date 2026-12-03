@@ -158,7 +158,12 @@ namespace SqueakyLane.Presentation
             resumeButton.onClick.AddListener(() => Send(NavigationAction.Resume));
             // Bảng nhận thưởng dùng nút này làm "Tiếp tục" (về main menu) thay vì sang thẳng màn kế.
             if (reward == null) { nextButton.onClick.AddListener(() => Send(NavigationAction.NextLevel)); }
-            else { reward.Initialize(); reward.Continue += () => Send(NavigationAction.LevelSelect); }
+            else
+            {
+                reward.Initialize(); reward.Continue += () => Send(NavigationAction.LevelSelect);
+                // 039: nút Nhận đã về trang chủ nên bảng Thắng bỏ nút Trang chủ.
+                foreach (var button in dialogHomeButtons) { if (button != null && won != null && button.transform.IsChildOf(won.transform)) { button.gameObject.SetActive(false); } }
+            }
             foreach (var button in extraResumeButtons) { if (button == null) throw new InvalidOperationException("Extra Resume Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Resume)); }
             undoButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); Undo?.Invoke(); });
             foreach (var button in restartButtons) { if (button == null) throw new InvalidOperationException("Restart Buttons có ô trống"); button.onClick.AddListener(() => Send(NavigationAction.Restart)); }
@@ -499,7 +504,7 @@ namespace SqueakyLane.Presentation
                 // Bảng nhận thưởng: dải tiêu đề ghi màn, thân chỉ còn sao, phần thưởng và một nút.
                 wonText.text = theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao";
                 reward.SetWin(number, rewardCoins);
-                nextLabel.text = "Tiếp tục";
+                nextLabel.text = "Nhận";
                 return;
             }
 
