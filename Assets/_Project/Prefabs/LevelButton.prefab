@@ -167,8 +167,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 37
+  m_fontSizeBase: 37
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 26.6
@@ -626,13 +626,13 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 21300000, guid: f51d29725c3f79a478a6f5d414773639, type: 3}
   - {fileID: 21300000, guid: 7462ddd99f6e2274682b5b04364bae56, type: 3}
-  width: 190
-  hardWidth: 205
-  currentWidth: 255
-  badgeSize: 60
-  currentBadgeSize: 88
-  numberSize: 48
-  currentNumberSize: 60
+  width: 220
+  hardWidth: 236
+  currentWidth: 295
+  badgeSize: 70
+  currentBadgeSize: 100
+  numberSize: 55
+  currentNumberSize: 68
   lockedTint: {r: 0.55, g: 0.58, b: 0.72, a: 1}
 --- !u!1 &9040745630843476600
 GameObject:
