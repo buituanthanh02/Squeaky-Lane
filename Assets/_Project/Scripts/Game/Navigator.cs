@@ -28,6 +28,8 @@ namespace SqueakyLane.Game
         // Việc đang chờ xác nhận ở hộp mất tim: Restart, LevelSelect hoặc Home.
         public NavigationAction PendingLeave { get; private set; }
         private ScreenState leaveFrom;
+        // 039: hộp Thất bại đang mở vì người chơi tự bỏ dở (không phải hết giờ hay kẹt).
+        public bool LeftByChoice { get; private set; }
         // Bãi đứng hình: đang Tạm dừng, kể cả khi hộp mất tim mở từ Tạm dừng.
         public bool Frozen => Screen == ScreenState.Paused || Screen == ScreenState.ConfirmLeave && leaveFrom == ScreenState.Paused;
         public Navigator(int levelCount)
@@ -87,8 +89,9 @@ namespace SqueakyLane.Game
                     return MustConfirm() ? Ask(action) : Home();
                 case NavigationAction.ConfirmLeave:
                     if (Screen != ScreenState.ConfirmLeave) return None();
-                    if (PendingLeave == NavigationAction.Restart) return Start(LevelIndex, true);
-                    return PendingLeave == NavigationAction.Home ? Home() : Select();
+                    // 039: chấp nhận mất tim thì báo đã mất, người chơi tự chọn Chơi lại hay Trang chủ.
+                    LeftByChoice = true;
+                    return Dialog(ScreenState.Failed);
                 default: throw new ArgumentOutOfRangeException(nameof(action));
             }
         }
@@ -119,7 +122,7 @@ namespace SqueakyLane.Game
         }
         private IReadOnlyList<NavigationCommand> Start(int index, bool restart)
         {
-            LevelIndex = index; Screen = ScreenState.Playing; IsStuck = false;
+            LevelIndex = index; Screen = ScreenState.Playing; IsStuck = false; LeftByChoice = false;
             return new[] {
                 new NavigationCommand(NavigationCommandKind.HideStuck),
                 new NavigationCommand(restart ? NavigationCommandKind.RestartLevel : NavigationCommandKind.StartLevel, index),
@@ -136,7 +139,7 @@ namespace SqueakyLane.Game
         }
         private IReadOnlyList<NavigationCommand> Select()
         {
-            Screen = ScreenState.LevelSelect; LevelIndex = -1; IsStuck = false;
+            Screen = ScreenState.LevelSelect; LevelIndex = -1; IsStuck = false; LeftByChoice = false;
             return new[] {
                 new NavigationCommand(NavigationCommandKind.PauseClock), new NavigationCommand(NavigationCommandKind.EndLevel),
                 new NavigationCommand(NavigationCommandKind.HideStuck), Show(Screen)

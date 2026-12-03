@@ -25,7 +25,6 @@ namespace SqueakyLane.Presentation
         private bool BlockedByHearts(NavigationAction action, int index)
         {
             int target;
-            int needed = 1;
             switch (action)
             {
                 case NavigationAction.SelectLevel:
@@ -38,15 +37,15 @@ namespace SqueakyLane.Presentation
                     break;
                 case NavigationAction.Restart:
                     if (navigator.Screen == ScreenState.LevelSelect || navigator.Screen == ScreenState.ConfirmLeave) { return false; }
+                    // Giữa chừng thì Chơi lại mới chỉ mở hộp hỏi, chưa vào lượt mới: không chặn ở đây.
+                    if (navigator.LeaveCostsLife && (navigator.Screen == ScreenState.Paused || navigator.Screen == ScreenState.Stuck)) { return false; }
                     target = navigator.LevelIndex;
-                    // Chơi lại giữa chừng tốn một tim rồi mới vào lượt mới nên cần hai.
-                    if (navigator.LeaveCostsLife && (navigator.Screen == ScreenState.Paused || navigator.Screen == ScreenState.Stuck)) { needed = 2; }
                     break;
                 default:
                     return false;
             }
 
-            if (target < 0 || target >= order.Length || !AtStake(target) || hearts.Count >= needed) { return false; }
+            if (target < 0 || target >= order.Length || !AtStake(target) || hearts.Count > 0) { return false; }
             OfferHearts();
             return true;
         }
@@ -54,11 +53,10 @@ namespace SqueakyLane.Presentation
         private void OfferHearts()
         {
             if (Popups == null) { return; }
-            int count = hearts.Count, wait = hearts.SecondsToNext;
+            int wait = hearts.SecondsToNext;
             string clock = (wait / 60).ToString("00") + ":" + (wait % 60).ToString("00");
-            string title = count == 0 ? "Thêm 1 tim" : "Còn " + count + " tim";
-            string reason = count == 0 ? "Tim kế hồi sau " + clock + "." : "Chơi lại giữa chừng cần 2 tim.";
-            Popups.ShowBuy(navigationView.HeartSprite, title, reason, gameConfig.HeartPrice, progress.Coins, () =>
+            string reason = "Tim kế hồi sau " + clock + ".";
+            Popups.ShowBuy(navigationView.HeartSprite, "Thêm 1 tim", reason, gameConfig.HeartPrice, progress.Coins, () =>
             {
                 if (hearts.TryBuy(gameConfig.HeartPrice))
                 {
@@ -67,7 +65,7 @@ namespace SqueakyLane.Presentation
                 }
 
                 heartRefresh = 0;
-            }, null, "Mua 1 tim  ", "Chưa đủ xu. Tim kế hồi sau " + clock + ".", count == 0 ? "Hết tim!" : "Thiếu tim!");
+            }, null, "Mua 1 tim  ", "Chưa đủ xu. Tim kế hồi sau " + clock + ".", "Hết tim!");
         }
 
         private void TickHearts()

@@ -38,25 +38,30 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(nav.Screen, Is.EqualTo(ScreenState.Paused), "nút Back cũng là ở lại");
         }
 
-        [Test]
-        public void Confirming_DoesTheThingThatWasAsked()
+        [TestCase(NavigationAction.Restart)]
+        [TestCase(NavigationAction.Home)]
+        [TestCase(NavigationAction.LevelSelect)]
+        public void Confirming_ShowsTheLostHeartNotice_ThenThePlayerChooses(NavigationAction asked)
         {
-            var nav = Asked(NavigationAction.Restart);
+            // 039: chấp nhận mất tim thì chưa đi đâu; hiện bảng báo mất tim.
+            var nav = Asked(asked);
             var commands = nav.Handle(NavigationAction.ConfirmLeave);
+            Assert.That(nav.Screen, Is.EqualTo(ScreenState.Failed));
+            Assert.That(nav.LeftByChoice, Is.True);
+            Assert.That(commands.Select(c => c.Kind), Has.None.EqualTo(NavigationCommandKind.RestartLevel));
+            Assert.That(commands.Select(c => c.Kind), Has.None.EqualTo(NavigationCommandKind.EndLevel));
+            Assert.That(nav.Handle(NavigationAction.ConfirmLeave), Is.Empty, "không trừ hai lần");
+
+            commands = nav.Handle(NavigationAction.Restart);
             Assert.That(commands.Select(c => c.Kind), Does.Contain(NavigationCommandKind.RestartLevel));
             Assert.That(nav.Screen, Is.EqualTo(ScreenState.Playing));
+            Assert.That(nav.LeftByChoice, Is.False);
 
-            nav = Asked(NavigationAction.Home);
-            commands = nav.Handle(NavigationAction.ConfirmLeave);
+            nav = Asked(asked);
+            nav.Handle(NavigationAction.ConfirmLeave);
+            commands = nav.Handle(NavigationAction.Home);
             Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect));
-            Assert.That(commands.Select(c => c.Kind), Does.Contain(NavigationCommandKind.EndLevel));
             Assert.That(commands[commands.Count - 1].Kind, Is.EqualTo(NavigationCommandKind.ShowHome), "mở main menu sau khi hiện màn chọn");
-
-            nav = Asked(NavigationAction.LevelSelect);
-            commands = nav.Handle(NavigationAction.ConfirmLeave);
-            Assert.That(nav.Screen, Is.EqualTo(ScreenState.LevelSelect));
-            Assert.That(commands.Select(c => c.Kind), Has.None.EqualTo(NavigationCommandKind.ShowHome));
-            Assert.That(nav.Handle(NavigationAction.ConfirmLeave), Is.Empty);
         }
 
         [Test]

@@ -114,6 +114,7 @@ namespace SqueakyLane.Presentation
         private LevelDifficulty[] difficulties;
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
         public bool OutOfUndos { get; set; }
+        public bool LeftByChoice { get; set; }
         public bool HasStuckDialog => stuckDialog != null && failedDialog != null;
         // Hoàn tác trong hộp Kẹt xe: lớp nối lùi nước và trừ giờ rồi mới đóng hộp.
         public event Action Rescue;
@@ -349,7 +350,7 @@ namespace SqueakyLane.Presentation
             if (failedMessage != null && (timeUp || state == ScreenState.Failed))
             {
                 // Câu dài hơn thu nhỏ để vẫn nằm một dòng trong ô.
-                failedMessage.text = timeUp ? "Hết giờ!" : OutOfUndos ? "<size=68%>Hết lượt hoàn tác!</size>" : "Thất bại!";
+                failedMessage.text = timeUp ? "Hết giờ!" : LeftByChoice ? "<size=68%>Bạn đã mất 1 tim!</size>" : OutOfUndos ? "<size=68%>Hết lượt hoàn tác!</size>" : "Thất bại!";
             }
             Motion(stuckDialog, state == ScreenState.Stuck, swap, true);
             Motion(failedDialog, state == ScreenState.Failed || timeUp, swap, true);

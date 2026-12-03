@@ -893,8 +893,8 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            // Bỏ cuộc vì kẹt cũng kết thúc lượt: phát tiếng thua, không ghi kỷ lục.
-            if ((action == NavigationAction.GiveUp || action == NavigationAction.OutOfUndos) && session != null)
+            // Bỏ cuộc vì kẹt hay tự bỏ dở cũng kết thúc lượt: phát tiếng thua, không ghi kỷ lục.
+            if ((action == NavigationAction.GiveUp || action == NavigationAction.OutOfUndos || action == NavigationAction.ConfirmLeave) && session != null)
             {
                 timer.Thaw();
                 if (comboFeedback != null) { comboFeedback.FinishAttempt(progress, order[selected], false); }
@@ -991,6 +991,7 @@ namespace SqueakyLane.Presentation
                         break;
                     case NavigationCommandKind.ShowScreen:
                         navigationView.LeaveAction = navigator.PendingLeave;
+                        navigationView.LeftByChoice = navigator.LeftByChoice;
                         // 035: hết giờ hay kẹt lúc đang chọn xe cho cẩu thì dọn băng chọn xe trước khi mở hộp.
                         if (command.Screen != ScreenState.Playing && command.Screen != ScreenState.Paused && command.Screen != ScreenState.ConfirmLeave)
                         {
