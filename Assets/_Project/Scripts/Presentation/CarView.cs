@@ -143,13 +143,14 @@ namespace SqueakyLane.Presentation
         public void ConfigureShadow(UiTheme theme)
         {
             if (theme == null) { return; }
-            castMaterial = theme.PlanarShadowMaterial;
+            castMaterial = theme.CarCastShadow ? theme.PlanarShadowMaterial : null;
             CastShadow();
             outlineStyle = theme.CarOutline;
             BuildOutline();
             if (contactShadow != null) { return; }
             contactShadow = ContactShadowView.Attach(transform, theme,
-                new Vector2(Mathf.Min(Length * theme.CarShadowLengthRatio, VisualLength + theme.CarShadowOverhang), theme.CarShadowWidth), LotSurfaceView.Top);
+                new Vector2(Mathf.Min(Length * theme.CarShadowLengthRatio, VisualLength + theme.CarShadowOverhang), theme.CarShadowWidth) * theme.CarShadowScale,
+                LotSurfaceView.Top, default, theme.CarShadowOffset, theme.CarShadowMaterial);
         }
         public void ConfigureFeel(FeelConfig config)
         {

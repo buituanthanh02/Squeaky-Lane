@@ -40,6 +40,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - Người làm xem rồi đổi (03/12): chỉ xe sẽ kẹt viền đỏ (thay "cả hai"), viền mỏng hơn (`undoWarnWidth` 7→4), nháy rồi tắt sau 3 s (`undoWarnSeconds` 2,4→3), chữ còn "Xe … bị kẹt" và to 1,4 lần (`undoWarnTextScale`), `undoWarnTextSeconds` 3,5→3.
 
+- **Bóng xe (người làm yêu cầu 03/12):** bóng đổ theo dáng thân nhìn lố và răng cưa nên tắt cho xe (`UiTheme.carCastShadow` = false; cảnh và xe cẩu giữ nguyên). Thay bằng bóng tròn mềm cố định dưới xe: ảnh `ContactShadow.png` có sẵn, material riêng `CarShadow.mat` (đậm 0,6), `carShadowScale` 1,25, `carShadowOffset` (-0,03, -0,1). Sửa test `Shadows_FollowEveryCarModel…` theo hành vi mới. EditMode 803 qua, 1 bỏ qua; chụp màn 20.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

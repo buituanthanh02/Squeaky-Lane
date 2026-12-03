@@ -407,6 +407,8 @@ Assets/_Project/
 
 **028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
 
+**040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn mềm cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
+
 **028 — VFX hạt `[27/11, người làm: VFX còn nhạt; chờ chơi thử]`:** giọt nước, bong bóng viền và sao bốn cánh vẽ procedural (`Art/VFX`, menu `028 VFX/Apply Juicy Particles`, phiếu 028-b). Xe ra cổng nổ cú tóe nước + bong bóng + sao, phát cao hơn thanh cổng, rải rộng, to nhỏ khác nhau, bong bóng màu xe pha trắng (`FeelConfig` nhóm "028 — Cú nổ ra cổng"); chữ khen lùi vào bãi 1,9 ô (`praiseInset`) để không đè lên cú nổ. Trần hạt chung 60 → 120.
 
 **028 — Theme phố biển `[27/11, người làm yêu cầu để so sánh; từ 29/11 mặc định là Phố một lối ra, mục 029; chỉ còn trong bảng DEV]`:** khung cảnh thứ hai quanh bãi (cát, quầy kem, dù, dừa, biển ở mép dưới) dựng 3D bằng code (`City/CityBeach.cs`) theo tranh concept A (phiếu 028-a), cùng lưới đường với khu phố. **Khu phố vẫn là mặc định** (`UiTheme.sceneStyle = Town`, màu nền `beachSand`); bảng DEV → Hiển thị đổi qua lại khi đang chơi, không lưu. Màu mới nối cuối bảng `CityMesh` nên sau khi thêm màu phải chạy lại `016 Toy/City Setup` để dựng lại `city_palette.png`.

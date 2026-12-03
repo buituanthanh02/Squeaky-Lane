@@ -236,7 +236,9 @@ namespace SqueakyLane.Tests.EditMode
                 view.ConfigureShadow(theme);
                 view.Show(Vector3.zero, 0, SqueakyLane.Core.Model.TileColor.Pink, 0, true);
                 int first = Count(car, PlanarShadow.ChildName);
-                Assert.That(first, Is.GreaterThan(0));
+                // 040: mặc định xe chỉ có bóng tròn dưới thân, không đổ bóng theo dáng.
+                Assert.That(first > 0, Is.EqualTo(theme.CarCastShadow));
+                Assert.That(car.GetComponentsInChildren<ContactShadowView>(true).Length, Is.EqualTo(1));
                 view.Show(Vector3.zero, 0, SqueakyLane.Core.Model.TileColor.Pink, 0, true);
                 Assert.That(Count(car, PlanarShadow.ChildName), Is.EqualTo(first), "không tạo trùng");
                 Assert.That(view.TryGetVisualBounds(out var bounds), Is.True);

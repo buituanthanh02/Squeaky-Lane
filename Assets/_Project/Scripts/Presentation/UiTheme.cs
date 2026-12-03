@@ -284,6 +284,17 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(0, 1.5f), Tooltip("040: bóng dưới xe dài hơn hình xe nhiều nhất chừng này (ô).")]
         private float carShadowOverhang = .45f;
         public float CarShadowOverhang => carShadowOverhang;
+        [SerializeField, Tooltip("040: xe đổ bóng theo dáng thân. Tắt thì chỉ còn bóng tròn mềm cố định dưới xe.")]
+        private bool carCastShadow = false;
+        public bool CarCastShadow => carCastShadow;
+        [SerializeField, Tooltip("040: material bóng tròn riêng của xe (đậm hơn bóng của cảnh). Trống thì dùng bóng chung.")]
+        private Material carShadowMaterial = null;
+        [SerializeField, Range(.8f, 1.8f), Tooltip("040: phóng bóng tròn dưới xe.")] private float carShadowScale = 1.25f;
+        [SerializeField, Tooltip("040: lệch bóng xe trên trục X/Z của bãi; Z âm là xuống phía dưới màn.")]
+        private Vector2 carShadowOffset = new Vector2(-.03f, -.1f);
+        public Material CarShadowMaterial => carShadowMaterial;
+        public float CarShadowScale => carShadowScale;
+        public Vector2 CarShadowOffset => carShadowOffset;
         public float TrayThickness => trayThickness;
         public float PavementHighlightWidth => pavementHighlightWidth;
         public float TrayCornerRadius => trayCornerRadius;
