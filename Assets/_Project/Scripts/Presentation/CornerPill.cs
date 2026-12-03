@@ -6,7 +6,8 @@ using SqueakyLane.Game;
 namespace SqueakyLane.Presentation
 {
     // 039: ô tim / ô xu ở góc trên của bảng, chép từ ô tương ứng của menu để cùng hình.
-    // Xu bên trái, tim bên phải. Đổi số: hiện số cũ, một nhịp sau hình giật, "-1"/"+1" rơi ra, số mới.
+    // Xu bên trái, tim bên phải. Đổi số: hiện số cũ, một nhịp sau hình giật, số mới, và một bản sao hình
+    // kèm "+1" / "-1" tách ra: cộng thì trượt lên, trừ thì rơi xuống, mờ dần.
     public sealed class CornerPill : MonoBehaviour
     {
         private const float MaxStep = 1f / 30;
@@ -17,7 +18,10 @@ namespace SqueakyLane.Presentation
         private FeelConfig feel;
         private string afterValue, afterNote;
         private Vector3 iconRest;
-        private Vector2 iconAt, deltaAt;
+        private Vector2 iconAt;
+        private RectTransform ghost;
+        private CanvasGroup ghostFade;
+        private float direction;
         private float age, wait;
         private bool pulsing, changing;
 
@@ -37,19 +41,41 @@ namespace SqueakyLane.Presentation
             pill.icon = (RectTransform)clone.Find(iconName);
             pill.value = clone.Find(valuePath).GetComponent<TMP_Text>();
             pill.note = string.IsNullOrEmpty(notePath) ? null : clone.Find(notePath).GetComponent<TMP_Text>();
-            pill.delta = Instantiate(pill.value, pill.icon, false);
-            pill.delta.name = "039 Delta";
-            var rect = pill.delta.rectTransform;
+            pill.iconRest = pill.icon.localScale;
+            pill.iconAt = pill.icon.anchoredPosition;
+            pill.BuildGhost();
+            return pill;
+        }
+
+        // Bản sao hình của ô (không kèm số) và chữ cộng / trừ đi cùng nó.
+        private void BuildGhost()
+        {
+            var source = icon.GetComponent<Image>();
+            var go = new GameObject("039 Ghost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+            go.layer = gameObject.layer;
+            ghost = (RectTransform)go.transform;
+            ghost.SetParent(transform, false);
+            ghost.anchorMin = icon.anchorMin;
+            ghost.anchorMax = icon.anchorMax;
+            ghost.pivot = icon.pivot;
+            ghost.sizeDelta = icon.sizeDelta;
+            var image = go.GetComponent<Image>();
+            image.sprite = source != null ? source.sprite : null;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            ghostFade = go.GetComponent<CanvasGroup>();
+            ghostFade.blocksRaycasts = false;
+
+            delta = Instantiate(value, ghost, false);
+            delta.name = "039 Delta";
+            var rect = delta.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
-            pill.delta.alignment = TextAlignmentOptions.Center;
-            pill.delta.color = Color.white;
-            pill.iconRest = pill.icon.localScale;
-            pill.iconAt = pill.icon.anchoredPosition;
-            pill.deltaAt = rect.anchoredPosition;
-            pill.delta.gameObject.SetActive(false);
-            return pill;
+            delta.alignment = TextAlignmentOptions.Center;
+            delta.color = Color.white;
+            delta.raycastTarget = false;
+            go.SetActive(false);
         }
 
         // Dấu "+" chép sẵn từ ô của menu, chỉ để báo còn mua được. Bấm chỗ nào trong ô cũng gọi onClick.
@@ -84,6 +110,7 @@ namespace SqueakyLane.Presentation
             afterValue = after;
             afterNote = newNote;
             delta.text = change;
+            direction = change.StartsWith("+", System.StringComparison.Ordinal) ? 1 : -1;
         }
 
         private void Write(string text, string noteText)
@@ -99,7 +126,7 @@ namespace SqueakyLane.Presentation
             age = 0;
             icon.localScale = iconRest;
             icon.anchoredPosition = iconAt;
-            delta.gameObject.SetActive(false);
+            ghost.gameObject.SetActive(false);
         }
 
         private void Update() { Advance(Mathf.Min(Time.unscaledDeltaTime, MaxStep)); }
@@ -121,10 +148,10 @@ namespace SqueakyLane.Presentation
             float left = (1 - t) * (1 - t);
             icon.localScale = iconRest * (1 + feel.HeartLossPunch * left);
             icon.anchoredPosition = iconAt + Vector2.right * Mathf.Sin(after * 60) * feel.HeartLossShake * left;
-            delta.gameObject.SetActive(t < 1);
-            delta.rectTransform.anchoredPosition = deltaAt + Vector2.down * feel.HeartLossFall * Ease.OutQuad(t);
-            delta.rectTransform.localScale = Vector3.one * (1 + feel.HeartLossPunch * left);
-            delta.alpha = 1 - t * t;
+            ghost.gameObject.SetActive(t < 1);
+            ghost.anchoredPosition = iconAt + Vector2.up * direction * feel.HeartLossFall * Ease.OutQuad(t);
+            ghost.localScale = iconRest * (1 + feel.HeartLossPunch * left);
+            ghostFade.alpha = 1 - t * t;
         }
     }
 }
