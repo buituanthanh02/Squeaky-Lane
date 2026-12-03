@@ -999,6 +999,7 @@ namespace SqueakyLane.Presentation
                         }
 
                         navigationView.ShowScreen(command.Screen);
+                        ShowHeartStatus(command.Screen);
                         // Nền tối của màn thắng chỉ ở lại phía sau bảng Thắng.
                         if (command.Screen != ScreenState.Won)
                         {

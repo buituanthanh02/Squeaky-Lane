@@ -9,6 +9,7 @@ namespace SqueakyLane.Presentation
         private const float HeartRefreshSeconds = .5f;
         private HeartBank hearts;
         private float heartRefresh;
+        private bool heartJustLost;
 
         // Màn dạy không tính giờ thì không trừ và không chặn; lệnh dev vô hạn cũng vậy.
         private bool AtStake(int position) => position >= gameConfig.TutorialLevelsUntimed && !DevUnlimited;
@@ -18,8 +19,17 @@ namespace SqueakyLane.Presentation
             bool ended = action == NavigationAction.Lost || action == NavigationAction.GiveUp
                 || action == NavigationAction.OutOfUndos || action == NavigationAction.ConfirmLeave;
             if (!ended || session == null || devTouched || !AtStake(selected)) { return; }
+            int before = hearts.Count;
             hearts.Lose();
+            heartJustLost = hearts.Count < before;
             heartRefresh = 0;
+        }
+
+        // Gọi ngay sau khi hộp hiện, để ô tim trên hộp diễn đúng lúc.
+        private void ShowHeartStatus(ScreenState screen)
+        {
+            navigationView.ShowHeartStatus(screen, hearts.Count, hearts.Max, hearts.SecondsToNext, heartJustLost, feelConfig);
+            heartJustLost = false;
         }
 
         private bool BlockedByHearts(NavigationAction action, int index)

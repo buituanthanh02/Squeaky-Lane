@@ -97,6 +97,38 @@ namespace SqueakyLane.Presentation
             string state = count >= max ? "Đầy" : FormatClock(secondsToNext);
             heartTimer.text = onHeart ? state : count + " · " + state;
         }
+
+        private HeartLossPill confirmHearts, failedHearts;
+
+        // 039: ô tim góc trên cho hộp hỏi (đang có mấy tim) và hộp thua (vừa bị trừ còn mấy).
+        public void ShowHeartStatus(ScreenState state, int count, int max, int secondsToNext, bool lost, FeelConfig feel)
+        {
+            string clock = count >= max ? "Đầy" : FormatClock(secondsToNext);
+            if (state == ScreenState.ConfirmLeave)
+            {
+                var pill = HeartPill(ref confirmHearts, confirmDialog, feel);
+                if (pill != null) { pill.ShowAtRisk(count.ToString(), clock); }
+            }
+            else if (state == ScreenState.Failed || state == ScreenState.Lost)
+            {
+                var pill = HeartPill(ref failedHearts, failedDialog, feel);
+                if (pill == null) { return; }
+                if (!lost) { pill.gameObject.SetActive(false); return; }
+                int before = Mathf.Min(max, count + 1);
+                pill.ShowLost(before.ToString(), before >= max ? "Đầy" : clock, count.ToString(), clock);
+            }
+        }
+
+        private HeartLossPill HeartPill(ref HeartLossPill pill, CanvasGroup dialog, FeelConfig feel)
+        {
+            if (pill == null && dialog != null && feel != null && heartCount != null && heartTimer != null && heartIcon != null)
+            {
+                pill = HeartLossPill.Create((RectTransform)heartIcon.transform.parent, dialog.transform, heartCount, heartTimer, heartIcon, feel);
+            }
+
+            return pill;
+        }
+
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.
         public NavigationAction LeaveAction { get; set; }
         [SerializeField, Tooltip("028: ba trang menu trượt ngang; trống thì menu cũ (Chọn màn nằm dưới, Cài đặt là hộp).")] private MenuPager pager = null;

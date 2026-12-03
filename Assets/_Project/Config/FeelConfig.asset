@@ -23,6 +23,20 @@ MonoBehaviour:
   transitionSeconds: 0.2
   winDialogDelaySeconds: 0.9
   stuckDialogDelaySeconds: 0.45
+  timeUpLeadSeconds: 0.45
+  timeUpClockPeak: 1.3
+  loseCameraShake: 0.6
+  loadingFadeInSeconds: 0.15
+  boardOutSeconds: 0.15
+  boardInSeconds: 0.24
+  boardInSpread: 0.18
+  heartPillPosition: {x: -260, y: -20}
+  heartPulseScale: 0.1
+  heartLossDelay: 0.55
+  heartLossSeconds: 1.1
+  heartLossPunch: 0.45
+  heartLossShake: 16
+  heartLossFall: 150
   sfxVolume: 0.7
   musicVolume: 0.35
   musicDuckLevel: 0.3
