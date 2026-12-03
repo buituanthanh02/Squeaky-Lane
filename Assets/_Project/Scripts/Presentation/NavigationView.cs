@@ -361,6 +361,24 @@ namespace SqueakyLane.Presentation
             if (shownScreen == ScreenState.LevelSelect && state != shownScreen) { faceIndex = homeIndex; }
             shownScreen = state;
         }
+        // 038: đóng mọi bảng đang mở trước khi bãi bị thay; trả về true nếu có bảng đang mở.
+        public bool DismissDialogs()
+        {
+            bool any = false;
+            foreach (var dialog in new[] { paused, won, lost, stuckDialog, failedDialog, confirmDialog })
+            {
+                if (dialog == null || dialog.alpha <= 0) { continue; }
+                any = true;
+                Motion(dialog, false, false);
+            }
+
+            return any;
+        }
+
+        public float DialogCloseSeconds => theme != null ? theme.UiCloseSeconds : 0;
+
+        public void SlideHudIn() { if (playing != null) { HudSlide.Play(playing.transform, theme); } }
+
         private void Motion(CanvasGroup dialog, bool visible, bool swap, bool stagger = false) =>
             UiMotion.Set(dialog, visible, theme, swap, stagger);
         private CanvasGroup DialogFor(ScreenState state)

@@ -147,7 +147,7 @@ namespace SqueakyLane.Presentation
             if (navigationView.Difficulty != null)
             {
                 navigationView.Difficulty.ShowHud(difficulty);
-                navigationView.Difficulty.PlaySplash(difficulty);
+                if (!quietIntro) { navigationView.Difficulty.PlaySplash(difficulty); }
             }
 
             if (Hud == null)

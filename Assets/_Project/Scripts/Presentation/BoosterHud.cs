@@ -148,7 +148,14 @@ namespace SqueakyLane.Presentation
 
             if (confirm != null)
             {
+                bool fresh = !confirm.gameObject.activeSelf;
                 confirm.gameObject.SetActive(true);
+                if (fresh && Application.isPlaying && Theme != null)
+                {
+                    var pop = confirm.GetComponent<DialogPop>();
+                    if (pop == null) { pop = confirm.gameObject.AddComponent<DialogPop>(); }
+                    pop.Play(Theme.DialogPopSeconds, Theme.DialogPopFrom, Theme.DialogPopOver);
+                }
             }
 
             Highlight(selected, selectedScale);

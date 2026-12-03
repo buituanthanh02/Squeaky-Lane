@@ -921,9 +921,13 @@ namespace SqueakyLane.Presentation
             return false;
         }
 
+        private BoardMotion.Pieces arriving;
+        private bool quietIntro;
+
         private IEnumerator Transition(IReadOnlyList<NavigationCommand> commands)
         {
             transitioning = true;
+            arriving = null;
             bool cover = ReplacesBoard(commands);
             var loading = navigationView.Loading != null && feelConfig.LoadingSeconds > 0 && ChangesPlace(commands) ? navigationView.Loading : null;
             if (loading != null)
@@ -942,7 +946,9 @@ namespace SqueakyLane.Presentation
             }
             else if (cover)
             {
-                yield return Fade(0, 1);
+                // 038: chơi lại không chớp đen nữa: bảng đóng, xe cũ co lại, nạp bãi, xe mới nảy vào.
+                if (navigationView.DismissDialogs()) { yield return new WaitForSecondsRealtime(navigationView.DialogCloseSeconds); }
+                yield return BoardMotion.Out(board, session, feelConfig.BoardOutSeconds);
             }
 
             for (int i = 0; i < commands.Count; i++)
@@ -952,7 +958,12 @@ namespace SqueakyLane.Presentation
                 {
                     case NavigationCommandKind.StartLevel:
                     case NavigationCommandKind.RestartLevel:
+                        // Chơi lại thì không diễn lại băng độ khó.
+                        quietIntro = command.Kind == NavigationCommandKind.RestartLevel;
                         LoadLevel(command.LevelIndex);
+                        quietIntro = false;
+                        // Giấu xe ngay trong khung vừa dựng để không lóe lên trước khi nảy vào.
+                        if (feelConfig.BoardInSeconds > 0) { arriving = BoardMotion.Hide(board, session); }
                         break;
                     case NavigationCommandKind.EndLevel:
                         tutorial.End();
@@ -1006,16 +1017,25 @@ namespace SqueakyLane.Presentation
             if (loading != null)
             {
                 yield return Load(loading, .45f, 1, feelConfig.LoadingSeconds * .55f);
+                // 038: HUD lùi ra ngoài trong lúc còn bị che, rồi trượt vào khi màn tải tan.
+                if (arriving != null) { navigationView.SlideHudIn(); }
                 yield return FadeLoading(loading);
             }
             else if (cover)
             {
-                yield return Fade(1, 0);
+                // Khung dựng bãi rất dài: bỏ qua nó trước khi bắt đầu đếm.
+                yield return null;
             }
             else if (winShow != null && navigator.Screen == ScreenState.Won)
             {
                 // Bảng Thắng vừa mở trên màn trình diễn: logo và pháo tan, nền tối ở lại.
                 winShow.Dismiss();
+            }
+
+            if (arriving != null)
+            {
+                yield return BoardMotion.In(arriving, feelConfig.BoardInSeconds, feelConfig.BoardInSpread);
+                arriving = null;
             }
 
             // 030: màn che đã tan: trang chủ (nếu đang về đó) bắt đầu cú đổi số và xu bay.
@@ -1025,21 +1045,6 @@ namespace SqueakyLane.Presentation
             animator.Paused = navigator.Frozen;
             ApplyPlayGate();
             RefreshHud();
-        }
-
-        private IEnumerator Fade(float from, float to)
-        {
-            float duration = feelConfig.TransitionSeconds * .5f;
-            if (duration > 0)
-            {
-                for (float elapsed = 0; elapsed < duration; elapsed += Time.unscaledDeltaTime)
-                {
-                    navigationView.SetFade(Mathf.Lerp(from, to, elapsed / duration));
-                    yield return null;
-                }
-            }
-
-            navigationView.SetFade(to);
         }
 
         private void SetStuck(bool value)

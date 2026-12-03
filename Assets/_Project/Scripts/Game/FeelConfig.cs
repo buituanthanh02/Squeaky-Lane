@@ -21,10 +21,16 @@ namespace SqueakyLane.Game
         [SerializeField, Range(1, 1.8f), Tooltip("038: đồng hồ phồng tới cỡ nào lúc hết giờ.")] private float timeUpClockPeak = 1.3f;
         [SerializeField, Range(0, 2), Tooltip("038: độ rung camera lúc hết giờ hoặc kẹt xe (nhân với độ rung chung). 0 = không rung.")] private float loseCameraShake = .6f;
         [SerializeField, Range(0, .6f), Tooltip("038: màn đang tải mờ vào trong bao lâu, giây.")] private float loadingFadeInSeconds = .15f;
+        [SerializeField, Range(0, .5f), Tooltip("038: chơi lại thì xe cũ co lại trong bao lâu, giây. 0 = biến mất ngay.")] private float boardOutSeconds = .15f;
+        [SerializeField, Range(0, .6f), Tooltip("038: một xe nảy vào bãi trong bao lâu, giây. 0 = hiện ngay.")] private float boardInSeconds = .24f;
+        [SerializeField, Range(0, .6f), Tooltip("038: xe đầu và xe cuối nảy vào cách nhau bao lâu, giây.")] private float boardInSpread = .18f;
         public float TimeUpLeadSeconds => timeUpLeadSeconds;
         public float TimeUpClockPeak => timeUpClockPeak;
         public float LoseCameraShake => loseCameraShake;
         public float LoadingFadeInSeconds => loadingFadeInSeconds;
+        public float BoardOutSeconds => boardOutSeconds;
+        public float BoardInSeconds => boardInSeconds;
+        public float BoardInSpread => boardInSpread;
         [SerializeField, Range(0, 1), Tooltip("Âm lượng SFX chung.")] private float sfxVolume = .7f;
         [SerializeField, Range(0, 1), Tooltip("032: âm lượng nhạc nền; 0 là không phát.")] private float musicVolume = .35f;
         public float MusicVolume => musicVolume;

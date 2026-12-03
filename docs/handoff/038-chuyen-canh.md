@@ -17,14 +17,24 @@ Mọi lần mở, đóng, đổi bảng đều có chuyển động; thua và k�
 - Màn tải mờ vào 0,15 s; bong bóng thông báo mờ vào.
 - Số mới: `UiTheme` mục "038", `FeelConfig` (`timeUpLeadSeconds` .45, `timeUpClockPeak` 1.3, `loseCameraShake` .6, `loadingFadeInSeconds` .15). Không sửa scene/prefab.
 
+## Đợt 2 (03/12)
+- Chơi lại: bỏ chớp đen. Bảng đóng 0,16 s, xe cũ co 0,15 s, nạp bãi, xe mới nảy vào so le (~0,4 s). Không diễn lại băng độ khó. `TransitionSeconds` không còn được dùng.
+- Vào màn: HUD trượt từ trên và dưới (0,26 s), xe nảy vào sau khi màn tải tan (`BoardMotion`, `HudSlide`).
+- Bảng thắng: số xu đếm lên sau khi chồng xu bật ra. Thua, kẹt, mua, mở khóa: tiêu đề và ô hình so le. Nút xác nhận booster nảy vào.
+- Số mới: `FeelConfig` boardOut/In/Spread; `UiTheme` hudSlideSeconds/Distance, rewardCountSeconds. Không sửa scene/prefab.
+- Màn tải giữa các màn: giữ nguyên (người làm).
+- Tham khảo thêm (chỉ xem hình): Bounce Blast `jThIxoig38g`, Loop Sort `Vm1RQhx0CqE`, Color Bus Trip `nrlrhx6Gjck`; không thấy cảnh thua → chơi lại.
+
 ## Chưa làm / chưa đổi
-- Chuyển trang menu (đã trượt sẵn), HUD trượt vào khi vào màn, xu đếm trên bảng thắng, tiêu đề/hình so le.
+- Ổ khóa, số, dấu + trên ô booster; công tắc cài đặt; dấu kỷ lục: chưa đổi hay chưa soi.
 - Nút Dev "Hết giờ" bỏ qua nhịp báo trước (ép thẳng qua Navigator).
 
 ## Test và kết quả
 - EditMode 789: 788 qua, 0 lỗi, 1 bỏ qua (bài đo thủ công). Console không lỗi biên dịch; 1 cảnh báo WebSocket của MCP.
 - Play qua MCP: Tạm dừng mờ vào đều (~0,14 s theo log), đóng xong trả về alpha 0; hết giờ có nhịp báo rồi mở Thất bại, thẻ và nút về cỡ thật, tấm chặn tắt; đóng về trang chủ được.
 - **Chưa xem hình** (ảnh chụp qua MCP chỉ được một góc). **Chưa thử**: kẹt xe, thắng, mua/mở khóa booster, trên điện thoại.
+
+- Đợt 2: EditMode 789: 788 qua, 0 lỗi, 1 bỏ qua. Play đo theo giá trị: chơi lại từ Tạm dừng ~0,82 s, không có lớp đen; vào màn HUD trượt và xe nảy; số xu đếm 0→20; tiêu đề/ô hình về cỡ thật. **Chưa xem hình**, chưa thử trên điện thoại, chưa chơi lại từ bảng Thua/Kẹt thật.
 
 ## Bạn cần hiểu
 - Chặn chạm bằng một Image trong suốt, không dùng `interactable = false`, để nút không nháy sang màu khóa.
@@ -33,3 +43,4 @@ Mọi lần mở, đóng, đổi bảng đều có chuyển động; thua và k�
 
 ## Trao đổi
 2026-12-03 10:05 · Claude → Người làm · [BÀN GIAO]: đã làm xong đợt đầu trên `038-chuyen-canh`; cần chơi thử thắng, thua hết giờ, kẹt, tạm dừng, mua booster.
+2026-12-03 · Claude → Người làm · [BÁO]: xong đợt 2 trên `038-chuyen-canh`; cần chơi thử chơi lại, vào màn, bảng thắng.

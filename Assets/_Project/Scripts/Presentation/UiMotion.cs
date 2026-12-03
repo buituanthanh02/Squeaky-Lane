@@ -121,7 +121,7 @@ namespace SqueakyLane.Presentation
             if (swapped && cardGroup != null) { cardGroup.alpha = fade; }
             for (int i = 0; i < buttons.Count; i++)
             {
-                float u = Mathf.Clamp01((age - theme.UiStaggerDelay - i * theme.UiStaggerStep) / theme.UiStaggerSeconds);
+                float u = Mathf.Clamp01((age - theme.UiStaggerDelay * .5f - i * theme.UiStaggerStep) / theme.UiStaggerSeconds);
                 if (buttons[i] != null) { buttons[i].localScale = buttonRests[i] * (u <= 0 ? 0 : Mathf.LerpUnclamped(.6f, 1, Ease.OutBack(u))); }
             }
 
@@ -151,11 +151,24 @@ namespace SqueakyLane.Presentation
 
         private void CollectButtons()
         {
+            // Tiêu đề rồi tới ô hình, sau đó mới tới các nút.
+            if (card != null)
+            {
+                Add(card.Find("Header"));
+                Add(card.Find("Inset"));
+            }
+
             foreach (var button in GetComponentsInChildren<Button>())
             {
-                buttons.Add(button.transform);
-                buttonRests.Add(button.transform.localScale);
+                Add(button.transform);
             }
+        }
+
+        private void Add(Transform piece)
+        {
+            if (piece == null) { return; }
+            buttons.Add(piece);
+            buttonRests.Add(piece.localScale);
         }
 
         private void Restore()

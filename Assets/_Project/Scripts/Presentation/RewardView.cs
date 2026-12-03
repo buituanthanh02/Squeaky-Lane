@@ -23,7 +23,7 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Sprite coinSprite = null;
 
         private readonly Image[] coins = new Image[Coins];
-        private int total, pending, flying, arrived, shown = -1, level = -1, written = -1;
+        private int total, pending, flying, arrived, shown = -1, level = -1, written = -1, counted = -1;
         private float revealAge = float.MaxValue, flyAge, spin;
         private bool held;
         // 030-g: có thì xu trồi ra từ nút màn theo nhịp biến hình; trống thì nổ giữa màn.
@@ -63,6 +63,7 @@ namespace SqueakyLane.Presentation
             if (amount != null && written != reward)
             {
                 written = reward;
+                counted = reward;
                 amount.text = reward.ToString();
             }
         }
@@ -103,7 +104,8 @@ namespace SqueakyLane.Presentation
             Write(total - flying);
         }
 
-        private void Update() { Advance(Time.unscaledDeltaTime); }
+        // 038: chặn bước để một khung bị khựng không làm số xu và xu bay nhảy cóc.
+        private void Update() { Advance(Mathf.Min(Time.unscaledDeltaTime, 1f / 30)); }
 
         public void Advance(float seconds)
         {
@@ -208,6 +210,17 @@ namespace SqueakyLane.Presentation
             {
                 float t = WinShowTimeline.Progress(revealAge, .3f, .35f);
                 pile.localScale = Vector3.one * ComboSummary.Overshoot(t, 1.18f);
+            }
+
+            // 038: chồng xu bật ra trước, rồi số đếm lên.
+            if (amount != null && written > 0 && theme.RewardCountSeconds > 0 && Application.isPlaying)
+            {
+                int value = Mathf.RoundToInt(written * Mathf.Clamp01((revealAge - .45f) / theme.RewardCountSeconds));
+                if (value != counted)
+                {
+                    counted = value;
+                    amount.text = value.ToString();
+                }
             }
 
             if (glow != null) { glow.localRotation = Quaternion.Euler(0, 0, -spin); }

@@ -230,6 +230,9 @@ namespace SqueakyLane.Presentation
         [SerializeField, Range(0, .5f), Tooltip("Nút đầu tiên bật ra sau bao lâu, giây (bảng thắng, thua, kẹt, mua).")] private float uiStaggerDelay = .16f;
         [SerializeField, Range(0, .2f), Tooltip("Hai nút cách nhau bao lâu, giây.")] private float uiStaggerStep = .07f;
         [SerializeField, Range(.05f, .4f), Tooltip("Một nút bật ra trong bao lâu, giây.")] private float uiStaggerSeconds = .18f;
+        [SerializeField, Range(0, .5f), Tooltip("038: HUD trượt vào màn trong bao lâu, giây. 0 = hiện ngay.")] private float hudSlideSeconds = .26f;
+        [SerializeField, Range(0, 600), Tooltip("038: HUD bắt đầu cách chỗ đứng bao xa (đơn vị canvas).")] private float hudSlideDistance = 320;
+        [SerializeField, Range(0, 1.5f), Tooltip("038: số xu trên bảng thắng đếm lên trong bao lâu, giây. 0 = hiện sẵn.")] private float rewardCountSeconds = .55f;
         public float UiFadeSeconds => uiFadeSeconds;
         public float UiCloseSeconds => Mathf.Max(.05f, uiCloseSeconds);
         public float UiCloseScale => uiCloseScale;
@@ -237,6 +240,9 @@ namespace SqueakyLane.Presentation
         public float UiStaggerDelay => uiStaggerDelay;
         public float UiStaggerStep => uiStaggerStep;
         public float UiStaggerSeconds => Mathf.Max(.05f, uiStaggerSeconds);
+        public float HudSlideSeconds => hudSlideSeconds;
+        public float HudSlideDistance => hudSlideDistance;
+        public float RewardCountSeconds => rewardCountSeconds;
         public float PressedLabelDrop => pressedLabelDrop;
         public float DialogPopSeconds => dialogPopSeconds;
         public float DialogPopFrom => dialogPopFrom;
