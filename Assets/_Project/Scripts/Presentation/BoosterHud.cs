@@ -289,7 +289,9 @@ namespace SqueakyLane.Presentation
         {
             if (frostView != null)
             {
-                frostView.Tick(seconds, deltaTime);
+                // 040: băng quanh viền chỉ nở ra sau khi pháo hoa nổ; đang phủ sẵn (dùng chồng) thì giữ nguyên.
+                bool waiting = beam != null && beam.FireworkInFlight && !frostView.IsShowing;
+                frostView.Tick(waiting ? 0 : seconds, deltaTime);
                 return;
             }
 

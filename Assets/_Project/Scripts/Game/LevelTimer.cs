@@ -53,15 +53,16 @@ namespace SqueakyLane.Game
         public float FreezeRemaining { get; private set; }
         public bool IsFrozen => FreezeRemaining > 0;
 
-        // Chỉ đóng băng được đồng hồ đang đếm và chưa đóng băng (không chồng lượt).
+        // Chỉ đóng băng được đồng hồ đang đếm. 040: dùng chồng được nhưng không cộng dồn giây:
+        // lượt mới chỉ đổ đầy lại (giữ phần lớn hơn).
         public bool Freeze(float seconds)
         {
-            if (!Finite(seconds) || seconds <= 0 || !IsTimed || IsOver || IsFrozen)
+            if (!Finite(seconds) || seconds <= 0 || !IsTimed || IsOver)
             {
                 return false;
             }
 
-            FreezeRemaining = seconds;
+            FreezeRemaining = Math.Max(FreezeRemaining, seconds);
             return true;
         }
 

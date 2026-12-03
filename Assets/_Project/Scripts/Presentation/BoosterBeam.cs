@@ -25,6 +25,9 @@ namespace SqueakyLane.Presentation
 
         public bool IsPlaying => enabled;
 
+        // 040: pháo hoa còn đang bay, chưa nổ tới đích.
+        public bool FireworkInFlight => enabled && bits.Length > 0 && age < feel.BeamSeconds;
+
         private bool Firework => feel != null && feel.FireworkBall != null && feel.FireworkFlash != null && feel.FireworkBits.Length > 0;
 
         private void Awake()
@@ -88,6 +91,8 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // 040: bắn chồng lượt thì dọn hạt, chớp của lượt trước.
+            Stop();
             from = LocalCenter(source);
             to = LocalCenter(target);
             var dir = to - from;

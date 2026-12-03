@@ -68,7 +68,9 @@ namespace SqueakyLane.Tests.EditMode
         {
             var timer = new LevelTimer(60, 3, .5f, .2f, 100);
             Assert.That(timer.Freeze(10), Is.True);
-            Assert.That(timer.Freeze(10), Is.False, "không chồng lượt");
+            timer.Tick(4);
+            Assert.That(timer.Freeze(10), Is.True, "dùng chồng được");
+            Assert.That(timer.FreezeRemaining, Is.EqualTo(10).Within(.001f), "không cộng dồn giây");
             timer.Tick(4);
             Assert.That(timer.Remaining, Is.EqualTo(60));
             Assert.That(timer.FreezeRemaining, Is.EqualTo(6).Within(.001f));

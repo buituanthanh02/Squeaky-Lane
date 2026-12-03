@@ -59,6 +59,8 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        public bool IsShowing => shown > 0;
+
         // remaining = thời gian băng còn lại; 0 thì lớp băng tan dần.
         public void Tick(float remaining, float deltaTime)
         {

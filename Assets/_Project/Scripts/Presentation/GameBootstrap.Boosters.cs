@@ -229,7 +229,7 @@ namespace SqueakyLane.Presentation
                 bool usable = HudOpen && !IntroOpen && !BoosterOccupied && tutorial.AllowsBooster(kind) && !(kind == BoosterKind.Crane && craneShowing);
                 if (kind == BoosterKind.Freeze)
                 {
-                    usable &= timer.IsTimed && !timer.IsFrozen;
+                    usable &= timer.IsTimed;
                 }
 
                 slot.Show(open, DevUnlimited ? -1 : inventory.Count(kind), gameConfig.BoosterUnlockLevel(kind), usable);
@@ -330,7 +330,7 @@ namespace SqueakyLane.Presentation
                 int penalty = Mathf.RoundToInt(gameConfig.UndoPenalty);
                 text = timer.IsTimed && penalty > 0 ? "Lùi nước vừa đi · −" + penalty + " giây" : "Lùi nước vừa đi";
             }
-            else if (kind == BoosterKind.Freeze && (!timer.IsTimed || timer.IsFrozen))
+            else if (kind == BoosterKind.Freeze && !timer.IsTimed)
             {
                 return false;
             }

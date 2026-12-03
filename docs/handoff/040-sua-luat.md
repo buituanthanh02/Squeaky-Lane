@@ -30,6 +30,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - Người làm xem rồi yêu cầu (03/12): pháo hoa hào nhoáng hơn, tan chậm hơn — `FeelConfig` `fireworkFlashSize` 520→700, `fireworkBitCount` 22→40, `fireworkBitSize` (34,92)→(36,110), `fireworkSpread` 290→420, `fireworkFall` 90→140, `fireworkSeconds` 0,9→1,7, `beamFlashSeconds` 0,35→0,7. `tapHoldSeconds` 0,15→0,2.
 
+- Người làm yêu cầu (03/12): viền băng quanh màn chỉ nở sau khi pháo hoa nổ; Đóng băng dùng chồng được, không cộng dồn giây (mỗi lần vẫn tốn một lượt). `LevelTimer.Freeze`, `BoosterHud.TickFrost`, `BoosterBeam.FireworkInFlight`; bắn chồng thì dọn hạt lượt trước. EditMode 801 qua, 1 bỏ qua. Play màn 11 (gọi thẳng `UseFreeze`, không qua bảng xem trước): đang bay chưa có viền, nổ xong mới có; lần hai lúc còn 6,8 s thì về 10 s; ô booster vẫn bấm được. Lượt Đóng băng trả lại 7, xu 950, tim 4.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
