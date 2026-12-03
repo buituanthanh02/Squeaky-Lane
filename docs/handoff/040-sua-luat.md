@@ -36,6 +36,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Gậy lượn vòng (người làm chọn 03/12):** bay lên → một vòng tròn → gõ xuống → bụp; dải cầu vồng (`RainbowTrail`, ảnh `rainbow.png` từ bộ Texture2D của người làm vì Antigravity 503, 040-c) mờ dần đến hết. Thay kiểu vẫy hai nhịp. EditMode 801 qua, 1 bỏ qua; Play màn 11: Giải hộ đủ 3 nước, chụp từng thời điểm; chưa xem liền mạch trên máy.
 
+- **Cảnh báo sau Hoàn tác (người làm yêu cầu và chốt 03/12):** lùi xong thì xét các nước vừa lùi; nước đầu tiên làm bãi hết đường thắng bị coi là thủ phạm: xe vừa đi và xe hết đường ra nháy viền đỏ, hiện "Đừng cho xe X đi hướng đó: xe Y sẽ kẹt", và nước đó bị chặn (không tốn lượt) khi bãi giống hệt lúc đó. Bãi sau khi lùi vẫn kẹt thì báo "Vẫn kẹt, hoàn tác thêm". Áp cho cả nút HUD và hộp Kẹt xe; không áp lúc đang dạy. `ExitScan` (Core), `UndoWarning`/`BlockedMoves` (Game), `GameBootstrap.UndoWarning.cs`, `CarView.Warn`, `FeelConfig` nhóm "040 — Cảnh báo" (chưa ghi vào `.asset`, đang dùng mặc định). Test `UndoWarning040Tests`: 66 nước thủ phạm dọc đường giải, 63 chỉ ra được xe kẹt. Play màn 20: hộp Kẹt xe → Hoàn tác → nháy đỏ + chữ; đi lại nước đó bị chặn; xu 990, tim 5 (một lần đồng hồ chạy hết trong lúc thử, đã đặt lại tim 5). Chưa Play nhánh nút HUD và nhánh "Vẫn kẹt"; chưa thử trên điện thoại.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

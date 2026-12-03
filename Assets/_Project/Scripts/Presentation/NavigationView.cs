@@ -721,8 +721,11 @@ namespace SqueakyLane.Presentation
             if (reward != null) { reward.SetTotal(coins); }
             if (hudCoins != null) { hudCoins.text = coins.ToString(); }
         }
-        public void ShowMessage(string message)
+        // 040: lời dài (cảnh báo sau Hoàn tác) đứng lâu hơn mức chung; 0 = mức chung.
+        private float messageHold;
+        public void ShowMessage(string message, float holdSeconds = 0)
         {
+            messageHold = holdSeconds;
             if (theme == null || !theme.HasHudSkin || messageBubble == null) { return; }
             messageText.text = message;
             messageAge = 0;
@@ -741,7 +744,7 @@ namespace SqueakyLane.Presentation
             messageAge += deltaTime;
             // 038: bong bóng mờ vào rồi mới giữ và tan.
             float rise = theme.UiFadeSeconds > 0 ? Mathf.Clamp01(messageAge / theme.UiFadeSeconds) : 1;
-            messageBubble.alpha = Mathf.Min(Mathf.Max(.01f, rise), 1 - Mathf.Clamp01((messageAge - theme.MessageHoldSeconds) / theme.MessageFadeSeconds));
+            messageBubble.alpha = Mathf.Min(Mathf.Max(.01f, rise), 1 - Mathf.Clamp01((messageAge - Mathf.Max(theme.MessageHoldSeconds, messageHold)) / theme.MessageFadeSeconds));
         }
         private void OnDisable()
         {

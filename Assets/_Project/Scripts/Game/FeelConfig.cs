@@ -94,6 +94,15 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 10), Tooltip("Độ rộng vòng sáng quanh xe đang chạm, pixel trên 1080 dòng, tính cả viền thường. 0 = không hiện.")] private float touchOutlineWidth = 5.6f;
         [SerializeField, Tooltip("Màu viền xe đang chạm.")] private Color touchOutlineColor = Color.white;
         [SerializeField, Range(0, .5f), Tooltip("Viền sáng giữ thêm sau khi nhả hoặc ra lệnh, giây.")] private float touchOutlineHoldSeconds = .12f;
+        [Header("040 — Cảnh báo sau Hoàn tác")]
+        [SerializeField, Tooltip("Màu viền xe được cảnh báo.")] private Color undoWarnColor = new Color(1, .18f, .16f, 1);
+        [SerializeField, Range(0, 10), Tooltip("Độ rộng viền cảnh báo, pixel trên 1080 dòng.")] private float undoWarnWidth = 7;
+        [SerializeField, Range(0, 6), Tooltip("Viền nhấp nháy bao lâu, giây. 0 = không nhấp nháy.")] private float undoWarnSeconds = 2.4f;
+        [SerializeField, Range(.1f, 1), Tooltip("Một nhịp sáng rồi tắt, giây.")] private float undoWarnBlinkSeconds = .4f;
+        [SerializeField, Range(0, 8), Tooltip("Dòng chữ cảnh báo đứng bao lâu trước khi mờ, giây.")] private float undoWarnTextSeconds = 3.5f;
+        public float UndoWarnTextSeconds => undoWarnTextSeconds;
+        public Color UndoWarnColor => undoWarnColor; public float UndoWarnWidth => undoWarnWidth;
+        public float UndoWarnSeconds => undoWarnSeconds; public float UndoWarnBlinkSeconds => Mathf.Max(.1f, undoWarnBlinkSeconds);
         [Header("012 — Thân và bánh (số khởi điểm Claude)")]
         [SerializeField, Tooltip("Bật nhún/chúi/rướn thân xe.")] private bool bodyEnabled = true;
         [SerializeField, Tooltip("Bật quay bánh theo quãng đường trượt.")] private bool wheelsEnabled = true;

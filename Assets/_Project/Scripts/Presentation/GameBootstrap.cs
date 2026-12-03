@@ -321,6 +321,7 @@ namespace SqueakyLane.Presentation
             lastCountdownSecond = -1;
             stuckWait = 0;
             timeUpWait = 0;
+            ResetUndoWarning();
             animator.Paused = false;
             SetBoardVisible(true);
             BeginIntro();
@@ -384,6 +385,12 @@ namespace SqueakyLane.Presentation
 
             // 036-e: chạm nước mới giữa lúc đang tua thì bỏ hologram ngay.
             DropRewindGhosts();
+            // 040: nước đã biết là làm kẹt thì chặn, không tốn gì, nhắc lại xe nào.
+            if (RefuseBlocked(command))
+            {
+                return;
+            }
+
             var before = session.State;
             var result = session.Apply(command);
             if (!result.Moved)
@@ -459,12 +466,14 @@ namespace SqueakyLane.Presentation
         {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
             var before = session != null ? session.State : null;
+            var steps = session != null ? StepsFrom(session.UndoCount - 1) : null;
             if (!CanPlay || DeadEnd || IntroOpen || BoosterOccupied || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
                 return;
             }
 
             timer.ChargeUndo();
+            BeginUndoWarning(steps);
             // 036-e: xe chạy lùi về chỗ cũ thay vì nhảy tức thì; cơ chế (cổng, bàn, trụ) cập nhật khi xe về tới (mechanicsDirty).
             int car = animator.Rewind(before, session.State);
             mechanicsDirty = true;
@@ -479,16 +488,26 @@ namespace SqueakyLane.Presentation
         // 024: Hoàn tác trong hộp Kẹt xe — lùi về nước gần nhất còn giải được, mất một phần giờ đang còn.
         private void RescueFromStuck()
         {
-            if (transitioning || navigator == null || navigator.Screen != ScreenState.Stuck || session == null || !undos.TryRewind(session, stuck.RescueDepth))
+            if (transitioning || navigator == null || navigator.Screen != ScreenState.Stuck || session == null)
             {
                 return;
             }
+
+            // 040: giữ bãi ngay sau nước sắp bị lùi để xét đúng nước đó (lùi nhiều nước một lần).
+            int depth = stuck.RescueDepth;
+            var steps = StepsFrom(depth);
+            if (!undos.TryRewind(session, depth))
+            {
+                return;
+            }
+
 
             timer.ChargeFraction(gameConfig.StuckUndoTimeFraction);
             animator.CancelAndSnap(session.State);
             mechanicsDirty = false;
             stuckWait = 0;
             SetMessage("Đã hoàn tác");
+            BeginUndoWarning(steps);
             feedback.Play(SoundCue.Undo);
             Navigate(NavigationAction.Rescue, -1);
         }
@@ -588,6 +607,7 @@ namespace SqueakyLane.Presentation
                 mechanicsDirty = false;
             }
 
+            PollUndoWarning();
             OpenStuckDialogWhenSettled();
             ApplyPlayGate();
             hudIn -= Time.unscaledDeltaTime;

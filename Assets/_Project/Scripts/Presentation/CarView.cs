@@ -208,13 +208,32 @@ namespace SqueakyLane.Presentation
         private void ShowOutline(bool visible)
         {
             if (outline == null || feel == null) { return; }
+            if (warnLeft > 0) { return; }
             outline.Highlight(visible, feel.TouchOutlineColor, feel.TouchOutlineWidth);
+        }
+        // 040: viền đỏ nhấp nháy báo xe liên quan tới nước làm kẹt.
+        private float warnLeft;
+        public bool Warning => warnLeft > 0;
+        public void Warn()
+        {
+            if (outline == null || feel == null) { return; }
+            warnLeft = feel.UndoWarnSeconds;
+            TickWarn(0);
+        }
+        private void TickWarn(float seconds)
+        {
+            if (warnLeft <= 0) { return; }
+            warnLeft -= seconds;
+            if (warnLeft <= 0) { ShowOutline(false); ShowOutline(held || highlightLeft > 0); return; }
+            bool lit = Mathf.Repeat(feel.UndoWarnSeconds - warnLeft, feel.UndoWarnBlinkSeconds) < feel.UndoWarnBlinkSeconds * .5f;
+            outline.Highlight(lit, feel.UndoWarnColor, feel.UndoWarnWidth);
         }
         public void AdvanceFeel(float seconds)
         {
             if (body != null) { body.Advance(seconds); }
             if (shine != null) { shine.Advance(transform.position, seconds); }
             if (roadFx != null) { roadFx.Advance(seconds); }
+            TickWarn(seconds);
             if (!held && highlightLeft > 0)
             {
                 highlightLeft -= seconds;
@@ -230,6 +249,7 @@ namespace SqueakyLane.Presentation
         {
             held = false;
             highlightLeft = 0;
+            warnLeft = 0;
             ShowOutline(false);
             if (eyes != null) { eyes.Ignore(); }
             if (body != null) { body.ResetPose(); }

@@ -11,6 +11,8 @@ namespace SqueakyLane.Game
         private readonly Stack<GameState> history = new Stack<GameState>();
         public LevelDef Level { get; }
         public GameState State { get; private set; }
+        // 040: nước đã đi từ từng trạng thái trong history, để biết nước vừa lùi là nước nào.
+        private readonly Stack<SolverMove> moves = new Stack<SolverMove>();
         public int UndoCount => history.Count;
         public bool IsWin => GameRules.IsWin(State);
         public event Action Changed;
@@ -23,7 +25,7 @@ namespace SqueakyLane.Game
             var result = command.Apply(Level, State);
             if (result.Moved)
             {
-                history.Push(State); State = result.State; Changed?.Invoke();
+                history.Push(State); moves.Push(command); State = result.State; Changed?.Invoke();
             }
             return result;
         }
@@ -34,27 +36,39 @@ namespace SqueakyLane.Game
             return previous != null;
         }
 
+        // 040: bãi ở độ sâu cho trước và nước đã đi từ đó.
+        public bool TryStepAt(int depth, out GameState state, out SolverMove move)
+        {
+            state = null; move = default;
+            if (depth < 0 || depth >= history.Count) return false;
+            int skip = history.Count - 1 - depth;
+            foreach (var item in history) if (skip-- == 0) { state = item; break; }
+            skip = history.Count - 1 - depth;
+            foreach (var item in moves) if (skip-- == 0) { move = item; break; }
+            return true;
+        }
+
         public bool Undo()
         {
             if (history.Count == 0) return false;
-            State = history.Pop(); Changed?.Invoke(); return true;
+            State = history.Pop(); moves.Pop(); Changed?.Invoke(); return true;
         }
         // Lùi nhiều nước một lần về độ sâu cho trước (0 = đầu màn); chỉ báo Changed một lần.
         public bool RewindTo(int depth)
         {
             if (depth < 0 || depth >= history.Count) return false;
-            while (history.Count > depth) State = history.Pop();
+            while (history.Count > depth) { State = history.Pop(); moves.Pop(); }
             Changed?.Invoke(); return true;
         }
         public void Restart()
-        { history.Clear(); State = GameState.Initial(Level); Changed?.Invoke(); }
+        { history.Clear(); moves.Clear(); State = GameState.Initial(Level); Changed?.Invoke(); }
 
         // 029: booster Xe cẩu. Xóa lịch sử để Hoàn tác không đưa xe quay lại (mất lượt cẩu oan).
         public bool Crane(int car)
         {
             var result = CraneRule.Remove(Level, State, car);
             if (!result.Moved) return false;
-            history.Clear(); State = result.State; Changed?.Invoke(); return true;
+            history.Clear(); moves.Clear(); State = result.State; Changed?.Invoke(); return true;
         }
     }
 
