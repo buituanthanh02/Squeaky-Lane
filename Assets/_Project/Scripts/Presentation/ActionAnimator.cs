@@ -37,6 +37,8 @@ namespace SqueakyLane.Presentation
         // 033: số xe đã ra khỏi bãi theo hình (gồm xe bị cẩu), đặt trước EventStarted; Hoàn tác thì tụt theo.
         public int ExitNumber { get; private set; }
         public bool ExitWasLast => lanes != null && ExitNumber >= lanes.Length;
+        // 036-d: xe bị cẩu rời bãi giữa lúc người chơi vẫn chạy xe khác (không CancelAndSnap): tính nó vào số xe đã ra, để tiếng xe cuối đúng.
+        public void CountCraneExit() => ExitNumber++;
         private float lastExitClock = float.NegativeInfinity;
         // Luật chỉ lưu thân xe nằm ngang hay dọc; hình còn phải nhớ đầu xe đang quay ngược hay không sau khi xoay trên bàn.
         // Gắn theo chính đối tượng trạng thái nên Hoàn tác (trả lại trạng thái cũ) tự trả đúng hướng đầu xe.

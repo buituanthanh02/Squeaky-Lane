@@ -359,6 +359,13 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // 036-d: xe cẩu đang lái vào: chỉ xe khác được chạy; xe bị nhắm, bàn xoay và trụ đứng yên cho tới khi xe bị nhấc lên.
+            if (CraneHolding && (command.Kind != SolverMoveKind.MoveCar || command.Index == craneTarget))
+            {
+                feedback.Play(SoundCue.StopWall);
+                return;
+            }
+
             var before = session.State;
             var result = session.Apply(command);
             if (!result.Moved)
@@ -428,12 +435,12 @@ namespace SqueakyLane.Presentation
         }
 
         private bool CanPreviewUndo() =>
-            CanPlay && !DeadEnd && !IntroOpen && !BoosterBusy && session != null && !session.IsWin && tutorial.AllowsUndo && undos.CanUse;
+            CanPlay && !DeadEnd && !IntroOpen && !BoosterOccupied && session != null && !session.IsWin && tutorial.AllowsUndo && undos.CanUse;
 
         private void UndoNow()
         {
             // Đã kẹt thì chỉ còn đường qua hộp Kẹt xe, không lùi giá rẻ bằng nút HUD.
-            if (!CanPlay || DeadEnd || IntroOpen || BoosterBusy || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
+            if (!CanPlay || DeadEnd || IntroOpen || BoosterOccupied || session == null || session.IsWin || !tutorial.AllowsUndo || !undos.TryUndo(session))
             {
                 return;
             }
@@ -474,7 +481,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (!CanPlay || clockPaused || session.IsWin || animator.IsBusy || mechanicsDirty || BoosterBusy)
+            if (!CanPlay || clockPaused || session.IsWin || animator.IsBusy || mechanicsDirty || BoosterBusy || craneShowing)
             {
                 return;
             }
@@ -540,7 +547,7 @@ namespace SqueakyLane.Presentation
             }
 
             // Bước giải thích không nhận lệnh nhưng vẫn dò kẹt để viền đỏ hiện đúng lúc.
-            if (!BoosterBusy && (input.Accepting || tutorial.Active && CanPlay))
+            if (!BoosterBusy && !CraneHolding && (input.Accepting || tutorial.Active && CanPlay))
             {
                 PollSearch();
             }
@@ -581,7 +588,7 @@ namespace SqueakyLane.Presentation
                 // Core thắng trước hình. Đợi mọi xe chạy hết rồi mới chúc mừng, không cắt xe cuối bằng lớp mờ.
                 // 029: xe còn trên đường một lối ra thì đợi đi khuất (chạy nhanh hơn), lượt chạm trước đó không phải đợi.
                 animator.Hurry = true;
-                if (animator.IsBusy || animator.CarsOnRoad > 0 || BoosterBusy)
+                if (animator.IsBusy || animator.CarsOnRoad > 0 || BoosterBusy || craneShowing)
                 {
                     return;
                 }
@@ -777,7 +784,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            bool canUndo = CanPlay && !IntroOpen && !BoosterBusy && !session.IsWin && session.UndoCount > 0 && undos.CanUse;
+            bool canUndo = CanPlay && !IntroOpen && !BoosterOccupied && !session.IsWin && session.UndoCount > 0 && undos.CanUse;
             navigationView.RefreshHud(timer, session.State.Moves, canUndo, HudOpen, order.Length, selected, gameConfig, undos.Remaining, gameConfig.CoinsFor(difficulty));
             RefreshBoosters();
         }
@@ -792,7 +799,7 @@ namespace SqueakyLane.Presentation
             // 029: đang chọn xe cho cẩu thì chạm vào bãi chỉ để chọn xe.
             input.Picking = playing && Aiming;
             input.Accepting = boardOpen || input.Picking;
-            tableButtons.SetAccepting(boardOpen);
+            tableButtons.SetAccepting(boardOpen && !CraneHolding);
             if (timer != null)
             {
                 // Đang dạy từng bước, đang xem bảng giới thiệu hay booster đang chạy thì đồng hồ đứng.

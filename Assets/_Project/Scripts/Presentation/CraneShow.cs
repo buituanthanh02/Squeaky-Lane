@@ -27,7 +27,11 @@ namespace SqueakyLane.Presentation
         public void Stop() => rig.Hide();
 
         // running = false (tạm dừng, hộp thoại) thì hoạt cảnh đứng yên. onGrip phát tiếng lúc càng kẹp.
-        public IEnumerator Play(BoardView board, int car, Camera camera, Func<bool> running, Action onGrip)
+        // Người chơi chỉ bị khóa từ lúc xe cẩu tới nơi tới lúc xe bị nhấc lên: onArrived báo "tới nơi" (khóa), waitFor đợi tới khi
+        // những xe người chơi vừa chạy xong (false = đi tiếp), onLifted báo "xe đã rời bãi" (trả lại điều khiển, bãi cập nhật).
+        // Lái vào và chở ra thì người chơi vẫn chơi bình thường.
+        public IEnumerator Play(BoardView board, int car, Camera camera, Func<bool> running, Action onGrip,
+            Action onArrived = null, Func<bool> waitFor = null, Action onLifted = null)
         {
             var view = board.Car(car);
             var space = board.transform;
@@ -58,6 +62,13 @@ namespace SqueakyLane.Presentation
                 float yaw = Yaw(-heading);
                 rig.PlaceTruck(at, yaw, 0);
                 rig.Reach(at + new Vector3(0, HeadRest, 0), Quaternion.Euler(0, yaw, 0));
+                yield return null;
+            }
+
+            // Tới nơi: khóa người chơi, chờ xe họ vừa chạy dừng hẳn rồi mới cẩu (không cắt ngang hoạt cảnh của xe khác).
+            onArrived?.Invoke();
+            while (waitFor != null && waitFor())
+            {
                 yield return null;
             }
 
@@ -117,6 +128,9 @@ namespace SqueakyLane.Presentation
                 yield return null;
             }
 
+            // Xe đã rời bãi: bãi (luật) cập nhật ngay và người chơi được chơi tiếp trong lúc xe cẩu thu cần, quay đầu và chở xe đi.
+            onLifted?.Invoke();
+
             // 7. Thu cần: xe bị nhấc trượt về phía đường, nằm trên đầu xe cẩu (phía bãi), xoay dọc theo thân xe cẩu.
             var toLot = new Vector2(home.x - stop.x, home.z - stop.z);
             toLot = toLot.sqrMagnitude < .01f ? Vector2.zero : toLot.normalized;
@@ -167,6 +181,13 @@ namespace SqueakyLane.Presentation
                 rig.Reach(head, Quaternion.Euler(0, 0, sway) * Quaternion.AngleAxis(align + turned, Vector3.up) * headYaw);
                 Carry(item, head, home, Quaternion.AngleAxis(turned, Vector3.up) * aligned, size, sway);
                 yield return null;
+            }
+
+            // Xe bị cẩu đã khuất màn: tắt hình nó (luật đã coi xe này rời bãi từ lúc onLifted).
+            if (item != null)
+            {
+                item.localScale = size;
+                item.gameObject.SetActive(false);
             }
         }
 

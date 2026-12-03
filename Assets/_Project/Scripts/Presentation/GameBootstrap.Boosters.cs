@@ -11,12 +11,16 @@ namespace SqueakyLane.Presentation
     public sealed partial class GameBootstrap
     {
         // Aiming = đang chọn xe (đồng hồ vẫn chạy); Busy = máy đang tính hoặc đang diễn (người chơi chờ).
-        private enum BoosterStage { Idle, Aiming, Previewing, Busy }
+        // Craning (036-d): xe cẩu đang lái vào để gắp. Người chơi vẫn chơi (trừ xe bị nhắm, bàn xoay, trụ, booster khác, Hoàn tác);
+        // từ lúc xe cẩu tới nơi tới lúc nhấc xe lên là Busy (khóa hẳn). Nhấc xong về Idle dù xe cẩu còn đang chở xe ra.
+        private enum BoosterStage { Idle, Aiming, Previewing, Busy, Craning }
 
         private BoosterInventory inventory;
         private readonly Queue<BoosterKind> unlocks = new Queue<BoosterKind>();
         private BoosterStage stage;
         private Coroutine boosterRoutine;
+        // 036-d: cảnh cẩu chạy riêng (người chơi có thể dùng Giải hộ khi xe cẩu còn đang chở xe ra).
+        private Coroutine craneRoutine;
         private CraneShow craneShow;
         // 036: quét sẵn xe nào cẩu đi mà bãi còn thắng được; chỉ những xe đó được khoét khung sáng.
         private CraneScan craneScan;
@@ -32,6 +36,12 @@ namespace SqueakyLane.Presentation
         // 036: đang xem trước một booster (đồng hồ vẫn chạy, bãi khóa, chờ bấm nút xác nhận hoặc hủy).
         private bool Previewing => stage == BoosterStage.Previewing;
         private bool BoosterBusy => stage == BoosterStage.Busy;
+        // Cả lúc xe cẩu đang lái vào: chưa cho dùng booster khác hay Hoàn tác (chúng có thể dời xe bị nhắm).
+        private bool BoosterOccupied => stage == BoosterStage.Busy || stage == BoosterStage.Craning;
+        private bool CraneHolding => stage == BoosterStage.Craning;
+        // Xe cẩu còn trên màn (từ lúc bắt đầu diễn tới lúc chở xe ra khuất): chưa cho cẩu lần nữa.
+        private bool craneShowing;
+        private int craneTarget = -1;
 
         // Đang có băng "Màn khó", bảng "Tính năng mới" hoặc bảng mua: bãi và đồng hồ chờ.
         private bool IntroOpen => unlocks.Count > 0 || Popups != null && Popups.IsOpen
@@ -87,8 +97,16 @@ namespace SqueakyLane.Presentation
                 boosterRoutine = null;
             }
 
+            if (craneRoutine != null)
+            {
+                StopCoroutine(craneRoutine);
+                craneRoutine = null;
+            }
+
             stage = BoosterStage.Idle;
             craneScan = null;
+            craneShowing = false;
+            craneTarget = -1;
             undoGhosts.Hide();
             unlocks.Clear();
             if (craneShow != null)
@@ -199,7 +217,7 @@ namespace SqueakyLane.Presentation
 
                 bool open = DevUnlimited || inventory.IsUnlocked(kind);
                 // 036: đang chọn xe hoặc xem trước thì ô nào cũng bấm được: bấm lại ô đang chọn là hủy, bấm ô khác là đổi sang booster đó.
-                bool usable = HudOpen && !IntroOpen && !BoosterBusy && tutorial.AllowsBooster(kind);
+                bool usable = HudOpen && !IntroOpen && !BoosterOccupied && tutorial.AllowsBooster(kind) && !(kind == BoosterKind.Crane && craneShowing);
                 if (kind == BoosterKind.Freeze)
                 {
                     usable &= timer.IsTimed && !timer.IsFrozen;
@@ -391,7 +409,7 @@ namespace SqueakyLane.Presentation
 
         private void UseBooster(BoosterKind kind)
         {
-            if (!HudOpen || IntroOpen || BoosterBusy || !tutorial.AllowsBooster(kind))
+            if (!HudOpen || IntroOpen || BoosterOccupied || !tutorial.AllowsBooster(kind) || kind == BoosterKind.Crane && craneShowing)
             {
                 return;
             }
@@ -574,7 +592,7 @@ namespace SqueakyLane.Presentation
             stage = BoosterStage.Busy;
             Hud.ShowAim(false, null);
             ApplyPlayGate();
-            boosterRoutine = StartCoroutine(Crane(session, car));
+            craneRoutine = StartCoroutine(Crane(session, car));
         }
 
         private IEnumerator Crane(GameSession target, int car)
@@ -597,7 +615,7 @@ namespace SqueakyLane.Presentation
                 // Quét sẵn đã bỏ sót (chạm xe lúc đang quét): xe lắc từ chối, quay lại chọn xe khác.
                 RefuseCrane(car);
                 stage = BoosterStage.Aiming;
-                boosterRoutine = null;
+                craneRoutine = null;
                 Hud.ShowAim(true, AimMessage);
                 AimCraneSlot();
                 ApplyPlayGate();
@@ -611,21 +629,52 @@ namespace SqueakyLane.Presentation
                 craneShow = new CraneShow(feelConfig, new BlockCraneRig(palette, feelConfig.CraneTruckScale));
             }
 
+            // 036-d: xe cẩu lái vào thì người chơi vẫn chơi (trừ xe bị nhắm, bàn xoay, trụ, booster khác); tới nơi mới khóa,
+            // nhấc xe lên là trả lại điều khiển và chơi tiếp trong lúc xe cẩu chở xe ra. Đang dạy thì khóa suốt như cũ.
+            bool freePlay = !tutorial.IsGuiding;
+            craneShowing = true;
+            craneTarget = car;
+            stage = freePlay ? BoosterStage.Craning : BoosterStage.Busy;
+            ApplyPlayGate();
+            RefreshHud();
             // Tạm dừng hoặc rời lượt giữa chừng thì cẩu đứng yên.
-            yield return craneShow.Play(board, car, boardCamera, () => CanPlay && !clockPaused && !devHold, () => feedback.Play(SoundCue.SelectCar));
-            target.Crane(car);
-            animator.CancelAndSnap(target.State);
+            yield return craneShow.Play(board, car, boardCamera, () => CanPlay && !clockPaused && !devHold, () => feedback.Play(SoundCue.SelectCar),
+                () =>
+                {
+                    stage = BoosterStage.Busy;
+                    ApplyPlayGate();
+                    RefreshHud();
+                },
+                () => animator.IsBusy,
+                () => RemoveCranedCar(target, car, freePlay));
             craneShow.Stop();
+            craneShowing = false;
+            craneRoutine = null;
+            if (!freePlay)
+            {
+                stage = BoosterStage.Idle;
+            }
+
+            tutorial.Craned();
+            ApplyPlayGate();
+            RefreshHud();
+        }
+
+        // 036-d: xe đã bị nhấc rời bãi. Luật cập nhật ngay (xe này không còn chặn đường ai); hình xe vẫn do xe cẩu cầm đi.
+        // Không CancelAndSnap vì người chơi có thể đã chạy xe khác: chỉ cập nhật cơ chế và đếm xe này là đã ra.
+        private void RemoveCranedCar(GameSession target, int car, bool freePlay)
+        {
+            target.Crane(car);
+            animator.CountCraneExit();
             board.RefreshMechanics(target.State);
             tableButtons.Refresh();
             mechanicsDirty = false;
             stuckWait = 0;
-            stage = BoosterStage.Idle;
-            boosterRoutine = null;
+            craneTarget = -1;
             SetStuck(false);
-            tutorial.Craned();
             // Không báo "Đã cẩu xe ra": băng này nằm cùng chỗ với thẻ đếm ngược băng giá nên bị đè, và xe biến mất là người chơi thấy rồi.
             SetMessage("");
+            stage = freePlay ? BoosterStage.Idle : BoosterStage.Busy;
             ApplyPlayGate();
             RefreshHud();
         }
