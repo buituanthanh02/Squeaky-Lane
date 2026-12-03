@@ -96,6 +96,7 @@ namespace SqueakyLane.Presentation
             Application.runInBackground = true;
             progress = new ProgressStore();
             hearts = new HeartBank(progress, gameConfig.MaxHearts, gameConfig.HeartRegenSeconds);
+            if (navigationView != null) { navigationView.HeartPlus = OfferHearts; }
             feedback = new FeedbackRouter(sfxPlayer, haptics, feelConfig, progress, musicPlayer);
             tableButtons = new TableButtons();
             tutorial = new TutorialDirector(tutorialView, navigationView, tableButtons);

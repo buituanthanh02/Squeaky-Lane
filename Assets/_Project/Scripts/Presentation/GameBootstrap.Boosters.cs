@@ -570,6 +570,7 @@ namespace SqueakyLane.Presentation
                 // 035: mua là dùng luôn. Không dùng được (hủy cẩu, không tìm ra đường) thì lượt vừa mua vẫn còn.
                 UseBooster(kind);
             }, null);
+            navigationView.DressBuyDialog(Popups.BuyPanel, progress.Coins, false, 0, 0, 0, feelConfig);
             ApplyPlayGate();
             RefreshHud();
         }

@@ -29,8 +29,9 @@ namespace SqueakyLane.Game
         public float LoseCameraShake => loseCameraShake;
         public float LoadingFadeInSeconds => loadingFadeInSeconds;
 
-        [Header("039 · Ô tim trên hộp hỏi và hộp thua")]
-        [SerializeField, Tooltip("Chỗ đặt so với giữa mép trên vùng an toàn.")] private Vector2 heartPillPosition = new Vector2(-260, -20);
+        [Header("039 · Ô xu (trái) và ô tim (phải) trên các bảng")]
+        [SerializeField, Tooltip("Chỗ đặt so với giữa mép trên vùng an toàn.")] private Vector2 heartPillPosition = new Vector2(260, -20);
+        [SerializeField] private Vector2 coinPillPosition = new Vector2(-260, -20);
         [SerializeField, Range(0, .2f), Tooltip("Tim đập khi đang hỏi.")] private float heartPulseScale = .1f;
         [SerializeField, Range(0, 2), Tooltip("Chờ sau khi hộp mở rồi mới trừ, giây.")] private float heartLossDelay = .55f;
         [SerializeField, Range(.1f, 3), Tooltip("Cú trừ tim kéo dài, giây.")] private float heartLossSeconds = 1.1f;
@@ -38,12 +39,15 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 60), Tooltip("Tim rung ngang lúc bị trừ.")] private float heartLossShake = 16;
         [SerializeField, Range(0, 400), Tooltip("Chữ -1 rơi xuống bao xa.")] private float heartLossFall = 150;
         public Vector2 HeartPillPosition => heartPillPosition;
+        public Vector2 CoinPillPosition => coinPillPosition;
         public float HeartPulseScale => heartPulseScale;
         public float HeartLossDelay => heartLossDelay;
         public float HeartLossSeconds => heartLossSeconds;
         public float HeartLossPunch => heartLossPunch;
         public float HeartLossShake => heartLossShake;
         public float HeartLossFall => heartLossFall;
+        [SerializeField, Range(0, 2), Tooltip("Hộp mua tim đứng lại thêm sau khi +1, giây.")] private float heartBoughtHold = .3f;
+        public float HeartBoughtHold => heartBoughtHold;
         public float BoardOutSeconds => boardOutSeconds;
         public float BoardInSeconds => boardInSeconds;
         public float BoardInSpread => boardInSpread;

@@ -25,7 +25,9 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Độ/giây của chùm tia.")] private float raySpeed = 20;
 
         private Action unlockDone, buyAccept, buyCancel;
-        private float age;
+        private float age, linger, closeIn;
+
+        public Transform BuyPanel => buy != null ? buy.transform : null;
 
         public bool UnlockOpen { get; private set; }
         public bool BuyOpen { get; private set; }
@@ -41,7 +43,7 @@ namespace SqueakyLane.Presentation
 
             if (buyButton != null)
             {
-                buyButton.onClick.AddListener(() => Close(ref buyAccept));
+                buyButton.onClick.AddListener(Accept);
             }
 
             if (buyClose != null)
@@ -81,9 +83,11 @@ namespace SqueakyLane.Presentation
         }
 
         public void ShowBuy(Sprite icon, string title, string text, int price, int coins, Action accept, Action cancel,
-            string verb = "Mua & dùng  ", string poor = "Chưa đủ xu. Thắng thêm màn để kiếm xu!", string header = "Hết lượt!")
+            string verb = "Mua & dùng  ", string poor = "Chưa đủ xu. Thắng thêm màn để kiếm xu!", string header = "Hết lượt!", float lingerSeconds = 0)
         {
             Hide();
+            // 039: lớn hơn 0 thì bấm mua xong hộp còn đứng lại chừng đó để diễn số đổi.
+            linger = lingerSeconds;
             BuyOpen = true;
             buyAccept = accept;
             // 039: dải tiêu đề dùng chung cho booster và tim.
@@ -139,13 +143,37 @@ namespace SqueakyLane.Presentation
         public void Hide()
         {
             UnlockOpen = BuyOpen = false;
+            closeIn = 0;
             unlockDone = buyAccept = buyCancel = null;
             UiMotion.Set(unlock, false, Theme);
             UiMotion.Set(buy, false, Theme);
         }
 
+        private void Accept()
+        {
+            if (linger <= 0)
+            {
+                Close(ref buyAccept);
+                return;
+            }
+
+            if (closeIn > 0) { return; }
+            var next = buyAccept;
+            buyAccept = buyCancel = null;
+            ButtonClicked?.Invoke();
+            buyButton.interactable = false;
+            closeIn = linger;
+            next?.Invoke();
+        }
+
         private void Update()
         {
+            if (closeIn > 0)
+            {
+                closeIn -= Time.unscaledDeltaTime;
+                if (closeIn <= 0) { Hide(); }
+            }
+
             if (!UnlockOpen)
             {
                 return;

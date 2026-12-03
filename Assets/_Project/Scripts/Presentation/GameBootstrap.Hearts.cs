@@ -62,7 +62,7 @@ namespace SqueakyLane.Presentation
 
         private void OfferHearts()
         {
-            if (Popups == null) { return; }
+            if (Popups == null || Popups.BuyOpen || hearts.Count >= hearts.Max) { return; }
             int wait = hearts.SecondsToNext;
             string clock = (wait / 60).ToString("00") + ":" + (wait % 60).ToString("00");
             string reason = "Tim kế hồi sau " + clock + ".";
@@ -72,10 +72,12 @@ namespace SqueakyLane.Presentation
                 {
                     feedback.Play(SoundCue.Coin);
                     navigationView.RefreshCoins(progress.Coins);
+                    navigationView.PlayHeartBought(hearts.Count, hearts.Max, hearts.SecondsToNext, progress.Coins, gameConfig.HeartPrice, feelConfig);
                 }
 
                 heartRefresh = 0;
-            }, null, "Mua 1 tim  ", "Chưa đủ xu. Tim kế hồi sau " + clock + ".", "Hết tim!");
+            }, null, "Mua 1 tim  ", "Chưa đủ xu. Tim kế hồi sau " + clock + ".", hearts.Count == 0 ? "Hết tim!" : "Thêm tim", feelConfig.HeartLossSeconds + feelConfig.HeartBoughtHold);
+            navigationView.DressBuyDialog(Popups.BuyPanel, progress.Coins, true, hearts.Count, hearts.Max, hearts.SecondsToNext, feelConfig);
         }
 
         private void TickHearts()

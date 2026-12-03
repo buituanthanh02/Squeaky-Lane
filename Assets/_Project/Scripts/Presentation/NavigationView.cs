@@ -88,8 +88,33 @@ namespace SqueakyLane.Presentation
         [SerializeField, Tooltip("Hình tim trơn, dùng cả ở hộp mua.")] private Image heartIcon = null;
         public Sprite HeartSprite => heartIcon != null ? heartIcon.sprite : null;
 
+        private Action heartPlus;
+
+        // 039: cả ô tim bấm được để mở hộp mua; dấu "+" chỉ báo là còn mua được (chưa đầy).
+        public Action HeartPlus
+        {
+            set
+            {
+                heartPlus = value;
+                var button = MenuHeartButton();
+                if (button == null) { return; }
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(PressHeartPlus);
+            }
+        }
+
+        private Button MenuHeartButton() => heartIcon != null ? heartIcon.transform.parent.GetComponent<Button>() : null;
+
+        private void PressHeartPlus()
+        {
+            ButtonClicked?.Invoke();
+            heartPlus?.Invoke();
+        }
+
         public void RefreshHearts(int count, int max, int secondsToNext)
         {
+            var plus = heartIcon != null ? heartIcon.transform.parent.Find("039 Plus") : null;
+            if (plus != null) { plus.gameObject.SetActive(count < max); }
             // Chữ trên hình tim đang tắt (chưa có hình tim trơn) thì ghi số tim chung vào dòng bên cạnh.
             bool onHeart = heartCount != null && heartCount.gameObject.activeSelf;
             if (onHeart) { heartCount.text = count.ToString(); }
@@ -98,35 +123,111 @@ namespace SqueakyLane.Presentation
             heartTimer.text = onHeart ? state : count + " · " + state;
         }
 
-        private HeartLossPill confirmHearts, failedHearts;
+        private CornerPill confirmHearts, failedHearts, buyHearts, buyCoinPill;
 
-        // 039: ô tim góc trên cho hộp hỏi (đang có mấy tim) và hộp thua (vừa bị trừ còn mấy).
+        // 039: ô tim góc phải cho hộp hỏi (đang có mấy tim) và hộp thua (vừa bị trừ còn mấy).
         public void ShowHeartStatus(ScreenState state, int count, int max, int secondsToNext, bool lost, FeelConfig feel)
         {
-            string clock = count >= max ? "Đầy" : FormatClock(secondsToNext);
+            string clock = HeartClock(count, max, secondsToNext);
             if (state == ScreenState.ConfirmLeave)
             {
-                var pill = HeartPill(ref confirmHearts, confirmDialog, feel);
-                if (pill != null) { pill.ShowAtRisk(count.ToString(), clock); }
+                var pill = HeartPill(ref confirmHearts, confirmDialog != null ? confirmDialog.transform : null, feel);
+                if (pill != null)
+                {
+                    pill.ShowValue(count.ToString(), clock, true);
+                    pill.SetPlus(count < max, PressHeartPlus);
+                }
             }
             else if (state == ScreenState.Failed || state == ScreenState.Lost)
             {
-                var pill = HeartPill(ref failedHearts, failedDialog, feel);
+                var pill = HeartPill(ref failedHearts, failedDialog != null ? failedDialog.transform : null, feel);
                 if (pill == null) { return; }
                 if (!lost) { pill.gameObject.SetActive(false); return; }
+                pill.SetPlus(count < max, PressHeartPlus);
                 int before = Mathf.Min(max, count + 1);
-                pill.ShowLost(before.ToString(), before >= max ? "Đầy" : clock, count.ToString(), clock);
+                pill.ShowChange(before.ToString(), HeartClock(before, max, secondsToNext), count.ToString(), clock, "-1", feel.HeartLossDelay);
             }
         }
 
-        private HeartLossPill HeartPill(ref HeartLossPill pill, CanvasGroup dialog, FeelConfig feel)
+        // 039: hộp mua: xu ở góc trái; mua tim thì thêm ô tim ở góc phải.
+        public void DressBuyDialog(Transform panel, int coins, bool withHearts, int count, int max, int secondsToNext, FeelConfig feel)
         {
-            if (pill == null && dialog != null && feel != null && heartCount != null && heartTimer != null && heartIcon != null)
+            var coinPill = CoinPill(panel, feel);
+            if (coinPill != null) { coinPill.ShowValue(coins.ToString(), "", false); }
+            var heartPill = HeartPill(ref buyHearts, panel, feel);
+            if (heartPill == null) { return; }
+            heartPill.SetPlus(false);
+            if (withHearts) { heartPill.ShowValue(count.ToString(), HeartClock(count, max, secondsToNext), false); }
+            else { heartPill.gameObject.SetActive(false); }
+        }
+
+        // 039: vừa mua được tim: tim +1, xu trừ giá, giống cách diễn lúc mất tim.
+        public void PlayHeartBought(int count, int max, int secondsToNext, int coins, int price, FeelConfig feel)
+        {
+            string clock = HeartClock(count, max, secondsToNext);
+            if (buyHearts != null) { buyHearts.ShowChange((count - 1).ToString(), "", count.ToString(), clock, "+1", 0); }
+            if (buyCoinPill != null) { buyCoinPill.ShowChange((coins + price).ToString(), "", coins.ToString(), "", "-" + price, 0); }
+            // Bảng thua còn mở phía sau thì ô tim của nó cũng theo số mới.
+            foreach (var pill in new[] { failedHearts, confirmHearts })
             {
-                pill = HeartLossPill.Create((RectTransform)heartIcon.transform.parent, dialog.transform, heartCount, heartTimer, heartIcon, feel);
+                if (pill == null || !pill.gameObject.activeSelf) { continue; }
+                pill.ShowValue(count.ToString(), clock, pill == confirmHearts);
+                pill.SetPlus(count < max, PressHeartPlus);
+            }
+        }
+
+        // 039: bảng đang có ô góc thì ô xu, ô tim của menu phía sau mờ đi, khỏi thấy hai ô chồng lệch.
+        private void LateUpdate()
+        {
+            if (heartIcon == null) { return; }
+            var heartSource = heartIcon.transform.parent;
+            Fade(heartSource, Mathf.Max(Cover(confirmHearts), Mathf.Max(Cover(failedHearts), Cover(buyHearts))));
+            if (buyCoinPill != null) { Fade(heartSource.parent.Find("023 CoinPill"), Cover(buyCoinPill)); }
+        }
+
+        private static float Cover(CornerPill pill)
+        {
+            if (pill == null || !pill.gameObject.activeSelf) { return 0; }
+            var panel = pill.transform.parent.GetComponent<CanvasGroup>();
+            return panel != null ? panel.alpha : 0;
+        }
+
+        private static void Fade(Transform source, float cover)
+        {
+            if (source == null) { return; }
+            var group = source.GetComponent<CanvasGroup>();
+            if (group == null)
+            {
+                if (cover <= 0) { return; }
+                group = source.gameObject.AddComponent<CanvasGroup>();
+            }
+
+            group.alpha = 1 - cover;
+        }
+
+        private static string HeartClock(int count, int max, int secondsToNext) => count >= max ? "Đầy" : FormatClock(secondsToNext);
+
+        private CornerPill HeartPill(ref CornerPill pill, Transform panel, FeelConfig feel)
+        {
+            if (pill == null && panel != null && feel != null && heartCount != null && heartTimer != null && heartIcon != null)
+            {
+                pill = CornerPill.Create((RectTransform)heartIcon.transform.parent, panel, "039 Hearts", feel.HeartPillPosition,
+                    heartIcon.name, heartIcon.name + "/" + heartCount.name, heartTimer.name, feel);
             }
 
             return pill;
+        }
+
+        private CornerPill CoinPill(Transform panel, FeelConfig feel)
+        {
+            if (buyCoinPill != null || panel == null || feel == null || heartIcon == null) { return buyCoinPill; }
+            var source = heartIcon.transform.parent.parent.Find("023 CoinPill") as RectTransform;
+            if (source != null)
+            {
+                buyCoinPill = CornerPill.Create(source, panel, "039 Coins", feel.CoinPillPosition, "Xu", "Số tiền", null, feel);
+            }
+
+            return buyCoinPill;
         }
 
         // Lớp nối đặt trước khi mở hộp: Restart, LevelSelect hoặc Home.

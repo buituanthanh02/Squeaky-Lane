@@ -30,13 +30,15 @@ MonoBehaviour:
   boardOutSeconds: 0.15
   boardInSeconds: 0.24
   boardInSpread: 0.18
-  heartPillPosition: {x: -260, y: -20}
+  heartPillPosition: {x: 260, y: -20}
+  coinPillPosition: {x: -260, y: -20}
   heartPulseScale: 0.1
   heartLossDelay: 0.55
   heartLossSeconds: 1.1
   heartLossPunch: 0.45
   heartLossShake: 16
   heartLossFall: 150
+  heartBoughtHold: 0.3
   sfxVolume: 0.7
   musicVolume: 0.35
   musicDuckLevel: 0.3
