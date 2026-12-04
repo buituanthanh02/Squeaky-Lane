@@ -278,6 +278,11 @@ namespace SqueakyLane.Presentation
         public GameObject CraneTruckPrefab => craneTruckPrefab;
         public GameObject CraneHubPrefab => craneHubPrefab;
         public GameObject CraneArmPrefab => craneArmPrefab;
+        [SerializeField, Tooltip("040: lưới mắt ôm kính trước xe cẩu (menu '040 Art/Apply Crane Eyes'); trống thì không có mắt.")]
+        private Mesh craneEyes = null;
+        [SerializeField, Tooltip("040: màu mí mắt xe cẩu.")] private Color craneEyeLid = new Color(.969f, .792f, .169f);
+        public Mesh CraneEyes => craneEyes;
+        public Color CraneEyeLid => craneEyeLid;
         [SerializeField, Tooltip("030: viền xe (menu '030 Art/Setup Car Outline'); trống thì xe không có viền.")] private CarOutlineStyle carOutline = null;
         public CarOutlineStyle CarOutline => carOutline;
         public GameObject ParkedCarPrefab => parkedCarPrefab;

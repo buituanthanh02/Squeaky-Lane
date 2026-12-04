@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using SqueakyLane.Core.Model;
+using SqueakyLane.Game;
 using static SqueakyLane.Presentation.UnityObjects;
 
 namespace SqueakyLane.Presentation
@@ -31,7 +32,7 @@ namespace SqueakyLane.Presentation
         private static readonly Color Cream = new Color(1f, .941f, .812f), Teal = new Color(.153f, .741f, .718f), Dark = new Color(.149f, .2f, .275f);
         // 040: màu cần và cáp khi dùng model, lấy từ bảng màu xe tải (thân vàng, ống trắng bạc, thép tối).
         private static readonly Color PaintYellow = new Color(.949f, .741f, .071f), Chrome = new Color(.84f, .85f, .91f);
-        private static readonly Color Steel = new Color(.19f, .19f, .24f);
+        private static readonly Color Steel = new Color(.19f, .19f, .24f), PaintOrange = new Color(.96f, .47f, .05f);
         private static readonly Color Eye = Color.white, Pupil = new Color(.08f, .09f, .16f);
         // Trục cần nằm trên bàn xoay, lùi về phía đuôi cabin; toạ độ trong hệ xe (chưa nhân cỡ xe).
         private static readonly Vector3 PivotLocal = new Vector3(-.35f, 1.15f, 0);
@@ -46,14 +47,19 @@ namespace SqueakyLane.Presentation
         private readonly VisualPalette palette;
         private readonly float scale;
         private readonly UiTheme theme;
+        private readonly FeelConfig feel;
+        private Material paint;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private Transform root, truck, boom, sleeve, pulley, cable, head;
         private readonly Transform[] fingers = new Transform[4];
-        private readonly List<CarOutline> outlines = new List<CarOutline>(2);
+        private readonly List<CarOutline> outlines = new List<CarOutline>(3);
+        private readonly Transform[] bands = new Transform[2];
+        private Transform joint;
 
         // scale = cỡ cả xe cẩu so với bản gốc 1,75 ô dài; đường quanh bãi hẹp (~0,7 ô) nên xe phải thu nhỏ để lọt đường.
-        public BlockCraneRig(VisualPalette palette, float scale, UiTheme theme = null)
+        public BlockCraneRig(VisualPalette palette, float scale, UiTheme theme = null, FeelConfig feel = null)
         {
+            this.feel = feel;
             this.theme = theme;
             this.palette = palette;
             this.scale = Mathf.Max(.3f, scale);
@@ -93,12 +99,39 @@ namespace SqueakyLane.Presentation
         {
             var pivot = BoomPivot;
             var tip = new Vector3(headPosition.x, Mathf.Max(TipHeight, headPosition.y + .55f), headPosition.z);
-            Stretch(boom, pivot, Vector3.Lerp(pivot, tip, .62f), .3f);
-            Stretch(sleeve, Vector3.Lerp(pivot, tip, .55f), tip, .22f);
+            if (paint != null) { ReachPainted(pivot, tip); }
+            else
+            {
+                Stretch(boom, pivot, Vector3.Lerp(pivot, tip, .62f), .3f);
+                Stretch(sleeve, Vector3.Lerp(pivot, tip, .55f), tip, .22f);
+            }
             pulley.localPosition = tip;
             head.localPosition = headPosition;
             head.localRotation = headRotation;
-            Stretch(cable, tip, headPosition + new Vector3(0, .09f, 0), .05f);
+            var hook = headPosition + new Vector3(0, .09f, 0);
+            if (paint != null) { Tube(cable, tip, hook, .05f); }
+            else { Stretch(cable, tip, hook, .05f); }
+        }
+
+        private void ReachPainted(Vector3 pivot, Vector3 tip)
+        {
+            var end = Vector3.Lerp(pivot, tip, .62f);
+            var along = (tip - pivot).normalized * .07f;
+            Tube(boom, pivot, end, .27f);
+            Tube(sleeve, Vector3.Lerp(pivot, tip, .55f), tip, .17f);
+            var low = Vector3.Lerp(pivot, end, .38f);
+            Tube(bands[0], low - along, low + along, .31f);
+            Tube(bands[1], end - along, end + along, .33f);
+            joint.localPosition = pivot;
+        }
+
+        // Lưới trụ của Unity cao 2 đơn vị nên chia đôi chiều dài.
+        private static void Tube(Transform part, Vector3 from, Vector3 to, float thickness)
+        {
+            Stretch(part, from, to, thickness);
+            var size = part.localScale;
+            size.y *= .5f;
+            part.localScale = size;
         }
 
         // Hai cặp ngón trước và sau tâm xe; gap = khoảng hở còn lại mỗi bên.
@@ -147,13 +180,8 @@ namespace SqueakyLane.Presentation
             if (HasModels) { Object.Instantiate(theme.CraneTruckPrefab, truck, false); }
             else { BuildBlockTruck(); }
 
-            bool models = HasModels;
-            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, models ? PaintYellow : Yellow);
-            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, models ? Chrome : Cream);
-            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * (models ? .26f : .34f), models ? Steel : Cream);
-            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, models ? Steel : Dark);
-            // Trụ gốc cao 2 đơn vị: dùng lưới hộp cho cáp để Stretch tính đúng chiều dài.
-            cable.GetComponent<MeshFilter>().sharedMesh = boom.GetComponent<MeshFilter>().sharedMesh;
+            if (HasModels) { BuildPaintedBoom(); }
+            else { BuildBlockBoom(); }
 
             head = Group("Head", root);
             if (HasModels) { BuildModelHead(); }
@@ -161,7 +189,15 @@ namespace SqueakyLane.Presentation
 
             // Bóng đổ phẳng cho cả xe, cần và đầu gắp (bóng chạy theo từng khối, nên cần dài và xe bị nhấc đều có bóng).
             PlanarShadow.CastChildren(root, shadow);
-            if (HasModels) { Outline(truck, 29); Outline(head, 30); }
+            if (HasModels)
+            {
+                // Mắt gắn sau cùng để không bị viền hay đổ bóng như một phần thân.
+                var body = truck.GetComponentInChildren<MeshFilter>().transform;
+                Outline(truck, 29);
+                Outline(head, 30);
+                OutlineBoom();
+                AddEyes(body);
+            }
         }
 
         // 040: viền tối như xe trong bãi (màu viền của xe vàng). Gắn sau bóng đổ để vỏ viền không đổ bóng thêm lần nữa.
@@ -178,6 +214,59 @@ namespace SqueakyLane.Presentation
 
             var outline = new CarOutline(style, stencil);
             outline.Build(sources, TileColor.Yellow);
+            outlines.Add(outline);
+        }
+
+        private void BuildBlockBoom()
+        {
+            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Yellow);
+            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Cream);
+            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * .34f, Cream);
+            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, Dark);
+            // Trụ gốc cao 2 đơn vị: dùng lưới hộp cho cáp để Stretch tính đúng chiều dài.
+            cable.GetComponent<MeshFilter>().sharedMesh = boom.GetComponent<MeshFilter>().sharedMesh;
+        }
+
+        // 040: cần cẩu nhiều màu cho hợp thân xe: ống vàng, vòng cam, ống lồng trắng bạc, khớp tối, ròng rọc cam.
+        // Ống tròn và cùng shader với xe để có khối và viền như phần model.
+        private void BuildPaintedBoom()
+        {
+            paint = new Material(theme.CraneTruckPrefab.GetComponentInChildren<MeshRenderer>().sharedMaterial)
+            {
+                mainTexture = null, hideFlags = HideFlags.DontSave,
+            };
+            boom = Painted(PrimitiveType.Cylinder, PaintYellow, Vector3.one);
+            sleeve = Painted(PrimitiveType.Cylinder, Chrome, Vector3.one);
+            bands[0] = Painted(PrimitiveType.Cylinder, PaintOrange, Vector3.one);
+            bands[1] = Painted(PrimitiveType.Cylinder, PaintOrange, Vector3.one);
+            joint = Painted(PrimitiveType.Sphere, Steel, Vector3.one * .3f);
+            pulley = Painted(PrimitiveType.Sphere, PaintOrange, Vector3.one * .27f);
+            cable = Painted(PrimitiveType.Cylinder, Steel, Vector3.one);
+        }
+
+        private Transform Painted(PrimitiveType type, Color color, Vector3 size)
+        {
+            var item = Part(type, root, Vector3.zero, size, color);
+            item.GetComponent<Renderer>().sharedMaterial = paint;
+            return item;
+        }
+
+        private void AddEyes(Transform body)
+        {
+            if (feel == null || !feel.CarEyesEnabled || feel.CarEyesMaterial == null || theme.CraneEyes == null) { return; }
+            CarEyes.Attach(truck, body, theme.CraneEyes, feel.CarEyesMaterial, theme.CraneEyeLid, feel, 31);
+        }
+
+        private void OutlineBoom()
+        {
+            var style = theme.CarOutline;
+            if (style == null || !style.Ready) { return; }
+            var outline = new CarOutline(style, 28);
+            outline.Build(new[]
+            {
+                boom.GetComponent<Renderer>(), sleeve.GetComponent<Renderer>(), bands[0].GetComponent<Renderer>(),
+                bands[1].GetComponent<Renderer>(), joint.GetComponent<Renderer>(), pulley.GetComponent<Renderer>(),
+            }, TileColor.Yellow);
             outlines.Add(outline);
         }
 

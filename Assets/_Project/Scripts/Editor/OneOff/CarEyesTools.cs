@@ -77,6 +77,23 @@ namespace SqueakyLane.EditorTools
             Debug.Log("029: đã dựng " + built + " lưới mắt, gán CarCatalog và FeelConfig.");
         }
 
+        // 040: lưới mắt cho xe cẩu (model Tripo): số đo kính trước trong gốc prefab CraneTruck, mí cùng màu xe vàng.
+        [MenuItem("Tools/Squeaky Lane/040 Art/Apply Crane Eyes")]
+        public static void ApplyCrane()
+        {
+            RequireEditMode();
+            var theme = RequireAsset<UiTheme>("Assets/_Project/Config/UiTheme.asset");
+            var prefab = theme.CraneTruckPrefab;
+            var glass = Shape(new Vector2(.45f, 1.05f), new Vector2(.575f, .75f), .31f, .36f, 1, 1, .12f, .08f, "#F7CA2B");
+            var shape = Bake(prefab, glass, Art + "/eyes_crane.asset", prefab.GetComponentInChildren<MeshFilter>(true).name);
+            var data = new SerializedObject(theme);
+            data.FindProperty("craneEyes").objectReferenceValue = shape;
+            data.FindProperty("craneEyeLid").colorValue = glass.lid;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssetIfDirty(theme);
+            AssetDatabase.SaveAssetIfDirty(shape);
+        }
+
         // Số đo trên lưới thân (gốc prefab): giữa mép kính trên/dưới, nửa ngang, rồi nới cho mắt đọc được trên điện thoại.
         private static bool Measured(TileColor color, bool truck, out CarCatalog.Windshield glass)
         {
@@ -132,12 +149,12 @@ namespace SqueakyLane.EditorTools
         }
 
         // Lưới ô vuông trải khung vẽ lên mặt kính, uốn mượt theo vỏ xe (EyeRelief); lưu trong không gian của lưới thân.
-        private static Mesh Bake(GameObject prefab, CarCatalog.Windshield glass, string path)
+        private static Mesh Bake(GameObject prefab, CarCatalog.Windshield glass, string path, string bodyName = "body")
         {
             MeshFilter body = null;
             foreach (var filter in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (filter.name == "body") { body = filter; break; }
+                if (filter.name == bodyName) { body = filter; break; }
             }
 
             if (body == null || body.sharedMesh == null) { throw new InvalidOperationException(prefab.name + " thiếu lưới body"); }

@@ -690,7 +690,7 @@ namespace SqueakyLane.Presentation
             if (craneShow == null)
             {
                 // 036-d: model xe cẩu là ICraneRig; muốn đổi sang xe cẩu đẹp hơn thì thay dòng new BlockCraneRig này.
-                craneShow = new CraneShow(feelConfig, new BlockCraneRig(palette, feelConfig.CraneTruckScale, board.Theme));
+                craneShow = new CraneShow(feelConfig, new BlockCraneRig(palette, feelConfig.CraneTruckScale, board.Theme, feelConfig));
             }
 
             // 036-d: xe cẩu lái vào thì người chơi vẫn chơi (trừ xe bị nhắm, bàn xoay, trụ, booster khác); tới nơi mới khóa,

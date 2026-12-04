@@ -52,6 +52,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Càng gầu (người làm yêu cầu 04/12: "như đang di chuyển ở không khí"):** gốc bốn càng chốt vào đế gầu, nghiêng và co giãn nhẹ (0,85–1,2) để đệm tới chỗ kẹp (`CraneRig.PlaceArm`). Diễn thử màn 20, chụp góc nghiêng và góc game; EditMode 803 qua, 1 bỏ qua. Chưa thử cẩu xe tải và xe trên máy.
 
+- **Mắt và cần cẩu (người làm yêu cầu 04/12; chọn "cái trục" = cần cẩu dài):** mắt xe vàng dựng lại lưới theo kính xe cẩu; cần cẩu đổi thành ống tròn nhiều màu có viền. Diễn thử màn 20; EditMode 803 qua, 1 bỏ qua. Chưa thử trên máy.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
