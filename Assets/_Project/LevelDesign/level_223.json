@@ -1,0 +1,193 @@
+{
+  "id": 223,
+  "name": "Cổng bị chiếm",
+  "difficulty": "hard",
+  "cols": 6,
+  "rows": 7,
+  "gates": [
+    {
+      "side": "r",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 3,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 4,
+      "color": "yellow"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 5,
+      "color": "yellow"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 1,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 1,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 1,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 5,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 2,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 6,
+      "c": 4,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [
+    {
+      "r": 1,
+      "c": 2,
+      "phase": 0
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 6,
+        "c": 0,
+        "side": "W"
+      },
+      "b": {
+        "r": 0,
+        "c": 5,
+        "side": "N"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 235,
+  "minMoves": 14,
+  "solveExhausted": true
+}

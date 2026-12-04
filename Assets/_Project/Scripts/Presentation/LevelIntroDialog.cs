@@ -29,10 +29,12 @@ namespace SqueakyLane.Presentation
             Hide();
         }
 
+        public string NumberPrefix { get; set; } = "";
+
         public void Show(int number, int earned, int bestCombo)
         {
             IsOpen = true;
-            title.text = "Màn " + number;
+            title.text = "Màn " + NumberPrefix + number;
             stars.text = Theme != null ? Theme.Stars(earned) : earned + "/3 sao";
             record.text = bestCombo > 0 ? "Kỷ lục: combo x" + bestCombo : "Chưa có kỷ lục";
             UiMotion.Set(group, true, Theme, false, true);

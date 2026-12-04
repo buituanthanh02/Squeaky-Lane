@@ -15,7 +15,8 @@ namespace SqueakyLane.Game
             Mechanics = mechanics;
         }
         // Đây là điểm duy nhất đọc Resources; bootstrap không biết đường dẫn tài nguyên.
-        public TextAsset LevelOrder() => LoadText("Levels/level_order");
+        // 041: tên file chương 2 không bắt đầu bằng "level_" để các công cụ quét màn không coi nó là một màn.
+        public TextAsset LevelOrder(int chapter = 1) => LoadText(chapter == 2 ? "Levels/chapter2_order" : "Levels/level_order");
         public TextAsset Level(int id) => LoadText("Levels/level_" + id.ToString("00"));
         private static TextAsset LoadText(string path)
         {

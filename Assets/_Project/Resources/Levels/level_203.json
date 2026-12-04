@@ -1,0 +1,81 @@
+{
+  "id": 203,
+  "name": "Rửa rồi mới về",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "t",
+      "i": 3,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "green"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 4,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 70,
+  "minMoves": 4,
+  "solveExhausted": true
+}

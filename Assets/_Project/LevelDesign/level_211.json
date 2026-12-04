@@ -1,0 +1,106 @@
+{
+  "id": 211,
+  "name": "Đỗ đúng nhịp",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "r",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 2,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 1,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 1,
+      "c": 1
+    }
+  ],
+  "paints": [],
+  "lights": [
+    {
+      "r": 4,
+      "c": 1,
+      "phase": 1
+    },
+    {
+      "r": 3,
+      "c": 2,
+      "phase": 0
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 120,
+  "minMoves": 10,
+  "solveExhausted": true
+}

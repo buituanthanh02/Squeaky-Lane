@@ -322,10 +322,15 @@ namespace SqueakyLane.Presentation
         public event Action Undo, ButtonClicked;
         public event Action<bool> SoundChanged, HapticsChanged, MusicChanged;
 
+        // 041: chữ đứng trước số màn ("2-" ở chương 2); đặt trước Initialize.
+        public string NumberPrefix { get; set; } = "";
         public void Initialize(int[] order, ProgressStore progress, bool unlockAll, LevelDifficulty[] levelDifficulties = null)
         {
             if (initialized) return;
             difficulties = levelDifficulties;
+            if (difficultyView != null) { difficultyView.NumberPrefix = NumberPrefix; }
+            if (levelIntro != null) { levelIntro.NumberPrefix = NumberPrefix; }
+            if (reward != null) { reward.NumberPrefix = NumberPrefix; }
             if (safeAreaRoot == null || levelSelect == null || playing == null || paused == null || won == null || lost == null || stuckBanner == null ||
                 fadeOverlay == null || levelButtonContent == null || levelButtonPrefab == null || levelTitle == null || clockText == null || movesText == null ||
                 messageText == null || wonText == null || lostText == null || clockFill == null || pauseButton == null || resumeButton == null || nextButton == null || undoButton == null)
@@ -456,7 +461,7 @@ namespace SqueakyLane.Presentation
             // 030: đang diễn cú đổi số thì để nút giữ số cũ, tới lúc lóe mới đổi; chọn màn khác thì cắt ngang.
             if (playPop != null && playPop.IsPlaying && homeIndex != popTarget) { playPop.Complete(); }
             if (difficultyView != null && ids.Length > 0) { if (playPop == null || !playPop.IsPlaying) { difficultyView.ShowHome(homeIndex + 1, DifficultyAt(homeIndex)); } }
-            else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + (homeIndex + 1); }
+            else if (menuPlayLabel != null && ids.Length > 0) { menuPlayLabel.text = "MÀN " + NumberPrefix + (homeIndex + 1); }
             for (int i = 0; i < ids.Length; i++)
             {
                 if (levelNodes[i] != null)
@@ -465,14 +470,14 @@ namespace SqueakyLane.Presentation
                     bool open = progress.IsUnlocked(ids, i, unlockAll);
                     levelButtons[i].interactable = open;
                     string earned = stars <= 0 ? "" : theme != null ? theme.Stars(stars) : stars + "/3";
-                    levelNodes[i].Show(i + 1, earned, DifficultyAt(i), i == homeIndex, open);
+                    levelNodes[i].Show(i + 1, earned, DifficultyAt(i), i == homeIndex, open, NumberPrefix);
                     continue;
                 }
 
                 HighlightLevel(levelButtons[i], i == homeIndex);
                 PaintDifficulty(levelButtons[i], i, i == homeIndex);
                 levelButtons[i].interactable = progress.IsUnlocked(ids, i, unlockAll);
-                levelLabels[i].text = "Màn " + (i + 1) + "\n" + (theme != null ? theme.Stars(progress.Stars(ids[i])) : progress.Stars(ids[i]) + "/3 sao");
+                levelLabels[i].text = "Màn " + NumberPrefix + (i + 1) + "\n" + (theme != null ? theme.Stars(progress.Stars(ids[i])) : progress.Stars(ids[i]) + "/3 sao");
             }
 
             if (levelMap != null && ids.Length > 0) { levelMap.Mark(homeIndex); }
@@ -641,7 +646,7 @@ namespace SqueakyLane.Presentation
             int number = levelIndex + 1;
             if (wonSkin != null) { wonSkin.Apply(DifficultyAt(levelIndex)); }
             bool skinned = theme != null && theme.HasHudSkin;
-            levelTitle.text = "Màn " + number;
+            levelTitle.text = "Màn " + NumberPrefix + number;
             movesText.text = moves + " nước";
             clockText.text = timer.IsTimed ? (skinned ? FormatClock(timer.Remaining) : Mathf.CeilToInt(timer.Remaining) + " s") : skinned ? "∞" : "Không tính giờ";
             float ratio = timer.IsTimed ? timer.Remaining / timer.TimeLimit : 1;
@@ -670,7 +675,7 @@ namespace SqueakyLane.Presentation
             // Có skin: tiêu đề "Thắng!" nằm ở dải ribbon của thẻ nên chữ thân chỉ gồm sao và thời gian còn lại.
             // Màn không tính giờ thì không ghi giờ còn lại.
             string left = timer.IsTimed ? " · còn " + Mathf.CeilToInt(timer.Remaining) + " s" : "";
-            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + number + left
+            wonText.text = skinned ? theme.Stars(timer.StarsOnWin()) + "\nMàn " + NumberPrefix + number + left
                 : "Thắng!\n" + (theme != null ? theme.Stars(timer.StarsOnWin()) : timer.StarsOnWin() + "/3 sao") + left;
             lostText.text = "Hết giờ";
             if (stuckUndoLabel != null)
@@ -678,7 +683,7 @@ namespace SqueakyLane.Presentation
                 stuckUndoLabel.text = StuckUndoText(timer.IsTimed, Mathf.RoundToInt(config.StuckUndoTimeFraction * 100), undoLeft);
             }
 
-            if (failedTitle != null) { failedTitle.text = "Màn " + number; }
+            if (failedTitle != null) { failedTitle.text = "Màn " + NumberPrefix + number; }
             bool last = levelIndex + 1 >= totalLevels;
             if (reward != null)
             {

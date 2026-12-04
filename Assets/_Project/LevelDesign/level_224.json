@@ -1,0 +1,106 @@
+{
+  "id": 224,
+  "name": "Lấy đà",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "b",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "purple"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 2,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 3,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 2,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 3,
+      "c": 1
+    }
+  ],
+  "paints": [],
+  "lights": [
+    {
+      "r": 3,
+      "c": 3,
+      "phase": 1
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 90,
+  "minMoves": 6,
+  "solveExhausted": true
+}

@@ -1,0 +1,86 @@
+{
+  "id": 208,
+  "name": "Thở một chút",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "l",
+      "i": 2,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "yellow"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 0,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 70,
+  "minMoves": 4,
+  "solveExhausted": true
+}

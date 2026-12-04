@@ -255,6 +255,8 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 - File màn có `difficulty` (`normal`/`hard`/`super`, chỉ đổi hình và xu thưởng 20/30/40) và `timeLimit` riêng (rộng hơn công thức 6.4).
 - Tạo màn: `tools/levelgen/` (Node, dùng `logic.js`): `handmade.js` (màn dạy), `specs.js` + `run.js` (máy sinh), `build.js --write` ghi JSON. Test `Levels029Tests` kiểm bằng solver C#.
 
+**Chương 2 thử mạch (041, 04/12) `[FILE; chờ chơi thử]`:** thêm 25 màn id 201–225 (hiện là 2-1…2-25), thứ tự ở `Resources/Levels/chapter2_order.json`, đổi chương ở bảng DEV → Màn chơi (nạp lại scene; lưu khóa `squeaky-lane.chapter`). Bộ 101–125 không đổi. Có bãi tới 6×7. Sinh bằng `tools/levelgen/ch2/`. 2-20 và 2-25 đang là bản mượn tạm. Người làm sẽ chơi rồi lọc màn hay.
+
 ### 7.1. Số lượng và cách làm `[CHỐT]`
 - **25 màn**, gồm tutorial. Ít màn khó; chủ yếu để chơi và giới thiệu cơ chế bằng cảm giác. Làm thủ công từng màn.
 - Tool 009-D mở qua `Tools → Squeaky Lane → Level Editor`: lưới sửa xe/cổng/cơ chế, xem trước 3D, thứ tự màn và ba config Game/Feel/Camera ngoài Play. Người làm đã thử lưới/preview và Nhân bản/Undo/Lưu/Export/Play, báo ổn; đã tạo ba bản sao32–34. Ảnh EditMode xác nhận352Passed/0Failed/1khôngchạy. Còn review và kiểm Android, chưa coi 009 xong. `[FILE; người làm báo/ảnh 23/11]`
@@ -618,6 +620,7 @@ namespace SqueakyLane.Game
 | 036 | Xe đẹp hơn: viền 1,0, sơn bớt bóng, xe tải đồ chơi thùng hở có dải màu như xe con; viền phố 0,5; mép mắt liền; nền bãi gạch mờ; cảnh xa rõ lại và khay booster; header một hàng xu · giờ · màn; xe chậm một lần ở cổng, bỏ bứt tốc lúc thắng; rửa xe ở hầm có nước, bọt, sao | `036-xe-dep` (mở 01/12 từ `035-dev-booster`) | Claude | Chờ người làm chơi thử | — | 010, 029, 030 |
 | 038 | Chuyển cảnh và mở/đóng bảng cho mượt | `038-chuyen-canh` (mở 03/12 từ `036-xe-dep`, vì `main` chưa có 036) | Claude | Chờ người làm chơi thử | — | 030, 036 |
 | 040 | Chạm tự đi; xe về dáng gốc; pháo hoa tuyết Đóng băng | `040-sua-luat` (mở 03/12 từ `038-chuyen-canh`) | Claude, Antigravity | Đang làm; chờ chơi thử | — | 039, 036 |
+| 041 | Chương 2: 25 màn thử mạch độ khó (2-1…2-25), đổi chương trong DEV | `041-chuong-2-level` (mở 04/12 từ `040-sua-luat`) | Claude | Đang làm | — | 029 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

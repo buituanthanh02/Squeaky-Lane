@@ -54,13 +54,15 @@ namespace SqueakyLane.Presentation
         }
 
         // Nội dung của lượt vừa thắng; coins đã được cộng vào tổng từ trước.
+        public string NumberPrefix { get; set; } = "";
+
         public void SetWin(int levelId, int reward)
         {
             pending = reward;
             if (header != null && level != levelId)
             {
                 level = levelId;
-                header.text = "Màn " + levelId;
+                header.text = "Màn " + NumberPrefix + levelId;
             }
 
             if (amount != null && written != reward)

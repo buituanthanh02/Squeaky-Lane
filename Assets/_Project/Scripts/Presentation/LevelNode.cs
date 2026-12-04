@@ -29,7 +29,7 @@ namespace SqueakyLane.Presentation
         public string Number => number != null ? number.text : "";
         public bool Current { get; private set; }
 
-        public void Show(int level, string earned, LevelDifficulty difficulty, bool current, bool unlocked)
+        public void Show(int level, string earned, LevelDifficulty difficulty, bool current, bool unlocked, string prefix = "")
         {
             Current = current;
             int kind = Mathf.Clamp((int)difficulty, 0, faces.Length - 1);
@@ -52,8 +52,9 @@ namespace SqueakyLane.Presentation
             // Huy hiệu ngồi trên mép nút, cao đủ để không chạm số.
             Place(badge.rectTransform, h * .5f + size * .12f, size, size);
 
-            number.text = level.ToString();
-            number.fontSize = current ? currentNumberSize : numberSize;
+            number.text = prefix + level;
+            // "2-25" dài gấp đôi "25": thu chữ lại để còn nằm trong lòng nút.
+            number.fontSize = (current ? currentNumberSize : numberSize) * (string.IsNullOrEmpty(prefix) ? 1 : .8f);
             // Số nằm giữa lòng nút; nút có sừng và huy hiệu thì hạ nhẹ.
             Place(number.rectTransform, kind > 0 ? -h * .06f : h * .02f, w, h);
 

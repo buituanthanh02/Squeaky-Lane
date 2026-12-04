@@ -1,0 +1,91 @@
+{
+  "id": 204,
+  "name": "Xe hứng bùn",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "r",
+      "i": 3,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "pink"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "yellow"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 2,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 3,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [
+    {
+      "r": 2,
+      "c": 2
+    }
+  ],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 80,
+  "minMoves": 5,
+  "solveExhausted": true
+}

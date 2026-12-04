@@ -1,0 +1,86 @@
+{
+  "id": 219,
+  "name": "Chọn cửa",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 5,
+  "gates": [
+    {
+      "side": "b",
+      "i": 1,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 3,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 4,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [
+    {
+      "r": 2,
+      "c": 3,
+      "o": "h",
+      "fixed": false,
+      "to": [
+        {
+          "r": 1,
+          "c": 4,
+          "side": "E"
+        },
+        {
+          "r": 0,
+          "c": 1,
+          "side": "N"
+        }
+      ]
+    }
+  ],
+  "switches": [],
+  "timeLimit": 90,
+  "minMoves": 6,
+  "solveExhausted": true
+}

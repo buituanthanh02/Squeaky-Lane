@@ -53,6 +53,8 @@ namespace SqueakyLane.Presentation
             StopSplash();
         }
 
+        public string NumberPrefix { get; set; } = "";
+
         public void ShowHome(int levelNumber, LevelDifficulty difficulty)
         {
             Swap(homeButton, homeSprites, (int)difficulty);
@@ -62,7 +64,7 @@ namespace SqueakyLane.Presentation
                 homeLevelPlace = homeLevelPlace ?? homeLevel.rectTransform.anchoredPosition;
                 var drop = difficulty == LevelDifficulty.Normal ? new Vector2(0, normalLevelDrop) : Vector2.zero;
                 homeLevel.rectTransform.anchoredPosition = homeLevelPlace.Value - drop;
-                homeLevel.text = "MÀN " + levelNumber;
+                homeLevel.text = "MÀN " + NumberPrefix + levelNumber;
             }
 
             if (homeName != null)

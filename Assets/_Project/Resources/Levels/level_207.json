@@ -1,0 +1,151 @@
+{
+  "id": 207,
+  "name": "Bóc vỏ hành",
+  "difficulty": "hard",
+  "cols": 6,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "r",
+      "i": 5,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 4,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 5,
+      "color": "green"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 2,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 1,
+      "color": "green"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 4,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 2,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 2,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 1,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 5,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 4,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 200,
+  "minMoves": 11,
+  "solveExhausted": true
+}

@@ -1,0 +1,132 @@
+{
+  "id": 222,
+  "name": "Hai đường vòng",
+  "difficulty": "normal",
+  "cols": 6,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "l",
+      "i": 3,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 3,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 5,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 5,
+      "color": "purple"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 5,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 1,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 3,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 2,
+      "c": 3
+    }
+  ],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 0,
+        "c": 5,
+        "side": "E"
+      },
+      "b": {
+        "r": 4,
+        "c": 5,
+        "side": "E"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 110,
+  "minMoves": 9,
+  "solveExhausted": true
+}
