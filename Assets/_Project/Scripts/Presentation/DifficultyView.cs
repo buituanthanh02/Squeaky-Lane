@@ -24,13 +24,21 @@ namespace SqueakyLane.Presentation
         [SerializeField] private Sprite[] hudSprites = Array.Empty<Sprite>();
         [Header("Trang Chọn màn (để trống ô Thường thì giữ hình của prefab)")]
         [SerializeField] private Sprite[] cellSprites = Array.Empty<Sprite>();
-        [Header("Băng chữ khi vào màn")]
+        [Header("Cảnh báo khi vào màn: nền tối đổi màu, tia xoay, khiên, đầu lâu, vương miện, chữ to")]
         [SerializeField] private CanvasGroup splash = null;
         [SerializeField] private Image splashRibbon = null, splashBadge = null;
-        [SerializeField, Tooltip("Ruy băng: Khó, Siêu khó.")] private Sprite[] ribbons = Array.Empty<Sprite>();
+        [SerializeField, Tooltip("Khiên: Khó, Siêu khó.")] private Sprite[] ribbons = Array.Empty<Sprite>();
         [SerializeField] private TMP_Text splashText = null;
         [SerializeField] private RectTransform splashCard = null;
         [SerializeField, Min(.2f)] private float splashSeconds = 1.5f;
+        [SerializeField, Tooltip("040: đầu lâu trên khiên: Khó, Siêu khó.")] private Sprite[] skulls = Array.Empty<Sprite>();
+        [SerializeField] private Image splashDim = null, splashGlow = null, splashCrown = null;
+        [SerializeField] private RectTransform splashRays = null;
+        [SerializeField, Tooltip("040: màu phủ cả màn: Khó, Siêu khó.")]
+        private Color[] dimColors = { new Color(.30f, .02f, .05f, .8f), new Color(.15f, .02f, .27f, .82f) };
+        [SerializeField, Tooltip("040: màu quầng sáng sau khiên: Khó, Siêu khó.")]
+        private Color[] glowColors = { new Color(1f, .55f, .1f, .9f), new Color(1f, .35f, .85f, .9f) };
+        [SerializeField, Tooltip("040: tia sau khiên quay bao nhiêu độ mỗi giây.")] private float raysDegreesPerSecond = 40;
 
         private float splashLeft;
         private Vector2? homeLevelPlace;
@@ -83,10 +91,18 @@ namespace SqueakyLane.Presentation
             }
 
             Swap(splashRibbon, ribbons, (int)difficulty - 1);
-            Badge(splashBadge, difficulty);
+            int index = (int)difficulty - 1;
+            Swap(splashBadge, skulls, index);
+            Tint(splashDim, dimColors, index);
+            Tint(splashGlow, glowColors, index);
+            if (splashCrown != null)
+            {
+                splashCrown.enabled = difficulty == LevelDifficulty.Super;
+            }
+
             if (splashText != null)
             {
-                splashText.text = "MÀN " + Name(difficulty);
+                splashText.text = "MÀN\n" + Name(difficulty);
             }
 
             splashLeft = splashSeconds;
@@ -120,7 +136,7 @@ namespace SqueakyLane.Presentation
             Pose(1 - splashLeft / splashSeconds);
         }
 
-        // Hiện nhanh, huy hiệu đập xuống, đứng yên rồi mờ đi.
+        // Hiện nhanh, huy hiệu bật to ra (lố một chút rồi lắng), tia quay chậm, rồi mờ đi.
         private void Pose(float t)
         {
             splash.blocksRaycasts = true;
@@ -128,7 +144,20 @@ namespace SqueakyLane.Presentation
             if (splashCard != null)
             {
                 float land = Mathf.Clamp01(t / .25f);
-                splashCard.localScale = Vector3.one * Mathf.Lerp(1.7f, 1, Ease.OutQuad(land));
+                splashCard.localScale = Vector3.one * Mathf.LerpUnclamped(.3f, 1, Ease.OutBack(land, 2f));
+            }
+
+            if (splashRays != null)
+            {
+                splashRays.localRotation = Quaternion.Euler(0, 0, -t * splashSeconds * raysDegreesPerSecond);
+            }
+        }
+
+        private static void Tint(Image target, Color[] colors, int index)
+        {
+            if (target != null && index >= 0 && index < colors.Length)
+            {
+                target.color = colors[index];
             }
         }
 

@@ -54,6 +54,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Mắt và cần cẩu (người làm yêu cầu 04/12; chọn "cái trục" = cần cẩu dài):** mắt xe vàng dựng lại lưới theo kính xe cẩu; cần cẩu đổi thành ống tròn nhiều màu có viền. Diễn thử màn 20; EditMode 803 qua, 1 bỏ qua. Chưa thử trên máy.
 
+- **Cảnh vào màn khó (người làm yêu cầu 04/12):** Antigravity hết hạn mức ảnh (040-g) nên theo lời người làm dùng hình trong bộ Texture2D. Scene `Play.unity`: dưới `029 Difficulty/Splash/Card` thêm `Quầng sáng`, `Tia`, `Vương miện`; đổi `Ruy băng`→`Khiên`, `Huy hiệu`→`Đầu lâu`; chữ 96→144, giãn dòng -75; `splashSeconds` 1,5→1,8. Play xem cả hai loại; EditMode 803 qua, 1 bỏ qua. Chưa xem liền mạch lúc bật ra, chưa thử trên máy.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

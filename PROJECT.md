@@ -413,6 +413,8 @@ Assets/_Project/
 
 **040 — Xe cẩu theo gu màu xe `[04/12, người làm yêu cầu; chờ duyệt]`:** ảnh màu gốc Tripo (loang cam, kính trùng thân) được tô lại theo bảng màu xe tải của game bằng `tools/make-crane-paint.py` (`*_son.png`, không đổi model): thân vàng, khối chân cần và cản cam, kính xanh, mâm và đèn trắng, lốp tối, đèn nóc đỏ. Ba material dùng đúng số của xe tải (thay số ở đoạn "Đổ màu phố và xe cẩu"), model có viền tối như xe vàng. Mắt dùng đúng bộ mắt và màu mí của xe vàng (lưới `Art/Cars/Eyes/eyes_crane.asset`, menu `040 Art/Apply Crane Eyes`). Cần cẩu là ống tròn vàng, vòng cam, ống lồng trắng bạc, khớp tối, ròng rọc cam, có viền.
 
+**040 — Cảnh vào màn Khó/Siêu khó `[04/12, người làm yêu cầu theo Sand Blocks; chờ duyệt]`:** bỏ ruy băng; phủ màn đỏ sẫm (Khó) hoặc tím (Siêu khó), quầng sáng, tia xoay, khiên đỏ/tím có đầu lâu (Siêu khó thêm xương chéo và vương miện), chữ to hai dòng, bật to ra rồi mờ, 1,8 s. Hình lấy từ bộ Texture2D của người làm (`Art/UI/Difficulty/`), số ở `DifficultyView` trong `Play.unity`. Nguồn gốc/bản quyền của bộ hình này cần người làm xác nhận trước khi nộp.
+
 **040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn đậm, gọn bằng hình xe (khoảng 1 ô), cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
 
 **040 — Bảng Thắng `[04/12, người làm yêu cầu]`:** không còn ô xu nổi trên bảng Thắng; xu chỉ hiện khi bay vào ở menu sau khi bấm Nhận (thay phần ô xu của 039 cho bảng Thắng).
