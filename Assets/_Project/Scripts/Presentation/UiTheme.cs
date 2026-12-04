@@ -271,6 +271,13 @@ namespace SqueakyLane.Presentation
         public GameObject ContactShadowPrefab => contactShadowPrefab;
         [SerializeField, Tooltip("028: material bóng đổ đúng dáng; trống thì chỉ còn bóng mờ dưới gầm.")] private Material planarShadowMaterial = null;
         public Material PlanarShadowMaterial => planarShadowMaterial;
+        [SerializeField, Tooltip("040: model xe cẩu (mũi về +X, bánh ở y = 0). Thiếu một trong ba thì dựng xe cẩu bằng khối.")]
+        private GameObject craneTruckPrefab = null;
+        [SerializeField, Tooltip("040: đế gầu cẩu.")] private GameObject craneHubPrefab = null;
+        [SerializeField, Tooltip("040: một càng gầu (đệm quay vào trong); game nhân thành bốn.")] private GameObject craneArmPrefab = null;
+        public GameObject CraneTruckPrefab => craneTruckPrefab;
+        public GameObject CraneHubPrefab => craneHubPrefab;
+        public GameObject CraneArmPrefab => craneArmPrefab;
         [SerializeField, Tooltip("030: viền xe (menu '030 Art/Setup Car Outline'); trống thì xe không có viền.")] private CarOutlineStyle carOutline = null;
         public CarOutlineStyle CarOutline => carOutline;
         public GameObject ParkedCarPrefab => parkedCarPrefab;

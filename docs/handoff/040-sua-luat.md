@@ -44,6 +44,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Bảng Thắng và bóng xe (người làm yêu cầu 04/12):** bỏ ô xu nổi trên bảng Thắng (bấm Nhận về menu mới thấy xu bay). Bóng xe: sửa lỗi đo chiều dài trước khi nạp hình (bóng luôn dài 1,82 ô); giờ theo hình xe, `carShadowScale` 1,1, lệch (-0,02, -0,14), `CarShadow.mat` đậm 0,6 với `_Strength` 2,6 (thuộc tính mới của shader Contact Shadow, bóng cảnh giữ 1); bỏ `carShadowOverhang`. Chụp màn 20; xu, tim không đổi qua lượt thử (devTouched). Chưa sửa: vệt bánh/đèn xe (`CarRoadFx`) có thể cũng đang lấy chiều dài đo sớm, chưa kiểm.
 
+- **Xe cẩu model mới (người làm yêu cầu 04/12):** ráp ba FBX Tripo (người làm tạo) vào `BlockCraneRig` qua `UiTheme`; material Toy Lit riêng, sáng hơn xe thường. Diễn thử bằng `CraneShow` trong Play màn 20 (không dùng lượt booster, không ghi tiến độ), chụp ảnh. Còn: mắt; giảm số mặt (≈34 nghìn mỗi model); chơi thử trên máy; ghi nguồn Tripo AI trong game/hồ sơ nộp.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

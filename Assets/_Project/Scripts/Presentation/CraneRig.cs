@@ -21,7 +21,8 @@ namespace SqueakyLane.Presentation
         void SetGrip(float reach, float gap);
     }
 
-    // Bản dựng bằng khối của xe cẩu (029-b), thêm cabin có mắt cho giống phong cách nhân vật của game. Đơn vị = 1 ô bãi.
+    // Xe cẩu: thân, đế gầu và càng lấy model trong UiTheme (040); thiếu model thì dựng bằng khối (029-b).
+    // Cần và cáp luôn là khối kéo dài theo code. Đơn vị = 1 ô bãi.
     public sealed class BlockCraneRig : ICraneRig
     {
         private static readonly Color Yellow = new Color(1f, .714f, .18f), Orange = new Color(.945f, .541f, .169f);
@@ -30,21 +31,28 @@ namespace SqueakyLane.Presentation
         // Trục cần nằm trên bàn xoay, lùi về phía đuôi cabin; toạ độ trong hệ xe (chưa nhân cỡ xe).
         private static readonly Vector3 PivotLocal = new Vector3(-.35f, 1.15f, 0);
         private const float TipHeight = 2.5f, FingerSide = .5f;
+        // Mặt trên của khối cam trên thùng xe model.
+        private static readonly Vector3 ModelPivotLocal = new Vector3(-.37f, .95f, 0);
 
         private readonly VisualPalette palette;
         private readonly float scale;
+        private readonly UiTheme theme;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private Transform root, truck, boom, sleeve, pulley, cable, head;
         private readonly Transform[] fingers = new Transform[4];
 
         // scale = cỡ cả xe cẩu so với bản gốc 1,75 ô dài; đường quanh bãi hẹp (~0,7 ô) nên xe phải thu nhỏ để lọt đường.
-        public BlockCraneRig(VisualPalette palette, float scale)
+        public BlockCraneRig(VisualPalette palette, float scale, UiTheme theme = null)
         {
+            this.theme = theme;
             this.palette = palette;
             this.scale = Mathf.Max(.3f, scale);
         }
 
-        public Vector3 BoomPivot => truck != null ? root.InverseTransformPoint(truck.TransformPoint(PivotLocal)) : Vector3.zero;
+        public Vector3 BoomPivot => truck != null ? root.InverseTransformPoint(truck.TransformPoint(HasModels ? ModelPivotLocal : PivotLocal)) : Vector3.zero;
+
+        private bool HasModels => theme != null && theme.CraneTruckPrefab != null && theme.CraneHubPrefab != null
+            && theme.CraneArmPrefab != null;
 
         public void Show(Transform parent, Material shadow)
         {
@@ -110,6 +118,26 @@ namespace SqueakyLane.Presentation
 
             truck = Group("Truck", root);
             truck.localScale = Vector3.one * scale;
+            if (HasModels) { Object.Instantiate(theme.CraneTruckPrefab, truck, false); }
+            else { BuildBlockTruck(); }
+
+            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Yellow);
+            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Cream);
+            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * .34f, Cream);
+            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, Dark);
+            // Trụ gốc cao 2 đơn vị: dùng lưới hộp cho cáp để Stretch tính đúng chiều dài.
+            cable.GetComponent<MeshFilter>().sharedMesh = boom.GetComponent<MeshFilter>().sharedMesh;
+
+            head = Group("Head", root);
+            if (HasModels) { BuildModelHead(); }
+            else { BuildBlockHead(); }
+
+            // Bóng đổ phẳng cho cả xe, cần và đầu gắp (bóng chạy theo từng khối, nên cần dài và xe bị nhấc đều có bóng).
+            PlanarShadow.CastChildren(root, shadow);
+        }
+
+        private void BuildBlockTruck()
+        {
             // Thân và hai cản. Mũi xe quay về +X (cabin ở phía +X).
             Part(PrimitiveType.Cube, truck, new Vector3(0, .5f, 0), new Vector3(1.75f, .44f, .86f), Yellow);
             Part(PrimitiveType.Cube, truck, new Vector3(.94f, .5f, 0), new Vector3(.22f, .5f, .92f), Orange);
@@ -134,15 +162,10 @@ namespace SqueakyLane.Presentation
                 Part(PrimitiveType.Sphere, truck, new Vector3(.55f, 1.3f, side), new Vector3(.3f, .12f, .3f), Eye);
                 Part(PrimitiveType.Sphere, truck, new Vector3(.61f, 1.34f, side), new Vector3(.15f, .09f, .17f), Pupil);
             }
+        }
 
-            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Yellow);
-            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Cream);
-            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * .34f, Cream);
-            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, Dark);
-            // Trụ gốc cao 2 đơn vị: dùng lưới hộp cho cáp để Stretch tính đúng chiều dài.
-            cable.GetComponent<MeshFilter>().sharedMesh = boom.GetComponent<MeshFilter>().sharedMesh;
-
-            head = Group("Head", root);
+        private void BuildBlockHead()
+        {
             Part(PrimitiveType.Cube, head, new Vector3(0, .02f, 0), new Vector3(.9f, .18f, .42f), Teal);
             for (int i = 0; i < fingers.Length; i++)
             {
@@ -153,9 +176,19 @@ namespace SqueakyLane.Presentation
                 Part(PrimitiveType.Cube, finger, new Vector3(0, -.4f, inward * .05f), new Vector3(.19f, .17f, .17f), Dark);
                 fingers[i] = finger;
             }
+        }
 
-            // Bóng đổ phẳng cho cả xe, cần và đầu gắp (bóng chạy theo từng khối, nên cần dài và xe bị nhấc đều có bóng).
-            PlanarShadow.CastChildren(root, shadow);
+        // Càng trong prefab chĩa phần gốc ra phía -X, nên xoay để +X của nó hướng ra ngoài xe đang gắp.
+        private void BuildModelHead()
+        {
+            Object.Instantiate(theme.CraneHubPrefab, head, false);
+            for (int i = 0; i < fingers.Length; i++)
+            {
+                var finger = Group("Finger " + i, head);
+                finger.localRotation = Quaternion.Euler(0, (i & 2) == 0 ? -90 : 90, 0);
+                Object.Instantiate(theme.CraneArmPrefab, finger, false);
+                fingers[i] = finger;
+            }
         }
 
         private static Transform Group(string name, Transform parent)

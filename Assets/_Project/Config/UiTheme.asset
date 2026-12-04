@@ -212,6 +212,9 @@ MonoBehaviour:
   hudSlideDistance: 320
   rewardCountSeconds: 0.55
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
+  craneTruckPrefab: {fileID: 2808114596288076460, guid: 911a162db58254f49aabf9ed2d9bb892, type: 3}
+  craneHubPrefab: {fileID: 1205214507187946415, guid: 285419f35e04a50498de2e5471e4e2d6, type: 3}
+  craneArmPrefab: {fileID: 1860854435820863749, guid: 2a706bbe7a7e9bd459b5c6b951b58d16, type: 3}
   carOutline: {fileID: 11400000, guid: 079e4eb7c0536214e87c6448998105a7, type: 2}
   carCastShadow: 0
   carShadowMaterial: {fileID: 2100000, guid: ad2aa756f352daa41a7e967dd96e79d8, type: 2}
