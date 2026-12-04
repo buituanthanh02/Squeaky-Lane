@@ -409,6 +409,8 @@ Assets/_Project/
 
 **040 — Xe cẩu model mới `[04/12, người làm tự tạo model; chờ chơi thử]`:** thân xe, đế gầu và càng (nhân bốn) là model người làm tạo bằng Tripo AI (`Art/Cars/Crane/`, prefab `CraneTruck`/`CraneHub`/`CraneArm`, gắn ở `UiTheme`; thiếu thì dựng bằng khối như cũ). Cần và cáp vẫn là khối kéo dài theo code. Chưa có mắt. Mỗi model khoảng 34 nghìn tam giác (cả xe cẩu khoảng 205 nghìn, chưa kể bóng đổ): **nặng, chưa giảm và chưa đo fps trên máy**. Gói Tripo miễn phí: theo trang giá của Tripo phải ghi nguồn "Tripo AI" và quyền sở hữu model thuộc Tripo.
 
+**040 — Đổ màu phố và xe cẩu `[04/12, người làm yêu cầu; chờ duyệt]`:** Antigravity làm lại đổ màu nền (shader `Town Solid`/`Town Ground`, `M_TownSolid`, `LaneGround`, bảng màu mới `Art/Town/town_palette_rich.png` tạo bằng `tools/make-town-palette.py`, giữ `city_palette.png`) và số material ba phần xe cẩu. Xe, bãi, đường không đổi.
+
 **040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn đậm, gọn bằng hình xe (khoảng 1 ô), cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
 
 **040 — Bảng Thắng `[04/12, người làm yêu cầu]`:** không còn ô xu nổi trên bảng Thắng; xu chỉ hiện khi bay vào ở menu sau khi bấm Nhận (thay phần ô xu của 039 cho bảng Thắng).

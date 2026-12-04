@@ -24,18 +24,26 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5fa44ab667890c94f9a131c3718445cc, type: 3}
+        m_Texture: {fileID: 2800000, guid: b9ada15cf0c92b043be87eb102ecdc48, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Desaturate: 0.12
-    - _FadeFar: 8
-    - _FadeNear: 3
-    - _Gloss: 0.14
-    - _HazeAmount: 0.22
-    - _Saturation: 1.32
+    - _Desaturate: 0.08
+    - _FadeFar: 9
+    - _FadeNear: 3.8
+    - _Gloss: 0.09
+    - _GroundAOHeight: 0.4
+    - _GroundAOStrength: 0.48
+    - _HazeAmount: 0.08
+    - _LitBoost: 1.08
+    - _RimStrength: 0.24
+    - _Saturation: 1.14
+    - _ShadeChroma: 0.35
     m_Colors:
-    - _Haze: {r: 0.722, g: 0.675, b: 0.808, a: 1}
-    - _ShadeTint: {r: 0.65999997, g: 0.56, b: 0.78, a: 1}
+    - _GroundAOColor: {r: 0.52, g: 0.44, b: 0.74, a: 1}
+    - _Haze: {r: 0.64, g: 0.59, b: 0.77, a: 1}
+    - _LitTint: {r: 1, g: 0.985, b: 0.945, a: 1}
+    - _ShadeTint: {r: 0.62, g: 0.6, b: 0.88, a: 1}
+    - _WarmShade: {r: 0.84, g: 0.63, b: 0.56, a: 1}
   m_BuildTextureStacks: []

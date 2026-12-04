@@ -24,6 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs: []
     m_Ints: []
-    m_Floats: []
-    m_Colors: []
+    m_Floats:
+    - _Contrast: 1.04
+    - _GrainScale: 14
+    - _GrainStrength: 0.028
+    - _Saturation: 1.08
+    m_Colors:
+    - _Tint: {r: 1, g: 0.99, b: 0.97, a: 1}
   m_BuildTextureStacks: []

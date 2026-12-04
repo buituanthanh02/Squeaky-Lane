@@ -46,6 +46,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Xe cẩu model mới (người làm yêu cầu 04/12):** ráp ba FBX Tripo (người làm tạo) vào `BlockCraneRig` qua `UiTheme`; material Toy Lit riêng, sáng hơn xe thường. Diễn thử bằng `CraneShow` trong Play màn 20 (không dùng lượt booster, không ghi tiến độ), chụp ảnh. Còn: mắt; giảm số mặt (≈34 nghìn mỗi model); chơi thử trên máy; ghi nguồn Tripo AI trong game/hồ sơ nộp.
 
+- **Đổ màu (người làm yêu cầu 04/12):** phiếu 040-e (xe cẩu) và 040-f (nền), Antigravity làm, Claude gắn bảng màu mới và chụp màn 20 trước/sau; EditMode 803 qua, 1 bỏ qua. Verdict Claude: ổn để người làm duyệt hình; xe cẩu vẫn thiếu viền và tương phản kính. Chưa đo fps, chưa thử trên máy, chưa xem màn theme khác.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
