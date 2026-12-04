@@ -66,6 +66,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Một vòng, đường bay ngẫu nhiên (người làm yêu cầu 04/12):** `loadLoops 2 → 1`; mỗi lượt bốc lại chiều lượn, độ nghiêng ±0,8 rad, bán kính 0,8–1,15, chỗ hết hơi, nhịp rung; ảnh xoay đúng 360° (không bám hướng bay). Dò 6 đường bay ngoài Play; EditMode 803 qua, 1 bỏ qua. Chưa xem trong Play.
 
+- **Người làm duyệt tạm (04/12):** hiệu ứng Đóng băng chọn trước "tạm vậy"; còn muốn **xoay ít hơn** (hiện ảnh xoay 360°), chưa làm.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
