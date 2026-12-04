@@ -329,6 +329,23 @@ namespace SqueakyLane.Game
         [SerializeField, Range(60, 600), Tooltip("Cỡ vòng sáng ở đồng hồ lúc nổ to nhất (đơn vị canvas).")] private float beamFlashSize = 300;
         [SerializeField, Range(1, 2), Tooltip("Số lượt trên ô booster phồng lên bao nhiêu lần khi vừa bị trừ.")] private float badgePopScale = 1.45f;
         [SerializeField, Range(.05f, 1), Tooltip("Thời gian số lượt phồng rồi lắng lại, giây.")] private float badgePopSeconds = .3f;
+        [Header("040 — Đóng băng chọn trước: nạp vào nút rồi mới bắn")]
+        [SerializeField, Range(80, 600), Tooltip("Cỡ biểu tượng khi hiện giữa màn (đơn vị canvas).")] private float loadSize = 280;
+        [SerializeField, Range(.05f, 1), Tooltip("Thời gian biểu tượng bung ra, giây.")] private float loadPopSeconds = .25f;
+        [SerializeField, Range(.2f, 3), Tooltip("Thời gian bay kiểu bóng xì hơi, giây.")] private float loadFlightSeconds = 1f;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Thời gian bị hút méo vào nút, giây.")] private float loadSuckSeconds = .42f;
+        [SerializeField, Range(0, 500), Tooltip("Vòng lượn rộng bao nhiêu (đơn vị canvas).")] private float loadRadius = 220;
+        [SerializeField, Range(0, 5), Tooltip("Số vòng lượn.")] private float loadLoops = 2;
+        [SerializeField, Range(0, .6f), Tooltip("Nút phồng thêm bao nhiêu khi nạp xong.")] private float loadPunchScale = .25f;
+        [SerializeField, Range(.05f, .8f), Tooltip("Thời gian nút phồng rồi lắng, giây.")] private float loadPunchSeconds = .25f;
+        public float LoadSize => loadSize;
+        public float LoadPopSeconds => loadPopSeconds;
+        public float LoadFlightSeconds => loadFlightSeconds;
+        public float LoadSuckSeconds => loadSuckSeconds;
+        public float LoadRadius => loadRadius;
+        public float LoadLoops => loadLoops;
+        public float LoadPunchScale => loadPunchScale;
+        public float LoadPunchSeconds => loadPunchSeconds;
         [Header("040 — Pháo hoa tuyết (ảnh do Antigravity tạo); để trống thì dùng tia sáng cũ")]
         [SerializeField, Tooltip("Quả cầu tuyết bay lên.")] private Sprite fireworkBall = null;
         [SerializeField, Tooltip("Cú chớp nổ quanh đồng hồ.")] private Sprite fireworkFlash = null;

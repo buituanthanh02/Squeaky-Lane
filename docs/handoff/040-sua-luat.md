@@ -60,6 +60,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Bảng Tạm dừng (người làm yêu cầu 04/12):** bỏ nút Chọn màn vì ngoài trang chủ đã có. Scene `Play.unity`: `Paused/013 Card/013 Body/013 Buttons/SelectButton` active 1 → 0; `013 Buttons` cao 592 → 438; `013 Card` cao 1084 → 930. Bảng Thua giữ nguyên. Chụp trong Play; EditMode 803 qua, 1 bỏ qua.
 
+- **Đóng băng chọn trước bay vào nút (người làm yêu cầu 04/12):** `FreezeLoadShow.cs` (vẽ ảnh booster bằng lưới để kéo méo); field mới `FeelConfig` `loadSize 280, loadPopSeconds .25, loadFlightSeconds 1, loadSuckSeconds .42, loadRadius 220, loadLoops 2, loadPunchScale .25, loadPunchSeconds .25` (mới thêm). Không đổi scene. Chụp 11 khung ở màn 21, lượt 1→0 (đã trả lại); EditMode 803 qua, 1 bỏ qua. Chưa thử: tạm dừng giữa chừng, bấm tay nút Đóng băng lúc đang bay, màn có bài dạy, máy thật.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

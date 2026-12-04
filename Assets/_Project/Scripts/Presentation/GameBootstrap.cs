@@ -878,8 +878,8 @@ namespace SqueakyLane.Presentation
             tableButtons.SetAccepting(boardOpen && !CraneHolding);
             if (timer != null)
             {
-                // Đang dạy từng bước, đang xem bảng giới thiệu hay booster đang chạy thì đồng hồ đứng.
-                timer.Paused = !playing || devFreezeTime || tutorial != null && tutorial.IsGuiding;
+                // Đang dạy từng bước, đang xem bảng giới thiệu, booster đang chạy hay Đóng băng đang bay vào nút thì đồng hồ đứng.
+                timer.Paused = !playing || devFreezeTime || tutorial != null && tutorial.IsGuiding || Hud != null && Hud.FreezeLoading;
             }
         }
 

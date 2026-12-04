@@ -38,6 +38,7 @@ namespace SqueakyLane.Presentation
         // Lớp băng đầy đủ (viền, tuyết, thẻ đếm). Chưa dựng trong scene thì dùng lớp phủ đơn giản.
         private FrostView frostView;
         private WandShow wand;
+        private FreezeLoadShow load;
         // 036: nút đang được xem trước (phình lên) và nhãn nút xác nhận.
         private RectTransform highlighted;
         private Image highlightedIcon;
@@ -101,6 +102,34 @@ namespace SqueakyLane.Presentation
             if (beam != null && slot != null)
             {
                 beam.Play(slot.Rect, target);
+            }
+        }
+
+        // 040: Đóng băng chọn trước bay vào ô rồi gọi onArrive. Không dựng được thì gọi ngay.
+        public void PlayFreezeLoad(Func<bool> running, Action onArrive)
+        {
+            var slot = Slot(BoosterKind.Freeze);
+            if (beam == null || beam.Feel == null || slot == null || slot.Icon == null)
+            {
+                onArrive();
+                return;
+            }
+
+            if (load == null)
+            {
+                load = FreezeLoadShow.Create((RectTransform)beam.transform, beam.Feel);
+            }
+
+            load.Play(slot.Icon, slot.Rect, running, onArrive);
+        }
+
+        public bool FreezeLoading => load != null && load.IsPlaying;
+
+        public void StopFreezeLoad()
+        {
+            if (load != null)
+            {
+                load.Stop();
             }
         }
 

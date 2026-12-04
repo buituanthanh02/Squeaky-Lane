@@ -96,6 +96,15 @@ namespace SqueakyLane.Presentation
         {
             if (!freezePending || session == null || transitioning || selected != introIndex || tutorial.Active) { return; }
             freezePending = false;
+            if (!DevUnlimited && inventory.Count(BoosterKind.Freeze) == 0) { return; }
+            if (Hud == null) { FirePickedFreeze(); return; }
+            feedback.Play(SoundCue.Hint);
+            Hud.PlayFreezeLoad(() => CanPlay && !clockPaused, FirePickedFreeze);
+        }
+
+        // Biểu tượng đã chui vào nút: lúc này mới đóng băng, trừ lượt và bắn tia.
+        private void FirePickedFreeze()
+        {
             if (!timer.Freeze(gameConfig.FreezeSeconds) || !Pay(BoosterKind.Freeze)) { return; }
             feedback.Play(SoundCue.Hint);
             if (Hud != null) { Hud.PlayBeam(BoosterKind.Freeze, navigationView.ClockRect); }

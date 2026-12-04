@@ -128,6 +128,7 @@ namespace SqueakyLane.Presentation
                 Hud.ShowAim(false, null);
                 Hud.ClearFrost();
                 Hud.StopWand();
+                Hud.StopFreezeLoad();
             }
 
             if (Popups != null)
@@ -552,6 +553,7 @@ namespace SqueakyLane.Presentation
                 Hud.PlayBeam(BoosterKind.Freeze, navigationView.ClockRect);
                 tutorial.BoosterUsed(BoosterKind.Freeze);
                 freezePending = false;
+                Hud.StopFreezeLoad();
             }
         }
 
