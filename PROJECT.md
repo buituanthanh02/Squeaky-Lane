@@ -411,6 +411,8 @@ Assets/_Project/
 
 **040 — Đổ màu phố và xe cẩu `[04/12, người làm yêu cầu; chờ duyệt]`:** Antigravity làm lại đổ màu nền (shader `Town Solid`/`Town Ground`, `M_TownSolid`, `LaneGround`, bảng màu mới `Art/Town/town_palette_rich.png` tạo bằng `tools/make-town-palette.py`, giữ `city_palette.png`) và số material ba phần xe cẩu. Xe, bãi, đường không đổi.
 
+**040 — Xe cẩu theo gu màu xe `[04/12, người làm yêu cầu; chờ duyệt]`:** ảnh màu gốc Tripo (loang cam, kính trùng thân) được tô lại theo bảng màu xe tải của game bằng `tools/make-crane-paint.py` (`*_son.png`, không đổi model): thân vàng, khối chân cần và cản cam, kính xanh, mâm và đèn trắng, lốp tối, đèn nóc đỏ. Ba material dùng đúng số của xe tải (thay số ở đoạn "Đổ màu phố và xe cẩu"), model có viền tối như xe vàng, cần và cáp đổi màu theo. Chưa có mắt.
+
 **040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn đậm, gọn bằng hình xe (khoảng 1 ô), cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
 
 **040 — Bảng Thắng `[04/12, người làm yêu cầu]`:** không còn ô xu nổi trên bảng Thắng; xu chỉ hiện khi bay vào ở menu sau khi bấm Nhận (thay phần ô xu của 039 cho bảng Thắng).

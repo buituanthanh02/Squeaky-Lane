@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using SqueakyLane.Core.Model;
 using static SqueakyLane.Presentation.UnityObjects;
 
 namespace SqueakyLane.Presentation
@@ -27,6 +29,9 @@ namespace SqueakyLane.Presentation
     {
         private static readonly Color Yellow = new Color(1f, .714f, .18f), Orange = new Color(.945f, .541f, .169f);
         private static readonly Color Cream = new Color(1f, .941f, .812f), Teal = new Color(.153f, .741f, .718f), Dark = new Color(.149f, .2f, .275f);
+        // 040: màu cần và cáp khi dùng model, lấy từ bảng màu xe tải (thân vàng, ống trắng bạc, thép tối).
+        private static readonly Color PaintYellow = new Color(.949f, .741f, .071f), Chrome = new Color(.84f, .85f, .91f);
+        private static readonly Color Steel = new Color(.19f, .19f, .24f);
         private static readonly Color Eye = Color.white, Pupil = new Color(.08f, .09f, .16f);
         // Trục cần nằm trên bàn xoay, lùi về phía đuôi cabin; toạ độ trong hệ xe (chưa nhân cỡ xe).
         private static readonly Vector3 PivotLocal = new Vector3(-.35f, 1.15f, 0);
@@ -40,6 +45,7 @@ namespace SqueakyLane.Presentation
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private Transform root, truck, boom, sleeve, pulley, cable, head;
         private readonly Transform[] fingers = new Transform[4];
+        private readonly List<CarOutline> outlines = new List<CarOutline>(2);
 
         // scale = cỡ cả xe cẩu so với bản gốc 1,75 ô dài; đường quanh bãi hẹp (~0,7 ô) nên xe phải thu nhỏ để lọt đường.
         public BlockCraneRig(VisualPalette palette, float scale, UiTheme theme = null)
@@ -121,10 +127,11 @@ namespace SqueakyLane.Presentation
             if (HasModels) { Object.Instantiate(theme.CraneTruckPrefab, truck, false); }
             else { BuildBlockTruck(); }
 
-            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Yellow);
-            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, Cream);
-            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * .34f, Cream);
-            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, Dark);
+            bool models = HasModels;
+            boom = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, models ? PaintYellow : Yellow);
+            sleeve = Part(PrimitiveType.Cube, root, Vector3.zero, Vector3.one, models ? Chrome : Cream);
+            pulley = Part(PrimitiveType.Sphere, root, Vector3.zero, Vector3.one * (models ? .26f : .34f), models ? Steel : Cream);
+            cable = Part(PrimitiveType.Cylinder, root, Vector3.zero, Vector3.one, models ? Steel : Dark);
             // Trụ gốc cao 2 đơn vị: dùng lưới hộp cho cáp để Stretch tính đúng chiều dài.
             cable.GetComponent<MeshFilter>().sharedMesh = boom.GetComponent<MeshFilter>().sharedMesh;
 
@@ -134,6 +141,24 @@ namespace SqueakyLane.Presentation
 
             // Bóng đổ phẳng cho cả xe, cần và đầu gắp (bóng chạy theo từng khối, nên cần dài và xe bị nhấc đều có bóng).
             PlanarShadow.CastChildren(root, shadow);
+            if (HasModels) { Outline(truck, 29); Outline(head, 30); }
+        }
+
+        // 040: viền tối như xe trong bãi (màu viền của xe vàng). Gắn sau bóng đổ để vỏ viền không đổ bóng thêm lần nữa.
+        private void Outline(Transform part, int stencil)
+        {
+            var style = theme.CarOutline;
+            if (style == null || !style.Ready) { return; }
+            var sources = new List<Renderer>();
+            foreach (var renderer in part.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                // Cần và cáp là khối kéo dài; chỉ viền phần model.
+                if (renderer.name != PlanarShadow.ChildName) { sources.Add(renderer); }
+            }
+
+            var outline = new CarOutline(style, stencil);
+            outline.Build(sources, TileColor.Yellow);
+            outlines.Add(outline);
         }
 
         private void BuildBlockTruck()

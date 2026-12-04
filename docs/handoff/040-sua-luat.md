@@ -48,6 +48,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Đổ màu (người làm yêu cầu 04/12):** phiếu 040-e (xe cẩu) và 040-f (nền), Antigravity làm, Claude gắn bảng màu mới và chụp màn 20 trước/sau; EditMode 803 qua, 1 bỏ qua. Verdict Claude: ổn để người làm duyệt hình; xe cẩu vẫn thiếu viền và tương phản kính. Chưa đo fps, chưa thử trên máy, chưa xem màn theme khác.
 
+- **Tô lại xe cẩu (người làm yêu cầu 04/12, "cố dựng mesh hoặc cách nào cho giống style"):** Claude viết `tools/make-crane-paint.py` đổi màu ảnh của model theo bảng màu xe tải, thêm viền `CarOutline`, material theo xe tải; thay kết quả 040-e. Diễn thử màn 20, EditMode 803 qua, 1 bỏ qua. Chưa thử trên máy.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
