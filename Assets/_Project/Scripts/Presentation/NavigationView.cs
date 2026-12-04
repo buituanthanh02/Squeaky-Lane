@@ -271,6 +271,10 @@ namespace SqueakyLane.Presentation
         public BoosterHud Boosters => boosterHud;
         public BoosterDialogs Dialogs => boosterDialogs;
         public DifficultyView Difficulty => difficultyView;
+        [SerializeField] private LevelIntroDialog levelIntro = null;
+        // 040: bảng vào màn; trống thì nút màn vào chơi luôn.
+        public LevelIntroDialog LevelIntro => levelIntro;
+        public event Action<int> PlayPressed;
         private LevelDifficulty[] difficulties;
         // 027: lớp nối đặt true trước khi mở hộp Thất bại vì kẹt mà hết lượt hoàn tác.
         public bool OutOfUndos { get; set; }
@@ -370,7 +374,7 @@ namespace SqueakyLane.Presentation
             if (boosterDialogs != null) { boosterDialogs.Theme = theme; }
             // 016: main menu nằm trên màn Chọn màn (cùng trạng thái LevelSelect của Navigator), nên không đổi luồng điều hướng tầng Game.
             // Bấm giữa lúc nút đang đổi số thì chốt số mới ngay, để chữ trên nút khớp màn sẽ vào.
-            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { if (playPop != null) { playPop.Complete(); } ButtonClicked?.Invoke(); Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); }); }
+            if (menuPlayButton != null) { menuPlayButton.onClick.AddListener(() => { if (playPop != null) { playPop.Complete(); } ButtonClicked?.Invoke(); if (PlayPressed != null) { PlayPressed(homeIndex); } else { Navigate?.Invoke(NavigationAction.SelectLevel, homeIndex); } }); }
             if (menuLevelsButton != null) { menuLevelsButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(false); }); }
             if (menuHomeButton != null) { menuHomeButton.onClick.AddListener(() => { ButtonClicked?.Invoke(); SetMainMenu(true); }); }
             if (pager != null) { pager.PageChanged += FollowPage; }

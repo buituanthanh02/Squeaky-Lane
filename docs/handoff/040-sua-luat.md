@@ -56,6 +56,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Cảnh vào màn khó (người làm yêu cầu 04/12):** Antigravity hết hạn mức ảnh (040-g) nên theo lời người làm dùng hình trong bộ Texture2D. Scene `Play.unity`: dưới `029 Difficulty/Splash/Card` thêm `Quầng sáng`, `Tia`, `Vương miện`; đổi `Ruy băng`→`Khiên`, `Huy hiệu`→`Đầu lâu`; chữ 96→144, giãn dòng -75; `splashSeconds` 1,5→1,8. Play xem cả hai loại; EditMode 803 qua, 1 bỏ qua. Chưa xem liền mạch lúc bật ra, chưa thử trên máy.
 
+- **Bảng vào màn (người làm yêu cầu 04/12, theo Sand Blocks; chỉ sao, kỷ lục, Đóng băng):** `LevelIntroDialog.cs`, `GameBootstrap.LevelIntro.cs`; `NavigationView` thêm `levelIntro`, sự kiện `PlayPressed`. Scene `Play.unity`: dưới `SafeArea` thêm `040 Level Intro` (trước `029 Booster Dialogs`), nối `NavigationView.levelIntro`: trống → bảng này. Ảnh dấu chọn `check_picked.png` lấy từ bộ Texture2D. Play: mở bảng, chọn, vào màn 19 (bài dạy) và màn 21 (đóng băng chạy, lượt 3→2, đã trả lại); EditMode 803 qua, 1 bỏ qua. Chưa thử: hộp mua khi hết lượt, ô khóa, nút Back, máy thật.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

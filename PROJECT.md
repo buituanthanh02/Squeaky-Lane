@@ -415,6 +415,8 @@ Assets/_Project/
 
 **040 — Cảnh vào màn Khó/Siêu khó `[04/12, người làm yêu cầu theo Sand Blocks; chờ duyệt]`:** bỏ ruy băng; phủ màn đỏ sẫm (Khó) hoặc tím (Siêu khó), quầng sáng, tia xoay, khiên đỏ/tím có đầu lâu (Siêu khó thêm xương chéo và vương miện), chữ to hai dòng, bật to ra rồi mờ, 1,8 s. Hình lấy từ bộ Texture2D của người làm (`Art/UI/Difficulty/`), số ở `DifficultyView` trong `Play.unity`. Nguồn gốc/bản quyền của bộ hình này cần người làm xác nhận trước khi nộp.
 
+**040 — Bảng vào màn `[04/12, người làm yêu cầu theo Sand Blocks; chờ duyệt]`:** bấm nút màn ở trang chủ mở bảng gồm số màn, sao đã đạt, kỷ lục combo, ô chọn trước **Đóng băng** và nút Chơi (thay việc vào chơi thẳng; chọn màn ở bản đồ không đổi). Đóng băng đã chọn chỉ trừ lượt khi dùng: sau băng Màn khó, bảng giới thiệu và bài dạy. Màn không tính giờ ẩn ô này; chưa mở khóa thì mờ; hết lượt thì mở hộp mua.
+
 **040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn đậm, gọn bằng hình xe (khoảng 1 ô), cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
 
 **040 — Bảng Thắng `[04/12, người làm yêu cầu]`:** không còn ô xu nổi trên bảng Thắng; xu chỉ hiện khi bay vào ở menu sau khi bấm Nhận (thay phần ô xu của 039 cho bảng Thắng).

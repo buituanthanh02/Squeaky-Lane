@@ -1,0 +1,104 @@
+using UnityEngine;
+using SqueakyLane.Game;
+
+namespace SqueakyLane.Presentation
+{
+    // 040: bảng vào màn (bấm nút màn ở trang chủ) và Đóng băng chọn trước.
+    public sealed partial class GameBootstrap
+    {
+        private int introIndex = -1;
+        private bool freezePicked, freezePending;
+
+        private LevelIntroDialog LevelIntro => navigationView.LevelIntro;
+
+        private void BindLevelIntro()
+        {
+            navigationView.PlayPressed += OpenLevelIntro;
+            if (LevelIntro == null) { return; }
+            LevelIntro.Theme = navigationView.Theme;
+            LevelIntro.FreezePressed += ToggleIntroFreeze;
+            LevelIntro.PlayPressed += PlayFromIntro;
+            LevelIntro.ClosePressed += () => { PlayClick(); LevelIntro.Hide(); };
+        }
+
+        private void OpenLevelIntro(int index)
+        {
+            if (LevelIntro == null)
+            {
+                Navigate(NavigationAction.SelectLevel, index);
+                return;
+            }
+
+            if (transitioning || !progress.IsUnlocked(order, index, UnlockAll)) { return; }
+            introIndex = index;
+            freezePicked = freezePending = false;
+            LevelIntro.Show(index + 1, progress.Stars(order[index]), progress.BestCombo(order[index]));
+            RefreshIntroFreeze();
+        }
+
+        private void RefreshIntroFreeze()
+        {
+            var json = configs.Level(order[introIndex]);
+            LevelJsonLoader.Load(json.text, json.name, out var metadata);
+            bool timed = new LevelSetup(metadata, introIndex, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds,
+                gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves).TimeLimit > 0;
+            bool open = DevUnlimited || inventory.IsUnlocked(BoosterKind.Freeze);
+            var slot = Hud != null ? Hud.Slot(BoosterKind.Freeze) : null;
+            LevelIntro.ShowFreeze(timed, open ? 0 : gameConfig.BoosterUnlockLevel(BoosterKind.Freeze),
+                DevUnlimited ? -1 : inventory.Count(BoosterKind.Freeze), freezePicked, slot != null ? slot.Icon : null);
+        }
+
+        private void ToggleIntroFreeze()
+        {
+            PlayClick();
+            if (!freezePicked && !DevUnlimited && inventory.Count(BoosterKind.Freeze) == 0)
+            {
+                // Hết lượt: hộp mua có sẵn; mua được thì chọn luôn.
+                var slot = Hud != null ? Hud.Slot(BoosterKind.Freeze) : null;
+                Popups?.ShowBuy(slot != null ? slot.Icon : null, BoosterName(BoosterKind.Freeze), BoosterText(BoosterKind.Freeze),
+                    gameConfig.BoosterPrice(BoosterKind.Freeze), progress.Coins, () =>
+                    {
+                        if (inventory.TryBuy(BoosterKind.Freeze))
+                        {
+                            feedback.Play(SoundCue.Coin);
+                            navigationView.RefreshCoins(progress.Coins);
+                            freezePicked = true;
+                        }
+
+                        RefreshIntroFreeze();
+                    }, null);
+                return;
+            }
+
+            freezePicked = !freezePicked;
+            RefreshIntroFreeze();
+        }
+
+        private void PlayFromIntro()
+        {
+            PlayClick();
+            freezePending = freezePicked;
+            LevelIntro.Hide();
+            Navigate(NavigationAction.SelectLevel, introIndex);
+        }
+
+        // Nút Back của Android khi bảng vào màn đang mở: đóng hộp mua trước, rồi tới bảng.
+        private bool BackFromLevelIntro()
+        {
+            if (LevelIntro == null || !LevelIntro.IsOpen) { return false; }
+            if (Popups != null && Popups.IsOpen) { Popups.Back(); }
+            else { LevelIntro.Hide(); }
+            return true;
+        }
+
+        // Gọi sau băng "Màn khó", các bảng giới thiệu và bài dạy: dùng lượt Đóng băng đã chọn, một lần.
+        private void UsePickedFreeze()
+        {
+            if (!freezePending || session == null || transitioning || selected != introIndex || tutorial.Active) { return; }
+            freezePending = false;
+            if (!timer.Freeze(gameConfig.FreezeSeconds) || !Pay(BoosterKind.Freeze)) { return; }
+            feedback.Play(SoundCue.Hint);
+            if (Hud != null) { Hud.PlayBeam(BoosterKind.Freeze, navigationView.ClockRect); }
+        }
+    }
+}

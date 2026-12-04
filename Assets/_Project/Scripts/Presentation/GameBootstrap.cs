@@ -121,6 +121,7 @@ namespace SqueakyLane.Presentation
             }
 
             navigationView.Navigate += Navigate;
+            BindLevelIntro();
             navigationView.Undo += Undo;
             navigationView.Rescue += RescueFromStuck;
             tutorial.SkipRequested += SkipLesson;
@@ -561,6 +562,9 @@ namespace SqueakyLane.Presentation
                 else if (winShow != null && winShow.Playing)
                 {
                     winShow.Skip();
+                }
+                else if (BackFromLevelIntro())
+                {
                 }
                 else if (BackFromBooster())
                 {

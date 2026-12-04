@@ -179,6 +179,11 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            if (unlocks.Count == 0 && (Popups == null || !Popups.IsOpen))
+            {
+                UsePickedFreeze();
+            }
+
             if (unlocks.Count > 0 && Popups != null && !Popups.IsOpen)
             {
                 var kind = unlocks.Peek();
@@ -546,6 +551,7 @@ namespace SqueakyLane.Presentation
                 // 036: tia sáng nối nút với đồng hồ để người mới hiểu nút này làm gì.
                 Hud.PlayBeam(BoosterKind.Freeze, navigationView.ClockRect);
                 tutorial.BoosterUsed(BoosterKind.Freeze);
+                freezePending = false;
             }
         }
 
