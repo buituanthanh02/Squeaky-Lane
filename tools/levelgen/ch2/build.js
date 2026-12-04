@@ -65,6 +65,8 @@ if (borrowed.length) console.log('Mượn tạm: ' + borrowed.map((n) => '2-' + 
 if (missing.length) console.log('Còn thiếu: ' + missing.map((n) => '2-' + n).join(', '));
 
 if (process.argv.includes('--write')) {
+  // Từ vòng 2, bộ chương 2 được xếp tay bằng compose.js; ghi lại cả bộ từ Logs sẽ đè các màn người làm đã chơi và giữ.
+  throw new Error('Đã khóa: dùng compose.js (xem phiếu 041).');
   if (missing.length) throw new Error('Thiếu màn, chưa ghi');
   for (const folder of OUTPUTS) {
     for (const level of built) fs.writeFileSync(path.join(folder, `level_${level.id}.json`), JSON.stringify(lib.toUnity(level), null, 2) + '\n', 'utf8');

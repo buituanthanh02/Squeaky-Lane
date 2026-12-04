@@ -166,7 +166,7 @@ function mutate(source, spec, t, rng) {
     }
   } else {
     const options = [];
-    for (const x of level.tables) options.push(() => { x.r = t.int(1, level.rows - 3); x.c = t.int(1, level.cols - 3); });
+    if (!spec.lockTable) for (const x of level.tables) options.push(() => { x.r = t.int(1, level.rows - 3); x.c = t.int(1, level.cols - 3); });
     for (const x of level.lights) options.push(() => Object.assign(x, interior(level, t), { phase: t.int(0, 1) }));
     for (const x of level.muds) options.push(() => Object.assign(x, interior(level, t)));
     for (const x of level.portals) options.push(() => { x[rng() < 0.5 ? 'a' : 'b'] = borderFace(level, t); });
@@ -263,13 +263,13 @@ function evaluate(level, spec, limit) {
   if (penalty > limit) return { penalty, partial: true };
   let widths = [];
   if (spec.widths) {
-    const result = fast.funnel(L, L.start, 4, 90000);
+    const result = fast.funnel(L, L.start, 4, spec.max || 90000);
     if (!result.complete) return null;
     widths = result.widths;
     widths.forEach((w, k) => { if (k < level.cars.length - 1) penalty += Math.min(30, Math.max(0, w - spec.widths[k]) * 4); });
   }
   if (penalty > limit) return { penalty, partial: true };
-  const solved = fast.solve(L, L.start, MAX_STATES);
+  const solved = fast.solve(L, L.start, spec.max || MAX_STATES);
   if (!solved) return null;
   const length = solved.path.length;
   penalty += length < spec.moves[0] ? (spec.moves[0] - length) * 8 : length > spec.moves[1] ? (length - spec.moves[1]) * 8 : 0;
@@ -279,6 +279,8 @@ function evaluate(level, spec, limit) {
   for (const [name, count] of Object.entries(spec.need || {})) penalty += Math.max(0, count - info.used[name]) * 15;
   if (spec.outside) penalty += Math.max(0, spec.outside - info.outside) * 20;
   if (spec.late) penalty += Math.max(0, spec.late - info.first) * 6;
+  // Kiểm kỹ thuật (đắt) chỉ khi các yêu cầu rẻ đã gần đạt.
+  if (spec.check) penalty += penalty < 30 ? spec.check({ level, L, path: solved.path }) : 40;
   // Màn khó: càng sâu và càng hẹp càng tốt, kể cả khi đã đạt ngưỡng.
   const tie = spec.widths ? widths.reduce((a, b) => a + b, 0) * 0.05 - length * 0.04 : level.cars.length * 0.1 + length * 0.05;
   if (penalty > limit) return { penalty, partial: true };
@@ -289,10 +291,16 @@ function evaluate(level, spec, limit) {
 
 // Lõi cho bãi lớn: lấy màn tốt nhất của một màn khó nhỏ hơn, nới bãi và thêm cơ chế còn thiếu.
 function expand(spec, t, rng) {
-  const files = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter((f) => f.startsWith(`level_${200 + spec.from}_`)) : [];
-  if (!files.length) return null;
-  const found = files.map((f) => JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8'))).sort((a, b) => a.score.rank - b.score.rank);
-  const level = JSON.parse(JSON.stringify(found[t.int(0, Math.min(2, found.length - 1))].level));
+  let level;
+  if (spec.base) {
+    // Lõi là một màn đã có trong game (bệ người làm đã chơi và khen).
+    level = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../../../Assets/_Project/Resources/Levels/level_${spec.base}.json`), 'utf8'));
+  } else {
+    const files = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter((f) => f.startsWith(`level_${200 + spec.from}_`)) : [];
+    if (!files.length) return null;
+    const found = files.map((f) => JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8'))).sort((a, b) => a.score.rank - b.score.rank);
+    level = JSON.parse(JSON.stringify(found[t.int(0, Math.min(2, found.length - 1))].level));
+  }
   const dr = t.int(0, spec.rows - level.rows), dc = t.int(0, spec.cols - level.cols);
   const move = (x) => { x.r += dr; x.c += dc; };
   level.cars.forEach(move); level.tables.forEach(move); level.lights.forEach(move); level.muds.forEach(move); level.pylons.forEach(move);
@@ -320,7 +328,7 @@ function search(spec, seed, seconds) {
   let current = null, best = null, stale = 0, tried = 0, solvedAt = 0;
   while (Date.now() < deadline) {
     if (!current || stale > 2500) {
-      const level = (spec.from && expand(spec, t, rng))
+      const level = ((spec.from || spec.base) && expand(spec, t, rng))
         || randomLevel(spec, rng, Math.min(spec.cars[0], Math.max(spec.truck || 0, spec.cars[0] > 7 ? 4 : 3)));
       if (!level) continue;
       const score = evaluate(level, spec, Infinity);

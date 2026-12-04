@@ -1,0 +1,160 @@
+{
+  "id": 217,
+  "name": "Bãi tải chật",
+  "difficulty": "hard",
+  "cols": 6,
+  "rows": 7,
+  "gates": [
+    {
+      "side": "r",
+      "i": 3,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "pink"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "green"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 3,
+      "color": "purple",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 1,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 3,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 1,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 265,
+  "minMoves": 17,
+  "solveExhausted": true
+}

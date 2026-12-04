@@ -146,12 +146,7 @@
   "cones": [],
   "muds": [],
   "sprays": [],
-  "tables": [
-    {
-      "r": 1,
-      "c": 1
-    }
-  ],
+  "tables": [],
   "paints": [],
   "lights": [],
   "barriers": [],

@@ -1,0 +1,91 @@
+# Format màn đã được người làm duyệt
+
+Chỉ ghi những gì **người làm đã nói là được**. Claude và công cụ sinh không tự thêm vào đây.
+Bản chụp JSON nằm ở `da-duyet/` để không mất khi sinh lại màn.
+
+## Luật xếp màn `[duyệt 04/12]`
+1. Mỗi cơ chế là một chặng: rất dễ → tăng dần → màn nền có công thức → một màn khó → mới sang cơ chế kế.
+2. Màn khó là bài thi của thứ đã học ngầm qua các màn trước (không dạy bằng lời). Thiếu màn tập thì người chơi thấy khó đột ngột.
+3. Bàn xoay: dùng thoải mái ở màn dễ. Màn khó chỉ dùng khi xe tới bàn một cách tự nhiên, không bắt xếp xe chỉ để canh vị trí.
+4. Siêu khó: ghép nhiều cơ chế quanh một bệ ở giữa, setup kiểu F1 để độ khó không nổ.
+
+## F1. Bệ xoay dưới cổng nước (màn nền, dạy cách setup)
+- File: `da-duyet/level_220.json` · id 220 · hiện là **2-11** · 6×6 · 19 nước.
+- **Vì sao được:** dễ hơn tên "siêu khó" cũ; có bệ sẵn nên người chơi học được cách sắp đặt.
+- **Bố cục:** bàn xoay 2×2 đặt ngay dưới cổng nước ở mép trên, xe bẩn (A, D) đã đứng sẵn trên bàn.
+- **Công thức lặp:** xoay cho xe hướng lên → rửa ở cổng nước → về cổng màu.
+
+```
+.  .  B  .  .  .
+.  .  B  D* D* .
+.  F  F  A* A* .
+.  .  G  C  .  .
+.  .  G  C  .  .
+.  .  E  E  H  H        * = ô thuộc bàn xoay; A, D dính bùn
+```
+
+## F2. Bãi tải chật (màn khó sau chặng xe tải)
+- File: `da-duyet/level_217.json` · id 217 · hiện là **2-20** · 6×7 · 17 nước.
+- **Vì sao giữ:** khó đúng kiểu, **nhưng bắt buộc có màn tập "cầu thang" đứng trước** (xe này đỗ làm điểm dừng cho xe kia).
+- **Lõi:** đầu màn chừng 6 nước chỉ để đỗ xe tựa nhau, rồi xe tải mới húc được và bãi mới tháo ra.
+- Bàn xoay cũ đã bỏ vì lời giải không dùng.
+
+```
+C  C  .  .  .  .
+B  .  .  .  .  .
+B  .  .  A  A  A        A = xe tải
+J  I  I  .  .  .
+J  E  E  .  .  .
+F  G  D  H  H  .
+F  G  D  .  .  .
+```
+
+## F3. Cổng bị chiếm (màn khó sau chặng cổng dịch chuyển)
+- File: `da-duyet/level_223.json` · id 223 · hiện là **2-25** · 6×7 · 14 nước · 1 đèn, 1 cặp cổng tường.
+- **Vì sao được:** màn khó tốt, đặt sau màn siêu khó đầu tiên và sau khi đã giới thiệu cổng.
+- **Lõi:** dọn lớp ngoài theo đúng thứ tự, cổng dịch chuyển chỉ dùng ở nước cuối.
+- Lưu ý đo máy: đi bừa vẫn thắng khoảng 67%.
+
+```
+.  E  .  .  .  .
+.  E  .  J  .  .
+.  C  .  J  .  .        đèn ở hàng 2, cột 3
+.  C  H  D  D  G
+I  I  H  .  .  G
+.  F  B  B  A  A
+.  F  .  .  K  K        cổng tường: trái hàng 7 ↔ trên cột 6
+```
+
+## Đã loại
+- id 225 (2-25 cũ): chỉ xếp thứ tự màu, "chẳng có gì".
+
+## Chờ người làm lọc (thứ tự đang chơi, 04/12)
+Ghi nhận xét vào cột cuối, hoặc cứ nói trong chat.
+
+| Màn | id | Tên | Nhận xét |
+|---|---|---|---|
+| 2-1 | 201 | Lấy xe làm cọc | |
+| 2-2 | 202 | Ai đi trước | |
+| 2-3 | 203 | Rửa rồi mới về | |
+| 2-4 | 204 | Xe hứng bùn | |
+| 2-5 | 226 | Rửa trước đã (**tạm**) | |
+| 2-6 | 205 | Xoay một cái | |
+| 2-7 | 210 | Xoay đổi đèn | |
+| 2-8 | 206 | Xoay để đi rửa | |
+| 2-9 | 227 | Xoay hai lần (mới) | |
+| 2-10 | 224 | Lấy đà | |
+| 2-11 | 220 | Bến xoay (F1) | đã duyệt |
+| 2-12 | 212 | Mở cửa ngoài (khó) | |
+| 2-13 | 209 | Đèn làm cọc | |
+| 2-14 | 211 | Đỗ đúng nhịp | |
+| 2-15 | 213 | Cú húc đầu tiên | |
+| 2-16 | 214 | Húc lên bàn xoay | |
+| 2-17 | 228 | Hai bậc thang (mới) | |
+| 2-18 | 215 | Có chỗ mới đẩy | |
+| 2-19 | 229 | Ba bậc thang (mới) | |
+| 2-20 | 217 | Bãi tải chật (F2, khó) | giữ |
+| 2-21 | 230 | Bến xoay trung tâm (siêu khó, **tạm**) | |
+| 2-22 | 216 | Đi cửa sau | |
+| 2-23 | 218 | Dọn cửa ra | |
+| 2-24 | 222 | Hai đường vòng | |
+| 2-25 | 223 | Cổng bị chiếm (F3, khó) | đã duyệt |

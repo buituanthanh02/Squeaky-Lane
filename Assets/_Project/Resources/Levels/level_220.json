@@ -1,7 +1,7 @@
 {
   "id": 220,
-  "name": "Kẹt giờ tan tầm",
-  "difficulty": "super",
+  "name": "Bến xoay",
+  "difficulty": "normal",
   "cols": 6,
   "rows": 6,
   "gates": [

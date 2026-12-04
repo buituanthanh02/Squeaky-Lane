@@ -255,7 +255,7 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 - File màn có `difficulty` (`normal`/`hard`/`super`, chỉ đổi hình và xu thưởng 20/30/40) và `timeLimit` riêng (rộng hơn công thức 6.4).
 - Tạo màn: `tools/levelgen/` (Node, dùng `logic.js`): `handmade.js` (màn dạy), `specs.js` + `run.js` (máy sinh), `build.js --write` ghi JSON. Test `Levels029Tests` kiểm bằng solver C#.
 
-**Chương 2 thử mạch (041, 04/12) `[FILE; chờ chơi thử]`:** thêm 25 màn id 201–225 (hiện là 2-1…2-25), thứ tự ở `Resources/Levels/chapter2_order.json`, đổi chương ở bảng DEV → Màn chơi (nạp lại scene; lưu khóa `squeaky-lane.chapter`). Bộ 101–125 không đổi. Có bãi tới 6×7. Sinh bằng `tools/levelgen/ch2/`. 2-20 và 2-25 đang là bản mượn tạm. Người làm sẽ chơi rồi lọc màn hay.
+**Chương 2 thử mạch (041, 04/12) `[FILE; chờ chơi thử]`:** bộ 25 màn 2-1…2-25 (id 201–230, đã xếp lại 04/12 theo chặng dạy từng cơ chế), thứ tự ở `Resources/Levels/chapter2_order.json`, đổi chương ở bảng DEV → Màn chơi (nạp lại scene; lưu khóa `squeaky-lane.chapter`). Bộ 101–125 không đổi. Có bãi tới 6×7. Sinh bằng `tools/levelgen/ch2/`. 2-5 và 2-21 đang là bản tạm. Người làm chơi rồi lọc; luật xếp màn và format đã duyệt ở `docs/level-design/format-da-duyet.md`.
 
 ### 7.1. Số lượng và cách làm `[CHỐT]`
 - **25 màn**, gồm tutorial. Ít màn khó; chủ yếu để chơi và giới thiệu cơ chế bằng cảm giác. Làm thủ công từng màn.
@@ -571,6 +571,7 @@ namespace SqueakyLane.Game
 4. (Đã chốt 22/11: bùn dày "?" bỏ khỏi 25 màn.)
 5. Con số giờ/gợi ý mặc định ở mục 6.4 có ổn không.
 6. Tên "Squeaky Lane" (chưa tra nhãn hiệu); có cần iOS; lead xem qua APK, có cần thêm video không.
+- **Báo kẹt / cảnh báo nháy `[người làm 04/12: để sau 041]`:** người chơi không đọc được vì sao xe ở xa nháy. Hướng đã bàn: bỏ báo hết đường thắng sớm, bỏ cảnh báo và chặn nước sau Hoàn tác; chỉ thua khi không xe nào còn ra được. Chi tiết: phiếu 041, mục "Để sau".
 
 ---
 

@@ -1,0 +1,95 @@
+{
+  "id": 228,
+  "name": "Hai bậc thang",
+  "difficulty": "normal",
+  "cols": 5,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "r",
+      "i": 5,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "pink"
+    },
+    {
+      "side": "b",
+      "i": 1,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 2,
+      "color": "pink",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 1,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 1,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 3,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 4,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 110,
+  "minMoves": 9,
+  "solveExhausted": true
+}

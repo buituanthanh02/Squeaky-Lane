@@ -84,3 +84,30 @@ Bãi 7×7 (hạ 2-25 về 6×7); trụ xoay 2-19.
 ## Bạn cần hiểu
 - Màn là dữ liệu: thêm chương chỉ cần một file thứ tự và các file màn, luật không đổi.
 - Sao lưu theo id (201–225) nên hai chương không đè sao nhau.
+
+## Góp ý sau khi người làm chơi (04/12) `[người làm đã xác nhận Claude hiểu đúng]`
+- Màn khó là bài thi của thứ đã học ngầm qua các màn trước, không phải qua lời dạy.
+- Mỗi cơ chế một chặng: rất dễ → tăng dần → màn nền có công thức → một màn khó → mới sang cơ chế kế.
+- 2-12 thiếu màn dẫn tới "đưa xe bẩn đi rửa trước" và "xoay hai lần để đổi làn".
+- 2-17 thiếu màn tập "cầu thang" (xe này đỗ làm điểm dừng cho xe kia). Lời giải của nó không dùng bàn xoay.
+- Bàn xoay: thoải mái ở màn dễ; màn khó chỉ dùng khi xe tới bàn tự nhiên.
+- 2-20 (bản mượn) dễ nhờ "bệ": bàn dưới cổng nước, xe bẩn đứng sẵn, một công thức lặp lại → dùng làm màn nền.
+- Siêu khó: nhiều cơ chế quanh một bệ giữa, setup kiểu 2-20.
+- 2-23 đứng sau siêu khó đầu tiên và sau khi giới thiệu cổng. 2-25 bỏ.
+
+## Để sau, KHÔNG làm trong 041 `[người làm yêu cầu 04/12]` — dự kiến việc 042
+Game đang phán trước tương lai nên người chơi không đọc được vì sao:
+1. Hết đường thắng thì xe giật, bãi rung, hộp Kẹt xe (`StuckDetector`, `GameBootstrap` Jolt).
+2. Sau Hoàn tác xe ở xa nháy đỏ (`UndoWarning`, 040).
+3. Đi lại nước đã bị coi là thủ phạm thì bị chặn và nháy lại (`BlockedMoves`, 040).
+Hướng đã bàn: bỏ cả ba; cho chơi nốt, chỉ thua khi **không xe nào còn ra được** (`ExitScan`). Đảo quyết định 03/12.
+Cần tính: đi qua đi lại trong thế đã chết (đồng hồ, nút Chơi lại), màn không tính giờ, Hoàn tác giới hạn.
+
+## Vòng 2 — xếp lại theo góp ý (04/12)
+- Thứ tự mới trong game: nước/bùn 2-1…2-5 · bàn xoay 2-6…2-12 · đèn 2-13…2-14 · xe tải 2-15…2-20 · siêu khó 2-21 · cổng 2-22…2-25.
+- Màn mới: 226 (2-5), 227 (2-9), 228 (2-17), 229 (2-19), 230 (2-21). 220 đổi tên "Bến xoay", hạ thành thường. 217 bỏ bàn xoay thừa (vẫn 17 nước).
+- Bỏ khỏi thứ tự (giữ file): 207, 208, 219, 221, 225.
+- Công cụ: `lessons.js` (kiểm lời giải đúng kỹ thuật), `compose.js` (ghi thứ tự, thay `build.js --write`).
+- Kiểm: `logic.js`, bộ luật nhanh và `Solver` C# trong Editor giải đúng `minMoves` 25/25; Console sạch. **EditMode test chưa chạy lại** (Editor đang Play).
+- **Tạm:** 226 chưa có bẫy "ra vội là hỏng", đi bừa thắng 100%. 230 chưa có cú húc nào (xe tải để không), hai xe phải xếp chỗ trước khi xoay.
+- Format đã duyệt: `docs/level-design/format-da-duyet.md`.

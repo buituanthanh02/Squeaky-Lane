@@ -1,0 +1,104 @@
+{
+  "id": 229,
+  "name": "Ba bậc thang",
+  "difficulty": "normal",
+  "cols": 6,
+  "rows": 6,
+  "gates": [
+    {
+      "side": "t",
+      "i": 3,
+      "color": "blue"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 3,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 5,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "blue"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 0,
+      "color": "orange",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 1,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 5,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 5,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 145,
+  "minMoves": 13,
+  "solveExhausted": true
+}

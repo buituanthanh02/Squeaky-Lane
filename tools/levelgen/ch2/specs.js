@@ -14,6 +14,8 @@ const medium = (o) => ({ difficulty: 'normal', open: 2, widths: [3, 5, 8, 12], e
 const hard = (o) => ({ difficulty: 'hard', open: 1, widths: [2, 3, 4, 6], outside: 0.35, extra: 5, states: 2500, ...o });
 const superHard = (o) => ({ difficulty: 'super', open: 1, widths: [2, 3, 4, 6], outside: 0.45, extra: 8, states: 12000, ...o });
 
+const lessons = require('./lessons');
+
 module.exports = [
   // Chặng A — nền: vật chặn, thứ tự, nước và bùn.
   easy({ n: 1, name: 'Lấy xe làm cọc', cols: 5, rows: 5, cars: [3, 3], colors: 3, moves: [3, 4], open: 1 }),
@@ -46,5 +48,12 @@ module.exports = [
   medium({ n: 22, name: 'Hai đường vòng', cols: 6, rows: 6, cars: [6, 7], colors: 4, moves: [8, 11], portal: 1, table: 1, mud: 1, water: 1, need: { tele: 1, rotate: 1 } }),
   hard({ n: 23, name: 'Cổng bị chiếm', cols: 6, rows: 7, cars: [9, 11], colors: 5, moves: [13, 20], portal: 1, light: 1, late: 2, need: { tele: 1 } }),
   easy({ n: 24, name: 'Lấy đà', cols: 5, rows: 6, cars: [5, 5], colors: 4, moves: [5, 7], table: 1, light: 1, need: { rotate: 1 } }),
-  superHard({ n: 25, name: 'Đại bãi', from: 20, cols: 7, rows: 7, cars: [12, 14], colors: 6, moves: [20, 36], truck: 2, table: 1, light: 1, mud: 2, water: 2, late: 3, need: { push: 1, rotate: 1 } }),
+  superHard({ n: 25, name: 'Đại bãi', from: 20, cols: 7, rows: 7, cars: [13, 14], colors: 6, moves: [24, 44], truck: 1, table: 1, max: 280000, mud: 2, water: 2, late: 3, need: { push: 1, rotate: 1 } }),
+
+  // Vòng 2 (04/12): màn đệm theo góp ý. Số 26–30 là mã file (id 226–230), vị trí trong game do compose.js xếp.
+  easy({ n: 26, name: 'Rửa trước đã', cols: 5, rows: 5, cars: [5, 6], colors: 3, moves: [7, 10], mud: 2, water: 2, need: { wash: 2 }, check: lessons.washFirst }),
+  easy({ n: 27, name: 'Xoay hai lần', cols: 5, rows: 5, cars: [3, 4], colors: 3, moves: [5, 8], table: 1, mud: 1, water: 1, open: 2, need: { rotate: 2, wash: 1 }, check: lessons.laneShift }),
+  easy({ n: 28, name: 'Hai bậc thang', cols: 5, rows: 6, cars: [5, 5], colors: 4, moves: [7, 9], truck: 1, open: 2, need: { push: 1 }, check: lessons.stairs(2) }),
+  easy({ n: 29, name: 'Ba bậc thang', long: true, cols: 6, rows: 6, cars: [6, 7], colors: 4, moves: [9, 13], truck: 1, open: 1, need: { push: 1 }, check: lessons.stairs(3) }),
+  superHard({ n: 30, name: 'Bến xoay trung tâm', from: 30, lockTable: true, outside: 0, states: 8000, extra: 7, cols: 6, rows: 7, cars: [10, 11], colors: 5, moves: [20, 34], truck: 1, table: 1, mud: 2, water: 1, open: 2, widths: [2, 3, 5, 7], max: 200000, need: { push: 1, rotate: 3, wash: 2 }, check: lessons.platform }),
 ];
