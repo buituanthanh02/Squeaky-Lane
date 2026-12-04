@@ -129,19 +129,14 @@ namespace SqueakyLane.Presentation
         private readonly Dictionary<Transform, CornerPill> coinPills = new Dictionary<Transform, CornerPill>();
         private Transform buyPanel;
 
-        // 039: bảng chỉ hiện ô của thứ nó làm thay đổi: Thắng chỉ xu (góc trái); hỏi mất tim, Thất bại,
+        // 039: bảng chỉ hiện ô của thứ nó làm thay đổi: hỏi mất tim, Thất bại,
         // Kẹt xe chỉ tim (góc phải); Tạm dừng không đổi gì nên không có ô.
         public void ShowHeartStatus(ScreenState state, int count, int max, int secondsToNext, bool lost, int coins, FeelConfig feel)
         {
             var dialog = DialogFor(state);
-            if (dialog == null || state == ScreenState.Paused) { return; }
+            // 040: bảng Thắng không làm nổi ô xu: bấm Nhận về menu mới thấy xu bay vào.
+            if (dialog == null || state == ScreenState.Paused || state == ScreenState.Won) { return; }
             var panel = dialog.transform;
-            // Bảng Thắng: xu thưởng chưa "Nhận" nên ô còn ghi số cũ, khớp với số xu bay vào ở menu.
-            if (state == ScreenState.Won)
-            {
-                ShowCoins(panel, reward != null ? Mathf.Max(0, coins - reward.Pending) : coins, feel);
-                return;
-            }
 
             var pill = HeartPill(panel, feel);
             if (pill == null) { return; }

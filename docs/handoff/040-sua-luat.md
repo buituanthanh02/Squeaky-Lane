@@ -42,6 +42,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Bóng xe (người làm yêu cầu 03/12):** bóng đổ theo dáng thân nhìn lố và răng cưa nên tắt cho xe (`UiTheme.carCastShadow` = false; cảnh và xe cẩu giữ nguyên). Thay bằng bóng tròn mềm cố định dưới xe: ảnh `ContactShadow.png` có sẵn, material riêng `CarShadow.mat` (đậm 0,6), `carShadowScale` 1,25, `carShadowOffset` (-0,03, -0,1). Sửa test `Shadows_FollowEveryCarModel…` theo hành vi mới. EditMode 803 qua, 1 bỏ qua; chụp màn 20.
 
+- **Bảng Thắng và bóng xe (người làm yêu cầu 04/12):** bỏ ô xu nổi trên bảng Thắng (bấm Nhận về menu mới thấy xu bay). Bóng xe: sửa lỗi đo chiều dài trước khi nạp hình (bóng luôn dài 1,82 ô); giờ theo hình xe, `carShadowScale` 1,1, lệch (-0,02, -0,14), `CarShadow.mat` đậm 0,6 với `_Strength` 2,6 (thuộc tính mới của shader Contact Shadow, bóng cảnh giữ 1); bỏ `carShadowOverhang`. Chụp màn 20; xu, tim không đổi qua lượt thử (devTouched). Chưa sửa: vệt bánh/đèn xe (`CarRoadFx`) có thể cũng đang lấy chiều dài đo sớm, chưa kiểm.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

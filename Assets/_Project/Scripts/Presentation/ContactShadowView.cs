@@ -30,6 +30,13 @@ namespace SqueakyLane.Presentation
             return shadow;
         }
 
+        // 040: xe đo được hình thật sau khi bóng đã gắn thì chỉnh lại cỡ.
+        public void Resize(Vector2 size)
+        {
+            footprint = size;
+            Project();
+        }
+
         // CarView.Show gọi sau khi đặt pose: bóng giữ mặt phẳng bãi kể cả lúc thân chúi/nhún/xe xoay.
         public void Project()
         {

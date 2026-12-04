@@ -140,6 +140,10 @@ namespace SqueakyLane.Presentation
         }
         // Khoảng trống từ đầu hình tới mép ô cuối xe chiếm.
         public float NoseGap => Mathf.Max(0, (Length - VisualLength) * .5f);
+        // 040: bóng dài đúng bằng hình xe. Hình xe nạp sau khi gắn bóng nên phải chỉnh lại lúc đó.
+        private UiTheme shadowTheme;
+        private Vector2 ShadowSize() => new Vector2(Mathf.Min(Length * shadowTheme.CarShadowLengthRatio, VisualLength),
+            shadowTheme.CarShadowWidth) * shadowTheme.CarShadowScale;
         public void ConfigureShadow(UiTheme theme)
         {
             if (theme == null) { return; }
@@ -147,9 +151,9 @@ namespace SqueakyLane.Presentation
             CastShadow();
             outlineStyle = theme.CarOutline;
             BuildOutline();
+            shadowTheme = theme;
             if (contactShadow != null) { return; }
-            contactShadow = ContactShadowView.Attach(transform, theme,
-                new Vector2(Mathf.Min(Length * theme.CarShadowLengthRatio, VisualLength + theme.CarShadowOverhang), theme.CarShadowWidth) * theme.CarShadowScale,
+            contactShadow = ContactShadowView.Attach(transform, theme, ShadowSize(),
                 LotSurfaceView.Top, default, theme.CarShadowOffset, theme.CarShadowMaterial);
         }
         public void ConfigureFeel(FeelConfig config)
@@ -568,6 +572,7 @@ namespace SqueakyLane.Presentation
             BuildOutline();
             BuildEyes();
             BindBody();
+            if (contactShadow != null) { contactShadow.Resize(ShadowSize()); }
         }
 
         // 029: gắn mắt một lần cho mỗi hình xe; thiếu lưới, material hoặc đang là xe khối dự phòng thì thôi.

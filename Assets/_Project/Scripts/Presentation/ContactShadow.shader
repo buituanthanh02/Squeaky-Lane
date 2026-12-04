@@ -4,6 +4,7 @@ Shader "SqueakyLane/Contact Shadow"
     {
         _MainTex ("Radial alpha", 2D) = "white" {}
         _Color ("Shadow", Color) = (0,0,0,0.28)
+        _Strength ("Core strength", Range(1,4)) = 1
     }
     SubShader
     {
@@ -23,6 +24,7 @@ Shader "SqueakyLane/Contact Shadow"
             struct v2f { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; };
             sampler2D _MainTex;
             fixed4 _Color;
+            float _Strength;
             v2f vert(appdata v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
@@ -34,7 +36,8 @@ Shader "SqueakyLane/Contact Shadow"
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 color = _Color;
-                color.a *= tex2D(_MainTex, i.uv).a;
+                // 040: _Strength > 1 làm lõi đặc hơn mà viền vẫn mềm; 1 = như cũ.
+                color.a *= saturate(tex2D(_MainTex, i.uv).a * _Strength);
                 return color;
             }
             ENDCG

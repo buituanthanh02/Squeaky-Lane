@@ -407,7 +407,9 @@ Assets/_Project/
 
 **028 — Bóng đổ `[27/11, người làm yêu cầu; chờ chơi thử]`:** xe và vật cản đổ bóng đúng dáng xuống mặt bãi bằng shader `SqueakyLane/Planar Shadow` (không đèn, không shadow map); hướng, độ dài, màu trên `Art/Shaders/M_PlanarShadow`; menu `028 Art/Setup Shadows`.
 
-**040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn mềm cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
+**040 — Bóng xe `[03/12, người làm yêu cầu; chờ chơi thử]`:** xe **không còn đổ bóng theo dáng** (nhìn lố, răng cưa); mỗi xe chỉ có bóng tròn đậm, gọn bằng hình xe (khoảng 1 ô), cố định dưới thân (`UiTheme.carCastShadow` tắt). Vật cản, cảnh và xe cẩu vẫn đổ bóng như 028.
+
+**040 — Bảng Thắng `[04/12, người làm yêu cầu]`:** không còn ô xu nổi trên bảng Thắng; xu chỉ hiện khi bay vào ở menu sau khi bấm Nhận (thay phần ô xu của 039 cho bảng Thắng).
 
 **028 — VFX hạt `[27/11, người làm: VFX còn nhạt; chờ chơi thử]`:** giọt nước, bong bóng viền và sao bốn cánh vẽ procedural (`Art/VFX`, menu `028 VFX/Apply Juicy Particles`, phiếu 028-b). Xe ra cổng nổ cú tóe nước + bong bóng + sao, phát cao hơn thanh cổng, rải rộng, to nhỏ khác nhau, bong bóng màu xe pha trắng (`FeelConfig` nhóm "028 — Cú nổ ra cổng"); chữ khen lùi vào bãi 1,9 ô (`praiseInset`) để không đè lên cú nổ. Trần hạt chung 60 → 120.
 

@@ -66,8 +66,7 @@ Các nhóm còn lại (rung, bùn, trạm rửa, ra cổng, mắt xe, màn thắ
 | Muốn đổi | Ở đâu |
 |---|---|
 | Camera nghiêng, lề | `CameraConfig`: `tiltDegrees`, `padding`, `playingBottomInset` |
-| Bóng dưới xe dài hơn hình xe | `UiTheme`: `carShadowOverhang` |
-| Bóng tròn dưới xe: to, lệch, độ đậm | `UiTheme`: `carShadowScale`, `carShadowOffset`; độ đậm ở `Art/UI/City/Materials/CarShadow.mat` |
+| Bóng tròn dưới xe: to, lệch, độ đậm | `UiTheme`: `carShadowScale`, `carShadowOffset`; độ đậm ở `Art/UI/City/Materials/CarShadow.mat` (màu, `_Strength`) |
 | Bật lại bóng xe đổ theo dáng thân | `UiTheme`: `carCastShadow` |
 | Dáng, cỡ từng xe | prefab `Prefabs/Cars/Car_<màu>`, con của `Visual` |
 | Màu đường, vỉa | `LaneTheme` |

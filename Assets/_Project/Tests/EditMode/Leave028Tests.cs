@@ -228,7 +228,9 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(theme.PlanarShadowMaterial, Is.Not.Null, "thiếu trong scene hoặc asset");
             var cars = AssetDatabase.LoadAssetAtPath<CarCatalog>("Assets/_Project/Config/CarCatalog.asset");
             var palette = AssetDatabase.LoadAssetAtPath<VisualPalette>("Assets/_Project/Config/VisualPalette.asset");
-            var car = Object.Instantiate(cars.Prefab(SqueakyLane.Core.Model.TileColor.Pink, false));
+            // Bóng chỉ tính cỡ khi xe nằm trong bãi (có cha).
+            var lot = new GameObject("Bãi thử");
+            var car = Object.Instantiate(cars.Prefab(SqueakyLane.Core.Model.TileColor.Pink, false), lot.transform);
             try
             {
                 var view = car.GetComponent<CarView>();
@@ -241,6 +243,9 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(car.GetComponentsInChildren<ContactShadowView>(true).Length, Is.EqualTo(1));
                 view.Show(Vector3.zero, 0, SqueakyLane.Core.Model.TileColor.Pink, 0, true);
                 Assert.That(Count(car, PlanarShadow.ChildName), Is.EqualTo(first), "không tạo trùng");
+                // 040: bóng gắn trước khi nạp hình vẫn phải dài bằng hình xe, không bằng 2 ô.
+                var shadow = car.GetComponentInChildren<ContactShadowView>();
+                Assert.That(shadow.transform.localScale.x, Is.EqualTo(view.VisualLength * theme.CarShadowScale).Within(.01f));
                 Assert.That(view.TryGetVisualBounds(out var bounds), Is.True);
                 foreach (var item in car.GetComponentsInChildren<MeshRenderer>())
                 {
@@ -249,7 +254,7 @@ namespace SqueakyLane.Tests.EditMode
             }
             finally
             {
-                Object.DestroyImmediate(car);
+                Object.DestroyImmediate(lot);
             }
         }
 

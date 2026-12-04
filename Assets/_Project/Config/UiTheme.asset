@@ -213,9 +213,8 @@ MonoBehaviour:
   rewardCountSeconds: 0.55
   planarShadowMaterial: {fileID: 2100000, guid: de214270fb1b690488cb1746d28dca87, type: 2}
   carOutline: {fileID: 11400000, guid: 079e4eb7c0536214e87c6448998105a7, type: 2}
-  carShadowOverhang: 0.45
   carCastShadow: 0
   carShadowMaterial: {fileID: 2100000, guid: ad2aa756f352daa41a7e967dd96e79d8, type: 2}
-  carShadowScale: 1.25
-  carShadowOffset: {x: -0.03, y: -0.1}
+  carShadowScale: 1.1
+  carShadowOffset: {x: -0.02, y: -0.14}
   laneTheme: {fileID: 11400000, guid: faebb7f73d0278148b9e4f12fa027b89, type: 2}
