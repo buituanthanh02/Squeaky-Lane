@@ -335,7 +335,7 @@ namespace SqueakyLane.Game
         [SerializeField, Range(.2f, 3), Tooltip("Thời gian bay kiểu bóng xì hơi, giây.")] private float loadFlightSeconds = 1.35f;
         [SerializeField, Range(.1f, 1.5f), Tooltip("Thời gian bị hút méo vào nút, giây.")] private float loadSuckSeconds = .55f;
         [SerializeField, Range(0, 500), Tooltip("Vòng lượn rộng bao nhiêu (đơn vị canvas).")] private float loadRadius = 220;
-        [SerializeField, Range(0, 5), Tooltip("Số vòng lượn.")] private float loadLoops = 2;
+        [SerializeField, Range(0, 5), Tooltip("Số vòng lượn.")] private float loadLoops = 1;
         [SerializeField, Range(0, .6f), Tooltip("Nút phồng thêm bao nhiêu khi nạp xong.")] private float loadPunchScale = .25f;
         [SerializeField, Range(.05f, .8f), Tooltip("Thời gian nút phồng rồi lắng, giây.")] private float loadPunchSeconds = .25f;
         [SerializeField, Range(0, 3), Tooltip("Biểu tượng đứng yên giữa nền tối bao lâu trước khi bay, giây.")] private float loadHoldSeconds = 1f;

@@ -27,6 +27,8 @@ namespace SqueakyLane.Presentation
         private Vector2 start, turn, hole;
         private Vector3 slotScale;
         private float age;
+        // Mỗi lượt bốc lại: vòng lượn quay chiều nào, nghiêng bao nhiêu, rộng bao nhiêu, nhịp rung.
+        private float side, tilt, reach, phase;
         private bool flying;
 
         public bool IsPlaying => flying || age >= 0;
@@ -131,8 +133,12 @@ namespace SqueakyLane.Presentation
             var space = rectTransform;
             start = space.rect.center;
             hole = space.InverseTransformPoint(target.TransformPoint(target.rect.center));
-            // Chỗ bóng hết hơi: hơi chếch lên về một bên để cú hút xuống có đường cong.
-            turn = start + new Vector2(feel.LoadRadius * .45f, feel.LoadRadius * .55f);
+            side = UnityEngine.Random.value < .5f ? -1 : 1;
+            tilt = UnityEngine.Random.Range(-.8f, .8f);
+            reach = feel.LoadRadius * UnityEngine.Random.Range(.8f, 1.15f);
+            phase = UnityEngine.Random.Range(0, Mathf.PI * 2);
+            // Chỗ bóng hết hơi: chếch lên về một bên để cú hút xuống có đường cong.
+            turn = start + new Vector2(UnityEngine.Random.Range(-.8f, .8f), UnityEngine.Random.Range(.2f, .8f)) * feel.LoadRadius;
             age = 0;
             flying = true;
             enabled = true;
@@ -195,13 +201,15 @@ namespace SqueakyLane.Presentation
             SetVerticesDirty();
         }
 
-        // Đường bay xì hơi: lượn hai vòng, rung nhanh, từ giữa màn tới chỗ hết hơi.
+        // Đường bay xì hơi: lượn vòng có rung, từ giữa màn tới chỗ hết hơi; hình dạng đổi theo từng lượt.
         private Vector2 Balloon(float t)
         {
             float swell = Mathf.Sin(t * Mathf.PI);
             float angle = t * Mathf.PI * 2 * feel.LoadLoops;
-            var loop = new Vector2(Mathf.Sin(angle), 1 - Mathf.Cos(angle)) * (feel.LoadRadius * swell);
-            var shake = new Vector2(Mathf.Sin(t * 47), Mathf.Cos(t * 31)) * (feel.LoadRadius * .12f * swell);
+            var loop = new Vector2(Mathf.Sin(angle) * side, 1 - Mathf.Cos(angle)) * (reach * swell);
+            float cos = Mathf.Cos(tilt), sin = Mathf.Sin(tilt);
+            loop = new Vector2(loop.x * cos - loop.y * sin, loop.x * sin + loop.y * cos);
+            var shake = new Vector2(Mathf.Sin(t * 23 + phase), Mathf.Cos(t * 17 + phase * 2)) * (reach * .14f * swell);
             return Vector2.Lerp(start, turn, Mathf.SmoothStep(0, 1, t)) + loop + shake;
         }
 
@@ -230,9 +238,8 @@ namespace SqueakyLane.Presentation
             {
                 float t = time / feel.LoadFlightSeconds;
                 center = Balloon(t);
-                var heading = Balloon(Mathf.Min(1, t + .02f)) - Balloon(Mathf.Max(0, t - .02f));
-                // Đầu ảnh chúi theo hướng bay; vào và ra thì xoay dần để không giật.
-                spin = (Mathf.Atan2(heading.y, heading.x) - Mathf.PI * .5f) * Mathf.Clamp01(Mathf.Sin(t * Mathf.PI) * 3);
+                // Ảnh xoay đúng một vòng theo chiều lượn, không bám hướng bay để khỏi quay loạn vì rung.
+                spin = -side * Mathf.PI * 2 * Mathf.SmoothStep(0, 1, t);
                 float squash = Mathf.Sin(t * 60) * .12f * Mathf.Sin(t * Mathf.PI);
                 scale = new Vector2(1 - squash, 1 + squash) * Mathf.Lerp(1, .8f, t);
             }

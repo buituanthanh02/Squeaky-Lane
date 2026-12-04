@@ -613,7 +613,7 @@ MonoBehaviour:
   loadFlightSeconds: 1.35
   loadSuckSeconds: 0.55
   loadRadius: 220
-  loadLoops: 2
+  loadLoops: 1
   loadPunchScale: 0.25
   loadPunchSeconds: 0.25
   loadHoldSeconds: 1

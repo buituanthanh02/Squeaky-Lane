@@ -64,6 +64,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Đứng 1 s, vầng sao, tiếng (người làm yêu cầu 04/12):** `FeelConfig` thêm `loadHoldSeconds 1, loadDimFadeSeconds .3, loadDimAlpha .86, loadStarCount 10, loadStarRadius 230`, ảnh vầng (`Difficulty/glow`, `rays`, `Booster/halo_star.png` chép từ `Texture2D/Star01.png`); `loadFlightSeconds 1 → 1.35`, `loadSuckSeconds .42 → .55`. Bước thời gian mỗi khung chặn 0,05 s. Tiếng mượn bộ sẵn có: ComboUp, RecordWhoosh ×2, Tele, RecordSlam; `FeedbackRouter.Play(cue, pitch)` mới. Chụp trong Play; EditMode 803 qua, 1 bỏ qua. Chưa nghe thử, chưa thử máy thật.
 
+- **Một vòng, đường bay ngẫu nhiên (người làm yêu cầu 04/12):** `loadLoops 2 → 1`; mỗi lượt bốc lại chiều lượn, độ nghiêng ±0,8 rad, bán kính 0,8–1,15, chỗ hết hơi, nhịp rung; ảnh xoay đúng 360° (không bám hướng bay). Dò 6 đường bay ngoài Play; EditMode 803 qua, 1 bỏ qua. Chưa xem trong Play.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
