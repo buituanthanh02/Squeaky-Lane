@@ -106,7 +106,7 @@ namespace SqueakyLane.Presentation
         }
 
         // 040: Đóng băng chọn trước bay vào ô rồi gọi onArrive. Không dựng được thì gọi ngay.
-        public void PlayFreezeLoad(Func<bool> running, Action onArrive)
+        public void PlayFreezeLoad(Func<bool> running, Action<LoadStage> onStage, Action onArrive)
         {
             var slot = Slot(BoosterKind.Freeze);
             if (beam == null || beam.Feel == null || slot == null || slot.Icon == null)
@@ -120,7 +120,7 @@ namespace SqueakyLane.Presentation
                 load = FreezeLoadShow.Create((RectTransform)beam.transform, beam.Feel);
             }
 
-            load.Play(slot.Icon, slot.Rect, running, onArrive);
+            load.Play(slot.Icon, slot.Rect, running, onStage, onArrive);
         }
 
         public bool FreezeLoading => load != null && load.IsPlaying;

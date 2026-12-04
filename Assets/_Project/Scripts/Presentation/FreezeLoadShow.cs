@@ -6,8 +6,10 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 040: Đóng băng chọn trước "nạp đạn": biểu tượng hiện giữa màn, bay loạn như bóng xì hơi, rồi bị hút
-    // méo vào nút Đóng băng; tới nơi mới báo để bắn tia. Vẽ ảnh booster bằng một lưới ô để kéo méo được.
+    public enum LoadStage { Appear, Fly, FlyAgain, Suck, Loaded }
+
+    // 040: Đóng băng chọn trước "nạp đạn": biểu tượng hiện giữa màn trên nền tối có vầng sao, đứng một nhịp,
+    // nền tan rồi nó bay loạn như bóng xì hơi, bị hút méo vào nút Đóng băng; tới nơi mới báo để bắn tia. Vẽ ảnh booster bằng một lưới ô để kéo méo được.
     public sealed class FreezeLoadShow : MaskableGraphic
     {
         private const int Cells = 10;
@@ -17,6 +19,11 @@ namespace SqueakyLane.Presentation
         private RectTransform slot;
         private Func<bool> running;
         private Action arrived;
+        private Action<LoadStage> staged;
+        private LoadStage next;
+        private GameObject backdrop;
+        private Image dim, glow, rays;
+        private Image[] stars;
         private Vector2 start, turn, hole;
         private Vector3 slotScale;
         private float age;
@@ -27,16 +34,91 @@ namespace SqueakyLane.Presentation
 
         public static FreezeLoadShow Create(RectTransform parent, FeelConfig feel)
         {
+            // Nền tối và vầng sao nằm trước trong cùng cha để vẽ sau lưng biểu tượng.
+            var back = UiNodes.FullArea(parent, "040 Freeze Backdrop");
             var rect = UiNodes.FullArea(parent, "040 Freeze Load", typeof(CanvasRenderer), typeof(FreezeLoadShow));
             var show = rect.GetComponent<FreezeLoadShow>();
             show.feel = feel;
+            show.BuildBackdrop(back);
             show.raycastTarget = false;
             show.Stop();
             return show;
         }
 
+        private void BuildBackdrop(RectTransform root)
+        {
+            backdrop = root.gameObject;
+            dim = UiNodes.Picture(root, "Nền tối", null);
+            dim.preserveAspect = false;
+            // Chờm ra ngoài vùng an toàn để tối kín cả tai thỏ.
+            UiNodes.Stretch(dim.rectTransform, 600);
+            glow = UiNodes.Picture(root, "Quầng", feel.LoadHaloGlow);
+            rays = UiNodes.Picture(root, "Tia", feel.LoadHaloRays);
+            stars = new Image[feel.LoadHaloStar != null ? feel.LoadStarCount : 0];
+            for (int i = 0; i < stars.Length; i++)
+            {
+                stars[i] = UiNodes.Picture(root, "Sao", feel.LoadHaloStar);
+            }
+
+            glow.enabled = glow.sprite != null;
+            rays.enabled = rays.sprite != null;
+            backdrop.SetActive(false);
+        }
+
+        // strength 0..1: độ hiện của nền tối và vầng sao; pop: độ bung của vầng.
+        private void PoseBackdrop(float strength, float pop)
+        {
+            backdrop.SetActive(strength > 0);
+            if (strength <= 0)
+            {
+                return;
+            }
+
+            dim.color = new Color(.02f, .04f, .12f, feel.LoadDimAlpha * strength);
+            float radius = feel.LoadStarRadius * pop;
+            Set(glow, start, radius * 3.2f, new Color(.45f, .85f, 1, .85f * strength), 0);
+            Set(rays, start, radius * 3.6f, new Color(1, 1, 1, .45f * strength), age * 35);
+            for (int i = 0; i < stars.Length; i++)
+            {
+                float angle = (i / (float)stars.Length + age * .08f) * Mathf.PI * 2;
+                var at = start + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                float twinkle = .8f + .2f * Mathf.Sin(age * 9 + i * 1.7f);
+                // Xen kẽ sao to sao nhỏ cho vầng đỡ đều tăm tắp.
+                float size = (i % 2 == 0 ? .52f : .36f) * radius * twinkle;
+                Set(stars[i], at, size, new Color(1, .9f, .42f, strength), Mathf.Sin(age * 3 + i) * 18);
+            }
+        }
+
+        private static void Set(Image image, Vector2 at, float size, Color tint, float degrees)
+        {
+            image.rectTransform.localPosition = at;
+            image.rectTransform.sizeDelta = new Vector2(size, size);
+            image.rectTransform.localRotation = Quaternion.Euler(0, 0, degrees);
+            image.color = tint;
+        }
+
+        private float FlightStart => feel.LoadPopSeconds + feel.LoadHoldSeconds + feel.LoadDimFadeSeconds;
+
+        // Báo từng đoạn đúng một lần, theo thứ tự, để bên ngoài phát tiếng.
+        private void Announce(float end)
+        {
+            while (next <= LoadStage.Loaded)
+            {
+                float at = next == LoadStage.Appear ? 0
+                    : next == LoadStage.Fly ? FlightStart
+                    : next == LoadStage.FlyAgain ? FlightStart + feel.LoadFlightSeconds * .5f
+                    : next == LoadStage.Suck ? FlightStart + feel.LoadFlightSeconds : end;
+                if (age < at)
+                {
+                    return;
+                }
+
+                staged?.Invoke(next++);
+            }
+        }
+
         // keepGoing = false thì đứng tại chỗ (đang tạm dừng); onArrive gọi đúng một lần khi đã chui vào nút.
-        public void Play(Sprite icon, RectTransform target, Func<bool> keepGoing, Action onArrive)
+        public void Play(Sprite icon, RectTransform target, Func<bool> keepGoing, Action<LoadStage> onStage, Action onArrive)
         {
             Stop();
             sprite = icon;
@@ -44,6 +126,8 @@ namespace SqueakyLane.Presentation
             slotScale = target.localScale;
             running = keepGoing;
             arrived = onArrive;
+            staged = onStage;
+            next = LoadStage.Appear;
             var space = rectTransform;
             start = space.rect.center;
             hole = space.InverseTransformPoint(target.TransformPoint(target.rect.center));
@@ -65,7 +149,12 @@ namespace SqueakyLane.Presentation
             flying = false;
             age = -1;
             arrived = null;
+            staged = null;
             enabled = false;
+            if (backdrop != null)
+            {
+                backdrop.SetActive(false);
+            }
         }
 
         private void Update()
@@ -75,8 +164,13 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            age += Time.unscaledDeltaTime;
-            float end = feel.LoadPopSeconds + feel.LoadFlightSeconds + feel.LoadSuckSeconds;
+            // Khung ngay sau khi nạp màn hay bị khựng; chặn bước để hoạt ảnh không nhảy cóc.
+            age += Mathf.Min(Time.unscaledDeltaTime, .05f);
+            float end = FlightStart + feel.LoadFlightSeconds + feel.LoadSuckSeconds;
+            Announce(end);
+            float fade = (age - feel.LoadPopSeconds - feel.LoadHoldSeconds) / feel.LoadDimFadeSeconds;
+            float pop = Mathf.Clamp01(age / feel.LoadPopSeconds);
+            PoseBackdrop(Mathf.Min(pop, 1 - Mathf.Clamp01(fade)), Mathf.Max(0, Ease.OutBack(pop, 1.2f)));
             if (flying && age >= end)
             {
                 flying = false;
@@ -127,7 +221,12 @@ namespace SqueakyLane.Presentation
             {
                 scale *= Mathf.Max(0, Ease.OutBack(time / feel.LoadPopSeconds, 1.7f));
             }
-            else if ((time -= feel.LoadPopSeconds) < feel.LoadFlightSeconds)
+            else if (time < FlightStart)
+            {
+                // Đứng giữa vầng sao, thở nhẹ.
+                scale *= 1 + .04f * Mathf.Sin((time - feel.LoadPopSeconds) * 6);
+            }
+            else if ((time -= FlightStart) < feel.LoadFlightSeconds)
             {
                 float t = time / feel.LoadFlightSeconds;
                 center = Balloon(t);

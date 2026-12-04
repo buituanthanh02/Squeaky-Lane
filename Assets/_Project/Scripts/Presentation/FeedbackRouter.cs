@@ -99,6 +99,15 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 040: cùng một tiếng nhưng đổi cao độ; không kèm rung.
+        public void Play(SoundCue cue, float pitchScale)
+        {
+            if (sfx != null)
+            {
+                sfx.Play(cue, pitchScale);
+            }
+        }
+
         // 030: lệnh chạy xe bị chặn ngay: rung đôi (nhịp "dừng" theo sau yếu hơn nên bị bỏ).
         public void Blocked() => Pulse(HapticKind.Blocked);
 

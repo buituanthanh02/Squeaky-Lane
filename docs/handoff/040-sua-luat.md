@@ -62,6 +62,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Đóng băng chọn trước bay vào nút (người làm yêu cầu 04/12):** `FreezeLoadShow.cs` (vẽ ảnh booster bằng lưới để kéo méo); field mới `FeelConfig` `loadSize 280, loadPopSeconds .25, loadFlightSeconds 1, loadSuckSeconds .42, loadRadius 220, loadLoops 2, loadPunchScale .25, loadPunchSeconds .25` (mới thêm). Không đổi scene. Chụp 11 khung ở màn 21, lượt 1→0 (đã trả lại); EditMode 803 qua, 1 bỏ qua. Chưa thử: tạm dừng giữa chừng, bấm tay nút Đóng băng lúc đang bay, màn có bài dạy, máy thật.
 
+- **Đứng 1 s, vầng sao, tiếng (người làm yêu cầu 04/12):** `FeelConfig` thêm `loadHoldSeconds 1, loadDimFadeSeconds .3, loadDimAlpha .86, loadStarCount 10, loadStarRadius 230`, ảnh vầng (`Difficulty/glow`, `rays`, `Booster/halo_star.png` chép từ `Texture2D/Star01.png`); `loadFlightSeconds 1 → 1.35`, `loadSuckSeconds .42 → .55`. Bước thời gian mỗi khung chặn 0,05 s. Tiếng mượn bộ sẵn có: ComboUp, RecordWhoosh ×2, Tele, RecordSlam; `FeedbackRouter.Play(cue, pitch)` mới. Chụp trong Play; EditMode 803 qua, 1 bỏ qua. Chưa nghe thử, chưa thử máy thật.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 

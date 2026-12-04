@@ -20,7 +20,6 @@ MonoBehaviour:
   bumpDistance: 0.1
   waterDipCells: 0.6
   rotateMidScale: 0.65
-  transitionSeconds: 0.2
   winDialogDelaySeconds: 0.9
   stuckDialogDelaySeconds: 0.45
   timeUpLeadSeconds: 0.45
@@ -70,6 +69,12 @@ MonoBehaviour:
   touchOutlineWidth: 2.8
   touchOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   touchOutlineHoldSeconds: 0.12
+  undoWarnColor: {r: 1, g: 0.18, b: 0.16, a: 1}
+  undoWarnWidth: 4
+  undoWarnSeconds: 3
+  undoWarnBlinkSeconds: 0.4
+  undoWarnTextSeconds: 3
+  undoWarnTextScale: 1.4
   bodyEnabled: 1
   wheelsEnabled: 1
   mudBodyEnabled: 1
@@ -603,6 +608,22 @@ MonoBehaviour:
   beamFlashSize: 300
   badgePopScale: 1.45
   badgePopSeconds: 0.3
+  loadSize: 280
+  loadPopSeconds: 0.25
+  loadFlightSeconds: 1.35
+  loadSuckSeconds: 0.55
+  loadRadius: 220
+  loadLoops: 2
+  loadPunchScale: 0.25
+  loadPunchSeconds: 0.25
+  loadHoldSeconds: 1
+  loadDimFadeSeconds: 0.3
+  loadDimAlpha: 0.86
+  loadHaloGlow: {fileID: 21300000, guid: a9305268ffafcbb429345be179a16771, type: 3}
+  loadHaloRays: {fileID: 21300000, guid: 805e88b25ccc6ce46927d79474481c77, type: 3}
+  loadHaloStar: {fileID: 21300000, guid: 413b322e1c73ae14597d0b616eebe746, type: 3}
+  loadStarCount: 10
+  loadStarRadius: 230
   fireworkBall: {fileID: 21300000, guid: ffaeb96bfe4fae447bf420e15ba5bf7c, type: 3}
   fireworkFlash: {fileID: 21300000, guid: 4c9a98d9f7f85fc4bb17ac15c1c3271f, type: 3}
   fireworkBits:

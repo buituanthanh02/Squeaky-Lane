@@ -332,12 +332,26 @@ namespace SqueakyLane.Game
         [Header("040 — Đóng băng chọn trước: nạp vào nút rồi mới bắn")]
         [SerializeField, Range(80, 600), Tooltip("Cỡ biểu tượng khi hiện giữa màn (đơn vị canvas).")] private float loadSize = 280;
         [SerializeField, Range(.05f, 1), Tooltip("Thời gian biểu tượng bung ra, giây.")] private float loadPopSeconds = .25f;
-        [SerializeField, Range(.2f, 3), Tooltip("Thời gian bay kiểu bóng xì hơi, giây.")] private float loadFlightSeconds = 1f;
-        [SerializeField, Range(.1f, 1.5f), Tooltip("Thời gian bị hút méo vào nút, giây.")] private float loadSuckSeconds = .42f;
+        [SerializeField, Range(.2f, 3), Tooltip("Thời gian bay kiểu bóng xì hơi, giây.")] private float loadFlightSeconds = 1.35f;
+        [SerializeField, Range(.1f, 1.5f), Tooltip("Thời gian bị hút méo vào nút, giây.")] private float loadSuckSeconds = .55f;
         [SerializeField, Range(0, 500), Tooltip("Vòng lượn rộng bao nhiêu (đơn vị canvas).")] private float loadRadius = 220;
         [SerializeField, Range(0, 5), Tooltip("Số vòng lượn.")] private float loadLoops = 2;
         [SerializeField, Range(0, .6f), Tooltip("Nút phồng thêm bao nhiêu khi nạp xong.")] private float loadPunchScale = .25f;
         [SerializeField, Range(.05f, .8f), Tooltip("Thời gian nút phồng rồi lắng, giây.")] private float loadPunchSeconds = .25f;
+        [SerializeField, Range(0, 3), Tooltip("Biểu tượng đứng yên giữa nền tối bao lâu trước khi bay, giây.")] private float loadHoldSeconds = 1f;
+        [SerializeField, Range(.05f, 1), Tooltip("Nền tối và vầng sao tan hết trong bao lâu rồi mới bay, giây.")] private float loadDimFadeSeconds = .3f;
+        [SerializeField, Range(0, 1), Tooltip("Độ tối của nền.")] private float loadDimAlpha = .86f;
+        [SerializeField, Tooltip("Quầng sáng, tia và ngôi sao của vầng sao sau lưng biểu tượng.")] private Sprite loadHaloGlow = null, loadHaloRays = null, loadHaloStar = null;
+        [SerializeField, Range(0, 20), Tooltip("Số ngôi sao trên vầng.")] private int loadStarCount = 10;
+        [SerializeField, Range(50, 500), Tooltip("Bán kính vầng sao (đơn vị canvas).")] private float loadStarRadius = 230;
+        public float LoadHoldSeconds => loadHoldSeconds;
+        public float LoadDimFadeSeconds => loadDimFadeSeconds;
+        public float LoadDimAlpha => loadDimAlpha;
+        public Sprite LoadHaloGlow => loadHaloGlow;
+        public Sprite LoadHaloRays => loadHaloRays;
+        public Sprite LoadHaloStar => loadHaloStar;
+        public int LoadStarCount => loadStarCount;
+        public float LoadStarRadius => loadStarRadius;
         public float LoadSize => loadSize;
         public float LoadPopSeconds => loadPopSeconds;
         public float LoadFlightSeconds => loadFlightSeconds;

@@ -98,8 +98,20 @@ namespace SqueakyLane.Presentation
             freezePending = false;
             if (!DevUnlimited && inventory.Count(BoosterKind.Freeze) == 0) { return; }
             if (Hud == null) { FirePickedFreeze(); return; }
-            feedback.Play(SoundCue.Hint);
-            Hud.PlayFreezeLoad(() => CanPlay && !clockPaused, FirePickedFreeze);
+            Hud.PlayFreezeLoad(() => CanPlay && !clockPaused, FreezeLoadSound, FirePickedFreeze);
+        }
+
+        // Tiếng cho từng đoạn, mượn bộ tiếng sẵn có: hiện ra, xì hơi (hai nhịp tụt cao độ), bị hút, vào nút.
+        private void FreezeLoadSound(LoadStage stage)
+        {
+            switch (stage)
+            {
+                case LoadStage.Appear: feedback.Play(SoundCue.ComboUp); break;
+                case LoadStage.Fly: feedback.Play(SoundCue.RecordWhoosh, 1.5f); break;
+                case LoadStage.FlyAgain: feedback.Play(SoundCue.RecordWhoosh, 1.15f); break;
+                case LoadStage.Suck: feedback.Play(SoundCue.Tele, .85f); break;
+                default: feedback.Play(SoundCue.RecordSlam, 1.2f); break;
+            }
         }
 
         // Biểu tượng đã chui vào nút: lúc này mới đóng băng, trừ lượt và bắn tia.
