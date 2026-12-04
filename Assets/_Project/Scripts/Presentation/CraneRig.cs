@@ -39,6 +39,10 @@ namespace SqueakyLane.Presentation
         // Mặt trên của khối cam trên thùng xe model.
         private static readonly Vector3 ModelPivotLocal = new Vector3(-.37f, .95f, 0);
 
+        // 040: gốc càng và mặt đệm trong hệ của prefab CraneArm (+X = ra ngoài); điểm chốt gốc càng trên đế gầu.
+        private static readonly Vector3 ArmRoot = new Vector3(-.52f, .02f, 0), ArmPad = new Vector3(-.03f, -.34f, 0);
+        private static readonly Vector3 HubSocket = new Vector3(.12f, .05f, .17f);
+
         private readonly VisualPalette palette;
         private readonly float scale;
         private readonly UiTheme theme;
@@ -100,12 +104,28 @@ namespace SqueakyLane.Presentation
         // Hai cặp ngón trước và sau tâm xe; gap = khoảng hở còn lại mỗi bên.
         public void SetGrip(float reach, float gap)
         {
+            bool models = HasModels;
             for (int i = 0; i < fingers.Length; i++)
             {
-                float x = (i & 1) == 0 ? reach : -reach;
-                float z = ((i & 2) == 0 ? 1 : -1) * (FingerSide + gap);
-                fingers[i].localPosition = new Vector3(x, 0, z);
+                float sideX = (i & 1) == 0 ? 1 : -1, sideZ = (i & 2) == 0 ? 1 : -1;
+                if (models) { PlaceArm(fingers[i], sideX, sideZ, reach, gap); }
+                else { fingers[i].localPosition = new Vector3(sideX * reach, 0, sideZ * (FingerSide + gap)); }
             }
+        }
+
+        // Gốc càng luôn nằm ở chốt trên đế gầu; càng nghiêng và co giãn nhẹ để đệm tới đúng chỗ kẹp.
+        private static void PlaceArm(Transform finger, float sideX, float sideZ, float reach, float gap)
+        {
+            var socket = Vector3.Scale(HubSocket, new Vector3(sideX, 1, sideZ));
+            var span = new Vector3(sideX * reach, ArmPad.y, sideZ * (FingerSide - .03f + gap)) - socket;
+            var native = ArmPad - ArmRoot;
+            float yaw = Mathf.Atan2(-span.z, span.x) * Mathf.Rad2Deg;
+            float tilt = Mathf.Atan2(span.y, new Vector2(span.x, span.z).magnitude) - Mathf.Atan2(native.y, native.x);
+            var rotation = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(0, 0, tilt * Mathf.Rad2Deg);
+            float size = Mathf.Clamp(span.magnitude / native.magnitude, .85f, 1.2f);
+            finger.localRotation = rotation;
+            finger.localScale = Vector3.one * size;
+            finger.localPosition = socket - rotation * (ArmRoot * size);
         }
 
         private static void Stretch(Transform part, Vector3 from, Vector3 to, float thickness)
@@ -203,14 +223,13 @@ namespace SqueakyLane.Presentation
             }
         }
 
-        // Càng trong prefab chĩa phần gốc ra phía -X, nên xoay để +X của nó hướng ra ngoài xe đang gắp.
+        // Một càng nhân bốn; chỗ và góc của từng càng do SetGrip đặt.
         private void BuildModelHead()
         {
             Object.Instantiate(theme.CraneHubPrefab, head, false);
             for (int i = 0; i < fingers.Length; i++)
             {
                 var finger = Group("Finger " + i, head);
-                finger.localRotation = Quaternion.Euler(0, (i & 2) == 0 ? -90 : 90, 0);
                 Object.Instantiate(theme.CraneArmPrefab, finger, false);
                 fingers[i] = finger;
             }

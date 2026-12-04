@@ -50,6 +50,8 @@ Liên quan: 039, 036 (nhánh `040-sua-luat`, mở từ `038-chuyen-canh` vì ph�
 
 - **Tô lại xe cẩu (người làm yêu cầu 04/12, "cố dựng mesh hoặc cách nào cho giống style"):** Claude viết `tools/make-crane-paint.py` đổi màu ảnh của model theo bảng màu xe tải, thêm viền `CarOutline`, material theo xe tải; thay kết quả 040-e. Diễn thử màn 20, EditMode 803 qua, 1 bỏ qua. Chưa thử trên máy.
 
+- **Càng gầu (người làm yêu cầu 04/12: "như đang di chuyển ở không khí"):** gốc bốn càng chốt vào đế gầu, nghiêng và co giãn nhẹ (0,85–1,2) để đệm tới chỗ kẹp (`CraneRig.PlaceArm`). Diễn thử màn 20, chụp góc nghiêng và góc game; EditMode 803 qua, 1 bỏ qua. Chưa thử cẩu xe tải và xe trên máy.
+
 ## Còn lại
 Người làm chơi thử (chạm, xe dáng mới, cú đâm), cả trên điện thoại; người làm xem pháo hoa chạy thật.
 
