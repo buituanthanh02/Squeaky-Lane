@@ -12,8 +12,8 @@ const jobs = [];
 for (let seed = firstSeed; seed < firstSeed + seeds; seed++) {
   for (const spec of specs) if (!only || only.includes(spec.n)) jobs.push([spec.n, seed, spec.widths ? hardSeconds : easySeconds]);
 }
-// Chừa lõi cho Unity.
-const workers = Math.max(1, os.cpus().length - 4);
+// Mỗi luồng ăn vài trăm MB tới 1 GB: mặc định chỉ 3 để Unity còn RAM. Máy rảnh thì đặt LEVELGEN_WORKERS cao hơn.
+const workers = Math.max(1, Math.min(os.cpus().length - 4, Number(process.env.LEVELGEN_WORKERS) || 3));
 console.log(`${jobs.length} việc, ${workers} luồng`);
 
 function next() {
