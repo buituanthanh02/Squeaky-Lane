@@ -12,18 +12,33 @@
     },
     {
       "side": "b",
+      "i": 4,
+      "color": "purple"
+    },
+    {
+      "side": "b",
       "i": 5,
       "color": "orange"
     },
     {
-      "side": "l",
-      "i": 2,
-      "color": "pink"
+      "side": "b",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "blue"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "orange"
     },
     {
       "side": "b",
       "i": 3,
-      "color": "orange"
+      "color": "blue"
     },
     {
       "side": "b",
@@ -31,45 +46,20 @@
       "color": "blue"
     },
     {
-      "side": "b",
-      "i": 0,
-      "color": "yellow"
-    },
-    {
-      "side": "r",
-      "i": 5,
-      "color": "orange"
-    },
-    {
       "side": "l",
       "i": 5,
       "color": "pink"
-    },
-    {
-      "side": "b",
-      "i": 1,
-      "color": "orange"
-    },
-    {
-      "side": "t",
-      "i": 0,
-      "color": "pink"
-    },
-    {
-      "side": "l",
-      "i": 3,
-      "color": "yellow"
     }
   ],
   "cars": [
     {
       "axis": "h",
-      "r": 2,
-      "c": 3,
+      "r": 5,
+      "c": 0,
       "color": "pink",
       "len": 2,
       "truck": false,
-      "mud": 1
+      "mud": 0
     },
     {
       "axis": "v",
@@ -81,19 +71,10 @@
       "mud": 0
     },
     {
-      "axis": "v",
-      "r": 3,
-      "c": 3,
-      "color": "orange",
-      "len": 2,
-      "truck": false,
-      "mud": 0
-    },
-    {
       "axis": "h",
       "r": 1,
       "c": 3,
-      "color": "orange",
+      "color": "purple",
       "len": 2,
       "truck": false,
       "mud": 1
@@ -109,9 +90,18 @@
     },
     {
       "axis": "h",
-      "r": 2,
-      "c": 1,
-      "color": "orange",
+      "r": 1,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 2,
+      "color": "blue",
       "len": 2,
       "truck": false,
       "mud": 0
@@ -127,11 +117,11 @@
     },
     {
       "axis": "v",
-      "r": 0,
-      "c": 0,
-      "color": "yellow",
-      "len": 3,
-      "truck": true,
+      "r": 2,
+      "c": 5,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
       "mud": 0
     },
     {
@@ -144,10 +134,10 @@
       "mud": 0
     },
     {
-      "axis": "h",
+      "axis": "v",
       "r": 3,
       "c": 4,
-      "color": "yellow",
+      "color": "purple",
       "len": 2,
       "truck": false,
       "mud": 0
@@ -163,13 +153,19 @@
     }
   ],
   "paints": [],
-  "lights": [],
+  "lights": [
+    {
+      "r": 3,
+      "c": 3,
+      "phase": 0
+    }
+  ],
   "barriers": [],
   "splash": false,
   "portals": [],
   "pylons": [],
   "switches": [],
-  "timeLimit": 430,
-  "minMoves": 26,
+  "timeLimit": 395,
+  "minMoves": 23,
   "solveExhausted": true
 }

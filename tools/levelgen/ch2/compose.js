@@ -18,8 +18,8 @@ const WRITE = process.argv.includes('--write');
 // Mỗi chặng: rất dễ → tăng dần → màn nền có công thức → màn khó.
 const ORDER = [
   201, 202, 203, 204, 226, // nước: tới "rửa trước đã"
-  205, 210, 206, 227, 224, 220, 212, // bàn xoay: đổi làn, bến (220), khó (212)
-  209, 211, // đèn: chặng thở
+  205, 206, 227, 220, 212, // bàn xoay: đổi làn, bến (220), khó (212)
+  209, 210, 211, 231, // đèn: làm cọc, xoay đổi đèn, đỗ đúng nhịp, khó (231)
   213, 214, 228, 215, 229, 217, // xe tải: bậc thang, khó (217)
   230, // siêu khó trên bến xoay
   216, 218, 222, 223, // cổng dịch chuyển, khó (223)

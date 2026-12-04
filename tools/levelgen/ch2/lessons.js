@@ -43,7 +43,8 @@ function washFirst({ L, path }) {
     if (s.wash && exits > 1) late++;
     if (s.exit) exits++;
   }
-  let trap = false;
+  // Đầu màn không xe nào ra được cũng đạt: người chơi buộc phải đi rửa thì mới mở được bãi.
+  let trap = ![...fast.moves(L, L.start)].some(([, next]) => next.flags & 1);
   for (const [m, next] of fast.moves(L, L.start)) {
     if (!(next.flags & 1) || m[0] !== 0) continue;
     const after = fast.solve(L, next, 20000);

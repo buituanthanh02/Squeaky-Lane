@@ -255,7 +255,7 @@ Bốn ô ở đáy màn chơi, ô chưa mở hiện ổ khóa và "Màn N". **N�
 - File màn có `difficulty` (`normal`/`hard`/`super`, chỉ đổi hình và xu thưởng 20/30/40) và `timeLimit` riêng (rộng hơn công thức 6.4).
 - Tạo màn: `tools/levelgen/` (Node, dùng `logic.js`): `handmade.js` (màn dạy), `specs.js` + `run.js` (máy sinh), `build.js --write` ghi JSON. Test `Levels029Tests` kiểm bằng solver C#.
 
-**Chương 2 thử mạch (041, 04/12) `[FILE; chờ chơi thử]`:** bộ 25 màn 2-1…2-25 (id 201–230, đã xếp lại 04/12 theo chặng dạy từng cơ chế), thứ tự ở `Resources/Levels/chapter2_order.json`, đổi chương ở bảng DEV → Màn chơi (nạp lại scene; lưu khóa `squeaky-lane.chapter`). Bộ 101–125 không đổi. Có bãi tới 6×7. Sinh bằng `tools/levelgen/ch2/`. 2-5 và 2-21 đang là bản tạm. Người làm chơi rồi lọc; luật xếp màn và format đã duyệt ở `docs/level-design/format-da-duyet.md`.
+**Chương 2 thử mạch (041, 04/12) `[FILE; chờ chơi thử]`:** bộ 25 màn 2-1…2-25 (id 201–231, đã xếp lại 04/12 theo chặng dạy từng cơ chế), thứ tự ở `Resources/Levels/chapter2_order.json`, đổi chương ở bảng DEV → Màn chơi (nạp lại scene; lưu khóa `squeaky-lane.chapter`). Bộ 101–125 không đổi. Có bãi tới 6×7. Sinh bằng `tools/levelgen/ch2/`. Đủ 25 màn, không còn bản mượn. Người làm chơi rồi lọc; luật xếp màn và format đã duyệt ở `docs/level-design/format-da-duyet.md`.
 
 ### 7.1. Số lượng và cách làm `[CHỐT]`
 - **25 màn**, gồm tutorial. Ít màn khó; chủ yếu để chơi và giới thiệu cơ chế bằng cảm giác. Làm thủ công từng màn.

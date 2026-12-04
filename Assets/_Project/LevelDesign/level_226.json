@@ -6,7 +6,7 @@
   "rows": 5,
   "gates": [
     {
-      "side": "l",
+      "side": "t",
       "i": 4,
       "color": "water"
     },
@@ -17,40 +17,58 @@
     },
     {
       "side": "r",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "r",
+      "i": 3,
+      "color": "blue"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "blue"
+    },
+    {
+      "side": "b",
       "i": 4,
       "color": "pink"
     },
     {
+      "side": "l",
+      "i": 2,
+      "color": "blue"
+    },
+    {
       "side": "t",
-      "i": 4,
-      "color": "orange"
-    },
-    {
-      "side": "b",
-      "i": 1,
-      "color": "purple"
-    },
-    {
-      "side": "l",
-      "i": 1,
-      "color": "orange"
-    },
-    {
-      "side": "l",
       "i": 2,
-      "color": "yellow"
-    },
-    {
-      "side": "b",
-      "i": 2,
-      "color": "orange"
+      "color": "blue"
     }
   ],
   "cars": [
     {
       "axis": "h",
-      "r": 4,
+      "r": 1,
       "c": 1,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 3,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 4,
       "color": "pink",
       "len": 2,
       "truck": false,
@@ -58,45 +76,27 @@
     },
     {
       "axis": "h",
-      "r": 2,
-      "c": 3,
-      "color": "yellow",
-      "len": 2,
-      "truck": false,
-      "mud": 1
-    },
-    {
-      "axis": "v",
-      "r": 0,
-      "c": 1,
-      "color": "purple",
+      "r": 3,
+      "c": 0,
+      "color": "blue",
       "len": 2,
       "truck": false,
       "mud": 0
     },
     {
       "axis": "v",
-      "r": 3,
-      "c": 4,
-      "color": "orange",
+      "r": 2,
+      "c": 2,
+      "color": "blue",
       "len": 2,
       "truck": false,
       "mud": 0
     },
     {
       "axis": "h",
-      "r": 1,
-      "c": 3,
-      "color": "orange",
-      "len": 2,
-      "truck": false,
-      "mud": 0
-    },
-    {
-      "axis": "v",
       "r": 0,
-      "c": 2,
-      "color": "orange",
+      "c": 1,
+      "color": "purple",
       "len": 2,
       "truck": false,
       "mud": 0

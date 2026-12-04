@@ -55,5 +55,8 @@ module.exports = [
   easy({ n: 27, name: 'Xoay hai lần', cols: 5, rows: 5, cars: [3, 4], colors: 3, moves: [5, 8], table: 1, mud: 1, water: 1, open: 2, need: { rotate: 2, wash: 1 }, check: lessons.laneShift }),
   easy({ n: 28, name: 'Hai bậc thang', cols: 5, rows: 6, cars: [5, 5], colors: 4, moves: [7, 9], truck: 1, open: 2, need: { push: 1 }, check: lessons.stairs(2) }),
   easy({ n: 29, name: 'Ba bậc thang', long: true, cols: 6, rows: 6, cars: [6, 7], colors: 4, moves: [9, 13], truck: 1, open: 1, need: { push: 1 }, check: lessons.stairs(3) }),
-  superHard({ n: 30, name: 'Bến xoay trung tâm', from: 30, lockTable: true, outside: 0, states: 8000, extra: 7, cols: 6, rows: 7, cars: [10, 11], colors: 5, moves: [20, 34], truck: 1, table: 1, mud: 2, water: 1, open: 2, widths: [2, 3, 5, 7], max: 200000, need: { push: 1, rotate: 3, wash: 2 }, check: lessons.platform }),
+  // Siêu khó: bỏ xe tải (5 lượt sinh không ra cú húc nào), ghép đèn quanh bệ của 220.
+  superHard({ n: 30, name: 'Bến xoay trung tâm', base: 220, lockTable: true, outside: 0, states: 8000, extra: 7, cols: 6, rows: 7, cars: [10, 11], colors: 5, moves: [20, 34], light: 1, table: 1, mud: 2, water: 1, open: 2, widths: [2, 3, 5, 7], max: 200000, need: { rotate: 3, wash: 2, red: 1 }, check: lessons.platform }),
+  // Chặng đèn cần một màn khó trước khi sang xe tải. Không bàn xoay.
+  hard({ n: 31, name: 'Nhịp đèn', long: true, cols: 6, rows: 6, cars: [7, 8], colors: 5, moves: [11, 18], light: 2, mud: 1, water: 1, open: 2, widths: [2, 3, 5, 8], outside: 0, extra: 4, need: { red: 2, wash: 1 } }),
 ];

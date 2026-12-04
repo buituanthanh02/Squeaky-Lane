@@ -111,3 +111,10 @@ Cần tính: đi qua đi lại trong thế đã chết (đồng hồ, nút Chơi
 - Kiểm: `logic.js`, bộ luật nhanh và `Solver` C# trong Editor giải đúng `minMoves` 25/25; Console sạch. **EditMode test chưa chạy lại** (Editor đang Play).
 - **Tạm:** 226 chưa có bẫy "ra vội là hỏng", đi bừa thắng 100%. 230 chưa có cú húc nào (xe tải để không), hai xe phải xếp chỗ trước khi xoay.
 - Format đã duyệt: `docs/level-design/format-da-duyet.md`.
+
+## Vòng 3 — đủ 25 màn (04/12) `[người làm: thiếu thì bù màn mới, bộ đủ thì bỏ thẳng vào game]`
+- Thứ tự (thay vòng 2): nước/bùn 2-1…2-5 · bàn xoay 2-6…2-10 · đèn 2-11…2-14 · xe tải 2-15…2-20 · siêu khó 2-21 · cổng 2-22…2-25.
+- Đèn trước đây xuất hiện ở chặng bàn xoay: 210 chuyển sang chặng đèn, 224 bỏ khỏi thứ tự (giữ file).
+- Mới: 231 "Nhịp đèn" (khó) cho chặng đèn. 230 làm lại: bỏ xe tải, ghép bàn xoay + nước + bùn + đèn quanh bệ của 220. 226 đổi sang bản đầu màn không xe nào ra được.
+- Kiểm: EditMode 860 đạt, 0 lỗi, 1 bỏ qua (Explicit); Console sạch; chưa Play thử.
+- Còn yếu (đo máy): 2-5 đi bừa vẫn thắng 100% (không có thế chết); 2-14 đi bừa 44%, chỉ một lần dùng đèn đỏ làm điểm dừng; 2-21 xoay 10 lần, cần chơi để biết có mỏi không.

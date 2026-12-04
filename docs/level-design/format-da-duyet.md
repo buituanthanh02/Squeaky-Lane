@@ -10,7 +10,7 @@ Bản chụp JSON nằm ở `da-duyet/` để không mất khi sinh lại màn.
 4. Siêu khó: ghép nhiều cơ chế quanh một bệ ở giữa, setup kiểu F1 để độ khó không nổ.
 
 ## F1. Bệ xoay dưới cổng nước (màn nền, dạy cách setup)
-- File: `da-duyet/level_220.json` · id 220 · hiện là **2-11** · 6×6 · 19 nước.
+- File: `da-duyet/level_220.json` · id 220 · hiện là **2-9** · 6×6 · 19 nước.
 - **Vì sao được:** dễ hơn tên "siêu khó" cũ; có bệ sẵn nên người chơi học được cách sắp đặt.
 - **Bố cục:** bàn xoay 2×2 đặt ngay dưới cổng nước ở mép trên, xe bẩn (A, D) đã đứng sẵn trên bàn.
 - **Công thức lặp:** xoay cho xe hướng lên → rửa ở cổng nước → về cổng màu.
@@ -64,28 +64,28 @@ Ghi nhận xét vào cột cuối, hoặc cứ nói trong chat.
 
 | Màn | id | Tên | Nhận xét |
 |---|---|---|---|
-| 2-1 | 201 | Lấy xe làm cọc | |
-| 2-2 | 202 | Ai đi trước | |
-| 2-3 | 203 | Rửa rồi mới về | |
-| 2-4 | 204 | Xe hứng bùn | |
-| 2-5 | 226 | Rửa trước đã (**tạm**) | |
-| 2-6 | 205 | Xoay một cái | |
-| 2-7 | 210 | Xoay đổi đèn | |
-| 2-8 | 206 | Xoay để đi rửa | |
-| 2-9 | 227 | Xoay hai lần (mới) | |
-| 2-10 | 224 | Lấy đà | |
-| 2-11 | 220 | Bến xoay (F1) | đã duyệt |
-| 2-12 | 212 | Mở cửa ngoài (khó) | |
-| 2-13 | 209 | Đèn làm cọc | |
-| 2-14 | 211 | Đỗ đúng nhịp | |
-| 2-15 | 213 | Cú húc đầu tiên | |
-| 2-16 | 214 | Húc lên bàn xoay | |
-| 2-17 | 228 | Hai bậc thang (mới) | |
-| 2-18 | 215 | Có chỗ mới đẩy | |
-| 2-19 | 229 | Ba bậc thang (mới) | |
+| 2-1 | 201 | Lấy xe làm cọc |  |
+| 2-2 | 202 | Ai đi trước |  |
+| 2-3 | 203 | Rửa rồi mới về |  |
+| 2-4 | 204 | Xe hứng bùn |  |
+| 2-5 | 226 | Rửa trước đã (mới) |  |
+| 2-6 | 205 | Xoay một cái |  |
+| 2-7 | 206 | Xoay để đi rửa |  |
+| 2-8 | 227 | Xoay hai lần (mới) |  |
+| 2-9 | 220 | Bến xoay (F1) | đã duyệt |
+| 2-10 | 212 | Mở cửa ngoài (khó) |  |
+| 2-11 | 209 | Đèn làm cọc |  |
+| 2-12 | 210 | Xoay đổi đèn |  |
+| 2-13 | 211 | Đỗ đúng nhịp |  |
+| 2-14 | 231 | Nhịp đèn (khó, mới) |  |
+| 2-15 | 213 | Cú húc đầu tiên |  |
+| 2-16 | 214 | Húc lên bàn xoay |  |
+| 2-17 | 228 | Hai bậc thang (mới) |  |
+| 2-18 | 215 | Có chỗ mới đẩy |  |
+| 2-19 | 229 | Ba bậc thang (mới) |  |
 | 2-20 | 217 | Bãi tải chật (F2, khó) | giữ |
-| 2-21 | 230 | Bến xoay trung tâm (siêu khó, **tạm**) | |
-| 2-22 | 216 | Đi cửa sau | |
-| 2-23 | 218 | Dọn cửa ra | |
-| 2-24 | 222 | Hai đường vòng | |
+| 2-21 | 230 | Bến xoay trung tâm (siêu khó, mới) |  |
+| 2-22 | 216 | Đi cửa sau |  |
+| 2-23 | 218 | Dọn cửa ra |  |
+| 2-24 | 222 | Hai đường vòng |  |
 | 2-25 | 223 | Cổng bị chiếm (F3, khó) | đã duyệt |
