@@ -15,16 +15,17 @@ namespace SqueakyLane.Tests.EditMode
         private const int RuntimeStates = 300000;
 
         private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/level_order").text).ids;
-        // 25 màn đầu giải được bằng bộ giải; các màn siêu khó rộng đứng sau (id 240+) quá lớn để giải tìm kiếm.
+        // Màn rộng (id 240+) quá lớn để giải bằng tìm kiếm; các màn còn lại phải giải đúng minMoves.
         private const int Regular = 25;
-        private static IEnumerable<int> Ids() => Order().Take(Regular);
-        private static IEnumerable<int> BigIds() => Order().Skip(Regular);
+        private const int FirstBigId = 240;
+        private static IEnumerable<int> Ids() => Order().Where(id => id < FirstBigId);
+        private static IEnumerable<int> BigIds() => Order().Where(id => id >= FirstBigId);
 
         [Test]
-        public void Order_HasTwentyFiveLevelsPlusBigOnes()
+        public void Order_HasTwentyFiveLevels()
         {
             var order = Order();
-            Assert.That(order.Length, Is.GreaterThanOrEqualTo(Regular));
+            Assert.That(order.Length, Is.EqualTo(Regular));
             Assert.That(order.Distinct().Count(), Is.EqualTo(order.Length));
             Assert.That(order.Min(), Is.GreaterThan(200), "id riêng để sao không lẫn với chương 1");
         }

@@ -3,7 +3,7 @@
 // đặt xe theo thứ tự "ra sau cùng trước", mỗi xe lúc đặt phải có đường ra thông tới cổng của nó
 // (chỉ bị xe đặt SAU chắn, mà xe đặt sau sẽ ra trước). Rồi phát lại lời giải bằng luật nhanh để kiểm.
 //   node tools/levelgen/ch2/mega.js            in bảng
-//   node tools/levelgen/ch2/mega.js --write    ghi vào game (cuối level_order)
+//   node tools/levelgen/ch2/mega.js --write    ghi vào game (file màn)
 const fs = require('node:fs');
 const path = require('node:path');
 const lib = require('../lib');
@@ -17,8 +17,7 @@ const COLORS = ['pink', 'blue', 'yellow', 'green', 'orange', 'purple'];
 
 // kind: loại bãi. id/tên theo chặng cơ chế mà màn này đứng trước.
 const MEGAS = [
-  { id: 240, name: 'Không cơ chế · trước màn 1', cars: 46, mud: 0 },
-  { id: 241, name: 'Nước · trước màn 3', cars: 46, mud: 8 },
+  { id: 241, name: 'Bãi rửa lớn', cars: 46, mud: 8 },
 ];
 
 function build(spec, seed) {
@@ -189,9 +188,6 @@ if (WRITE) {
     for (const folder of [RUNTIME, DESIGN]) fs.writeFileSync(path.join(folder, `level_${r.level.id}.json`), json, 'utf8');
   }
   fs.writeFileSync(path.join(ROOT, 'Logs/041-levels/mega_solutions.json'), JSON.stringify(Object.fromEntries(made.map((r) => [r.level.id, r.path]))));
-  const orderFile = path.join(RUNTIME, 'level_order.json');
-  const order = JSON.parse(fs.readFileSync(orderFile, 'utf8'));
-  for (const r of made) if (!order.ids.includes(r.level.id)) order.ids.push(r.level.id);
-  for (const folder of [RUNTIME, DESIGN]) fs.writeFileSync(path.join(folder, 'level_order.json'), JSON.stringify(order, null, 4) + '\n', 'utf8');
-  console.log('Đã ghi ' + made.length + ' màn; thứ tự có ' + order.ids.length + ' màn.');
+  // Thứ tự màn do compose.js / sửa tay `level_order.json`, không thêm tự động.
+  console.log('Đã ghi ' + made.length + ' màn.');
 }

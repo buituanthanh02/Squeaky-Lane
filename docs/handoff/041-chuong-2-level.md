@@ -132,3 +132,8 @@ Cần tính: đi qua đi lại trong thế đã chết (đồng hồ, nút Chơi
 - Đo máy: đi bừa 160 nước thắng 100% (240) và 78% (241). Bãi kiểu "chạm xe ra" không có thế chết nên khó ở **quy mô và thời gian**, không ở đường sai.
 - `minMoves` = số xe (mỗi xe một nước, chưa phải tối ưu chứng minh); bộ giải trong game không giải nổi bãi này nên gợi ý/dò kẹt có thể không dùng được: **chưa kiểm**.
 - `Chapter2LevelsTests` chỉ giải 25 màn đầu; màn rộng chỉ kiểm nạp được và ≥ 30 xe. **Chưa biên dịch, chưa chạy test** (Unity MCP mất kết nối).
+
+## Vòng 6 — màn nước rộng vào chặng đầu (07/12) `[người làm]`
+- 241 "Bãi rửa lớn" (11×11, 38 xe, 8 xe bùn) thay 226 làm màn khó của chặng nước (vị trí 5). Màn 240 bỏ (xóa file). `level_order` lại đúng 25 màn: 201,202,203,232,241,205,206,227,220,212,209,210,211,231,213,214,228,215,229,217,230,216,218,222,223.
+- Mục tiêu mới: mỗi cơ chế kết chặng bằng một màn khó riêng; combo khó hiện có giữ nguyên. Còn thiếu bàn xoay, đèn, xe tải, cổng dịch chuyển (cần máy dựng mới).
+- `mega.js --write` không còn tự sửa `level_order`.
