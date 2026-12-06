@@ -191,7 +191,7 @@ namespace SqueakyLane.Presentation
 
         private void Start()
         {
-            var data = JsonUtility.FromJson<OrderData>(configs.LevelOrder(progress.Chapter).text);
+            var data = JsonUtility.FromJson<OrderData>(configs.LevelOrder().text);
             if (data.ids == null || data.ids.Length == 0)
             {
                 throw new InvalidOperationException("level_order rỗng");
@@ -201,7 +201,6 @@ namespace SqueakyLane.Presentation
             ReadLevelList();
             tableButtons.Initialize(canvas);
             navigator = new Navigator(order.Length);
-            navigationView.NumberPrefix = progress.Chapter > 1 ? progress.Chapter + "-" : "";
             navigationView.Initialize(order, progress, UnlockAll, difficulties);
             InitializeBoosters();
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);

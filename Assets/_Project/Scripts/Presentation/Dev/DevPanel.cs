@@ -246,15 +246,6 @@ namespace SqueakyLane.Presentation
             var order = game.DevOrder;
             Line("Đang chơi", game.DevLevelName);
             if (!string.IsNullOrEmpty(game.DevStatus)) { Line("Trạng thái", game.DevStatus); }
-            // 041: đổi bộ màn; bấm là game nạp lại từ đầu.
-            GUILayout.BeginHorizontal();
-            for (int chapter = 1; chapter <= 2; chapter++)
-            {
-                string mark = game.DevChapter == chapter ? "● " : "";
-                if (Button(mark + "Chương " + chapter)) { Close(); game.DevSetChapter(chapter); }
-            }
-
-            GUILayout.EndHorizontal();
             for (int i = 0; i < order.Count; i += 4)
             {
                 GUILayout.BeginHorizontal();

@@ -1,0 +1,537 @@
+{
+  "id": 241,
+  "name": "Nước · trước màn 3",
+  "difficulty": "super",
+  "cols": 11,
+  "rows": 11,
+  "gates": [
+    {
+      "side": "l",
+      "i": 5,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 7,
+      "color": "blue"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 2,
+      "color": "water"
+    },
+    {
+      "side": "r",
+      "i": 1,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 1,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 7,
+      "color": "yellow"
+    },
+    {
+      "side": "b",
+      "i": 7,
+      "color": "water"
+    },
+    {
+      "side": "r",
+      "i": 4,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 4,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 3,
+      "color": "water"
+    },
+    {
+      "side": "b",
+      "i": 9,
+      "color": "green"
+    },
+    {
+      "side": "t",
+      "i": 9,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 9,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 9,
+      "color": "water"
+    },
+    {
+      "side": "l",
+      "i": 10,
+      "color": "yellow"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 10,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 8,
+      "color": "purple"
+    },
+    {
+      "side": "l",
+      "i": 8,
+      "color": "yellow"
+    },
+    {
+      "side": "r",
+      "i": 6,
+      "color": "blue"
+    },
+    {
+      "side": "b",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 4,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 6,
+      "color": "pink"
+    },
+    {
+      "side": "r",
+      "i": 7,
+      "color": "pink"
+    },
+    {
+      "side": "b",
+      "i": 3,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 5,
+      "color": "orange"
+    },
+    {
+      "side": "t",
+      "i": 6,
+      "color": "pink"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 5,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 7,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 2,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 1,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 6,
+      "c": 7,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 2,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 6,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 4,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 9,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "h",
+      "r": 9,
+      "c": 5,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 1
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 9,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 8,
+      "c": 9,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 10,
+      "c": 9,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 10,
+      "c": 1,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 9,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 0,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 7,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 7,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 7,
+      "c": 0,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 0,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 10,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 8,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 8,
+      "c": 7,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 8,
+      "c": 0,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 6,
+      "c": 8,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 8,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 4,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 9,
+      "c": 8,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 6,
+      "c": 0,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 7,
+      "c": 8,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 9,
+      "c": 3,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 5,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 6,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 6,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 576,
+  "minMoves": 38,
+  "solveExhausted": true
+}

@@ -83,16 +83,6 @@ namespace SqueakyLane.Game
                 if (value != CurrentLevel) Write(Prefix + "current", value);
             }
         }
-        // 041: chương đang chơi (1 = bộ phát hành, 2 = bộ thử "2-N"). Đổi trong bảng DEV.
-        public int Chapter
-        {
-            get => storage.GetInt(Prefix + "chapter", 1) == 2 ? 2 : 1;
-            set
-            {
-                if (value < 1 || value > 2) throw new ArgumentOutOfRangeException(nameof(value));
-                if (value != Chapter) Write(Prefix + "chapter", value);
-            }
-        }
         // 034: thắng màn ở vị trí `index` thì đứng ở màn ngay sau nó trong danh sách; màn cuối thì ở lại.
         public static int NextIndex(int index, int count) => Math.Max(0, Math.Min(index + 1, count - 1));
         // 029: số lượt booster và cờ đã mở khóa.

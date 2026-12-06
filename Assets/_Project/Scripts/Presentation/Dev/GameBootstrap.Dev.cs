@@ -22,16 +22,6 @@ namespace SqueakyLane.Presentation
         public int DevIndex => selected;
         public string DevLevelName => session == null ? "đang ở menu" : "Màn " + navigationView.NumberPrefix + (selected + 1) + " · " + levelName;
         public string DevNumberPrefix => navigationView.NumberPrefix;
-        public int DevChapter => progress.Chapter;
-
-        // 041: đổi chương rồi nạp lại scene, để mọi thứ dựng theo danh sách màn mới từ đầu.
-        public void DevSetChapter(int chapter)
-        {
-            if (chapter == progress.Chapter) { return; }
-            progress.Chapter = chapter;
-            progress.CurrentLevel = 0;
-            SceneManager.LoadScene(gameObject.scene.buildIndex);
-        }
         public CarCatalog DevCars => configs.Cars;
         public MechanicCatalog DevMechanics => configs.Mechanics;
         public UiTheme DevTheme => navigationView.Theme;

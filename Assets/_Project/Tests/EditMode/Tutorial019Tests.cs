@@ -14,7 +14,7 @@ namespace SqueakyLane.Tests.EditMode
     {
         private const int MaxStates = 300000;
 
-        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/level_order").text).ids;
+        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/chapter1_order").text).ids;
         private static TextAsset File(int id) => Resources.Load<TextAsset>("Levels/level_" + id.ToString("00"));
         private static TutorialLesson LessonOf(int id) => TutorialLesson.FromLevel(File(id).text, "level " + id);
         private static IEnumerable<int> LevelsWithLesson() => Order().Where(id => LessonOf(id) != null);

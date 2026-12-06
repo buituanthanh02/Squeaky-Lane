@@ -118,3 +118,17 @@ Cần tính: đi qua đi lại trong thế đã chết (đồng hồ, nút Chơi
 - Mới: 231 "Nhịp đèn" (khó) cho chặng đèn. 230 làm lại: bỏ xe tải, ghép bàn xoay + nước + bùn + đèn quanh bệ của 220. 226 đổi sang bản đầu màn không xe nào ra được.
 - Kiểm: EditMode 860 đạt, 0 lỗi, 1 bỏ qua (Explicit); Console sạch; chưa Play thử.
 - Còn yếu (đo máy): 2-5 đi bừa vẫn thắng 100% (không có thế chết); 2-14 đi bừa 44%, chỉ một lần dùng đèn đỏ làm điểm dừng; 2-21 xoay 10 lần, cần chơi để biết có mỏi không.
+
+## Vòng 4 — thành bộ chính (07/12) `[người làm]`
+- 2-4 thay bằng bản chép của 107 (id 232, bỏ bài dạy cẩu vì booster mở theo vị trí). Thứ tự: 201,202,203,232,226,205,206,227,220,212,209,210,211,231,213,214,228,215,229,217,230,216,218,222,223.
+- `level_order.json` = bộ mới; bộ cũ lưu ở `chapter1_order.json` (file màn 101–125 giữ nguyên). Bỏ `chapter2_order.json`, nút chương trong DEV, `ProgressStore.Chapter`, `ConfigProvider.LevelOrder(chapter)`. Nhãn "2-N" còn hook `NumberPrefix` nhưng luôn rỗng.
+- Test: `Levels029Tests` và `Tutorial019Tests` đọc `chapter1_order`; `Chapter2LevelsTests` đọc `level_order`.
+- **Chưa biên dịch / chưa chạy test** (Unity MCP mất kết nối).
+
+## Vòng 5 — màn siêu khó rộng 11×11 (07/12) `[người làm: cuối dãy, cơ chế sẵn có, không thêm cơ chế]`
+- `tools/levelgen/ch2/mega.js` dựng NGƯỢC từ bãi trống (xe ra sau cùng đặt trước, mỗi xe lúc đặt có đường ra thông), rồi phát lại lời giải bằng luật nhanh: mỗi xe ra bằng đúng một nước.
+- Đã ghi 2 màn vào cuối `level_order` (vị trí 26, 27): 240 "Không cơ chế · trước màn 1" (41 xe, độ sâu phụ thuộc 16), 241 "Nước · trước màn 3" (38 xe, 8 xe bùn, độ sâu 9).
+- **Chưa làm:** bàn xoay, đèn, xe tải, cổng dịch chuyển. Cần máy dựng phức tạp hơn (cơ chế phải thật sự cần thiết, không để trang trí).
+- Đo máy: đi bừa 160 nước thắng 100% (240) và 78% (241). Bãi kiểu "chạm xe ra" không có thế chết nên khó ở **quy mô và thời gian**, không ở đường sai.
+- `minMoves` = số xe (mỗi xe một nước, chưa phải tối ưu chứng minh); bộ giải trong game không giải nổi bãi này nên gợi ý/dò kẹt có thể không dùng được: **chưa kiểm**.
+- `Chapter2LevelsTests` chỉ giải 25 màn đầu; màn rộng chỉ kiểm nạp được và ≥ 30 xe. **Chưa biên dịch, chưa chạy test** (Unity MCP mất kết nối).

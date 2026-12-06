@@ -14,7 +14,7 @@ namespace SqueakyLane.Tests.EditMode
         // Ngân sách để dò kẹt, giải hộ và cẩu chạy được trên máy yếu (searchMaxStates trong config rộng hơn nhiều).
         private const int PhoneStates = 60000;
 
-        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/level_order").text).ids;
+        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/chapter1_order").text).ids;
         private static string Json(int id) => Resources.Load<TextAsset>("Levels/level_" + id.ToString("00")).text;
         private static IEnumerable<int> Ids() => Order();
 
