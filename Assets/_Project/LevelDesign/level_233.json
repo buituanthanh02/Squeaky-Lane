@@ -1,0 +1,157 @@
+{
+  "id": 233,
+  "name": "Đèn trên bệ xoay",
+  "difficulty": "hard",
+  "cols": 6,
+  "rows": 7,
+  "gates": [
+    {
+      "side": "r",
+      "i": 4,
+      "color": "blue"
+    },
+    {
+      "side": "l",
+      "i": 6,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 0,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "yellow"
+    },
+    {
+      "side": "t",
+      "i": 4,
+      "color": "yellow"
+    },
+    {
+      "side": "t",
+      "i": 3,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 5,
+      "color": "green"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "yellow"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 2,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 0,
+      "c": 4,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 4,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 5,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 4,
+      "c": 0,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 4,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 4,
+      "color": "yellow",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 4,
+      "c": 5,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 2,
+      "c": 3,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [
+    {
+      "r": 4,
+      "c": 3
+    }
+  ],
+  "paints": [],
+  "lights": [
+    {
+      "r": 4,
+      "c": 2,
+      "phase": 0
+    }
+  ],
+  "barriers": [],
+  "splash": false,
+  "portals": [],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 265,
+  "minMoves": 17,
+  "solveExhausted": true
+}

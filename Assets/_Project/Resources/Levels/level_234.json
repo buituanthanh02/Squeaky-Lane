@@ -1,0 +1,192 @@
+{
+  "id": 234,
+  "name": "Húc qua cổng",
+  "difficulty": "super",
+  "cols": 6,
+  "rows": 7,
+  "gates": [
+    {
+      "side": "r",
+      "i": 1,
+      "color": "purple"
+    },
+    {
+      "side": "b",
+      "i": 5,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 1,
+      "color": "orange"
+    },
+    {
+      "side": "l",
+      "i": 5,
+      "color": "pink"
+    },
+    {
+      "side": "t",
+      "i": 1,
+      "color": "green"
+    },
+    {
+      "side": "r",
+      "i": 5,
+      "color": "purple"
+    },
+    {
+      "side": "t",
+      "i": 2,
+      "color": "pink"
+    },
+    {
+      "side": "l",
+      "i": 3,
+      "color": "orange"
+    },
+    {
+      "side": "b",
+      "i": 0,
+      "color": "blue"
+    },
+    {
+      "side": "t",
+      "i": 0,
+      "color": "orange"
+    },
+    {
+      "side": "r",
+      "i": 2,
+      "color": "orange"
+    }
+  ],
+  "cars": [
+    {
+      "axis": "h",
+      "r": 3,
+      "c": 2,
+      "color": "orange",
+      "len": 3,
+      "truck": true,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 1,
+      "c": 0,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 1,
+      "c": 2,
+      "color": "blue",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 0,
+      "color": "orange",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 3,
+      "c": 5,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 0,
+      "c": 5,
+      "color": "pink",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 1,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "h",
+      "r": 5,
+      "c": 4,
+      "color": "purple",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    },
+    {
+      "axis": "v",
+      "r": 5,
+      "c": 3,
+      "color": "green",
+      "len": 2,
+      "truck": false,
+      "mud": 0
+    }
+  ],
+  "cones": [],
+  "muds": [],
+  "sprays": [],
+  "tables": [],
+  "paints": [],
+  "lights": [],
+  "barriers": [],
+  "splash": false,
+  "portals": [
+    {
+      "a": {
+        "r": 6,
+        "c": 3,
+        "side": "S"
+      },
+      "b": {
+        "r": 6,
+        "c": 1,
+        "side": "S"
+      }
+    }
+  ],
+  "pylons": [],
+  "switches": [],
+  "timeLimit": 335,
+  "minMoves": 18,
+  "solveExhausted": true
+}

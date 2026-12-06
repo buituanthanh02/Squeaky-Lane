@@ -16,13 +16,13 @@ namespace SqueakyLane.Tests.EditMode
 
         private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/level_order").text).ids;
         // Màn rộng (id 240+) quá lớn để giải bằng tìm kiếm; các màn còn lại phải giải đúng minMoves.
-        private const int Regular = 25;
+        private const int Regular = 27;
         private const int FirstBigId = 240;
         private static IEnumerable<int> Ids() => Order().Where(id => id < FirstBigId);
         private static IEnumerable<int> BigIds() => Order().Where(id => id >= FirstBigId);
 
         [Test]
-        public void Order_HasTwentyFiveLevels()
+        public void Order_HasTwentySevenLevels()
         {
             var order = Order();
             Assert.That(order.Length, Is.EqualTo(Regular));

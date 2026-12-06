@@ -150,3 +150,9 @@ Cần tính: đi qua đi lại trong thế đã chết (đồng hồ, nút Chơi
 - `minMoves` = số nước lời giải phát lại, không phải tối ưu chứng minh; bộ giải trong game không giải nổi các bãi này nên gợi ý/dò kẹt có thể không dùng được (như 241).
 - Chưa chứng minh toàn cục "bỏ cơ chế là vô nghiệm" trên cả bãi 40 xe (BFS không nổi): gadget kiểm riêng + cấu trúc (màu chỉ có cổng đứng / màu riêng của gadget). Xe thường không thể thay vai cọc vì lúc gadget chạy chúng đã ra hết.
 
+## Vòng 8 — hoàn lại thứ tự cũ, thêm màn 26 và 27 (07/12) `[người làm]`
+- Người làm **không** muốn thay màn cũ bằng 242–245 (lặp và chán). `level_order` trở lại bản trước vòng 7 (225 màn đầu như cũ, 241 vẫn ở vị trí 5). File 242–245 và `mega2.js` giữ lại trong repo nhưng **không nằm trong dãy**; đừng coi vòng 7 là thứ tự đang dùng.
+- Hướng mới: màn khó hơn nhưng bãi vừa (6×7), mỗi màn chỉ 2 cơ chế, không bùn/nước. `level_order` giờ 27 màn (thêm cuối dãy); `Chapter2LevelsTests` sửa `Regular` 25 → 27.
+- 26 = id 233 "Đèn trên bệ xoay" (6×7, 9 xe, 17 nước, bàn xoay + đèn; lời giải ngắn nhất dùng đèn đỏ 1 lần, xoay 6 lần). 27 = id 234 "Húc qua cổng" (6×7, 11 xe, 18 nước, xe tải + cổng tường; lời giải dùng húc 2, dịch chuyển 2). Sinh bằng `gen.js` (spec n=33, 34 trong `specs.js`), chọn/ghi bằng `make-final.js`.
+- Kiểm: logic.js và fast.js giải ra cùng số nước; EditMode 33/33 xanh (bộ giải C# giải đúng minMoves cả hai màn); Console không lỗi. Chưa chơi thử. 233 chỉ 9 xe nên có thể thấy nhỏ; phạt gen.js còn 33 (chưa đạt hết tiêu chí phễu/trạng thái), 234 phạt 0.
+

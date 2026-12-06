@@ -59,4 +59,8 @@ module.exports = [
   superHard({ n: 30, name: 'Bến xoay trung tâm', base: 220, lockTable: true, outside: 0, states: 8000, extra: 7, cols: 6, rows: 7, cars: [10, 11], colors: 5, moves: [20, 34], light: 1, table: 1, mud: 2, water: 1, open: 2, widths: [2, 3, 5, 7], max: 200000, need: { rotate: 3, wash: 2, red: 1 }, check: lessons.platform }),
   // Chặng đèn cần một màn khó trước khi sang xe tải. Không bàn xoay.
   hard({ n: 31, name: 'Nhịp đèn', long: true, cols: 6, rows: 6, cars: [7, 8], colors: 5, moves: [11, 18], light: 2, mud: 1, water: 1, open: 2, widths: [2, 3, 5, 8], outside: 0, extra: 4, need: { red: 2, wash: 1 } }),
+
+  // Vòng 8 (07/12): màn 26, 27 của dãy — khó hơn nhưng bãi vừa (7×7), mỗi màn chỉ 2 cơ chế, không bùn/nước cho đỡ rối.
+  hard({ n: 33, name: 'Đèn trên bệ xoay', cols: 6, rows: 7, cars: [9, 11], colors: 5, moves: [14, 22], light: 1, table: 1, open: 1, widths: [2, 3, 5, 8], outside: 0, extra: 5, states: 3000, need: { rotate: 1, red: 1 } }),
+  superHard({ n: 34, name: 'Húc qua cổng', cols: 6, rows: 7, cars: [10, 12], colors: 6, moves: [16, 26], truck: 1, portal: 1, late: 2, states: 5000, extra: 5, outside: 0.2, need: { push: 1, tele: 1 } }),
 ];
