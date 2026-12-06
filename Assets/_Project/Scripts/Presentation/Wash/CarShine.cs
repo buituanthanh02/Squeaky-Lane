@@ -6,7 +6,7 @@ namespace SqueakyLane.Presentation
     // 036: lớp vệt sáng quét qua thân xe vừa sạch. Mỗi phần lưới của xe có một renderer phủ đi kèm, dựng lần đầu cần tới.
     public sealed class CarShine
     {
-        public const string ChildName = "036 Shine";
+        public const string ChildName = "CarShine";
         private const float From = -1.7f, To = 1.9f;
         private static readonly int PositionId = Shader.PropertyToID("_T"), CentreId = Shader.PropertyToID("_Centre");
 

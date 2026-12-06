@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4251535927740850062}
   - component: {fileID: 976679640101541477}
   m_Layer: 0
-  m_Name: 034 Halo
+  m_Name: Halo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4428243517397979294}
   - component: {fileID: 1610421694892392423}
   m_Layer: 0
-  m_Name: 034 Stars
+  m_Name: Stars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -219,7 +219,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5266611779572167654}
   m_Layer: 0
-  m_Name: 013 ButtonVisual
+  m_Name: ButtonVisual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -395,7 +395,7 @@ GameObject:
   - component: {fileID: 6871286928455514783}
   - component: {fileID: 6044148318886733570}
   m_Layer: 0
-  m_Name: 034 Badge
+  m_Name: Badge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -646,7 +646,7 @@ GameObject:
   - component: {fileID: 2611364319368471590}
   - component: {fileID: 8431952494123360277}
   m_Layer: 0
-  m_Name: 013 Body
+  m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

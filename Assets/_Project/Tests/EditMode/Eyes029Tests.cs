@@ -152,8 +152,8 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var view = playing.GetComponentInChildren<FrostView>(true);
                 Assert.That(view, Is.Not.Null, "thiếu trong scene hoặc asset");
-                Assert.That(view.name, Is.EqualTo("029 Frost"));
-                var back = playing.Find("029 Frost Back");
+                Assert.That(view.name, Is.EqualTo("Frost"));
+                var back = playing.Find("FrostBack");
                 Assert.That(back, Is.Not.Null);
                 Assert.That(back.GetSiblingIndex(), Is.Zero, "viền và tuyết vẽ dưới các nút");
                 foreach (var image in back.GetComponentsInChildren<Image>(true)) { Assert.That(image.raycastTarget, Is.False, image.name); }

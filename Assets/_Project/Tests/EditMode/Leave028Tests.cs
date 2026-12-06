@@ -161,7 +161,7 @@ namespace SqueakyLane.Tests.EditMode
                     var home = homes.SingleOrDefault(b => b != null && b.transform.IsChildOf(dialog.transform));
                     Assert.That(home, Is.Not.Null, field + ": thiếu trong scene hoặc asset");
                     Assert.That(home.gameObject.activeSelf, Is.True, field);
-                    var body = home.transform.Find("013 ButtonVisual/013 Body");
+                    var body = home.transform.Find("ButtonVisual/Body");
                     Assert.That(body.GetComponent<Image>().sprite.name, Is.EqualTo("btn_blue"), field);
                 }
 
@@ -331,7 +331,7 @@ namespace SqueakyLane.Tests.EditMode
                 RectTransform Tab(int page) => (RectTransform)data.FindProperty("tabs").GetArrayElementAtIndex(page).objectReferenceValue;
                 float home = Item(MenuPager.Home).anchoredPosition.x;
                 // 030-h: ô đang chọn là một hộp trượt tới đúng tab.
-                var box = (RectTransform)Tab(MenuPager.Home).parent.Find("030 TabBox");
+                var box = (RectTransform)Tab(MenuPager.Home).parent.Find("TabBox");
                 Assert.That(box, Is.Not.Null, "thiếu trong scene hoặc asset");
 
                 pager.Go(MenuPager.Settings, true);

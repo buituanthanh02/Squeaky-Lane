@@ -40,7 +40,7 @@ namespace SqueakyLane.Tests.EditMode
                 board.Build(session.Level, session.State, palette);
                 var car = board.Car(0);
                 car.ConfigureFeel(feel);
-                var skins = car.GetComponentsInChildren<MeshRenderer>(true).Where(item => item.name == "022 Mud").ToArray();
+                var skins = car.GetComponentsInChildren<MeshRenderer>(true).Where(item => item.name == "MudSkin").ToArray();
                 Assert.That(skins.Length, Is.GreaterThan(0));
                 foreach (var skin in skins)
                 {
@@ -50,7 +50,7 @@ namespace SqueakyLane.Tests.EditMode
                 }
 
                 car.ConfigureFeel(feel);
-                Assert.That(car.GetComponentsInChildren<MeshRenderer>(true).Count(item => item.name == "022 Mud"), Is.EqualTo(skins.Length), "không tạo trùng");
+                Assert.That(car.GetComponentsInChildren<MeshRenderer>(true).Count(item => item.name == "MudSkin"), Is.EqualTo(skins.Length), "không tạo trùng");
                 car.BeginWash(.1f);
                 car.AdvanceFeel(5);
                 foreach (var skin in skins) { Assert.That(skin.enabled, Is.False); }

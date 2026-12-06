@@ -11,7 +11,7 @@ namespace SqueakyLane.Presentation
     public sealed class PlayButtonPop : MonoBehaviour
     {
         [SerializeField] private FeelConfig feel = null;
-        [SerializeField, Tooltip("RectTransform của 016 PlayButton, pivot ở giữa.")]
+        [SerializeField, Tooltip("RectTransform của PlayButton, pivot ở giữa.")]
         private RectTransform buttonVisual;
         [SerializeField, FormerlySerializedAs("glow"), Tooltip("Quầng vàng sau nút, raycast tắt.")]
         private Image halo;

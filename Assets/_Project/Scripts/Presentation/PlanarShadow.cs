@@ -7,7 +7,7 @@ namespace SqueakyLane.Presentation
     // Không Update; con đi theo cha nên xe chạy, xoay, co lại thì bóng theo.
     public static class PlanarShadow
     {
-        public const string ChildName = "028 Shadow";
+        public const string ChildName = "PlanarShadow";
         // Nhấc mặt bóng khỏi mặt bãi để không đè lên vạch.
         public const float Lift = .018f;
         private static readonly int PlaneId = Shader.PropertyToID("_SqlShadowY");

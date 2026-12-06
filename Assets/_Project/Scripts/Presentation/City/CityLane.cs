@@ -92,7 +92,7 @@ namespace SqueakyLane.Presentation
             }
             finally { midDetail = false; }
 
-            return site.Mesh.ToMesh("029 Phố 3D");
+            return site.Mesh.ToMesh("CityStreets");
         }
 
         private static void BlockWashPads(LaneSite site, LevelDef level)

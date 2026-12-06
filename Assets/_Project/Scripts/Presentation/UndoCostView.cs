@@ -114,7 +114,7 @@ namespace SqueakyLane.Presentation
 
             pill = (RectTransform)time.transform.parent;
             label = Object.Instantiate(time, canvas.rootCanvas.transform);
-            label.name = "036 Undo Cost";
+            label.name = "UndoCost";
             label.raycastTarget = false;
             label.alignment = TextAlignmentOptions.Center;
             label.enableWordWrapping = false;

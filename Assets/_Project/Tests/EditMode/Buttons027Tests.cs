@@ -22,21 +22,21 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var expected = new[]
                 {
-                    "paused:013 Card/013 Body/013 Buttons/ResumeButton:btn_green",
-                    "paused:013 Card/013 Body/013 Buttons/RestartButton:btn_orange",
-                    "paused:013 Card/013 Body/013 Buttons/SelectButton:btn_blue",
-                    "won:013 Card/013 Body/013 Buttons/NextButton:btn_green",
-                    "lost:013 Card/013 Body/013 Buttons/RestartButton:btn_orange",
-                    "lost:013 Card/013 Body/013 Buttons/SelectButton:btn_blue",
-                    "stuckDialog:024 Card/024 Undo:btn_green",
-                    "stuckDialog:024 Card/024 Restart:btn_red",
-                    "failedDialog:024 Card/024 Retry:btn_green",
+                    "paused:Card/Content/Buttons/ResumeButton:btn_green",
+                    "paused:Card/Content/Buttons/RestartButton:btn_orange",
+                    "paused:Card/Content/Buttons/SelectButton:btn_blue",
+                    "won:Card/Content/Buttons/NextButton:btn_green",
+                    "lost:Card/Content/Buttons/RestartButton:btn_orange",
+                    "lost:Card/Content/Buttons/SelectButton:btn_blue",
+                    "stuckDialog:Card/UndoButton:btn_green",
+                    "stuckDialog:Card/RestartButton:btn_red",
+                    "failedDialog:Card/RetryButton:btn_green",
                 };
                 foreach (var line in expected)
                 {
                     var part = line.Split(':');
                     var button = Find(nav, part[0], part[1]);
-                    var body = button.Find("013 ButtonVisual/013 Body") ?? button.Find("013 Body") ?? button;
+                    var body = button.Find("ButtonVisual/Body") ?? button.Find("Body") ?? button;
                     var image = body.GetComponent<Image>();
                     Assert.That(AssetDatabase.GetAssetPath(image.sprite), Is.EqualTo(Art + part[2] + ".png"), line);
                     Assert.That(image.type, Is.EqualTo(Image.Type.Sliced), line);
@@ -54,12 +54,12 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var closes = new[]
                 {
-                    Find(nav, "paused", "013 Card/013 Close"), Find(nav, "won", "013 Card/023 Close"),
-                    Find(nav, "failedDialog", "024 Card/024 Close"),
+                    Find(nav, "paused", "Card/CloseButton"), Find(nav, "won", "Card/CloseButton"),
+                    Find(nav, "failedDialog", "Card/CloseButton"),
                 };
                 foreach (var close in closes)
                 {
-                    var body = close.Find("013 ButtonVisual/013 Body") ?? close.Find("013 Body") ?? close;
+                    var body = close.Find("ButtonVisual/Body") ?? close.Find("Body") ?? close;
                     Assert.That(body.GetComponent<Image>().sprite.name, Is.EqualTo("btn_close"), close.parent.name);
                     Assert.That(close.anchorMin, Is.EqualTo(Vector2.one), close.parent.name);
                     Assert.That(close.anchoredPosition, Is.EqualTo(new Vector2(-8, -6)), close.parent.name);
@@ -75,10 +75,10 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var toggles = new[]
                 {
-                    "paused:013 Card/013 Body/013 Toggles/SoundToggle:sound", "paused:013 Card/013 Body/013 Toggles/HapticsToggle:vibrate",
-                    "paused:013 Card/013 Body/013 Toggles/MusicToggle:music",
-                    "menuSettings:016 Panel/016 SoundToggle:sound", "menuSettings:016 Panel/016 HapticsToggle:vibrate",
-                    "menuSettings:016 Panel/032 MusicToggle:music",
+                    "paused:Card/Content/Toggles/SoundToggle:sound", "paused:Card/Content/Toggles/HapticsToggle:vibrate",
+                    "paused:Card/Content/Toggles/MusicToggle:music",
+                    "menuSettings:Panel/SoundToggle:sound", "menuSettings:Panel/HapticsToggle:vibrate",
+                    "menuSettings:Panel/MusicToggle:music",
                 };
                 foreach (var line in toggles)
                 {
@@ -90,10 +90,10 @@ namespace SqueakyLane.Tests.EditMode
                     Assert.That(back.sprite.name, Is.EqualTo("toggle_tile_off"), line);
                     Assert.That(check.rectTransform.sizeDelta, Is.EqualTo(back.rectTransform.sizeDelta), line);
                     Assert.That(check.rectTransform.anchoredPosition, Is.EqualTo(Vector2.zero), line);
-                    Assert.That(back.transform.Find("013 IconOff").GetComponent<Image>().sprite.name, Is.EqualTo("ic_" + part[2] + "_off"), line);
+                    Assert.That(back.transform.Find("IconOff").GetComponent<Image>().sprite.name, Is.EqualTo("ic_" + part[2] + "_off"), line);
                 }
 
-                Assert.That(Find(nav, "paused", "013 Card").sizeDelta.x, Is.EqualTo(Find(nav, "won", "013 Card").sizeDelta.x));
+                Assert.That(Find(nav, "paused", "Card").sizeDelta.x, Is.EqualTo(Find(nav, "won", "Card").sizeDelta.x));
             });
         }
 

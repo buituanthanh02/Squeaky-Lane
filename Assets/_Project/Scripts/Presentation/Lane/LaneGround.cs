@@ -112,7 +112,7 @@ namespace SqueakyLane.Presentation
 
             for (float d = shared + theme.ArrowSpacing * .8f; d < route.Length; d += theme.ArrowSpacing) { Chevron(m, route, 1, d, y + Layer * 8, theme.Arrow); }
 
-            var mesh = new Mesh { name = "029 Đường một lối ra" };
+            var mesh = new Mesh { name = "OneWayExitRoad" };
             mesh.SetVertices(m.V);
             mesh.SetColors(m.C);
             mesh.SetTriangles(m.T, 0);

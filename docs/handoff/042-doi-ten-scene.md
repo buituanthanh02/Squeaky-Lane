@@ -1,0 +1,52 @@
+# 042 — Đổi tên object trong Play.unity theo chuẩn     Cỡ: M     Trạng thái: Chờ người làm chơi thử
+Đang cầm: Claude        AI tham gia: Claude
+Liên quan: —  (nhánh mở từ đầu `041-chuong-2-level`, không từ `main`, vì scene ở 041 khác `main` và cây làm việc đang có sửa dở của người làm)
+
+## Mục tiêu
+Cây Hierarchy gọn như dự án công ty: một ngôn ngữ (tiếng Anh PascalCase, không dấu, không khoảng trắng), tên nói vai trò, không số ticket, có object phân vùng ở root. Game chạy y như cũ.
+
+## Phạm vi — Làm / Không làm
+- Làm: đổi tên 399/504 GameObject trong `Play.unity` qua Editor (MCP); đổi tên 5 con của prefab `LevelButton`; sửa mọi chuỗi tên trong code và test cùng đợt; 3 object phân vùng ở root; bỏ số ticket khỏi tên object/mesh tạo lúc chạy.
+- Không làm: đổi tên file asset/prefab, field serialize, giao diện tham chiếu (mọi tham chiếu scene là fileID nên không đổi); không đụng `GameRoot.prefab` và các prefab VFX/xe (tên con ở đó không có số); không đụng `CityMap.cs` (file chưa theo dõi của người làm, còn chuỗi `"034 Bản đồ màn"`, đó là tên Mesh asset, không phải object).
+
+## Quy ước tên
+- Bỏ tiền tố 3 số; bỏ khoảng trắng (`Record Stamp` → `RecordStamp`); Việt → Anh theo vai trò (bảng dưới).
+- Anh em cần phân biệt dùng **chữ**, không số: `Sao 0..7` → `StarA..StarH`, `Trail 0..6` → `TrailA..TrailG`, `Saga 1..4` → `SagaA..SagaD`.
+- Theo ngữ cảnh cha: `013 Body` trong `ButtonVisual` → `Body`, trong `Card` → `Content`; `030 Body/Floor/Glow` trong `Card` → `CardBody/CardFloor/CardGlow`; `013 Skin` → `Background` (trong `Header` → `Ribbon`).
+- **`013 Header` (Thắng/Thua/Tạm dừng) → `TitleBar`, không phải `Header`**: `UiMotion` chỉ làm tiêu đề nảy khi thẻ có con tên đúng `Header`; đổi thành `Header` sẽ âm thầm thêm hiệu ứng nảy vào ba hộp đó. Muốn thống nhất thì làm riêng.
+- `Main Camera`, `Directional Light`, `EventSystem`, `Canvas`, `GameRoot` giữ nguyên (tag/quy ước Unity).
+
+## Object phân vùng ở root (GameObject rỗng, chỉ Transform)
+Thứ tự: `=========== ENVIRONMENT/CAMERA & LIGHT ===========` · Main Camera · Directional Light · `=========== UI ===========` · EventSystem · Canvas · `=========== GAMEPLAY ===========` · GameRoot (· `WashShow` do code tạo lúc chạy, xếp cuối). **Thứ tự tương đối của 5 object thật giữ nguyên** (không reparent) nên thứ tự `Awake` không đổi. `WashShow` (trước là `036 Wash Show`) chỉ có lúc chạy, không lưu trong scene.
+
+## Code/test đổi (chuỗi tên)
+- Tìm theo tên trong scene: `BoosterHud` (`ButtonVisual/Icon`), `CornerPill` (`Plus`, `Ghost`, `Delta`), `MenuPager` (`Icon`, `Caption`), `NavigationView` (`Plus`, `CoinPill`, `Hearts`, `Coins`, `CoinIcon`, `Amount`).
+- Tên con tạo lúc chạy, nay không số và duy nhất theo vai trò: `CarEyes`, `CarOutline`, `CarShine`, `PlanarShadow`, `MudSkin`, `MudBlob`, `TireTrail`, `ContactShadow`, `CraneRig`, `WashShow`, `FreezeBackdrop`, `FreezeLoad`, `Bit`, `TrayShadow`, `InputBlocker`, `UndoCost`, `UndoGhost`, `Wand`, `WinShow`, tên mesh phố/bóng/cỏ. (Chọn tên có chữ riêng, không `Shadow`/`Eyes` trần, để khỏi trùng tên con trong model xe.)
+- 14 file test sửa đường dẫn theo tên mới (`Buttons027`, `Reward023`, `Hud036`, `WinShow021`, …). Không đổi logic test, không tắt test nào.
+- Không còn chuỗi `"NNN ..."` làm tên object trong `Scripts/` (trừ `CityMap.cs`, tên test tự đặt như `"010 test"`, nhãn nút `120 FPS`, `Debug.Log`).
+
+## Tiêu chí xong + bậc kiểm
+- V2. Scene không còn tên có số/dấu/khoảng trắng dưới Canvas (đã đếm: 0). Không có hai anh em trùng tên (đã kiểm trên bảng đổi tên).
+- So YAML `HEAD` với bản mới: 2016 → 2022 document; chỉ khác `m_Name`, 3 cặp GameObject+Transform phân vùng, và danh sách `SceneRoots`. Không đổi giá trị nào khác (đã kiểm bằng script).
+- EditMode: **877 qua / 0 đỏ / 1 bỏ qua** (bài đo Profiler `Explicit`, vốn bỏ qua).
+- Play trong Editor: vào Play, Console **0 lỗi/0 cảnh báo**; bấm Chơi → hộp Vào màn → Chơi → màn chơi → Tạm dừng chạy đúng, `InputBlocker` sinh ra; chạy `CornerPill.Create` với tên mới cho ô tim và ô xu (có `Plus`) không lỗi; 37 đường dẫn tìm-theo-tên trong scene đều thấy.
+
+## Giả định · Chưa kiểm
+- **Chưa thấy ảnh Game view đúng**: ảnh chụp qua MCP lần này cho khung xanh nhạt/lệch (view nhỏ 322×640, Editor không focus) nên **không dùng làm bằng chứng**. Cần người làm chơi thử: menu (Chọn màn/Home/Cài đặt, ô xu, ô tim, nút Chơi), màn chơi (HUD, booster), hộp Tạm dừng/Thắng/Thua/Kẹt/Rời màn/Vào màn/Mua booster, xe có mắt/viền/bóng, bóng xe và khi thắng (WinShow).
+- Chưa kiểm trên máy thật; chưa kiểm hộp Thắng/Thất bại bằng tay (chỉ kiểm qua test và đường dẫn).
+- `PROJECT.md` còn nhắc nhiều tên cũ (ví dụ `036 Header Fog`, `025 Record Stamp`): đã thêm một dòng "tên cũ → tên mới" trỏ tới phiếu này thay vì sửa từng chỗ.
+
+## Phát hiện ngoài phạm vi (ghi, không sửa)
+- `CoreFeel.prefab` còn tên con tiếng Việt (`Pháo giấy`, `Bọt`, `Nước`, `Hơi và bụi`, `Sao`); prefab VFX, không nằm trong scene lưu sẵn.
+- `CityMap.cs` (chưa theo dõi) còn `"034 Bản đồ màn"` — sửa khi người làm commit file đó.
+- Tooltip/`[Header]` trong config và comment còn nhắc số ticket (không phải tên object).
+
+## Bạn cần hiểu
+- Code tìm con bằng `Find("tên")`: đổi tên trong scene mà không đổi chuỗi trong code thì **không báo lỗi**, chỉ trả null rồi tính năng im lặng hỏng. Vì vậy đổi cả hai trong một đợt và kiểm bằng đường dẫn.
+- Tham chiếu `[SerializeField]` lưu theo fileID nên **đổi tên object không làm hỏng chúng**; chỉ chuỗi tên mới hỏng.
+- Hai object cùng tên anh em là hợp lệ trong Unity nhưng `Find` chỉ lấy cái đầu, nên mỗi tên mà code dùng phải duy nhất.
+
+## Verdict: chưa review (người làm chơi thử trước khi merge)
+
+## Trao đổi
+2026-12-07 06:25 · Claude → Người làm · [BÁO]: xong đổi tên; đã lưu scene và prefab LevelButton, chưa chơi thử trên máy; bảng chi tiết ở `042-bang-doi-ten.md`.

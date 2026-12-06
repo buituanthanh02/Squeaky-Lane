@@ -55,7 +55,7 @@ namespace SqueakyLane.Presentation
         private void BuildGhost()
         {
             var source = icon.GetComponent<Image>();
-            var go = new GameObject("039 Ghost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
+            var go = new GameObject("Ghost", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
             go.layer = gameObject.layer;
             ghost = (RectTransform)go.transform;
             ghost.SetParent(transform, false);
@@ -71,7 +71,7 @@ namespace SqueakyLane.Presentation
             ghostFade.blocksRaycasts = false;
 
             delta = Instantiate(value, ghost, false);
-            delta.name = "039 Delta";
+            delta.name = "Delta";
             var rect = delta.rectTransform;
             UiNodes.Stretch(rect);
             delta.alignment = TextAlignmentOptions.Center;
@@ -83,7 +83,7 @@ namespace SqueakyLane.Presentation
         // Dấu "+" chép sẵn từ ô của menu, chỉ để báo còn mua được. Bấm chỗ nào trong ô cũng gọi onClick.
         public void SetPlus(bool visible, System.Action onClick = null)
         {
-            var plus = transform.Find("039 Plus");
+            var plus = transform.Find("Plus");
             if (plus != null) { plus.gameObject.SetActive(visible); }
             var button = GetComponent<Button>();
             if (button == null) { return; }

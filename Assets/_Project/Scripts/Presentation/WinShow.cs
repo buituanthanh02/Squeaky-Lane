@@ -206,7 +206,7 @@ namespace SqueakyLane.Presentation
                 throw new InvalidOperationException("logo_layout.json rỗng hoặc sai dạng.");
             }
 
-            root = Node("021 WinShow", parent);
+            root = Node("WinShow", parent);
             root.SetSiblingIndex(siblingIndex);
             UiNodes.Stretch(root, 0);
             group = root.gameObject.AddComponent<CanvasGroup>();

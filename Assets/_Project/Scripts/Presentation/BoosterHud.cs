@@ -297,7 +297,7 @@ namespace SqueakyLane.Presentation
             }
 
             highlighted.localScale = Vector3.one * scale;
-            var icon = highlighted.Find("013 ButtonVisual/013 Icon");
+            var icon = highlighted.Find("ButtonVisual/Icon");
             highlightedIcon = icon != null ? icon.GetComponent<Image>() : null;
             if (highlightedIcon != null && cancelIcon != null)
             {

@@ -82,7 +82,7 @@ namespace SqueakyLane.Presentation
             animator.Cancelled += Clear;
             animator.TunnelEntered += OnTunnelEntered;
             animator.TunnelLeft += OnTunnelLeft;
-            if (wash == null) { wash = new GameObject("036 Wash Show").AddComponent<WashShow>(); }
+            if (wash == null) { wash = new GameObject("WashShow").AddComponent<WashShow>(); }
             wash.Initialize(config, camera);
             Clear();
         }

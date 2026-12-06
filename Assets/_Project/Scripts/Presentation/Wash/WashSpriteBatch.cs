@@ -48,7 +48,7 @@ namespace SqueakyLane.Presentation
             colors = new Color32[capacity * 4];
             solid = new int[capacity * 6];
             glow = new int[capacity * 6];
-            mesh = new Mesh { name = "036 Wash Sprites", hideFlags = HideFlags.HideAndDontSave };
+            mesh = new Mesh { name = "WashSprites", hideFlags = HideFlags.HideAndDontSave };
             mesh.MarkDynamic();
         }
 

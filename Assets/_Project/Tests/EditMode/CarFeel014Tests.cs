@@ -132,7 +132,7 @@ namespace SqueakyLane.Tests.EditMode
             animator.Initialize(board, feel, session.State);
             var car = board.Car(0);
             var dirt = Mud(car);
-            Assert.That(dirt.name, Is.EqualTo("014 Mud Blob"));
+            Assert.That(dirt.name, Is.EqualTo("MudBlob"));
             Assert.That(dirt.sharedMaterial, Is.SameAs(solid), "Bẩn hẳn dùng material đặc của cục bùn");
             Assert.That(dirt.gameObject.activeSelf, Is.True);
             Assert.That(car.HasMud, Is.True);

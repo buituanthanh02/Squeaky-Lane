@@ -8,7 +8,7 @@ namespace SqueakyLane.Presentation
     // Đứng yên thì liếc quanh và chớp; đang chạy thì nheo lại. Không biết luật chơi: chỉ nhìn xe đi hay đứng.
     public sealed class CarEyes : MonoBehaviour
     {
-        public const string ChildName = "029 Eyes";
+        public const string ChildName = "CarEyes";
         private const float LowerHidden = 20, LowerBlink = -17, LowerSquint = -36;
 
         private static readonly int PaintId = Shader.PropertyToID("_Paint"), LookId = Shader.PropertyToID("_Look"),

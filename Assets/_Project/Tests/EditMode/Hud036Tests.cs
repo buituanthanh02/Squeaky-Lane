@@ -58,9 +58,9 @@ namespace SqueakyLane.Tests.EditMode
         {
             WithHud((hud, tray) =>
             {
-                var coin = (RectTransform)hud.Find("036 CoinPill");
-                var clock = (RectTransform)hud.Find("013 ClockPill");
-                var level = (RectTransform)hud.Find("013 LevelPill");
+                var coin = (RectTransform)hud.Find("CoinPill");
+                var clock = (RectTransform)hud.Find("ClockPill");
+                var level = (RectTransform)hud.Find("LevelPill");
                 Assert.That(coin, Is.Not.Null, "thiếu ô xu trong scene");
                 // Cả ba neo mép trên, nên so tâm theo khoảng cách tới mép đó.
                 float middle = CentreBelowTop(clock);
@@ -80,19 +80,19 @@ namespace SqueakyLane.Tests.EditMode
         {
             WithHud((hud, tray) =>
             {
-                var moves = hud.Find("013 MovesPill").GetComponent<CanvasGroup>();
+                var moves = hud.Find("MovesPill").GetComponent<CanvasGroup>();
                 Assert.That(moves, Is.Not.Null);
                 Assert.That(moves.alpha, Is.Zero);
 
-                var fog = hud.Find("036 Header Fog");
+                var fog = hud.Find("HeaderFog");
                 Assert.That(fog, Is.Not.Null, "thiếu sương trong scene");
                 Assert.That(fog.GetComponent<Image>().raycastTarget, Is.False);
-                foreach (var name in new[] { "036 Booster Tray", "PauseButton", "036 CoinPill", "013 ClockPill", "013 LevelPill" })
+                foreach (var name in new[] { "BoosterTray", "PauseButton", "CoinPill", "ClockPill", "LevelPill" })
                 {
                     Assert.That(fog.GetSiblingIndex(), Is.LessThan(hud.Find(name).GetSiblingIndex()), name);
                 }
 
-                var skin = hud.Find("013 LevelPill/013 Skin").GetComponent<Image>();
+                var skin = hud.Find("LevelPill/Background").GetComponent<Image>();
                 Assert.That(skin.type, Is.EqualTo(Image.Type.Sliced));
                 var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
                 Assert.That(theme.ClockNormal.name, Is.EqualTo("hud_clock"));
@@ -133,7 +133,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(view, Is.Not.Null);
                 var wired = new SerializedObject(view).FindProperty("hudCoins").objectReferenceValue as Component;
                 Assert.That(wired, Is.Not.Null);
-                Assert.That(wired.transform.IsChildOf(hud.Find("036 CoinPill")), Is.True);
+                Assert.That(wired.transform.IsChildOf(hud.Find("CoinPill")), Is.True);
             });
         }
 
@@ -148,7 +148,7 @@ namespace SqueakyLane.Tests.EditMode
 
         private static RectTransform[] Buttons(Transform hud)
         {
-            var names = new[] { "UndoButton", "029 Freeze", "029 Crane", "029 Solve" };
+            var names = new[] { "UndoButton", "FreezeSlot", "CraneSlot", "SolveSlot" };
             var buttons = new RectTransform[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
@@ -169,7 +169,7 @@ namespace SqueakyLane.Tests.EditMode
                 BoosterHud hud = null;
                 foreach (var root in scene.GetRootGameObjects()) { hud = hud != null ? hud : root.GetComponentInChildren<BoosterHud>(true); }
                 Assert.That(hud, Is.Not.Null);
-                var tray = (RectTransform)hud.transform.Find("036 Booster Tray");
+                var tray = (RectTransform)hud.transform.Find("BoosterTray");
                 Assert.That(tray, Is.Not.Null, "thiếu khay trong scene");
                 check(hud.transform, tray);
             }

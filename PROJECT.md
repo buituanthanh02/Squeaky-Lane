@@ -622,6 +622,7 @@ namespace SqueakyLane.Game
 | 038 | Chuyển cảnh và mở/đóng bảng cho mượt | `038-chuyen-canh` (mở 03/12 từ `036-xe-dep`, vì `main` chưa có 036) | Claude | Chờ người làm chơi thử | — | 030, 036 |
 | 040 | Chạm tự đi; xe về dáng gốc; pháo hoa tuyết Đóng băng | `040-sua-luat` (mở 03/12 từ `038-chuyen-canh`) | Claude, Antigravity | Đang làm; chờ chơi thử | — | 039, 036 |
 | 041 | Chương 2: 25 màn thử mạch độ khó (2-1…2-25), đổi chương trong DEV | `041-chuong-2-level` (mở 04/12 từ `040-sua-luat`) | Claude | Đang làm | — | 029 |
+| 042 | Đổi tên object trong `Play.unity` theo chuẩn (Anh, PascalCase, không số); thêm object phân vùng root. **Tên cũ trong các đoạn PROJECT.md ở trên (ví dụ `016 Hero`, `036 Header Fog`, `025 Record Stamp`, `013 Card`) nay đã đổi: tra bảng `docs/handoff/042-bang-doi-ten.md`** | `042-doi-ten-scene` (mở 07/12 từ đầu `041-chuong-2-level`) | Claude | Chờ người làm chơi thử | — | 041 |
 
 **Kế hoạch từ 008:** `docs/handoff/play-plan.md` thay `core-plan.md` §7–9; 008 gộp logic phiên chơi + hiển thị + điều khiển, có thể commit theo mốc A/B/C, Claude review một lần cuối. 008 chưa có Navigator/điều hướng; phần đó là 009-A. `[CHỐT 22/11]`
 

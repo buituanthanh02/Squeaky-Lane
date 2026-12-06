@@ -189,7 +189,7 @@ namespace SqueakyLane.Presentation
             if (blocker == null)
             {
                 if (!on) { return; }
-                blocker = new GameObject("038 Blocker", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                blocker = new GameObject("InputBlocker", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
                 blocker.GetComponent<LayoutElement>().ignoreLayout = true;
                 blocker.GetComponent<Image>().color = Color.clear;
                 var rect = (RectTransform)blocker.transform;

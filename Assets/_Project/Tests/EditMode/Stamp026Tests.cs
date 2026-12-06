@@ -23,8 +23,8 @@ namespace SqueakyLane.Tests.EditMode
             {
                 var theme = AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
                 var feel = AssetDatabase.LoadAssetAtPath<FeelConfig>("Assets/_Project/Config/FeelConfig.asset");
-                var stamp = Child(card.transform, "025 Record Stamp");
-                var badge = Child(stamp, "Dấu").gameObject.AddComponent<Image>();
+                var stamp = Child(card.transform, "RecordStamp");
+                var badge = Child(stamp, "Stamp").gameObject.AddComponent<Image>();
                 var rect = badge.rectTransform;
                 rect.sizeDelta = new Vector2(190, 230);
                 rect.anchoredPosition = new Vector2(14, -9);
@@ -103,7 +103,7 @@ namespace SqueakyLane.Tests.EditMode
                 {
                     var summary = (ComboSummary)wiring.FindProperty(field).objectReferenceValue;
                     Assert.That(summary, Is.Not.Null, field + ": thiếu trong scene hoặc asset");
-                    var stamp = summary.transform.Find("025 Record Stamp");
+                    var stamp = summary.transform.Find("RecordStamp");
                     Assert.That(stamp, Is.Not.Null, field);
                     var part = new SerializedObject(summary);
                     Assert.That(part.FindProperty("stamp").objectReferenceValue, Is.SameAs(stamp));

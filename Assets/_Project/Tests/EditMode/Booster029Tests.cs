@@ -233,7 +233,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(pager, Is.Not.Null);
                 Assert.That(view, Is.Not.Null);
                 Assert.That(pager.transform.Find("029 Tray"), Is.Null, "không còn khay số màn tách khỏi nút");
-                var play = pager.transform.Find("016 PlayButton");
+                var play = pager.transform.Find("PlayButton");
                 Assert.That(play, Is.Not.Null);
                 var data = new UnityEditor.SerializedObject(view);
                 Assert.That(data.FindProperty("homeButton").objectReferenceValue, Is.EqualTo((Object)play.GetComponent<UnityEngine.UI.Image>()), "thiếu trong scene hoặc asset");
@@ -301,14 +301,14 @@ namespace SqueakyLane.Tests.EditMode
                     var locked = (Sprite)data.FindProperty("lockedBody").objectReferenceValue;
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(open), Is.EqualTo(art + "slot_on.png"), "thiếu trong scene hoặc asset");
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(locked), Is.EqualTo(art + "slot_locked.png"));
-                    var icon = slot.transform.Find("013 ButtonVisual/013 Icon").GetComponent<UnityEngine.UI.Image>();
+                    var icon = slot.transform.Find("ButtonVisual/Icon").GetComponent<UnityEngine.UI.Image>();
                     Assert.That(icon.sprite.name, Is.EqualTo("ic_boost_" + slot.Kind.ToString().ToLowerInvariant()));
-                    var plus = slot.transform.Find("013 ButtonVisual/029 Plus");
+                    var plus = slot.transform.Find("ButtonVisual/Plus");
                     Assert.That(plus.GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("badge_plus"));
                     Assert.That(plus.childCount, Is.Zero, "không còn chữ + tạm chồng lên hình");
                 }
 
-                var undo = hud.transform.Find("UndoButton/013 ButtonVisual/013 Icon").GetComponent<UnityEngine.UI.Image>();
+                var undo = hud.transform.Find("UndoButton/ButtonVisual/Icon").GetComponent<UnityEngine.UI.Image>();
                 Assert.That(undo.sprite.name, Is.EqualTo("ic_boost_undo"));
                 var theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiTheme>("Assets/_Project/Config/UiTheme.asset");
                 Assert.That(UnityEditor.AssetDatabase.GetAssetPath(theme.TutorialDragHand), Is.EqualTo(art + "hand.png"));

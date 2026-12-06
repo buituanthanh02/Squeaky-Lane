@@ -159,13 +159,13 @@ namespace SqueakyLane.Presentation
             if (tabBar != null) { tabBar.Show(position); }
         }
 
-        private static RectTransform Icon(RectTransform tab) => tab != null ? tab.Find("016 Icon") as RectTransform : null;
+        private static RectTransform Icon(RectTransform tab) => tab != null ? tab.Find("Icon") as RectTransform : null;
 
         private static Look Read(RectTransform tab)
         {
             var back = tab.GetComponent<Image>();
             var icon = Icon(tab);
-            var caption = tab.Find("016 Caption") as RectTransform;
+            var caption = tab.Find("Caption") as RectTransform;
             var text = caption != null ? caption.GetComponent<TMP_Text>() : null;
             return new Look
             {
@@ -200,7 +200,7 @@ namespace SqueakyLane.Presentation
                     icon.sizeDelta = iconSizes[i] * (on ? selected.IconScale : 1);
                 }
 
-                var caption = tab.Find("016 Caption") as RectTransform;
+                var caption = tab.Find("Caption") as RectTransform;
                 if (caption == null) { continue; }
                 caption.anchoredPosition = new Vector2(caption.anchoredPosition.x, look.CaptionY);
                 var text = caption.GetComponent<TMP_Text>();

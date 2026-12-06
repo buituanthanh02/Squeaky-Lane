@@ -24,7 +24,7 @@ namespace SqueakyLane.Presentation
             halfLength = bodyLength * .5f;
             if (feel.TrailEnabled && feel.TireTrailMaterial != null)
             {
-                var node = new GameObject("014 Tire Trail");
+                var node = new GameObject("TireTrail");
                 node.transform.SetParent(owner, false);
                 // TransformZ: mặt vệt vuông góc với trục Z của node; xoay Z lên trời để vệt nằm phẳng trên bãi.
                 node.transform.localRotation = Quaternion.Euler(-90, 0, 0);

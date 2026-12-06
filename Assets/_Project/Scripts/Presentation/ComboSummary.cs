@@ -4,7 +4,7 @@ using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
 {
-    // 018/026: con dấu "KỶ LỤC MỚI!" đặt sẵn trên thẻ hộp thoại (object "025 Record Stamp").
+    // 018/026: con dấu "KỶ LỤC MỚI!" đặt sẵn trên thẻ hộp thoại (object "RecordStamp").
     // Vị trí, cỡ, hình, độ nghiêng: chỉnh bằng mắt trong Scene. Code chỉ bật tắt và diễn cú đóng dấu
     // QUANH tư thế đặt sẵn: chờ → dấu rơi từ cao (whoosh) → đập (rung, vòng xung, sao) → phập phồng.
     public sealed class ComboSummary : MonoBehaviour

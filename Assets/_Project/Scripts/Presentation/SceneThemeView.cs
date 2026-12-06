@@ -34,7 +34,7 @@ namespace SqueakyLane.Presentation
             if (theme.TrayEnabled && theme.ContactShadowPrefab != null)
             {
                 var shadow = Instantiate(theme.ContactShadowPrefab, transform, false);
-                shadow.name = "013 Tray Shadow";
+                shadow.name = "TrayShadow";
                 shadow.transform.localPosition = new Vector3(theme.ContactShadowOffset.x,
                     GroundY(theme) + theme.ContactShadowLift, theme.ContactShadowOffset.y);
                 shadow.transform.localScale = new Vector3(level.Cols + 2 * (theme.PavementWidth + theme.GroundShadowSpread),
@@ -70,7 +70,7 @@ namespace SqueakyLane.Presentation
             var mesh = CityBuilder.BuildLane(level, lane, route);
             AddCityPart(mesh, lane.SolidMaterial);
             props[props.Count - 1].GetComponent<MeshRenderer>().SetPropertyBlock(block);
-            var shadow = new GameObject("029 Bóng phố 3D", typeof(MeshFilter), typeof(MeshRenderer));
+            var shadow = new GameObject("CityShadow", typeof(MeshFilter), typeof(MeshRenderer));
             shadow.transform.SetParent(transform, false);
             shadow.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = shadow.GetComponent<MeshRenderer>();
@@ -156,7 +156,7 @@ namespace SqueakyLane.Presentation
         {
             if (streetMesh != null) { Release(streetMesh); }
             streetMesh = BuildStreets(level, theme);
-            var road = new GameObject("016 Streets", typeof(MeshFilter), typeof(MeshRenderer));
+            var road = new GameObject("Streets", typeof(MeshFilter), typeof(MeshRenderer));
             road.transform.SetParent(transform, false);
             road.GetComponent<MeshFilter>().sharedMesh = streetMesh;
             var renderer = road.GetComponent<MeshRenderer>();
@@ -181,7 +181,7 @@ namespace SqueakyLane.Presentation
                 Strip(v, t, uv, new Vector3(x, y, -nearZ), new Vector3(x, y, nearZ), new Vector3(w, 0, 0));
                 Strip(v, t, uv, new Vector3(x, y, farZ), new Vector3(x, y, length), new Vector3(w, 0, 0));
             }
-            var mesh = new Mesh { name = "016 Phố quanh bãi" };
+            var mesh = new Mesh { name = "StreetsAroundLot" };
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;
@@ -392,7 +392,7 @@ namespace SqueakyLane.Presentation
                     Quad(vertices, indices, uv, a, b, c, d, LotSurfaceView.Top + .001f, 2 + (int)gate.Color, columns);
                 }
             }
-            var mesh = new Mesh { name = "013 Cỏ + vỉa hè + sơn cổng" };
+            var mesh = new Mesh { name = "LotGrassAndGatePaint" };
             mesh.SetVertices(vertices); mesh.SetUVs(0, uv); mesh.SetTriangles(indices, 0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;

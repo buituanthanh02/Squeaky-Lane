@@ -114,7 +114,7 @@ namespace SqueakyLane.Presentation
 
         public void RefreshHearts(int count, int max, int secondsToNext)
         {
-            var plus = heartIcon != null ? heartIcon.transform.parent.Find("039 Plus") : null;
+            var plus = heartIcon != null ? heartIcon.transform.parent.Find("Plus") : null;
             if (plus != null) { plus.gameObject.SetActive(count < max); }
             // Chữ trên hình tim đang tắt (chưa có hình tim trơn) thì ghi số tim chung vào dòng bên cạnh.
             bool onHeart = heartCount != null && heartCount.gameObject.activeSelf;
@@ -197,7 +197,7 @@ namespace SqueakyLane.Presentation
             var heartSource = heartIcon.transform.parent;
             Fade(heartSource, Cover(heartPills));
             float coins = Cover(coinPills);
-            Fade(heartSource.parent.Find("023 CoinPill"), coins);
+            Fade(heartSource.parent.Find("CoinPill"), coins);
             if (hudCoins != null) { Fade(hudCoins.transform.parent, coins); }
         }
 
@@ -235,7 +235,7 @@ namespace SqueakyLane.Presentation
             if (panel == null || feel == null || heartCount == null || heartTimer == null || heartIcon == null) { return null; }
             if (!heartPills.TryGetValue(panel, out var pill) || pill == null)
             {
-                pill = CornerPill.Create((RectTransform)heartIcon.transform.parent, panel, "039 Hearts", feel.HeartPillPosition,
+                pill = CornerPill.Create((RectTransform)heartIcon.transform.parent, panel, "Hearts", feel.HeartPillPosition,
                     heartIcon.name, heartIcon.name + "/" + heartCount.name, heartTimer.name, feel);
                 heartPills[panel] = pill;
             }
@@ -248,9 +248,9 @@ namespace SqueakyLane.Presentation
             if (panel == null || feel == null || heartIcon == null) { return; }
             if (!coinPills.TryGetValue(panel, out var pill) || pill == null)
             {
-                var source = heartIcon.transform.parent.parent.Find("023 CoinPill") as RectTransform;
+                var source = heartIcon.transform.parent.parent.Find("CoinPill") as RectTransform;
                 if (source == null) { return; }
-                pill = CornerPill.Create(source, panel, "039 Coins", feel.CoinPillPosition, "Xu", "Số tiền", null, feel);
+                pill = CornerPill.Create(source, panel, "Coins", feel.CoinPillPosition, "CoinIcon", "Amount", null, feel);
                 coinPills[panel] = pill;
             }
 

@@ -106,13 +106,13 @@ namespace SqueakyLane.Tests.EditMode
                 {
                     foreach (var child in item.GetComponentsInChildren<Transform>(true))
                     {
-                        if (child.name == "016 MainMenu") { menu = child; }
+                        if (child.name == "MainMenu") { menu = child; }
                     }
                 }
 
                 Assert.That(menu, Is.Not.Null);
-                int settings = menu.Find("016 MenuSettings").GetSiblingIndex();
-                foreach (var name in new[] { "023 Avatar", "023 CoinPill", "023 LivesPill" })
+                int settings = menu.Find("MenuSettings").GetSiblingIndex();
+                foreach (var name in new[] { "Avatar", "CoinPill", "LivesPill" })
                 {
                     var slot = menu.Find(name);
                     Assert.That(slot, Is.Not.Null, name + ": thiếu trong scene hoặc asset");
@@ -143,21 +143,21 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(nav, Is.Not.Null);
                 var data = new SerializedObject(nav);
                 var settings = ((CanvasGroup)data.FindProperty("menuSettings").objectReferenceValue).transform;
-                var panel = (RectTransform)settings.Find("016 Panel");
+                var panel = (RectTransform)settings.Find("Panel");
                 // 028 (người làm yêu cầu 27/11, thay hộp nhỏ 021): Cài đặt là một trang giãn kín màn.
                 Assert.That(panel.anchorMax.x - panel.anchorMin.x, Is.GreaterThan(.85f), "thiếu trong scene hoặc asset");
                 Assert.That(panel.anchorMax.y - panel.anchorMin.y, Is.GreaterThan(.55f));
-                Assert.That(settings.Find("016 Dim"), Is.Null);
+                Assert.That(settings.Find("Dim"), Is.Null);
                 // 032 (người làm yêu cầu 30/11): dải đầu trang có nút X về trang chủ, dưới là một ô ba công tắc.
-                Assert.That(panel.Find("029 TopBand"), Is.Not.Null, "thiếu trong scene hoặc asset");
-                var close = panel.Find("032 Close");
+                Assert.That(panel.Find("TopBand"), Is.Not.Null, "thiếu trong scene hoặc asset");
+                var close = panel.Find("CloseButton");
                 Assert.That(close, Is.Not.Null, "thiếu trong scene hoặc asset");
                 var closes = data.FindProperty("menuSettingsCloseButtons");
                 Assert.That(closes.arraySize, Is.EqualTo(1), "thiếu trong scene hoặc asset");
                 Assert.That(closes.GetArrayElementAtIndex(0).objectReferenceValue, Is.EqualTo(close.GetComponent<Button>()));
-                Assert.That(close.GetSiblingIndex(), Is.GreaterThan(panel.Find("021 HeaderTab").GetSiblingIndex()), "X vẽ trên biển tiêu đề");
-                var toggles = (RectTransform)panel.Find("021 ToggleBox");
-                var row = new[] { "016 SoundToggle", "032 MusicToggle", "016 HapticsToggle" };
+                Assert.That(close.GetSiblingIndex(), Is.GreaterThan(panel.Find("HeaderTab").GetSiblingIndex()), "X vẽ trên biển tiêu đề");
+                var toggles = (RectTransform)panel.Find("ToggleBox");
+                var row = new[] { "SoundToggle", "MusicToggle", "HapticsToggle" };
                 for (int i = 0; i < row.Length; i++)
                 {
                     var toggle = (RectTransform)panel.Find(row[i]);
@@ -174,15 +174,15 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(panel.Find("019 ReplayTutorial"), Is.Null, "xem lại hướng dẫn chỉ còn ở bảng DEV");
                 // 029: trang Cài đặt dùng ô xanh đậm. 030 (người làm duyệt 30/11): Tạm dừng là bảng nổi nên theo khung chung
                 // của mọi bảng nổi; đừng gán lại bộ màu cũ.
-                var pause = ((CanvasGroup)data.FindProperty("paused").objectReferenceValue).transform.Find("013 Card");
+                var pause = ((CanvasGroup)data.FindProperty("paused").objectReferenceValue).transform.Find("Card");
                 Assert.That(toggles.GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset_navy"), "thiếu trong scene hoặc asset");
                 Assert.That(toggles.GetComponent<Image>().sprite.border.x, Is.GreaterThan(0), "ô phải cắt 9 mảnh");
-                Assert.That(pause.Find("013 Body/013 Toggles").GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset"), "thiếu trong scene hoặc asset");
+                Assert.That(pause.Find("Content/Toggles").GetComponent<Image>().sprite.name, Is.EqualTo("panel_inset"), "thiếu trong scene hoặc asset");
 
-                Assert.That(pause.Find("013 Frame").GetComponent<Image>().sprite.name, Is.EqualTo("frame030_blue"), "thiếu trong scene hoặc asset");
-                Assert.That(pause.Find("013 Header/013 Skin").GetComponent<Image>().sprite.name, Is.EqualTo("ribbon030_blue"));
+                Assert.That(pause.Find("Frame").GetComponent<Image>().sprite.name, Is.EqualTo("frame030_blue"), "thiếu trong scene hoặc asset");
+                Assert.That(pause.Find("TitleBar/Ribbon").GetComponent<Image>().sprite.name, Is.EqualTo("ribbon030_blue"));
                 Assert.That(nav.Pager, Is.Not.Null);
-                var bar = settings.parent.Find("016 NavBar");
+                var bar = settings.parent.Find("NavBar");
                 Assert.That(bar.GetSiblingIndex(), Is.GreaterThan(settings.GetSiblingIndex()), "thanh tab nằm trên trang Cài đặt");
             }
             finally

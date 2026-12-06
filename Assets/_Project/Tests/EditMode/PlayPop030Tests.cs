@@ -122,7 +122,7 @@ namespace SqueakyLane.Tests.EditMode
         public void Scene_HasTheMorphWired()
         {
             var yaml = System.IO.File.ReadAllText("Assets/_Project/Scenes/Play.unity");
-            foreach (var name in new[] { "030 Shade", "030 Rim", "030 Burst" }) { Assert.That(yaml, Does.Contain("m_Name: " + name)); }
+            foreach (var name in new[] { "Shade", "Rim", "Burst" }) { Assert.That(yaml, Does.Contain("m_Name: " + name)); }
             var guid = AssetDatabase.AssetPathToGUID("Assets/_Project/Art/UI/Menu030/menu_pop_bits.png");
             Assert.That(yaml, Does.Contain(guid));
         }

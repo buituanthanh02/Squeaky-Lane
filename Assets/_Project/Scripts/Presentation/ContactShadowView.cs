@@ -18,7 +18,7 @@ namespace SqueakyLane.Presentation
         {
             if (value == null || value.ContactShadowPrefab == null) { return null; }
             var shadow = Instantiate(value.ContactShadowPrefab, root, false).GetComponent<ContactShadowView>();
-            shadow.name = "013 Contact Shadow";
+            shadow.name = "ContactShadow";
             shadow.owner = root;
             shadow.theme = value;
             shadow.footprint = size;

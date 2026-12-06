@@ -78,7 +78,7 @@ namespace SqueakyLane.Tests.EditMode
         {
             show.Play();
             Assert.That(show.Playing, Is.True);
-            var root = (RectTransform)layer.Find("021 WinShow");
+            var root = (RectTransform)layer.Find("WinShow");
             Assert.That(root.GetSiblingIndex(), Is.Zero, "phải nằm dưới bảng thắng");
             var group = root.GetComponent<CanvasGroup>();
             Assert.That(group.blocksRaycasts, Is.True);
@@ -107,7 +107,7 @@ namespace SqueakyLane.Tests.EditMode
             show.Advance(feel.WinShowSkipAfter + .01f);
             show.Skip();
             Assert.That(show.Playing, Is.False);
-            var logo = layer.Find("021 WinShow/Show/Logo");
+            var logo = layer.Find("WinShow/Show/Logo");
             foreach (Transform piece in logo) { Assert.That(piece.GetComponent<Image>().color.a, Is.EqualTo(1).Within(.001f), piece.name); }
         }
 
@@ -121,7 +121,7 @@ namespace SqueakyLane.Tests.EditMode
             }
 
             show.Play();
-            var burst = layer.Find("021 WinShow/Show/Burst").GetComponent<WinBurst>();
+            var burst = layer.Find("WinShow/Show/Burst").GetComponent<WinBurst>();
             Assert.That(burst.raycastTarget, Is.False);
             Assert.That(burst.GetComponent<CanvasRenderer>(), Is.Not.Null, "thiếu CanvasRenderer thì pháo vô hình");
             Assert.That(burst.transform.GetSiblingIndex(), Is.Zero, "logo phải nằm trên pháo");
@@ -161,11 +161,11 @@ namespace SqueakyLane.Tests.EditMode
         public void SecondPlay_ReusesSameObjects()
         {
             show.Play();
-            int children = layer.Find("021 WinShow/Show").childCount;
+            int children = layer.Find("WinShow/Show").childCount;
             show.Hide();
             show.Play();
             Assert.That(layer.childCount, Is.EqualTo(2));
-            Assert.That(layer.Find("021 WinShow/Show").childCount, Is.EqualTo(children));
+            Assert.That(layer.Find("WinShow/Show").childCount, Is.EqualTo(children));
             Assert.That(show.Age, Is.Zero);
         }
     }

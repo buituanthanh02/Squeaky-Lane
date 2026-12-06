@@ -172,7 +172,7 @@ namespace SqueakyLane.Presentation
 
         private void Build(Transform parent, Material shadow)
         {
-            root = new GameObject("036 Crane Rig").transform;
+            root = new GameObject("CraneRig").transform;
             root.SetParent(parent, false);
 
             truck = Group("Truck", root);

@@ -10,7 +10,7 @@ namespace SqueakyLane.Presentation
     // vẽ viền); xe đang được chạm thêm một vòng sáng bên ngoài. Material riêng cho từng xe, tạo một lần, hủy cùng xe.
     public sealed class CarOutline
     {
-        public const string ChildName = "030 Outline";
+        public const string ChildName = "CarOutline";
         private const int RingQueue = (int)RenderQueue.Geometry + 2;
         private static readonly int RefId = Shader.PropertyToID("_Ref"), ColorId = Shader.PropertyToID("_Color"),
             WidthId = Shader.PropertyToID("_Width");

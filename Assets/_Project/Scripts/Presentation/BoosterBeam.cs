@@ -68,7 +68,7 @@ namespace SqueakyLane.Presentation
             bitSpin = new float[count];
             for (int i = 0; i < count; i++)
             {
-                bits[i] = UiNodes.Picture(transform, "040 Bit", sprites[i % sprites.Length]);
+                bits[i] = UiNodes.Picture(transform, "Bit", sprites[i % sprites.Length]);
                 bits[i].enabled = false;
                 // Chia đều vòng tròn rồi lệch nhẹ, cỡ và tầm xa đổi theo chỉ số: lần nào cũng nổ đẹp như nhau.
                 float angle = (i + Mathf.Repeat(i * .618f, 1) * .6f) / count * Mathf.PI * 2;

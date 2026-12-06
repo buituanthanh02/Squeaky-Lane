@@ -171,7 +171,7 @@ namespace SqueakyLane.Tests.EditMode
                 Assert.That(root.transform.childCount, Is.EqualTo(10), "9 props +1 bóng khay, không nhân đôi khi cấu hình lại.");
                 foreach (Transform child in root.transform)
                 {
-                    if (child.name == "013 Tray Shadow") { continue; }
+                    if (child.name == "TrayShadow") { continue; }
                     var bounds = SceneThemeView.LocalBounds(child.gameObject);
                     if (child.name.StartsWith("South"))
                     {

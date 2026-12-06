@@ -37,8 +37,8 @@ namespace SqueakyLane.Presentation
         public static FreezeLoadShow Create(RectTransform parent, FeelConfig feel)
         {
             // Nền tối và vầng sao nằm trước trong cùng cha để vẽ sau lưng biểu tượng.
-            var back = UiNodes.FullArea(parent, "040 Freeze Backdrop");
-            var rect = UiNodes.FullArea(parent, "040 Freeze Load", typeof(CanvasRenderer), typeof(FreezeLoadShow));
+            var back = UiNodes.FullArea(parent, "FreezeBackdrop");
+            var rect = UiNodes.FullArea(parent, "FreezeLoad", typeof(CanvasRenderer), typeof(FreezeLoadShow));
             var show = rect.GetComponent<FreezeLoadShow>();
             show.feel = feel;
             show.BuildBackdrop(back);
@@ -50,16 +50,16 @@ namespace SqueakyLane.Presentation
         private void BuildBackdrop(RectTransform root)
         {
             backdrop = root.gameObject;
-            dim = UiNodes.Picture(root, "Nền tối", null);
+            dim = UiNodes.Picture(root, "Dim", null);
             dim.preserveAspect = false;
             // Chờm ra ngoài vùng an toàn để tối kín cả tai thỏ.
             UiNodes.Stretch(dim.rectTransform, 600);
-            glow = UiNodes.Picture(root, "Quầng", feel.LoadHaloGlow);
+            glow = UiNodes.Picture(root, "Halo", feel.LoadHaloGlow);
             rays = UiNodes.Picture(root, "Tia", feel.LoadHaloRays);
             stars = new Image[feel.LoadHaloStar != null ? feel.LoadStarCount : 0];
             for (int i = 0; i < stars.Length; i++)
             {
-                stars[i] = UiNodes.Picture(root, "Sao", feel.LoadHaloStar);
+                stars[i] = UiNodes.Picture(root, "Star", feel.LoadHaloStar);
             }
 
             glow.enabled = glow.sprite != null;

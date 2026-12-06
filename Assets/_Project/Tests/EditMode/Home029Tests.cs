@@ -37,7 +37,7 @@ namespace SqueakyLane.Tests.EditMode
                 var shine = copy.GetComponentInChildren<ButtonShine>(true);
                 Assert.That(shine, Is.Not.Null, "thiếu trong scene hoặc asset");
                 var button = shine.transform.parent.GetComponent<Image>();
-                Assert.That(shine.transform.parent.name, Is.EqualTo("016 PlayButton"));
+                Assert.That(shine.transform.parent.name, Is.EqualTo("PlayButton"));
                 Assert.That(shine.transform.GetSiblingIndex(), Is.Zero, "chữ và huy hiệu vẽ trên vệt");
                 var overlay = shine.GetComponent<Image>();
                 Assert.That(overlay.material.shader.name, Is.EqualTo("SqueakyLane/UI Shine"), "cắt theo alpha mềm của hình nút");

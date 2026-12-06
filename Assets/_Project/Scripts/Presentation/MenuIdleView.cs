@@ -15,7 +15,7 @@ namespace SqueakyLane.Presentation
             [Range(0f, 1f)] public float Phase;
         }
 
-        [SerializeField, Tooltip("CanvasGroup của 016 MainMenu, nếu trang chủ chỉ ẩn bằng alpha.")]
+        [SerializeField, Tooltip("CanvasGroup của MainMenu, nếu trang chủ chỉ ẩn bằng alpha.")]
         private CanvasGroup menuVisibility;
         [SerializeField, Tooltip("Nhóm xe chứa thân, tròng và mí. Bóng xe là phần tử cùng cấp.")]
         private RectTransform car;

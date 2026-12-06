@@ -57,7 +57,7 @@ namespace SqueakyLane.Presentation
 
         private void Build(BoardView board, CarView car, CarState state, Color tint, FeelConfig feel)
         {
-            var root = new GameObject("036 Undo Ghost " + car.Index);
+            var root = new GameObject("UndoGhost");
             root.layer = car.gameObject.layer;
             var rootTransform = root.transform;
             rootTransform.SetParent(car.transform.parent, false);

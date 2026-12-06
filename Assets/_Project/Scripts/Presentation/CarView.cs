@@ -83,7 +83,7 @@ namespace SqueakyLane.Presentation
         private Material mudSolid;
         private float fadeDuration = 1;
         // 022: bùn dạng lớp phủ, vẽ lại đúng lưới xe nên dính sát thân. Mỗi phần lưới có một renderer phủ đi kèm.
-        private const string MudSkinName = "022 Mud";
+        private const string MudSkinName = "MudSkin";
         private static readonly int MudAmountId = Shader.PropertyToID("_Amount"), MudSizeId = Shader.PropertyToID("_CarSize"),
             MudSeedId = Shader.PropertyToID("_MudSeed"), MudRowXId = Shader.PropertyToID("_CarFromMesh0"),
             MudRowYId = Shader.PropertyToID("_CarFromMesh1"), MudRowZId = Shader.PropertyToID("_CarFromMesh2");
@@ -324,7 +324,7 @@ namespace SqueakyLane.Presentation
             if (source == null) { return; }
             var old = mudOverlay.transform;
             var blob = Instantiate(source, transform, false);
-            blob.name = "014 Mud Blob";
+            blob.name = "MudBlob";
             var renderer = blob.GetComponent<Renderer>();
             if (renderer == null)
             {

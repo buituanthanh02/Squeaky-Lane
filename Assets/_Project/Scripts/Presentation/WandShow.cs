@@ -32,7 +32,7 @@ namespace SqueakyLane.Presentation
                 return null;
             }
 
-            var rect = UiNodes.FullArea(parent, "040 Wand");
+            var rect = UiNodes.FullArea(parent, "Wand");
             var root = rect.gameObject;
             var show = root.AddComponent<WandShow>();
             show.feel = feel;
