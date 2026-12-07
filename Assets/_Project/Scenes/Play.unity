@@ -10125,7 +10125,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: fd9db39eff673a54180747b22fc9abd1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -12680,7 +12680,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: fd9db39eff673a54180747b22fc9abd1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -15436,6 +15436,7 @@ GameObject:
   - component: {fileID: 691991024}
   - component: {fileID: 691991026}
   - component: {fileID: 691991025}
+  - component: {fileID: 691991027}
   m_Layer: 0
   m_Name: HeroFloor
   m_TagString: Untagged
@@ -15501,6 +15502,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 691991023}
   m_CullTransparentMesh: 1
+--- !u!114 &691991027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691991023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: -1000, z: 0, w: -1000}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &694308650
 GameObject:
   m_ObjectHideFlags: 0
@@ -17345,7 +17360,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: fd9db39eff673a54180747b22fc9abd1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -30607,6 +30622,7 @@ GameObject:
   - component: {fileID: 1449192609}
   - component: {fileID: 1449192611}
   - component: {fileID: 1449192610}
+  - component: {fileID: 1449192612}
   m_Layer: 0
   m_Name: HeroFloor
   m_TagString: Untagged
@@ -30672,6 +30688,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1449192608}
   m_CullTransparentMesh: 1
+--- !u!114 &1449192612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1449192608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: -1000, z: 0, w: -1000}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &1456759887
 GameObject:
   m_ObjectHideFlags: 0
@@ -33944,6 +33974,7 @@ GameObject:
   - component: {fileID: 1612797535}
   - component: {fileID: 1612797537}
   - component: {fileID: 1612797536}
+  - component: {fileID: 1612797538}
   m_Layer: 0
   m_Name: HeroFloor
   m_TagString: Untagged
@@ -34009,6 +34040,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1612797534}
   m_CullTransparentMesh: 1
+--- !u!114 &1612797538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612797534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding: {x: 0, y: -1000, z: 0, w: -1000}
+  m_Softness: {x: 0, y: 0}
 --- !u!1 &1612848742
 GameObject:
   m_ObjectHideFlags: 0
@@ -35507,7 +35552,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: -12, y: 22}
-  m_SizeDelta: {x: 104, y: 68}
+  m_SizeDelta: {x: 74, y: 68}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1721509003
 GameObject:
@@ -43640,7 +43685,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: fd9db39eff673a54180747b22fc9abd1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

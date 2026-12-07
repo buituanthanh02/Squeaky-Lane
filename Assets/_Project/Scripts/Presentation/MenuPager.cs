@@ -108,8 +108,8 @@ namespace SqueakyLane.Presentation
         {
             if (!dragging) { return; }
             dragged += pixels;
-            // Quá hai đầu thì chỉ nhích nhẹ để báo hết trang.
-            position = Mathf.Clamp(Current - dragged / Width, -.12f, Count - 1 + .12f);
+            // Hai trang ngoài cùng đứng lại ở mép: ngoài chúng không có tranh, nhích quá là lộ nền trống.
+            position = Mathf.Clamp(Current - dragged / Width, 0, Count - 1);
             Apply();
         }
 
