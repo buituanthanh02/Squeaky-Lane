@@ -137,7 +137,7 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(dirt.gameObject.activeSelf, Is.True);
             Assert.That(car.HasMud, Is.True);
             int flat = 0;
-            foreach (Transform child in car.transform) { if (child.name.StartsWith("Bùn bám") && child.gameObject.activeSelf) { flat++; } }
+            foreach (Transform child in car.transform) { if (child.name.StartsWith("MudOverlay") && child.gameObject.activeSelf) { flat++; } }
             Assert.That(flat, Is.Zero, "Tấm bùn phẳng cũ phải bị thay");
 
             car.PlayFeel(new MoveEvent(MoveEventKind.Spray));
@@ -266,10 +266,10 @@ namespace SqueakyLane.Tests.EditMode
         {
             var station = new GameObject("station");
             var spin = new GameObject("Spin");
-            var rollerN = new GameObject("Roller N");
+            var rollerN = new GameObject("RollerN");
             rollerN.transform.SetParent(station.transform, false);
             spin.transform.SetParent(rollerN.transform, false);
-            var spray = new GameObject("Spray N");
+            var spray = new GameObject("SprayN");
             spray.transform.SetParent(station.transform, false);
             var particles = spray.AddComponent<ParticleSystem>();
             var view = station.AddComponent<WashStationView>();

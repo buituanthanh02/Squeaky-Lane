@@ -595,11 +595,11 @@ namespace SqueakyLane.Presentation
 
         private void CreateBlock(TileColor color)
         {
-            modelRoot = new GameObject("Visual dự phòng").transform;
+            modelRoot = new GameObject("FallbackVisual").transform;
             modelRoot.SetParent(transform, false);
-            blockBody = Box("Thân", Vector3.zero, new Vector3(Length - .18f, .5f, .78f), palette.Car(color), modelRoot);
-            Box("Mui", new Vector3(0, .28f, 0), new Vector3(Length * .5f, .18f, .63f), palette.Wall, modelRoot);
-            mudOverlay = Box("Bùn bám", new Vector3(0, .4f, 0), new Vector3(Length * .6f, .05f, .55f), palette.Mud, transform);
+            blockBody = Box("Body", Vector3.zero, new Vector3(Length - .18f, .5f, .78f), palette.Car(color), modelRoot);
+            Box("Roof", new Vector3(0, .28f, 0), new Vector3(Length * .5f, .18f, .63f), palette.Wall, modelRoot);
+            mudOverlay = Box("MudOverlay", new Vector3(0, .4f, 0), new Vector3(Length * .6f, .05f, .55f), palette.Mud, transform);
             footprint.center = Vector3.zero;
             footprint.size = new Vector3(Length - .18f, .5f, .78f);
         }

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6281004930940769973}
   - component: {fileID: 8968747324110667467}
   m_Layer: 0
-  m_Name: Outer Pad
+  m_Name: OuterPad
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 981347265862113743}
   - component: {fileID: 8559584288717480257}
   m_Layer: 0
-  m_Name: Post R
+  m_Name: PostR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96,7 +96,7 @@ GameObject:
   - component: {fileID: 7279571790204768836}
   - component: {fileID: 5484791414487361879}
   m_Layer: 0
-  m_Name: Brush L
+  m_Name: BrushL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179,7 +179,7 @@ GameObject:
   - component: {fileID: 9092676915319148656}
   - component: {fileID: 7877826270521225529}
   m_Layer: 0
-  m_Name: Brush R
+  m_Name: BrushR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -262,7 +262,7 @@ GameObject:
   - component: {fileID: 6881399351272885145}
   - component: {fileID: 8031849057267521942}
   m_Layer: 0
-  m_Name: Post L
+  m_Name: PostL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

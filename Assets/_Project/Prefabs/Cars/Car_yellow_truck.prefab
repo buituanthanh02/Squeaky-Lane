@@ -427,7 +427,7 @@ GameObject:
   - component: {fileID: 3958111389203790124}
   - component: {fileID: 1312664329032329934}
   m_Layer: 0
-  m_Name: "B\xF9n b\xE1m"
+  m_Name: MudOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

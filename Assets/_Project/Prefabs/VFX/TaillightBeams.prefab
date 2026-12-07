@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7281384204912734792}
   - component: {fileID: 3357686250510435277}
   m_Layer: 0
-  m_Name: Beam L
+  m_Name: BeamL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95,7 +95,7 @@ GameObject:
   - component: {fileID: 6248357175976512091}
   - component: {fileID: 4876458481229839259}
   m_Layer: 0
-  m_Name: Beam R
+  m_Name: BeamR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

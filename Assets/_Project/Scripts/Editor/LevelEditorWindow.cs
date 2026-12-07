@@ -1071,7 +1071,7 @@ namespace SqueakyLane.EditorTools
 
                     var level = LevelDesignIO.Validate(CurrentJson);
                     preview = new PreviewRenderUtility();
-                    var root = new GameObject("Level Editor Preview", typeof(BoardView))
+                    var root = new GameObject("LevelEditorPreview", typeof(BoardView))
                     {
                         hideFlags = HideFlags.HideAndDontSave
                     };

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6927616775536904258}
   - component: {fileID: 2230351581750669308}
   m_Layer: 0
-  m_Name: "Ph\xE1o gi\u1EA5y"
+  m_Name: Confetti
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4842,7 +4842,7 @@ GameObject:
   - component: {fileID: 5761170363206717909}
   - component: {fileID: 4333229627163243851}
   m_Layer: 0
-  m_Name: "B\u1ECDt"
+  m_Name: Foam
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9681,7 +9681,7 @@ GameObject:
   - component: {fileID: 6837699455159093670}
   - component: {fileID: 2525566933654173016}
   m_Layer: 0
-  m_Name: "N\u01B0\u1EDBc"
+  m_Name: Water
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14520,7 +14520,7 @@ GameObject:
   - component: {fileID: 2471653430139020302}
   - component: {fileID: 672017586455652548}
   m_Layer: 0
-  m_Name: "H\u01A1i v\xE0 b\u1EE5i"
+  m_Name: SteamDust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

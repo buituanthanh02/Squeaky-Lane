@@ -27,7 +27,7 @@ namespace SqueakyLane.Presentation
             voices = new AudioSource[count]; voiceCue = new SoundCue[count]; remaining = new float[count]; fadeRate = new float[count];
             nextCue = new float[System.Enum.GetValues(typeof(SoundCue)).Length];
             for (int i = 0; i < voices.Length; i++)
-            { var go = new GameObject("SFX voice " + i); go.transform.SetParent(transform, false); var voice = go.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0; voices[i] = voice; }
+            { var go = new GameObject("SfxVoice_" + i); go.transform.SetParent(transform, false); var voice = go.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0; voices[i] = voice; }
         }
         private void Preload(SoundCue cue)
         {

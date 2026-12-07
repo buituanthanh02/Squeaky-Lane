@@ -303,7 +303,7 @@ namespace SqueakyLane.Presentation
             Part(PrimitiveType.Cube, head, new Vector3(0, .02f, 0), new Vector3(.9f, .18f, .42f), Teal);
             for (int i = 0; i < fingers.Length; i++)
             {
-                var finger = Group("Finger " + i, head);
+                var finger = Group("Finger_" + i, head);
                 float inward = (i & 2) == 0 ? -1 : 1;
                 Part(PrimitiveType.Cube, finger, new Vector3(0, .0f, inward * .14f), new Vector3(.14f, .13f, .34f), Yellow);
                 Part(PrimitiveType.Cube, finger, new Vector3(0, -.2f, 0), new Vector3(.14f, .34f, .13f), Yellow);
@@ -318,7 +318,7 @@ namespace SqueakyLane.Presentation
             Object.Instantiate(theme.CraneHubPrefab, head, false);
             for (int i = 0; i < fingers.Length; i++)
             {
-                var finger = Group("Finger " + i, head);
+                var finger = Group("Finger_" + i, head);
                 Object.Instantiate(theme.CraneArmPrefab, finger, false);
                 fingers[i] = finger;
             }

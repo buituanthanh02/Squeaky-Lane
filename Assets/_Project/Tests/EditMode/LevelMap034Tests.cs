@@ -155,7 +155,7 @@ namespace SqueakyLane.Tests.EditMode
         {
             foreach (var button in copy.GetComponentsInChildren<Button>(true))
             {
-                if (button.name == "Level " + id) { return button; }
+                if (button.name == "LevelButton_" + id) { return button; }
             }
 
             Assert.Fail("không thấy nút màn " + id);

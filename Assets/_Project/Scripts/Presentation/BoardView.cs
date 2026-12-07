@@ -122,7 +122,7 @@ namespace SqueakyLane.Presentation
             washStations.Clear(); washGates.Clear(); colorGates.Clear();
             switchWalls.Clear(); switchWallCells.Clear();
             if (labelFont == null) labelFont = Font.CreateDynamicFontFromOSFont(new[] { "Arial", "Roboto", "Droid Sans", "sans-serif" }, 24);
-            content = new GameObject("Board Runtime"); content.transform.SetParent(transform, false);
+            content = new GameObject("BoardRuntime"); content.transform.SetParent(transform, false);
             PlanarShadow.SetPlane(transform.TransformPoint(new Vector3(0, LotSurfaceView.Top, 0)).y);
             var surface = SpawnMechanic(MechanicKind.Surface, Vector3.zero);
             hasSurface = surface != null;
@@ -134,21 +134,21 @@ namespace SqueakyLane.Presentation
             else
             {
                 for (int r = 0; r < level.Rows; r++) for (int c = 0; c < level.Cols; c++)
-                    Box("Ô " + r + "," + c, Cell(r, c, -.08f), new Vector3(.97f, .14f, .97f), palette.Floor);
+                    Box("Cell_" + r + "," + c, Cell(r, c, -.08f), new Vector3(.97f, .14f, .97f), palette.Floor);
             }
             for (int i = 0; i < level.Cols; i++) { Edge(GateEdge.Top, i); Edge(GateEdge.Bottom, i); }
             for (int i = 0; i < level.Rows; i++) { Edge(GateEdge.Left, i); Edge(GateEdge.Right, i); }
             foreach (var p in level.Cones)
             {
                 if (SpawnMechanic(MechanicKind.Cone, Cell(p.R, p.C, LotSurfaceView.Top)) == null)
-                    Box("Cọc", Cell(p.R, p.C, .24f), new Vector3(.65f, .5f, .65f), palette.Cone);
+                    Box("Cone", Cell(p.R, p.C, .24f), new Vector3(.65f, .5f, .65f), palette.Cone);
             }
             muds = new GameObject[level.Muds.Count];
             for (int i = 0; i < muds.Length; i++)
             {
                 var p = level.Muds[i];
                 var visual = SpawnMechanic(MechanicKind.Mud, Cell(p.R, p.C, LotSurfaceView.Top));
-                muds[i] = visual != null ? visual.gameObject : Box("Bùn", Cell(p.R, p.C, .015f), new Vector3(.85f, .035f, .85f), palette.Mud).gameObject;
+                muds[i] = visual != null ? visual.gameObject : Box("Mud", Cell(p.R, p.C, .015f), new Vector3(.85f, .035f, .85f), palette.Mud).gameObject;
             }
             foreach (var p in level.Sprays)
             {
@@ -156,9 +156,9 @@ namespace SqueakyLane.Presentation
                 var washView = station != null ? station.GetComponent<WashStationView>() : null;
                 if (washView != null) { washStations[p.R * level.Cols + p.C] = washView; continue; }
                 if (station != null) { station.gameObject.SetActive(false); Release(station.gameObject); }
-                Box("Vòi xịt", Cell(p.R, p.C, .04f), new Vector3(.65f, .07f, .65f), palette.Car(TileColor.Water)); Label("~", Cell(p.R, p.C, .1f));
+                Box("Sprayer", Cell(p.R, p.C, .04f), new Vector3(.65f, .07f, .65f), palette.Car(TileColor.Water)); Label("~", Cell(p.R, p.C, .1f));
             }
-            foreach (var p in level.Paints) Box("Sơn", Cell(p.R, p.C, .035f), new Vector3(.8f, .05f, .8f), palette.Car(p.Color));
+            foreach (var p in level.Paints) Box("Paint", Cell(p.R, p.C, .035f), new Vector3(.8f, .05f, .8f), palette.Car(p.Color));
             tableViews.Clear();
             foreach (var p in level.Tables)
             {
@@ -166,7 +166,7 @@ namespace SqueakyLane.Presentation
                 tableViews.Add(table);
                 if (table == null)
                 {
-                    Box("Bàn xoay", Cell(p.R + .5f, p.C + .5f, .02f), new Vector3(1.95f, .04f, 1.95f), palette.Table);
+                    Box("Turntable", Cell(p.R + .5f, p.C + .5f, .02f), new Vector3(1.95f, .04f, 1.95f), palette.Table);
                     Label("↻", Cell(p.R + .5f, p.C + .5f, .8f));
                 }
             }
@@ -176,13 +176,13 @@ namespace SqueakyLane.Presentation
             {
                 var p = level.Lights[i];
                 lightViews[i] = SpawnMechanic(MechanicKind.TrafficLight, Cell(p.R, p.C, LotSurfaceView.Top));
-                if (lightViews[i] == null) lights[i] = Box("Đèn", Cell(p.R, p.C, .12f), new Vector3(.75f, .23f, .75f), palette.Closed);
+                if (lightViews[i] == null) lights[i] = Box("TrafficLight", Cell(p.R, p.C, .12f), new Vector3(.75f, .23f, .75f), palette.Closed);
             }
             barriers = new Renderer[level.Barriers.Count];
-            for (int i = 0; i < barriers.Length; i++) { var p = level.Barriers[i]; barriers[i] = Box("Barie", Cell(p.R, p.C, .18f), new Vector3(.9f, .35f, .3f), palette.Closed); Label(p.Need.ToString(), Cell(p.R, p.C, .5f)); }
+            for (int i = 0; i < barriers.Length; i++) { var p = level.Barriers[i]; barriers[i] = Box("Barrier", Cell(p.R, p.C, .18f), new Vector3(.9f, .35f, .3f), palette.Closed); Label(p.Need.ToString(), Cell(p.R, p.C, .5f)); }
             foreach (var p in level.Switches)
             {
-                Box("Chốt", Cell(p.R, p.C, .03f), new Vector3(.65f, .06f, .65f), palette.Table); Label("A/B", Cell(p.R, p.C, .1f));
+                Box("Switch", Cell(p.R, p.C, .03f), new Vector3(.65f, .06f, .65f), palette.Table); Label("A/B", Cell(p.R, p.C, .1f));
                 AddSwitchWalls(p.A, "A"); AddSwitchWalls(p.B, "B");
             }
             for (int i = 0; i < level.Portals.Count; i++) { var p = level.Portals[i]; Face(p.A, (i + 1).ToString(), i); Face(p.B, (i + 1).ToString(), i); }
@@ -198,9 +198,9 @@ namespace SqueakyLane.Presentation
                 }
                 else
                 {
-                    var core = Box("Trụ xoay " + i, Cell(p.R, p.C, .22f), new Vector3(.75f, .42f, .75f), palette.Portal);
+                    var core = Box("Pivot_" + i, Cell(p.R, p.C, .22f), new Vector3(.75f, .42f, .75f), palette.Portal);
                     turning = core.transform;
-                    var arm = Box("Hướng trụ", Cell(p.R, p.C, .47f), new Vector3(.15f, .07f, .95f), palette.Wall);
+                    var arm = Box("PivotArm", Cell(p.R, p.C, .47f), new Vector3(.15f, .07f, .95f), palette.Wall);
                     arm.transform.SetParent(core.transform, true);
                 }
                 pylons[i] = turning;
@@ -209,7 +209,7 @@ namespace SqueakyLane.Presentation
                 string link = (level.Portals.Count + 1 + i).ToString();
                 int colorA = level.Portals.Count + i * 2, colorB = colorA + 1;
                 Face(p.To[0], link + "A", colorA); Face(p.To[1], link + "B", colorB);
-                if (visual != null && TintFace(turning, "Face A", colorA) && TintFace(turning, "Face B", colorB)) { continue; }
+                if (visual != null && TintFace(turning, "FaceA", colorA) && TintFace(turning, "FaceB", colorB)) { continue; }
                 float labelY = visual != null ? Mathf.Max(mechanicCatalog.Settings.pylonLabelHeight,
                     mechanicCatalog.Settings.pylonDiscHeight + mechanicCatalog.Settings.pylonDoorHeight + mechanicCatalog.Settings.overlayLift) : .85f;
                 float labelZ = visual != null ? mechanicCatalog.Settings.pylonEntryOffset : .55f;
@@ -222,7 +222,7 @@ namespace SqueakyLane.Presentation
                 var color = state.CarAt(i).Color;
                 var prefab = carCatalog != null ? carCatalog.Prefab(color, definitionCar.Truck) : null;
                 var root = CarView.Usable(prefab, definitionCar.Len) ? Instantiate(prefab, content.transform, false) : new GameObject();
-                root.name = "Xe " + (i + 1);
+                root.name = "Car_" + (i + 1);
                 root.transform.SetParent(content.transform, false);
                 var view = root.GetComponent<CarView>();
                 if (view == null) view = root.AddComponent<CarView>();
@@ -284,7 +284,7 @@ namespace SqueakyLane.Presentation
                     Cell(r, c, LotSurfaceView.Top), water ? 0 : (int)gate.Value.Color, yaw) != null) return;
             }
             else if (hasSurface) { return; }
-            Box(gate.HasValue ? "Cổng " + gate.Value.Color : "Viền", Cell(r, c, .14f), horizontal ? new Vector3(.97f, .28f, .22f) : new Vector3(.22f, .28f, .97f), gate.HasValue ? palette.Car(gate.Value.Color) : palette.Wall);
+            Box(gate.HasValue ? "Gate_" + gate.Value.Color : "Wall", Cell(r, c, .14f), horizontal ? new Vector3(.97f, .28f, .22f) : new Vector3(.22f, .28f, .97f), gate.HasValue ? palette.Car(gate.Value.Color) : palette.Wall);
         }
         // 030: cổng cọc chổi đặt gốc ở tâm mép bãi, +Z hướng ra ngoài ở cả bốn cạnh. Prefab cũ (không có GateView)
         // thì trả false để dựng theo chỗ đặt trước đây.
@@ -347,7 +347,7 @@ namespace SqueakyLane.Presentation
             var visual = SpawnMechanic(MechanicKind.Portal, Cell(p.R, p.C, LotSurfaceView.Top) + offset,
                 colorIndex % count, p.Side == Side.N ? 0 : p.Side == Side.S ? 180 : p.Side == Side.E ? 90 : -90); // +Z của cổng hướng ra ngoài mặt
             if (visual != null) { return; } // màu của prefab đã nói cổng nào nối với cổng nào
-            Box("Portal " + link, pos, horizontal ? new Vector3(.82f, .3f, .12f) : new Vector3(.12f, .3f, .82f), palette.Portal); Label(link, pos + Vector3.up * .23f);
+            Box("Portal_" + link, pos, horizontal ? new Vector3(.82f, .3f, .12f) : new Vector3(.12f, .3f, .82f), palette.Portal); Label(link, pos + Vector3.up * .23f);
         }
         private MechanicView SpawnMechanic(MechanicKind kind, Vector3 position, int variant = 0, float yaw = 0)
         {
@@ -410,7 +410,7 @@ namespace SqueakyLane.Presentation
             for (int i = 0; i < cells.Count; i++)
             {
                 var p = cells[i]; if (!level.Contains(p.R, p.C)) continue;
-                switchWallCells.Add(p); switchWalls.Add(Box("Barie " + label, Cell(p.R, p.C, .2f), new Vector3(.85f, .4f, .17f), palette.Closed));
+                switchWallCells.Add(p); switchWalls.Add(Box("Barrier_" + label, Cell(p.R, p.C, .2f), new Vector3(.85f, .4f, .17f), palette.Closed));
                 Label(label, Cell(p.R, p.C, .48f));
             }
         }

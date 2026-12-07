@@ -227,7 +227,7 @@ namespace SqueakyLane.Presentation
             if (secondHand == null)
             {
                 secondHand = Instantiate(hand, hand.transform.parent, false);
-                secondHand.name = hand.name + " 2";
+                secondHand.name = hand.name + "Second";
                 secondHand.transform.SetSiblingIndex(hand.transform.GetSiblingIndex() + 1);
             }
 

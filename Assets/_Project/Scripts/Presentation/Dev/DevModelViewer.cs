@@ -51,10 +51,10 @@ namespace SqueakyLane.Presentation
             feel = config;
             palette = colors;
             Collect(mechanics);
-            stage = new GameObject("Dev Model Stage");
+            stage = new GameObject("DevModelStage");
             stage.transform.position = Stage;
             var ground = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ground.name = "Đế";
+            ground.name = "Pedestal";
             Release(ground.GetComponent<Collider>());
             ground.transform.SetParent(stage.transform, false);
             ground.transform.localPosition = new Vector3(0, -.06f, 0);
@@ -65,7 +65,7 @@ namespace SqueakyLane.Presentation
             block.SetColor("_Color", new Color32(125, 135, 182, 255));
             surface.SetPropertyBlock(block);
 
-            view = new GameObject("Dev Model Camera").AddComponent<Camera>();
+            view = new GameObject("DevModelCamera").AddComponent<Camera>();
             view.transform.SetParent(stage.transform, false);
             view.orthographic = true;
             view.depth = 20;

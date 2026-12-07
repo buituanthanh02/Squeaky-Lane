@@ -240,7 +240,7 @@ namespace SqueakyLane.Presentation
 
         private Image Create(int index)
         {
-            var item = new GameObject("Coin " + index, typeof(RectTransform));
+            var item = new GameObject("Coin_" + index, typeof(RectTransform));
             item.layer = flyLayer.gameObject.layer;
             var rect = (RectTransform)item.transform;
             rect.SetParent(flyLayer, false);

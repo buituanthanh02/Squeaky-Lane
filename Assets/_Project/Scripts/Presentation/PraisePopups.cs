@@ -161,14 +161,14 @@ namespace SqueakyLane.Presentation
 
         private Item Create(int index)
         {
-            var root = Node("Praise " + index, layer);
+            var root = Node("Praise_" + index, layer);
             root.anchorMin = root.anchorMax = new Vector2(.5f, .5f);
             var group = root.gameObject.AddComponent<CanvasGroup>();
             group.interactable = group.blocksRaycasts = false;
             var sparks = new RectTransform[Sparks];
             for (int i = 0; i < Sparks; i++)
             {
-                sparks[i] = Node("Spark " + i, root);
+                sparks[i] = Node("Spark_" + i, root);
                 sparks[i].sizeDelta = Vector2.one * theme.PraiseSparkSize;
                 var image = sparks[i].gameObject.AddComponent<Image>();
                 image.sprite = theme.ComboSpark;

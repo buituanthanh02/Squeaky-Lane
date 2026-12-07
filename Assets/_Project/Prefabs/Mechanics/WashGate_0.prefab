@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 4337365554155073799}
   - component: {fileID: 5755488038152462411}
   m_Layer: 0
-  m_Name: Post FR
+  m_Name: PostFR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -254,7 +254,7 @@ GameObject:
   - component: {fileID: 4632672776669416460}
   - component: {fileID: 3712589180990742782}
   m_Layer: 0
-  m_Name: Arch Back
+  m_Name: ArchBack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -337,7 +337,7 @@ GameObject:
   - component: {fileID: 344976745822389162}
   - component: {fileID: 3712846115252079544}
   m_Layer: 0
-  m_Name: Post FL
+  m_Name: PostFL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -420,7 +420,7 @@ GameObject:
   - component: {fileID: 3780668200388039003}
   - component: {fileID: 5926260533725595725}
   m_Layer: 0
-  m_Name: Post BR
+  m_Name: PostBR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -586,7 +586,7 @@ GameObject:
   - component: {fileID: 6575336461193268580}
   - component: {fileID: 5105434973454086834}
   m_Layer: 0
-  m_Name: Bubble Badge
+  m_Name: BubbleBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -752,7 +752,7 @@ GameObject:
   - component: {fileID: 364449065792848193}
   - component: {fileID: 9166854435923233696}
   m_Layer: 0
-  m_Name: Spray L
+  m_Name: SprayL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5580,7 +5580,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4682663899210210416}
   m_Layer: 0
-  m_Name: Roller L
+  m_Name: RollerL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5614,7 +5614,7 @@ GameObject:
   - component: {fileID: 1940323571639387745}
   - component: {fileID: 3835854908544181139}
   m_Layer: 0
-  m_Name: Arch Front
+  m_Name: ArchFront
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10526,7 +10526,7 @@ GameObject:
   m_Component:
   - component: {fileID: 714173515816223677}
   m_Layer: 0
-  m_Name: Roller Top
+  m_Name: RollerTop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10560,7 +10560,7 @@ GameObject:
   - component: {fileID: 8939590318029146544}
   - component: {fileID: 448490907251806642}
   m_Layer: 0
-  m_Name: Post BL
+  m_Name: PostBL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10641,7 +10641,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6329023131728622062}
   m_Layer: 0
-  m_Name: Roller R
+  m_Name: RollerR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10675,7 +10675,7 @@ GameObject:
   - component: {fileID: 5666417302852504299}
   - component: {fileID: 7433313186214190336}
   m_Layer: 0
-  m_Name: Spray R
+  m_Name: SprayR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15505,7 +15505,7 @@ GameObject:
   - component: {fileID: 7143022287182970615}
   - component: {fileID: 1980914352127652940}
   m_Layer: 0
-  m_Name: Spray Top
+  m_Name: SprayTop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20418,7 +20418,7 @@ GameObject:
   - component: {fileID: 1077272251201176987}
   - component: {fileID: 306253901494234162}
   m_Layer: 0
-  m_Name: Pad Rim
+  m_Name: PadRim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4642128608747727380}
   - component: {fileID: 6559550557456292739}
   m_Layer: 0
-  m_Name: Entry Arrows
+  m_Name: EntryArrows
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -216,7 +216,7 @@ GameObject:
   - component: {fileID: 7723740518648310298}
   - component: {fileID: 6914467442884617685}
   m_Layer: 0
-  m_Name: Face A
+  m_Name: FaceA
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -299,7 +299,7 @@ GameObject:
   - component: {fileID: 7891608862530293229}
   - component: {fileID: 7668401305744370695}
   m_Layer: 0
-  m_Name: Face B
+  m_Name: FaceB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -464,7 +464,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6463607467395102196}
   m_Layer: 0
-  m_Name: Moving Part
+  m_Name: MovingPart
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

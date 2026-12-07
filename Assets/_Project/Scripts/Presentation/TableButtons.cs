@@ -52,7 +52,7 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            root = new GameObject("Nút bàn xoay", typeof(RectTransform));
+            root = new GameObject("TurntableButtons", typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
             root.transform.SetAsFirstSibling(); // Dialog/fade luôn nằm trên nút chơi.
             var rootRect = root.GetComponent<RectTransform>();
@@ -69,7 +69,7 @@ namespace SqueakyLane.Presentation
             for (int i = 0; i < count; i++)
             {
                 int table = i;
-                var go = new GameObject("Vùng chạm bàn xoay", typeof(RectTransform), typeof(Image), typeof(Button));
+                var go = new GameObject("TurntableTapArea", typeof(RectTransform), typeof(Image), typeof(Button));
                 go.transform.SetParent(root.transform, false);
                 go.GetComponent<Image>().color = Color.clear;
                 var button = go.GetComponent<Button>();
@@ -223,7 +223,7 @@ namespace SqueakyLane.Presentation
 
         private Graphic CreateBadge(RectTransform parent, Sprite sprite)
         {
-            var node = new GameObject("Huy hiệu xoay", typeof(RectTransform));
+            var node = new GameObject("RotateBadge", typeof(RectTransform));
             var rect = (RectTransform)node.transform;
             rect.SetParent(parent, false);
             Vector2 inset = Vector2.one * ((1 - badgeRatio) * .5f);

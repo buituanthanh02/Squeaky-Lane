@@ -18,7 +18,7 @@ namespace SqueakyLane.Tests.EditMode
             var prefab = catalog.Prefab(MechanicKind.WashStation, 0);
             Assert.That(prefab.name, Is.EqualTo("WashRoof_0"), "thiếu trong scene hoặc asset");
             Assert.That(prefab.GetComponent<MechanicOcclusion>().IsConfigured, Is.True);
-            Assert.That(prefab.transform.Find("Idle Bubbles").GetComponent<ParticleSystem>().main.loop, Is.True);
+            Assert.That(prefab.transform.Find("IdleBubbles").GetComponent<ParticleSystem>().main.loop, Is.True);
 
             var root = new GameObject("roof test");
             var feel = ScriptableObject.CreateInstance<FeelConfig>();

@@ -60,8 +60,8 @@ namespace SqueakyLane.Tests.EditMode
             var level = builder.Build();
             LogAssert.Expect(LogType.Warning, new Regex("MechanicCatalog thiếu prefab hợp lệ"));
             board.Build(level, GameState.Initial(level), palette, null, catalog);
-            Assert.That(root.GetComponentsInChildren<Renderer>().Any(r => r.name == "Cọc"), Is.True);
-            Assert.That(root.GetComponentsInChildren<Renderer>().Any(r => r.name == "Cổng Pink"), Is.True);
+            Assert.That(root.GetComponentsInChildren<Renderer>().Any(r => r.name == "Cone"), Is.True);
+            Assert.That(root.GetComponentsInChildren<Renderer>().Any(r => r.name == "Gate_Pink"), Is.True);
             board.Build(level, GameState.Initial(level), palette, null, catalog);
             LogAssert.NoUnexpectedReceived();
         }
@@ -74,8 +74,8 @@ namespace SqueakyLane.Tests.EditMode
             surface.GetComponent<Renderer>().sharedMaterials = new[] { material, material, material };
             Template(MechanicKind.Mud);
             var light = Template(MechanicKind.TrafficLight);
-            var red = new GameObject("Red + stop line");
-            var green = new GameObject("Green + stop line");
+            var red = new GameObject("RedStopLine");
+            var green = new GameObject("GreenStopLine");
             red.transform.SetParent(light.transform, false);
             green.transform.SetParent(light.transform, false);
             light.Configure(MechanicKind.TrafficLight, null, red, green);
@@ -98,17 +98,17 @@ namespace SqueakyLane.Tests.EditMode
             var lightView = views.Single(v => v.Kind == MechanicKind.TrafficLight);
             var pylonView = views.Single(v => v.Kind == MechanicKind.Pylon);
             var mud = views.Single(v => v.Kind == MechanicKind.Mud);
-            Assert.That(lightView.transform.Find("Green + stop line").gameObject.activeSelf, Is.True);
+            Assert.That(lightView.transform.Find("GreenStopLine").gameObject.activeSelf, Is.True);
             session.Apply(new SolverMove(SolverMoveKind.RotatePylon, 0));
             board.RefreshMechanics(session.State);
-            Assert.That(lightView.transform.Find("Red + stop line").gameObject.activeSelf, Is.True);
+            Assert.That(lightView.transform.Find("RedStopLine").gameObject.activeSelf, Is.True);
             Assert.That(Quaternion.Angle(pylonView.MovingPart.localRotation, Quaternion.Euler(0, -90, 0)), Is.LessThan(.001f));
             board.ConsumeMud(0);
             Assert.That(mud.gameObject.activeSelf, Is.False);
             board.SetPylon(0, -45); // Animation đang dở; Snap sau Undo phải về đúng trạng thái.
             board.Snap(before);
             Assert.That(mud.gameObject.activeSelf, Is.True);
-            Assert.That(lightView.transform.Find("Green + stop line").gameObject.activeSelf, Is.True);
+            Assert.That(lightView.transform.Find("GreenStopLine").gameObject.activeSelf, Is.True);
             Assert.That(Quaternion.Angle(pylonView.MovingPart.localRotation, Quaternion.identity), Is.LessThan(.001f));
             Assert.That(root.GetComponentsInChildren<Renderer>(true).Where(r => r.GetComponent<TextMesh>() == null)
                 .All(r => r.sharedMaterials.All(m => m == material)), Is.True);
@@ -212,7 +212,7 @@ namespace SqueakyLane.Tests.EditMode
             var template = Template(MechanicKind.Pylon);
             var moving = new GameObject("Moving").transform;
             moving.SetParent(template.transform, false);
-            foreach (var name in new[] { "Face A", "Face B" })
+            foreach (var name in new[] { "FaceA", "FaceB" })
             {
                 var face = new GameObject(name, typeof(MeshRenderer));
                 face.transform.SetParent(moving, false);
@@ -237,9 +237,9 @@ namespace SqueakyLane.Tests.EditMode
             var view = root.GetComponentsInChildren<MechanicView>().Single(v => v.Kind == MechanicKind.Pylon);
             var block = new MaterialPropertyBlock();
             var colors = catalog.Settings.portalColors;
-            view.MovingPart.Find("Face A").GetComponent<Renderer>().GetPropertyBlock(block);
+            view.MovingPart.Find("FaceA").GetComponent<Renderer>().GetPropertyBlock(block);
             Assert.That((Vector4)block.GetColor("_Color"), Is.EqualTo((Vector4)colors[0]));
-            view.MovingPart.Find("Face B").GetComponent<Renderer>().GetPropertyBlock(block);
+            view.MovingPart.Find("FaceB").GetComponent<Renderer>().GetPropertyBlock(block);
             Assert.That((Vector4)block.GetColor("_Color"), Is.EqualTo((Vector4)colors[1]));
             var portals = root.GetComponentsInChildren<MechanicView>().Where(v => v.Kind == MechanicKind.Portal).ToArray();
             Assert.That(portals.Length, Is.EqualTo(2));

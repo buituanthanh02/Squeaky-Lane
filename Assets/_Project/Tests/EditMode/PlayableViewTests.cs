@@ -259,7 +259,7 @@ namespace SqueakyLane.Tests.EditMode
                     if (view.Kind != MechanicKind.ColorGate && view.Kind != MechanicKind.WaterGate && view.Kind != MechanicKind.WashGate) { continue; }
                     foreach (var mesh in view.GetComponentsInChildren<MeshRenderer>())
                     {
-                        if (mesh.name == "Pad" || mesh.name == "Pad Rim" || mesh.GetComponentInParent<ContactShadowView>() != null) { continue; }
+                        if (mesh.name == "Pad" || mesh.name == "PadRim" || mesh.GetComponentInParent<ContactShadowView>() != null) { continue; }
                         AssertInViewport(camera, viewport, mesh.bounds);
                     }
                 }

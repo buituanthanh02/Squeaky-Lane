@@ -33,7 +33,7 @@ namespace SqueakyLane.Tests.EditMode
             // Prefab giả: chỉ cần MechanicView loại WashGate + WashStationView + một chổi đứng (Spin xoay để X local chỉ lên).
             gatePrefab = new GameObject("WashGate test");
             gatePrefab.AddComponent<MechanicView>().Configure(MechanicKind.WashGate);
-            var roller = new GameObject("Roller L");
+            var roller = new GameObject("RollerL");
             roller.transform.SetParent(gatePrefab.transform, false);
             var spin = new GameObject("Spin");
             spin.transform.SetParent(roller.transform, false);
@@ -182,7 +182,7 @@ namespace SqueakyLane.Tests.EditMode
         public void StandingRollerSpinsAroundItsOwnAxis()
         {
             var view = gatePrefab.GetComponent<WashStationView>();
-            var spin = gatePrefab.transform.Find("Roller L/Spin");
+            var spin = gatePrefab.transform.Find("RollerL/Spin");
             var rest = spin.localRotation;
             var longAxis = spin.TransformDirection(Vector3.right);
             view.Begin(.5f, 360);

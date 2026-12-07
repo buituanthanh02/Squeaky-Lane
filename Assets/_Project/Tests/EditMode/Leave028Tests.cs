@@ -197,7 +197,7 @@ namespace SqueakyLane.Tests.EditMode
             try
             {
                 var view = station.GetComponent<WashStationView>();
-                var bubbles = station.transform.Find("Idle Bubbles").GetComponent<ParticleSystem>();
+                var bubbles = station.transform.Find("IdleBubbles").GetComponent<ParticleSystem>();
                 float full = bubbles.main.startSize.constantMax;
                 view.Configure(feel);
                 Assert.That(bubbles.emission.rateOverTime.constant, Is.EqualTo(feel.WashIdleBubbleRate).Within(.001f));

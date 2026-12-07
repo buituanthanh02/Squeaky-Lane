@@ -6,7 +6,7 @@ namespace SqueakyLane.Presentation
 {
     // 014: trạm rửa ở ô vòi xịt; 015: dùng chung cho hầm rửa ở cổng nước (WashGate_0). Chỉ là hình: chổi lăn quay và hệ hạt bọt khi xe bò qua; luật vẫn do Core quyết.
     // Prefab do Codex dựng (Art), Claude gắn script này. Tìm phần tử theo tên để prefab không phải gán tay:
-    //   "Roller N|S|E|W" có con "Spin" (quay quanh trục dọc cạnh: N/S theo X, E/W theo Z của trạm),
+    //   "RollerN|S|E|W" có con "Spin" (quay quanh trục dọc cạnh: N/S theo X, E/W theo Z của trạm),
     //   các ParticleSystem con (Spray N|S|E|W) phun bọt vào tâm ô.
     public sealed class WashStationView : MonoBehaviour
     {
@@ -43,15 +43,15 @@ namespace SqueakyLane.Presentation
         }
         public int RollerCount { get { Build(); return rollers.Count; } }
 
-        // 036: tâm hai vòm của hầm rửa ("Arch Front" sát bãi, "Arch Back" ngoài thảm); hình khác hầm thì không có.
+        // 036: tâm hai vòm của hầm rửa ("ArchFront" sát bãi, "ArchBack" ngoài thảm); hình khác hầm thì không có.
         public bool TryArches(out Vector3 front, out Vector3 back)
         {
             front = back = transform.position;
             Renderer near = null, far = null;
             foreach (var item in GetComponentsInChildren<Renderer>(true))
             {
-                if (item.name == "Arch Front") { near = item; }
-                else if (item.name == "Arch Back") { far = item; }
+                if (item.name == "ArchFront") { near = item; }
+                else if (item.name == "ArchBack") { far = item; }
             }
 
             if (near == null || far == null) { return false; }
@@ -70,8 +70,8 @@ namespace SqueakyLane.Presentation
             roof = GetComponent<MechanicOcclusion>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
-                if (t.name != "Spin" || t.parent == null || !t.parent.name.StartsWith("Roller ", System.StringComparison.Ordinal)) { continue; }
-                string side = t.parent.name.Substring("Roller ".Length);
+                if (t.name != "Spin" || t.parent == null || !t.parent.name.StartsWith("Roller", System.StringComparison.Ordinal)) { continue; }
+                string side = t.parent.name.Substring("Roller".Length);
                 Vector3 axis;
                 if (side == "N" || side == "S" || side == "E" || side == "W")
                 {
@@ -86,8 +86,8 @@ namespace SqueakyLane.Presentation
                 }
                 rollers.Add(new Roller { Spin = t, Rest = t.localRotation, Axis = axis });
             }
-            // "Idle Bubbles" của mái trạm tự chạy suốt, không thuộc nhóm vòi phun theo lượt rửa.
-            var idle = System.Array.Find(GetComponentsInChildren<ParticleSystem>(true), item => item.name == "Idle Bubbles");
+            // "IdleBubbles" của mái trạm tự chạy suốt, không thuộc nhóm vòi phun theo lượt rửa.
+            var idle = System.Array.Find(GetComponentsInChildren<ParticleSystem>(true), item => item.name == "IdleBubbles");
             if (idle != null)
             {
                 bubbles = idle;
@@ -97,7 +97,7 @@ namespace SqueakyLane.Presentation
                 bubbleAngle = idle.shape.angle;
             }
 
-            sprays = System.Array.FindAll(GetComponentsInChildren<ParticleSystem>(true), item => item.name != "Idle Bubbles");
+            sprays = System.Array.FindAll(GetComponentsInChildren<ParticleSystem>(true), item => item.name != "IdleBubbles");
             for (int i = 0; i < sprays.Length; i++)
             {
                 var main = sprays[i].main;

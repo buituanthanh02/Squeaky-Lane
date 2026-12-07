@@ -56,7 +56,7 @@ namespace SqueakyLane.Tests.EditMode
             popups.Show("Sạch bóng!", Vector2.zero);
             Assert.That(popups.ActiveCount, Is.EqualTo(1));
             popups.Advance(feel.ComboPopSeconds, feel);
-            var text = layer.Find("Praise 0/Text").GetComponent<Graphic>();
+            var text = layer.Find("Praise_0/Text").GetComponent<Graphic>();
             Assert.That(new SerializedObject(text).FindProperty("m_text").stringValue, Is.EqualTo("Sạch bóng!"));
             foreach (var graphic in layer.GetComponentsInChildren<Graphic>()) { Assert.That(graphic.raycastTarget, Is.False, "chữ khen không được chặn chạm"); }
             popups.Advance(feel.PopupSeconds, feel);

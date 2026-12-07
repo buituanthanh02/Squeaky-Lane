@@ -369,7 +369,7 @@ namespace SqueakyLane.Presentation
             {
                 int index = i;
                 // Bạn thiết kế một prefab nút; chỉ danh sách theo dữ liệu được nhân bản lúc chạy.
-                var button = Instantiate(levelButtonPrefab, levelButtonContent); button.name = "Level " + ids[i];
+                var button = Instantiate(levelButtonPrefab, levelButtonContent); button.name = "LevelButton_" + ids[i];
                 levelButtons[i] = button; levelLabels[i] = button.GetComponentInChildren<TMP_Text>(true); levelNodes[i] = button.GetComponent<LevelNode>();
                 if (levelLabels[i] == null) throw new InvalidOperationException("Level Button Prefab phải có TextMeshPro con.");
                 button.onClick.AddListener(() => PickLevel(index));

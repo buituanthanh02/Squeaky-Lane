@@ -42,8 +42,8 @@ namespace SqueakyLane.Presentation
                 show.trail.Setup(feel.WandTrailSprite.texture, feel.WandTrailWidth, feel.WandTrailSeconds);
             }
 
-            show.wand = Child(rect, "Gậy", feel.WandSprite, Grip);
-            show.pop = Child(rect, "Bụp", feel.WandPopSprite, new Vector2(.5f, .5f));
+            show.wand = Child(rect, "WandSprite", feel.WandSprite, Grip);
+            show.pop = Child(rect, "WandPop", feel.WandPopSprite, new Vector2(.5f, .5f));
             show.Stop();
             return show;
         }

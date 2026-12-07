@@ -156,7 +156,7 @@ namespace SqueakyLane.Presentation
             pool = new Flake[count];
             for (int i = 0; i < count; i++)
             {
-                var item = new GameObject("Tuyết", typeof(RectTransform), typeof(Image));
+                var item = new GameObject("Snowflake", typeof(RectTransform), typeof(Image));
                 item.layer = flakeLayer.gameObject.layer;
                 var rect = (RectTransform)item.transform;
                 rect.SetParent(flakeLayer, false);

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8107812531128684400}
   - component: {fileID: 672680670403042460}
   m_Layer: 0
-  m_Name: Spray N
+  m_Name: SprayN
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4842,7 +4842,7 @@ GameObject:
   - component: {fileID: 1597067347703955380}
   - component: {fileID: 4718148391451115137}
   m_Layer: 0
-  m_Name: Idle Bubbles
+  m_Name: IdleBubbles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9672,7 +9672,7 @@ GameObject:
   - component: {fileID: 1500030187733090393}
   - component: {fileID: 7577638698069203983}
   m_Layer: 0
-  m_Name: Spray E
+  m_Name: SprayE
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14502,7 +14502,7 @@ GameObject:
   - component: {fileID: 6104420434281287595}
   - component: {fileID: 150820484500606443}
   m_Layer: 0
-  m_Name: Spray S
+  m_Name: SprayS
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19332,7 +19332,7 @@ GameObject:
   - component: {fileID: 1090274342758252915}
   - component: {fileID: 4260420899471927475}
   m_Layer: 0
-  m_Name: Canopy and Curtains
+  m_Name: CanopyAndCurtains
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19501,7 +19501,7 @@ GameObject:
   - component: {fileID: 2617618226301915839}
   - component: {fileID: 5383036586128946551}
   m_Layer: 0
-  m_Name: Posts and Wet Floor
+  m_Name: PostsAndWetFloor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19584,7 +19584,7 @@ GameObject:
   - component: {fileID: 5052750097808270699}
   - component: {fileID: 2489065121625200578}
   m_Layer: 0
-  m_Name: Spray W
+  m_Name: SprayW
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
