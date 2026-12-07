@@ -25,7 +25,8 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, .6f), Tooltip("038: xe đầu và xe cuối nảy vào cách nhau bao lâu, giây.")] private float boardInSpread = .18f;
         public float TimeUpLeadSeconds => timeUpLeadSeconds;
         [SerializeField, Range(.5f, 5), Tooltip("042: kẹt xe hoặc hết giờ thì chiếu sáng lý do thua bao lâu trước khi mở bảng, giây (lần đầu gặp thì đợi chạm).")] private float loseFocusSeconds = 1.8f;
-        public float LoseFocusSeconds => loseFocusSeconds;
+        [SerializeField, Range(0, 6), Tooltip("042: ở màn gặp kẹt xe đầu tiên, lời giải thích hiện tối đa mấy lần; màn khác chỉ còn xe nháy đỏ.")] private int stuckTipRepeats = 3;
+        public int StuckTipRepeats => stuckTipRepeats; public float LoseFocusSeconds => loseFocusSeconds;
         public float TimeUpClockPeak => timeUpClockPeak;
         public float LoseCameraShake => loseCameraShake;
         public float LoadingFadeInSeconds => loadingFadeInSeconds;

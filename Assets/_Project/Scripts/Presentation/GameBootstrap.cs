@@ -294,6 +294,7 @@ namespace SqueakyLane.Presentation
             // 029: dạy ngay trên màn thật; bài đã học (hoặc đã Bỏ qua) thì không dạy lại.
             var lesson = lessons[selected] != null && !progress.TutorialSeen(lessons[selected].Key) ? lessons[selected] : null;
             session = new GameSession(level);
+            progress.EnterLevelForStuckLesson(order[selected]);
             var setup = new LevelSetup(metadata, selected, gameConfig.TutorialLevelsUntimed, gameConfig.BaseSeconds, gameConfig.SecondsPerMove, gameConfig.UnknownMinimumMoves);
             timer = new LevelTimer(setup.TimeLimit, gameConfig.UndoPenalty, gameConfig.Star3Ratio, gameConfig.Star2Ratio, gameConfig.MaxTickSeconds);
             // 028: lệnh dev đang bật thì cả lượt không ghi tiến trình.
@@ -475,7 +476,6 @@ namespace SqueakyLane.Presentation
 
             timer.ChargeUndo();
             BeginUndoWarning(steps);
-            focusAfterRescue = false;
             // 036-e: xe chạy lùi về chỗ cũ thay vì nhảy tức thì; cơ chế (cổng, bàn, trụ) cập nhật khi xe về tới (mechanicsDirty).
             int car = animator.Rewind(before, session.State);
             mechanicsDirty = true;
@@ -510,8 +510,6 @@ namespace SqueakyLane.Presentation
             stuckWait = 0;
             SetMessage("Đã hoàn tác");
             BeginUndoWarning(steps);
-            // 042: vừa được cứu khỏi kẹt thì lần nào cũng chỉ ra xe liên quan.
-            focusAfterRescue = true;
             feedback.Play(SoundCue.Undo);
             Navigate(NavigationAction.Rescue, -1);
         }

@@ -117,53 +117,77 @@ namespace SqueakyLane.Game
         }
     }
 
-    // 036: kiểm sẵn mọi xe còn trong bãi, xe nào cẩu đi mà bãi vẫn thắng được. Chia theo frame như CraneCheck;
+    // 036: kiểm mọi xe còn trong bãi, xe nào cẩu đi mà bãi vẫn thắng được. Chia theo frame như CraneCheck;
     // chỉ xe đã chứng minh được (Ready) mới là "an toàn". Xe chưa kết luận hoặc đã làm kẹt đều không an toàn.
+    // 042: xét nhiều lượt để người chơi không phải đợi cả bãi: lượt đầu mỗi xe chỉ xét nhanh (xe dễ sáng ngay),
+    // lượt sau nới giới hạn cho những xe còn bỏ ngỏ. Mỗi lúc chỉ một phép tìm nên không tốn thêm bộ nhớ.
     public sealed class CraneScan
     {
-        private readonly CraneCheck[] checks;
+        // Giới hạn trạng thái của lượt đầu và hệ số nới ở mỗi lượt sau (đo trên 27 màn: lượt đầu đã thấy gần hết xe dễ).
+        private const int QuickStates = 1500, Widen = 8;
+        private readonly GameSession session;
+        private readonly int maxStates;
+        private readonly bool[] safe, settled;
+        private CraneCheck check;
+        private int car, cap;
 
         public bool IsDone { get; private set; }
-        public int CarCount => checks.Length;
+        public int CarCount => safe.Length;
 
         public CraneScan(GameSession session, int maxStates)
         {
-            if (session == null)
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
+            this.maxStates = maxStates;
+            cap = Math.Min(QuickStates, maxStates);
+            safe = new bool[session.State.CarCount];
+            settled = new bool[safe.Length];
+            for (int i = 0; i < settled.Length; i++)
             {
-                throw new ArgumentNullException(nameof(session));
-            }
-
-            checks = new CraneCheck[session.State.CarCount];
-            for (int car = 0; car < checks.Length; car++)
-            {
-                checks[car] = session.State.CarAt(car).Alive ? new CraneCheck(session, car, maxStates) : null;
+                settled[i] = !session.State.CarAt(i).Alive;
             }
         }
 
         public void Poll(SearchBudget budget)
         {
-            if (IsDone)
+            while (!IsDone && !budget.Expired)
             {
-                return;
-            }
-
-            bool pending = false;
-            for (int car = 0; car < checks.Length; car++)
-            {
-                var check = checks[car];
-                if (check == null || check.Status != BoosterSearchStatus.Searching)
+                if (check == null)
                 {
-                    continue;
+                    if (!SeekCar())
+                    {
+                        IsDone = true;
+                        return;
+                    }
+
+                    check = new CraneCheck(session, car, cap);
                 }
 
-                check.Poll(budget);
-                pending |= check.Status == BoosterSearchStatus.Searching;
-            }
+                if (check.Poll(budget) == BoosterSearchStatus.Searching)
+                {
+                    return;
+                }
 
-            IsDone = !pending;
+                safe[car] = check.Status == BoosterSearchStatus.Ready;
+                settled[car] = safe[car] || check.WouldStick || cap >= maxStates;
+                check = null;
+                car++;
+            }
         }
 
-        public bool IsSafe(int car) => car >= 0 && car < checks.Length && checks[car] != null && checks[car].Status == BoosterSearchStatus.Ready;
+        public bool IsSafe(int index) => index >= 0 && index < safe.Length && safe[index];
+
+        // Xe kế tiếp còn bỏ ngỏ; hết một lượt thì nới giới hạn và quay lại từ đầu.
+        private bool SeekCar()
+        {
+            while (true)
+            {
+                while (car < settled.Length && settled[car]) { car++; }
+                if (car < settled.Length) { return true; }
+                if (cap >= maxStates) { return false; }
+                cap = (int)Math.Min(maxStates, (long)cap * Widen);
+                car = 0;
+            }
+        }
     }
 
     // Giải hộ: tìm đường ít nước nhất rồi lấy vài nước đầu. Bãi quá lớn thì chuyển sang tìm nhanh

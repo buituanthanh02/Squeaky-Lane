@@ -25,12 +25,18 @@ namespace SqueakyLane.Presentation
         private Vector2 scroll;
         private GUIStyle button, tabButton, label, box, small, row;
         private bool pinned;
+        private const string PinKey = "squeaky-lane.dev.pinfps";
         // Xóa toàn bộ tiến trình phải bấm hai lần.
         private bool confirmReset;
 
         public bool IsOpen { get; private set; }
 
-        public void Initialize(GameBootstrap owner) { game = owner; }
+        public void Initialize(GameBootstrap owner)
+        {
+            game = owner;
+            pinned = PlayerPrefs.GetInt(PinKey, 0) != 0;
+            if (pinned) { stats = new DevStats(); }
+        }
 
         public void Open()
         {
@@ -99,7 +105,7 @@ namespace SqueakyLane.Presentation
                 if (GUI.Button(OpenButton, hidden ? "" : "DEV", hidden ? GUIStyle.none : button)) { Open(); }
                 if (!hidden && pinned && stats != null)
                 {
-                    var line = new Rect(width * .5f - 260, top + 72, 520, 50);
+                    var line = new Rect(width * .5f - 350, top + 72, 700, 50);
                     GUI.Box(line, GUIContent.none, box);
                     GUI.Label(line, PinnedLine(), small);
                 }
@@ -201,7 +207,7 @@ namespace SqueakyLane.Presentation
             }
         }
 
-        private string PinnedLine() => string.Format("{0:0} FPS · {1:0.0} ms · {2}", stats.AverageFps, stats.FrameMs, Megabytes(stats.GameMemoryMb));
+        private string PinnedLine() => string.Format("{0:0} FPS · thấp {1:0} · {2:0.0} ms · {3}", stats.AverageFps, stats.LowFps, stats.FrameMs, Megabytes(stats.GameMemoryMb));
 
         private static string Number(float value, string format, string unit) => value < 0 ? "không đọc được" : value.ToString(format) + unit;
         private static string Megabytes(float value) => Number(value, "0", " MB");
@@ -217,6 +223,14 @@ namespace SqueakyLane.Presentation
 
         private void Performance()
         {
+            bool pin = Switch("Ghim FPS trên màn hình", pinned);
+            if (pin != pinned)
+            {
+                pinned = pin;
+                PlayerPrefs.SetInt(PinKey, pin ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+
             Line("FPS", string.Format("{0:0} (trung bình {1:0}, 1% chậm nhất {2:0})", stats.Fps, stats.AverageFps, stats.LowFps));
             Line("Mỗi khung", stats.FrameMs.ToString("0.0") + " ms (60 FPS cần dưới 16,7)");
             Line("CPU mỗi khung", Number(stats.CpuFrameMs, "0.0", " ms"));
@@ -238,7 +252,6 @@ namespace SqueakyLane.Presentation
             double hertz = Screen.currentResolution.refreshRateRatio.value;
             Line("Màn hình", Screen.width + "×" + Screen.height + (hertz > 0 ? ", " + hertz.ToString("0") + " Hz" : "") + ", DPI " + Screen.dpi.ToString("0"));
             Line("Bản game", Application.version + (Debug.isDebugBuild ? " (Development)" : "") + " · chất lượng " + QualitySettings.names[QualitySettings.GetQualityLevel()]);
-            pinned = Switch("Ghim dòng FPS khi đóng bảng", pinned);
         }
 
         private void Levels()

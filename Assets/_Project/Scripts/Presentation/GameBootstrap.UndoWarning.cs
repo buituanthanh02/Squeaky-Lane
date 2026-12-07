@@ -19,7 +19,6 @@ namespace SqueakyLane.Presentation
         {
             undoWarning = null;
             undoneSteps.Clear();
-            focusAfterRescue = false;
             ClearStuckReason();
             blockedMoves = new BlockedMoves(session.Level);
         }

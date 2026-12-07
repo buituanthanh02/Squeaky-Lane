@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.SceneManagement;
 using SqueakyLane.Core.Solver;
 using SqueakyLane.Game;
 
@@ -17,6 +16,8 @@ namespace SqueakyLane.Presentation
         private bool devTouched;
         private float devSpeed = 1;
         private Coroutine devSolving;
+        // Để người thử kịp thấy bảng thắng trước khi nhảy màn.
+        private const float DevNextDelay = 1;
 
         public string DevStatus { get; private set; }
         public IReadOnlyList<int> DevOrder => order;
@@ -340,6 +341,13 @@ namespace SqueakyLane.Presentation
             }
 
             DevStatus = null;
+            // 042: tự giải thắng thì sang luôn màn kế để thử tiếp, không quay lại màn vừa giải.
+            if (session != target || !target.IsWin) { yield break; }
+            while (session == target && navigator.Screen == ScreenState.Playing) { yield return null; }
+            if (session != target || navigator.Screen != ScreenState.Won) { yield break; }
+            progress.CurrentLevel = order[ProgressStore.NextIndex(selected, order.Length)];
+            yield return new WaitForSecondsRealtime(DevNextDelay);
+            if (session == target && navigator.Screen == ScreenState.Won) { Navigate(NavigationAction.NextLevel, -1); }
         }
     }
 }

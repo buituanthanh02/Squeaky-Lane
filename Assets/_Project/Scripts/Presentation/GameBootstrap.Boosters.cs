@@ -263,7 +263,8 @@ namespace SqueakyLane.Presentation
             TickAimFocus();
         }
 
-        // 036: lúc chọn xe để cẩu, quét xong thì khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
+        // 036: lúc chọn xe để cẩu, khoét khung sáng quanh từng xe an toàn; xe làm kẹt nằm dưới lớp tối.
+        // 042: bãi tối ngay khi bấm, xe nào kiểm xong thì sáng luôn, không đợi cả bãi.
         private const string AimMessage = "Chạm vào xe cần cẩu";
 
         private void TickAimFocus()
@@ -287,26 +288,11 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
-            if (!craneScan.IsDone)
-            {
-                craneScan.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds));
-                if (!craneScan.IsDone)
-                {
-                    return;
-                }
-
-                // Hộp va chạm lấy một lần khi quét xong, để mỗi frame chỉ tính lại vị trí trên màn hình.
-                focusBoxes.Clear();
-                for (int car = 0; car < craneScan.CarCount; car++)
-                {
-                    focusBoxes.Add(craneScan.IsSafe(car) ? board.Car(car).GetComponent<BoxCollider>() : null);
-                }
-            }
-
+            craneScan.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds));
             focusRects.Clear();
             for (int car = 0; car < focusBoxes.Count; car++)
             {
-                if (focusBoxes[car] != null && focusBoxes[car].gameObject.activeInHierarchy)
+                if (craneScan.IsSafe(car) && focusBoxes[car] != null && focusBoxes[car].gameObject.activeInHierarchy)
                 {
                     focusRects.Add(CarScreenRect.Of(focusBoxes[car], boardCamera));
                 }
@@ -529,11 +515,22 @@ namespace SqueakyLane.Presentation
                 // Băng nằm dưới thẻ đếm ngược băng giá để không bị che. Ô xe cẩu phình lên và thành dấu X để hủy.
                 Hud.ShowAim(!tutorial.IsGuiding, AimMessage);
                 AimCraneSlot();
-                craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
+                BeginCraneScan();
             }
 
             ApplyPlayGate();
             RefreshHud();
+        }
+
+        // Đang dạy thì khung sáng của bài dạy lo, không quét. Hộp va chạm lấy một lần để mỗi frame chỉ tính lại vị trí.
+        private void BeginCraneScan()
+        {
+            craneScan = tutorial.IsGuiding ? null : new CraneScan(session, gameConfig.SearchMaxStates);
+            focusBoxes.Clear();
+            for (int car = 0; craneScan != null && car < craneScan.CarCount; car++)
+            {
+                focusBoxes.Add(board.Car(car).GetComponent<BoxCollider>());
+            }
         }
 
         private void AimCraneSlot()
@@ -661,13 +658,16 @@ namespace SqueakyLane.Presentation
                 return;
             }
 
+            // 042: xe đã được chứng minh an toàn (đang sáng) thì cẩu luôn, không kiểm lại.
+            bool proven = craneScan != null && craneScan.IsSafe(car);
+
             stage = BoosterStage.Busy;
             Hud.ShowAim(false, null);
             ApplyPlayGate();
-            craneRoutine = StartCoroutine(Crane(session, car));
+            craneRoutine = StartCoroutine(Crane(session, car, proven));
         }
 
-        private IEnumerator Crane(GameSession target, int car)
+        private IEnumerator Crane(GameSession target, int car, bool proven)
         {
             // Đợi xe đang chạy dừng hẳn để cẩu đúng chỗ.
             while (animator.IsBusy)
@@ -675,13 +675,13 @@ namespace SqueakyLane.Presentation
                 yield return null;
             }
 
-            var check = new CraneCheck(target, car, gameConfig.SearchMaxStates);
-            while (check.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds)) == BoosterSearchStatus.Searching)
+            var check = proven ? null : new CraneCheck(target, car, gameConfig.SearchMaxStates);
+            while (check != null && check.Poll(SearchBudget.Start(gameConfig.BoosterSearchMilliseconds)) == BoosterSearchStatus.Searching)
             {
                 yield return null;
             }
 
-            if (check.Status != BoosterSearchStatus.Ready)
+            if (check != null && check.Status != BoosterSearchStatus.Ready)
             {
                 // Chưa trừ lượt; cho chọn xe khác.
                 // Quét sẵn đã bỏ sót (chạm xe lúc đang quét): xe lắc từ chối, quay lại chọn xe khác.
@@ -690,6 +690,7 @@ namespace SqueakyLane.Presentation
                 craneRoutine = null;
                 Hud.ShowAim(true, AimMessage);
                 AimCraneSlot();
+                BeginCraneScan();
                 ApplyPlayGate();
                 yield break;
             }

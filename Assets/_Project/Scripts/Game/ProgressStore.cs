@@ -124,6 +124,32 @@ namespace SqueakyLane.Game
         public bool TutorialSeen(string key) => storage.GetInt(TutorialKey(key), 0) != 0;
         public void MarkTutorialSeen(string key) { if (!TutorialSeen(key)) Write(TutorialKey(key), 1); }
         public void ResetTutorial(string key) { if (TutorialSeen(key)) Write(TutorialKey(key), 0); }
+        // 042: lời giải thích Kẹt xe chỉ dạy ở màn gặp đầu tiên. 0 = chưa gặp; id màn = đang dạy ở màn đó; -1 = thôi hẳn.
+        public bool StuckLessonOpen(int levelId)
+        {
+            CheckId(levelId);
+            int at = storage.GetInt(Prefix + "stucklesson", 0);
+            return at == 0 || at == levelId;
+        }
+        public int StuckLessonShown(string kind) => Math.Max(0, storage.GetInt(Prefix + "stucklesson." + kind, 0));
+        public void RecordStuckLesson(string kind, int levelId)
+        {
+            CheckId(levelId);
+            if (storage.GetInt(Prefix + "stucklesson", 0) == 0) Write(Prefix + "stucklesson", levelId);
+            Write(Prefix + "stucklesson." + kind, StuckLessonShown(kind) + 1);
+        }
+        // Gọi khi nạp một màn: đã sang màn khác màn đang dạy thì thôi hẳn, quay lại cũng không dạy nữa.
+        public void EnterLevelForStuckLesson(int levelId)
+        {
+            CheckId(levelId);
+            int at = storage.GetInt(Prefix + "stucklesson", 0);
+            if (at > 0 && at != levelId) Write(Prefix + "stucklesson", -1);
+        }
+        public void ResetStuckLesson(params string[] kinds)
+        {
+            Write(Prefix + "stucklesson", 0);
+            foreach (var kind in kinds) Write(Prefix + "stucklesson." + kind, 0);
+        }
         private static string TutorialKey(string key)
         {
             if (string.IsNullOrEmpty(key)) throw new ArgumentException("Thiếu key bài tập", nameof(key));

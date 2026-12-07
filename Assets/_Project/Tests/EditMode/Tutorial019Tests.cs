@@ -215,6 +215,27 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(runner.Index, Is.EqualTo(at + 1));
         }
 
+        // 042: lời giải thích Kẹt xe chỉ ở màn gặp đầu tiên; đã sang màn khác thì quay lại cũng không dạy nữa.
+        [Test]
+        public void StuckLesson_StaysOnItsFirstLevel_UntilThePlayerMovesOn()
+        {
+            var progress = new ProgressStore(new Memory());
+            progress.EnterLevelForStuckLesson(5);
+            progress.EnterLevelForStuckLesson(6);
+            Assert.That(progress.StuckLessonOpen(6), Is.True, "chưa kẹt lần nào thì màn nào cũng còn dạy được");
+            progress.RecordStuckLesson("stuck", 6);
+            progress.EnterLevelForStuckLesson(6);
+            Assert.That(progress.StuckLessonOpen(6), Is.True, "chơi lại đúng màn đó vẫn dạy");
+            Assert.That(progress.StuckLessonShown("stuck"), Is.EqualTo(1));
+            progress.EnterLevelForStuckLesson(7);
+            Assert.That(progress.StuckLessonOpen(7), Is.False);
+            progress.EnterLevelForStuckLesson(6);
+            Assert.That(progress.StuckLessonOpen(6), Is.False);
+            progress.ResetStuckLesson("stuck");
+            Assert.That(progress.StuckLessonOpen(7), Is.True);
+            Assert.That(progress.StuckLessonShown("stuck"), Is.EqualTo(0));
+        }
+
         [Test]
         public void Seen_IsStoredPerLesson_AndCanBeReset()
         {
