@@ -14,7 +14,7 @@ namespace SqueakyLane.Tests.EditMode
     {
         private const int MaxStates = 300000;
 
-        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/chapter1_order").text).ids;
+        private static int[] Order() => JsonUtility.FromJson<OrderData>(Resources.Load<TextAsset>("Levels/level_order").text).ids;
         private static TextAsset File(int id) => Resources.Load<TextAsset>("Levels/level_" + id.ToString("00"));
         private static TutorialLesson LessonOf(int id) => TutorialLesson.FromLevel(File(id).text, "level " + id);
         private static IEnumerable<int> LevelsWithLesson() => Order().Where(id => LessonOf(id) != null);
@@ -59,6 +59,11 @@ namespace SqueakyLane.Tests.EditMode
                         Assert.That(check.Status, Is.EqualTo(BoosterSearchStatus.Ready), "xe được chỉ phải cẩu được");
                         Assert.That(session.Crane(step.Target), Is.True);
                         runner.Craned();
+                        break;
+                    case TutorialAction.Undo:
+                        Assert.That(runner.AllowsUndo, Is.True);
+                        Assert.That(session.Undo(), Is.True, "phải có nước để lùi");
+                        runner.Undone();
                         break;
                     default:
                         var command = Command(step, session);
@@ -188,16 +193,16 @@ namespace SqueakyLane.Tests.EditMode
             Assert.That(runner.IsDone, Is.True);
         }
 
-        // 035: màn 2 dạy chụm hai ngón; ở bước đó chỉ phóng to mới qua được.
+        // 035 + 042: chụm hai ngón dạy ở bãi rộng đầu tiên; ở bước đó chỉ phóng to mới qua được.
         [Test]
-        public void SecondLevel_TeachesPinch_AndOnlyZoomingPassesIt()
+        public void FirstWideLot_TeachesPinch_AndOnlyZoomingPassesIt()
         {
-            var lesson = LessonOf(Order()[1]);
+            var order = Order();
+            int wide = order.ToList().FindIndex(id => { var board = LevelJsonLoader.Load(File(id).text, "level " + id); return board.Cols * board.Rows >= 100; });
+            Assert.That(wide, Is.GreaterThanOrEqualTo(0));
+            var lesson = LessonOf(order[wide]);
+            Assert.That(lesson, Is.Not.Null, "bãi rộng đầu tiên phải có bài");
             var runner = new TutorialRunner(lesson);
-            Assert.That(lesson.Steps.Any(s => s.Action == TutorialAction.Pinch), Is.True);
-            Assert.That(runner.AllowsZoom, Is.False, "bước giải thích giữ khung cho vùng sáng khớp");
-            runner.Zoomed();
-            Assert.That(runner.Index, Is.Zero);
             while (runner.Current.Action != TutorialAction.Pinch) { runner.Next(); }
             int at = runner.Index;
             Assert.That(runner.AllowsZoom, Is.True);
@@ -207,8 +212,7 @@ namespace SqueakyLane.Tests.EditMode
             runner.Next();
             Assert.That(runner.Index, Is.EqualTo(at), "chạm màn hình không qua được");
             runner.Zoomed();
-            Assert.That(runner.Current.Action, Is.EqualTo(TutorialAction.Win));
-            Assert.That(runner.AllowsZoom, Is.True, "chơi tự do vẫn phóng được");
+            Assert.That(runner.Index, Is.EqualTo(at + 1));
         }
 
         [Test]

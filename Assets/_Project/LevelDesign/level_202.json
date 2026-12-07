@@ -91,5 +91,34 @@
   "switches": [],
   "timeLimit": 80,
   "minMoves": 5,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l202",
+    "teaches": [
+      "always"
+    ],
+    "steps": [
+      {
+        "action": "move",
+        "text": "Xe chạy thẳng tới khi bị chặn",
+        "car": 0,
+        "sign": -1,
+        "focus": [
+          "car:0",
+          "car:3"
+        ]
+      },
+      {
+        "action": "undo",
+        "text": "Đi nhầm? Bấm Hoàn tác để lùi một nước",
+        "focus": [
+          "undo"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Tự tìm thứ tự cho các xe nhé"
+      }
+    ]
+  }
 }

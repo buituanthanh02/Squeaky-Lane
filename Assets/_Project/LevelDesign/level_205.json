@@ -68,5 +68,29 @@
   "switches": [],
   "timeLimit": 70,
   "minMoves": 4,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l205",
+    "teaches": [
+      "table"
+    ],
+    "steps": [
+      {
+        "action": "rotate",
+        "text": "Xe nằm trọn trên bàn xoay: bấm nút để quay xe",
+        "car": 2,
+        "focus": [
+          "table:0"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Xe đã quay dọc. Mở đường cho nó ra cổng",
+        "focus": [
+          "car:2",
+          "gate:b,3"
+        ]
+      }
+    ]
+  }
 }

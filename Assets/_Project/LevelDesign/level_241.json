@@ -533,5 +533,26 @@
   "switches": [],
   "timeLimit": 576,
   "minMoves": 38,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l241",
+    "teaches": [
+      "booster"
+    ],
+    "steps": [
+      {
+        "action": "pinch",
+        "text": "Bãi rộng: dùng 2 ngón để phóng to, thu nhỏ"
+      },
+      {
+        "action": "booster",
+        "booster": "freeze",
+        "text": "Chạm để đóng băng đồng hồ",
+        "focus": [
+          "booster:freeze",
+          "clock"
+        ]
+      }
+    ]
+  }
 }

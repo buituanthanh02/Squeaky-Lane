@@ -115,5 +115,29 @@
   "switches": [],
   "timeLimit": 110,
   "minMoves": 9,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l206",
+    "teaches": [
+      "booster"
+    ],
+    "steps": [
+      {
+        "action": "booster",
+        "booster": "crane",
+        "text": "Bãi chật quá? Chạm vào Xe cẩu",
+        "focus": [
+          "booster:crane"
+        ]
+      },
+      {
+        "action": "crane",
+        "text": "Chọn chiếc xe này để cẩu đi",
+        "car": 3,
+        "focus": [
+          "car:3"
+        ]
+      }
+    ]
+  }
 }

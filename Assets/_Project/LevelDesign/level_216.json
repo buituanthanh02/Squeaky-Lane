@@ -85,5 +85,60 @@
   "switches": [],
   "timeLimit": 70,
   "minMoves": 4,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l216",
+    "teaches": [
+      "portal"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Hai cửa cùng màu trên tường thông với nhau",
+        "focus": [
+          "cell:0,4",
+          "cell:4,4"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Cửa dưới đang bị chắn: cho xe này ra trước",
+        "car": 2,
+        "sign": -1,
+        "focus": [
+          "car:2",
+          "gate:l,4"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Cho xe này ra cổng, chừa trống cửa",
+        "car": 0,
+        "sign": 1,
+        "focus": [
+          "car:0",
+          "gate:b,4"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Chui vào cửa này, trồi ra ở cửa kia",
+        "car": 1,
+        "sign": 1,
+        "focus": [
+          "car:1",
+          "cell:0,4",
+          "cell:4,4"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Đưa xe cuối ra cổng",
+        "focus": [
+          "car:3",
+          "gate:b,3"
+        ]
+      }
+    ]
+  }
 }

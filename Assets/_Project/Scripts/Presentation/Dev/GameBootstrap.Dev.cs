@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.SceneManagement;
 using SqueakyLane.Core.Solver;
 using SqueakyLane.Game;
 
@@ -276,17 +277,14 @@ namespace SqueakyLane.Presentation
             DevRefresh("Hướng dẫn sẽ hiện lại.");
         }
 
-        // Xóa xu, sao, kỷ lục, booster và hướng dẫn; giữ nguyên cài đặt âm thanh, nhạc và rung.
-        public void DevResetProgress()
+        // 042: xóa mọi thứ đã lưu trên máy (kể cả cài đặt) rồi nạp lại scene, đúng như vừa cài game.
+        public void DevWipeData()
         {
-            // Lượt đang chơi dở không được ghi lại vào tiến trình vừa xóa.
-            if (session != null) { devTouched = true; }
-            progress.SpendCoins(progress.Coins);
-            foreach (int id in order) { progress.ClearLevel(id); }
-            for (var kind = BoosterKind.Freeze; kind <= BoosterKind.Solve; kind++) { progress.ForgetBooster(kind); }
-            progress.CurrentLevel = 0;
-            ResetTutorials();
-            DevRefresh("Đã xóa toàn bộ tiến trình.");
+            // Lượt đang chơi dở không được ghi lại vào dữ liệu vừa xóa.
+            devTouched = true;
+            PlayerPrefs.DeleteAll();
+            PlayerPrefs.Save();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         private bool InAttempt()

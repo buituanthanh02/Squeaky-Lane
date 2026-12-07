@@ -77,5 +77,40 @@
   "switches": [],
   "timeLimit": 70,
   "minMoves": 4,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l203",
+    "teaches": [
+      "mud",
+      "water"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Xe dính bùn không ra được cổng màu",
+        "focus": [
+          "car:2",
+          "gate:r,1"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Đưa nó vào cổng nước để rửa",
+        "car": 2,
+        "sign": -1,
+        "focus": [
+          "car:2",
+          "gate:l,1"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Sạch rồi! Mở đường cho nó về cổng cùng màu",
+        "focus": [
+          "car:2",
+          "gate:r,1"
+        ]
+      }
+    ]
+  }
 }

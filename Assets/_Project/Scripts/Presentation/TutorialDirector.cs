@@ -21,6 +21,11 @@ namespace SqueakyLane.Presentation
         private TutorialRunner runner;
         private TutorialStep shown;
         private bool suspendedView;
+        // 042: lời giải thích ngoài bài dạy (kẹt xe, hết giờ, xe nhấp nháy sau Hoàn tác).
+        private readonly List<TutorialTarget> tipFocus = new List<TutorialTarget>(8);
+        private string tipText;
+        private float tipLeft;
+        private bool tipTimed, tipDrawn;
 
         public event Action SkipRequested;
         // Không có view trong scene thì bỏ hẳn hướng dẫn, game chạy như trước.
@@ -66,7 +71,33 @@ namespace SqueakyLane.Presentation
         public void End()
         {
             runner = null;
+            CloseTip();
             Hide();
+        }
+
+        public bool TipOpen => tipText != null;
+
+        // Chiếu sáng vài chỗ kèm một dòng chữ. seconds = 0 thì đợi người chơi chạm; lớn hơn 0 thì tự đóng (chạm vẫn đóng sớm được).
+        // Trả false khi không hiện được (không có view, hoặc đang trong bài dạy).
+        public bool ShowTip(string text, IReadOnlyList<TutorialTarget> focus, float seconds)
+        {
+            if (view == null || runner != null) { return false; }
+            Hide();
+            tipText = text;
+            tipFocus.Clear();
+            tipFocus.AddRange(focus);
+            tipTimed = seconds > 0;
+            tipLeft = seconds;
+            tipDrawn = false;
+            return true;
+        }
+
+        public void CloseTip()
+        {
+            if (tipText == null) { return; }
+            tipText = null;
+            tipDrawn = false;
+            if (view != null) { view.Hide(); }
         }
 
         public void Hide()
@@ -113,6 +144,12 @@ namespace SqueakyLane.Presentation
         public void Tick(bool visible, bool busy, bool suspended = false)
         {
             if (view == null || board == null) { return; }
+            if (tipText != null)
+            {
+                TickTip(visible);
+                return;
+            }
+
             if (suspended && visible && runner != null && !runner.IsDone && shown != null)
             {
                 if (!suspendedView)
@@ -139,6 +176,33 @@ namespace SqueakyLane.Presentation
             }
 
             TickStep();
+        }
+
+        private void TickTip(bool visible)
+        {
+            if (!visible)
+            {
+                // Tạm dừng thì cất đi, quay lại hiện tiếp.
+                if (tipDrawn) { tipDrawn = false; view.Hide(); }
+                return;
+            }
+
+            if (!tipDrawn)
+            {
+                tipDrawn = true;
+                view.ShowStep(tipText, true, navigation.PauseRect, false);
+            }
+
+            holes.Clear();
+            for (int i = 0; i < tipFocus.Count; i++)
+            {
+                if (TryRect(tipFocus[i], out var rect)) { holes.Add(rect); }
+            }
+
+            view.Track(holes, true, EdgeInset(), default);
+            if (!tipTimed) { return; }
+            tipLeft -= Time.unscaledDeltaTime;
+            if (tipLeft <= 0) { CloseTip(); }
         }
 
         private void TickStep()
@@ -205,7 +269,7 @@ namespace SqueakyLane.Presentation
                     rect = CarRect(target.A);
                     return board.Car(target.A).gameObject.activeInHierarchy;
                 case TutorialTargetKind.Cell:
-                    rect = CellsRect(target.A - .5f, target.B - .5f, target.A + .5f, target.B + .5f, .15f);
+                    rect = WithDoor(CellsRect(target.A - .5f, target.B - .5f, target.A + .5f, target.B + .5f, .15f), target.A, target.B);
                     return true;
                 case TutorialTargetKind.Gate:
                     rect = GateRect(target.Edge, target.A);
@@ -242,6 +306,23 @@ namespace SqueakyLane.Presentation
             {
                 rect = Include(rect, BoardPoint((i & 1) == 0 ? top : bottom, (i & 2) == 0 ? left : right,
                     LotSurfaceView.Top + ((i & 4) == 0 ? 0 : height)));
+            }
+
+            return rect;
+        }
+
+        // 042: ô có cửa dịch chuyển trên tường thì viền sáng trùm luôn cánh cửa (nằm cùng chỗ với cổng mép bãi).
+        private Rect WithDoor(Rect rect, int row, int column)
+        {
+            var portals = session.Level.Portals;
+            for (int i = 0; i < portals.Count * 2; i++)
+            {
+                var face = i % 2 == 0 ? portals[i / 2].A : portals[i / 2].B;
+                if (face.R != row || face.C != column) { continue; }
+                if (face.Side == Side.W && column == 0) { rect = Union(rect, GateRect(GateEdge.Left, row)); }
+                else if (face.Side == Side.E && column == session.Level.Cols - 1) { rect = Union(rect, GateRect(GateEdge.Right, row)); }
+                else if (face.Side == Side.N && row == 0) { rect = Union(rect, GateRect(GateEdge.Top, column)); }
+                else if (face.Side == Side.S && row == session.Level.Rows - 1) { rect = Union(rect, GateRect(GateEdge.Bottom, column)); }
             }
 
             return rect;
@@ -306,7 +387,16 @@ namespace SqueakyLane.Presentation
             if (shown == null || runner == null || runner.Current != shown) { Hide(); }
         }
 
-        private void Next() => Advance(() => runner.Next());
+        private void Next()
+        {
+            if (tipText != null)
+            {
+                CloseTip();
+                return;
+            }
+
+            Advance(() => runner.Next());
+        }
         private void RequestSkip() => SkipRequested?.Invoke();
     }
 }

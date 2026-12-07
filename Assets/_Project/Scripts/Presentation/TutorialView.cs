@@ -46,6 +46,9 @@ namespace SqueakyLane.Presentation
         private Vector2 bubbleHome;
         // 035: bàn tay thứ hai của bước dạy phóng to, nhân từ bàn tay trong scene khi cần.
         private Image secondHand;
+        // 042: câu dài xuống hai dòng thì khung cao thêm chừng này, cỡ gốc lấy từ scene.
+        private const float TwoLineExtra = 70;
+        private float bubbleHeight, textHeight, textY;
 
         public event Action Continue, Skip;
 
@@ -60,15 +63,21 @@ namespace SqueakyLane.Presentation
                 }
             };
             skipButton.onClick.AddListener(() => Skip?.Invoke());
+            bubbleHeight = ((RectTransform)bubble.transform).sizeDelta.y;
+            textHeight = text.rectTransform.sizeDelta.y;
+            textY = text.rectTransform.anchoredPosition.y;
             Hide();
         }
 
         // Bước mới của bài tập: dòng chữ, nút Bỏ qua; waitTap = cả màn chờ một cú chạm.
-        public void ShowStep(string message, bool waitTap, RectTransform passThrough)
+        public void ShowStep(string message, bool waitTap, RectTransform passThrough, bool canSkip = true)
         {
             Open();
+            // Lời giải thích một lần (kẹt xe, hết giờ) không phải bài dạy nên không có Bỏ qua.
+            skipButton.gameObject.SetActive(canSkip);
             waitingTap = waitTap;
             text.text = message;
+            FitBubble();
             bubble.alpha = 1;
             bubble.interactable = true;
             bubble.blocksRaycasts = true;
@@ -76,6 +85,23 @@ namespace SqueakyLane.Presentation
             shade.raycastTarget = waitTap;
             shade.SetPassThrough(passThrough);
             placeBubble = true;
+        }
+
+        // Đo ở khung một dòng; chữ phải xuống dòng thì nới khung xuống dưới, nút Bỏ qua bám đáy nên đi theo.
+        private void FitBubble()
+        {
+            Resize(0);
+            text.ForceMeshUpdate();
+            if (text.textInfo.lineCount > 1) { Resize(TwoLineExtra); }
+        }
+
+        private void Resize(float extra)
+        {
+            var frame = (RectTransform)bubble.transform;
+            frame.sizeDelta = new Vector2(frame.sizeDelta.x, bubbleHeight + extra);
+            var label = text.rectTransform;
+            label.sizeDelta = new Vector2(label.sizeDelta.x, textHeight + extra);
+            label.anchoredPosition = new Vector2(label.anchoredPosition.x, textY - extra * .5f);
         }
 
         // Gọi mỗi frame khi đang hiện: vùng sáng (pixel màn hình), có phủ tối không, chừa mép cho viền đỏ.

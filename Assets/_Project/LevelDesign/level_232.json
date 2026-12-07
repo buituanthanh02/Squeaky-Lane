@@ -110,5 +110,20 @@
   "switches": [],
   "timeLimit": 105,
   "minMoves": 8,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l232",
+    "teaches": [
+      "always"
+    ],
+    "steps": [
+      {
+        "action": "next",
+        "text": "Từ màn này có đồng hồ. Hết giờ là thua và mất 1 tim",
+        "focus": [
+          "clock"
+        ]
+      }
+    ]
+  }
 }

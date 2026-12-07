@@ -63,5 +63,49 @@
   "switches": [],
   "timeLimit": 65,
   "minMoves": 3,
-  "solveExhausted": true
+  "solveExhausted": true,
+  "lesson": {
+    "key": "l201",
+    "teaches": [
+      "always"
+    ],
+    "steps": [
+      {
+        "action": "move",
+        "text": "Chạm đầu nào, xe chạy về đầu đó",
+        "car": 0,
+        "sign": -1,
+        "input": "tap",
+        "focus": [
+          "car:0"
+        ]
+      },
+      {
+        "action": "move",
+        "text": "Hoặc vuốt xe theo hướng muốn đi",
+        "car": 1,
+        "sign": -1,
+        "input": "swipe",
+        "focus": [
+          "car:1"
+        ]
+      },
+      {
+        "action": "next",
+        "text": "Xe chỉ ra được cổng cùng màu với nó",
+        "focus": [
+          "car:2",
+          "gate:b,3"
+        ]
+      },
+      {
+        "action": "win",
+        "text": "Đưa nốt xe cuối ra cổng là thắng!",
+        "focus": [
+          "car:2",
+          "gate:b,3"
+        ]
+      }
+    ]
+  }
 }

@@ -318,9 +318,9 @@ namespace SqueakyLane.Presentation
             if (Button("Cho qua mọi màn với 3 sao")) { game.DevPassAllLevels(); }
             if (Button("Hiện lại mọi bài hướng dẫn")) { game.DevResetTutorials(); }
             GUILayout.Space(12);
-            if (Button(confirmReset ? "BẤM LẦN NỮA ĐỂ XÓA HẾT" : "Xóa toàn bộ tiến trình (như mới cài)"))
+            if (Button(confirmReset ? "BẤM LẦN NỮA ĐỂ XÓA HẾT" : "Xóa hết dữ liệu game và mở lại (như mới cài)"))
             {
-                if (confirmReset) { game.DevResetProgress(); }
+                if (confirmReset) { game.DevWipeData(); }
                 confirmReset = !confirmReset;
             }
         }

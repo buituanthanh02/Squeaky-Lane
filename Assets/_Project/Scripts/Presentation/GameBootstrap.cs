@@ -475,6 +475,7 @@ namespace SqueakyLane.Presentation
 
             timer.ChargeUndo();
             BeginUndoWarning(steps);
+            focusAfterRescue = false;
             // 036-e: xe chạy lùi về chỗ cũ thay vì nhảy tức thì; cơ chế (cổng, bàn, trụ) cập nhật khi xe về tới (mechanicsDirty).
             int car = animator.Rewind(before, session.State);
             mechanicsDirty = true;
@@ -509,6 +510,8 @@ namespace SqueakyLane.Presentation
             stuckWait = 0;
             SetMessage("Đã hoàn tác");
             BeginUndoWarning(steps);
+            // 042: vừa được cứu khỏi kẹt thì lần nào cũng chỉ ra xe liên quan.
+            focusAfterRescue = true;
             feedback.Play(SoundCue.Undo);
             Navigate(NavigationAction.Rescue, -1);
         }
@@ -519,6 +522,7 @@ namespace SqueakyLane.Presentation
             if (!DeadEnd)
             {
                 stuckWait = 0;
+                ClearStuckReason();
                 return;
             }
 
@@ -528,9 +532,15 @@ namespace SqueakyLane.Presentation
             }
 
             // 038: vừa phát hiện kẹt thì xe giật mình, bãi rung nhẹ, rồi mới tới hộp.
-            if (stuckWait <= 0) { Jolt(); }
+            if (stuckWait <= 0)
+            {
+                Jolt();
+                BeginStuckReason();
+            }
 
             stuckWait += Time.unscaledDeltaTime;
+            // 042: chỉ ra xe nào kẹt rồi mới mở hộp.
+            if (ExplainingStuck(stuckWait)) { return; }
             if (stuckWait >= feelConfig.StuckDialogDelaySeconds)
             {
                 stuckWait = 0;
@@ -698,12 +708,12 @@ namespace SqueakyLane.Presentation
                 {
                     Jolt();
                     navigationView.PulseClock(feelConfig.TimeUpLeadSeconds, feelConfig.TimeUpClockPeak);
-                    SetMessage("Hết giờ!");
+                    ExplainTimeUp();
                     feedback.Play(SoundCue.Stuck);
                 }
 
                 timeUpWait += Time.unscaledDeltaTime;
-                if (timeUpWait < feelConfig.TimeUpLeadSeconds)
+                if (timeUpWait < feelConfig.TimeUpLeadSeconds || tutorial.TipOpen)
                 {
                     return;
                 }
@@ -779,6 +789,8 @@ namespace SqueakyLane.Presentation
                     progress.ResetTutorial(lessons[i].Key);
                 }
             }
+
+            ResetTips();
         }
 
         private void PollSearch()
@@ -866,7 +878,8 @@ namespace SqueakyLane.Presentation
         }
 
         // Lượt đang chơi bình thường (không tạm dừng, không hộp thoại trong màn, chưa thắng hay thua).
-        private bool HudOpen => CanPlay && !clockPaused && !devHold && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver;
+        private bool HudOpen => CanPlay && !clockPaused && !devHold && !DeadEnd && session != null && !session.IsWin && timer != null && !timer.IsOver
+            && (tutorial == null || !tutorial.TipOpen);
 
         private void ApplyPlayGate()
         {
