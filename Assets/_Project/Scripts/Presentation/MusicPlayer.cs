@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using SqueakyLane.Game;
 
 namespace SqueakyLane.Presentation
@@ -7,14 +8,20 @@ namespace SqueakyLane.Presentation
     public sealed class MusicPlayer : MonoBehaviour
     {
         private const float DuckAttackSeconds = .15f;
-        [SerializeField, Tooltip("Đoạn nhạc lặp (tools/make-music.py); trống thì game không có nhạc.")] private AudioClip loop = null;
+        private const float RushRampPerSecond = .25f;
+        [SerializeField, FormerlySerializedAs("loop"), Tooltip("Nhạc ở menu; trống thì menu im.")] private AudioClip menuTrack = null;
+        [SerializeField, Tooltip("042: nhạc trong màn; trống thì dùng nhạc menu.")] private AudioClip gameTrack = null;
         private FeelConfig feel;
         private ProgressStore progress;
         private AudioSource source;
         private float duckLeft, level = 1;
+        private bool inMenu = true, rush;
 
         public bool IsPlaying => source != null && source.isPlaying;
         public float Volume => source != null ? source.volume : 0;
+        public float Pitch => source != null ? source.pitch : 1;
+        public AudioClip Clip => source != null ? source.clip : null;
+        private AudioClip Track => !inMenu && gameTrack != null ? gameTrack : menuTrack;
 
         public void Configure(FeelConfig settings, ProgressStore store)
         {
@@ -26,7 +33,7 @@ namespace SqueakyLane.Presentation
         // Gọi lại sau khi người chơi gạt công tắc. Tắt thì tạm dừng, bật lại hát tiếp từ chỗ cũ.
         public void Refresh()
         {
-            if (loop == null || progress == null)
+            if (Track == null || progress == null)
             {
                 return;
             }
@@ -46,12 +53,26 @@ namespace SqueakyLane.Presentation
                 source.loop = true;
                 source.spatialBlend = 0;
                 source.priority = 0;
-                source.clip = loop;
+                source.clip = Track;
             }
 
             source.volume = feel.MusicVolume * level;
             if (!source.isPlaying) { source.Play(); }
         }
+
+        // 042: đổi bài khi qua lại giữa menu và màn chơi; đang tắt nhạc thì chỉ đổi bài, không tự phát.
+        public void InMenu(bool value)
+        {
+            if (inMenu == value) { return; }
+            inMenu = value;
+            if (source == null || source.clip == Track) { return; }
+            bool playing = source.isPlaying;
+            source.clip = Track;
+            if (playing) { source.Play(); }
+        }
+
+        // 042: sắp hết giờ thì nhạc nhanh lên dần, hết thì chậm lại như cũ.
+        public void Rush(bool value) { rush = value; }
 
         // 033: hạ nhạc một lúc để tiếng xe cuối nổi lên.
         public void Duck()
@@ -74,6 +95,7 @@ namespace SqueakyLane.Presentation
             float fade = ducked ? DuckAttackSeconds : feel.MusicDuckRelease;
             level = Mathf.MoveTowards(level, ducked ? feel.MusicDuckLevel : 1, seconds / fade);
             source.volume = feel.MusicVolume * level;
+            source.pitch = Mathf.MoveTowards(source.pitch, rush ? feel.MusicRushPitch : 1, seconds * RushRampPerSecond);
         }
     }
 }

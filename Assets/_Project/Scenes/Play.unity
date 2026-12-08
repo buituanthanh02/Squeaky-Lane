@@ -38278,7 +38278,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 540746204e278dc48aec3ceda56e0209, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loop: {fileID: 8300000, guid: 5d65d901820382649aa8dbd9cd88e8b2, type: 3}
+  menuTrack: {fileID: 8300000, guid: 7aeb3dc10ee2a6240b3e3e1d65603c08, type: 3}
+  gameTrack: {fileID: 8300000, guid: 032373404fd38124eb2a7777d17a5e9d, type: 3}
 --- !u!1 &1850453889
 GameObject:
   m_ObjectHideFlags: 0

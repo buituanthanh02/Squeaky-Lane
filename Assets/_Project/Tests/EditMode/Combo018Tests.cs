@@ -141,7 +141,7 @@ namespace SqueakyLane.Tests.EditMode
             var clip = AudioClip.Create("loop", 4410, 1, 44100, false);
             try
             {
-                Set(music, "loop", clip);
+                Set(music, "menuTrack", clip);
                 music.Configure(feel, new ProgressStore(new Memory()));
                 Assert.That(music.Volume, Is.EqualTo(feel.MusicVolume).Within(.001f));
                 music.Duck();
@@ -154,6 +154,36 @@ namespace SqueakyLane.Tests.EditMode
             finally
             {
                 Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void MusicSwapsBetweenMenuAndLevel_AndSpeedsUpOnlyWhileRushing()
+        {
+            var music = Make<MusicPlayer>("music");
+            var menu = AudioClip.Create("menu", 4410, 1, 44100, false);
+            var game = AudioClip.Create("game", 4410, 1, 44100, false);
+            try
+            {
+                Set(music, "menuTrack", menu);
+                Set(music, "gameTrack", game);
+                music.Configure(feel, new ProgressStore(new Memory()));
+                Assert.That(music.Clip, Is.SameAs(menu));
+                music.InMenu(false);
+                Assert.That(music.Clip, Is.SameAs(game));
+                music.Rush(true);
+                music.Advance(2);
+                Assert.That(music.Pitch, Is.EqualTo(feel.MusicRushPitch).Within(.001f));
+                music.Rush(false);
+                music.Advance(2);
+                Assert.That(music.Pitch, Is.EqualTo(1).Within(.001f));
+                music.InMenu(true);
+                Assert.That(music.Clip, Is.SameAs(menu));
+            }
+            finally
+            {
+                Object.DestroyImmediate(menu);
+                Object.DestroyImmediate(game);
             }
         }
 

@@ -62,6 +62,10 @@ namespace SqueakyLane.Game
         public float MusicDuckLevel => musicDuckLevel;
         public float MusicDuckSeconds => musicDuckSeconds;
         public float MusicDuckRelease => musicDuckRelease;
+        [SerializeField, Range(1, 1.4f), Tooltip("042: nhạc trong màn nhanh tới mức này khi sắp hết giờ (1 = không đổi).")] private float musicRushPitch = 1.12f;
+        [SerializeField, Range(0, 60), Tooltip("042: còn ngần này giây thì nhạc bắt đầu nhanh lên.")] private float musicRushSeconds = 10;
+        public float MusicRushPitch => musicRushPitch;
+        public float MusicRushSeconds => musicRushSeconds;
         [SerializeField, Range(1, 16), Tooltip("Số tiếng tối đa cùng lúc, cấp phát pool một lần.")] private int sfxVoices = 8;
         [SerializeField, Range(0, .2f), Tooltip("Tắt dần tiếng cũ khi cùng loại phát lại hoặc hết kênh, giây (0 = cắt ngay).")] private float sfxFadeSeconds = .05f;
         [SerializeField, Min(.05f), Tooltip("Khoảng cách tối thiểu giữa hai nhịp rung.")] private float hapticGapSeconds = .12f;
@@ -743,6 +747,7 @@ namespace SqueakyLane.Game
             musicVolume = Mathf.Clamp01(GameConfig.Clean(musicVolume, 0, .35f));
             musicDuckLevel = Mathf.Clamp01(GameConfig.Clean(musicDuckLevel, 0, .3f));
             musicDuckSeconds = GameConfig.Clean(musicDuckSeconds, 0, 1.4f); musicDuckRelease = GameConfig.Clean(musicDuckRelease, .05f, .5f);
+            musicRushPitch = Mathf.Clamp(GameConfig.Clean(musicRushPitch, 1, 1.12f), 1, 1.4f); musicRushSeconds = GameConfig.Clean(musicRushSeconds, 0, 10);
             winDialogDelaySeconds = GameConfig.Clean(winDialogDelaySeconds, 0, 0);
             sfxVoices = Mathf.Clamp(sfxVoices, 1, 16); sfxFadeSeconds = Limit(sfxFadeSeconds, 0, .2f, .05f); hapticGapSeconds = GameConfig.Clean(hapticGapSeconds, .05f, .12f);
             resultVibrationMs = Mathf.Max(1, resultVibrationMs);

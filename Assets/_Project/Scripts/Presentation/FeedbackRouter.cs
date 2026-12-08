@@ -37,6 +37,9 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        public void InMenu(bool value) { if (music != null) { music.InMenu(value); } }
+        public void RushMusic(bool value) { if (music != null) { music.Rush(value); } }
+
         public void Connect(InputController commands, ActionAnimator animation, NavigationView view)
         {
             Disconnect();

@@ -556,6 +556,7 @@ namespace SqueakyLane.Presentation
         private void Update()
         {
             TickHearts();
+            TickMusic();
             if (navigationView.RefreshSafeArea() && session != null)
             {
                 FitBoardCamera();
@@ -806,6 +807,15 @@ namespace SqueakyLane.Presentation
             }
 
             SetStuck(isStuck);
+        }
+
+        // 042: menu và trong màn mỗi nơi một bài; còn ít giây thì nhạc trong màn nhanh lên (đang đóng băng thì không).
+        private void TickMusic()
+        {
+            if (feedback == null) { return; }
+            feedback.InMenu(navigator.Screen == ScreenState.LevelSelect);
+            feedback.RushMusic(navigator.Screen == ScreenState.Playing && timer != null && timer.IsTimed && !timer.IsFrozen
+                && timer.Remaining <= feelConfig.MusicRushSeconds);
         }
 
         private void PlayCountdown()
