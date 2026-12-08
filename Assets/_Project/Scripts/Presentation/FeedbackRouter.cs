@@ -100,20 +100,27 @@ namespace SqueakyLane.Presentation
         }
 
         // 042: tiếng đếm ngược; chỉ vài giây cuối mới kèm rung để không rung suốt.
-        public void Countdown(bool vibrate)
+        public void Countdown(bool lastSeconds)
         {
-            Play(SoundCue.Countdown);
-            if (vibrate) { Pulse(HapticKind.Tap); }
+            if (!lastSeconds || feel == null) { Play(SoundCue.Countdown); return; }
+            Play(SoundCue.Countdown, feel.LowTimeLastPitch);
+            Pulse(HapticKind.Tap);
         }
 
-        // 042: cả chùm xu về ô trong chưa đầy một giây: tiếng đủ từng xu, rung thì thưa theo cấu hình.
-        private float nextCoinPulse;
+        // 042: mỗi đồng xu về ô có tiếng và một nhịp rung (người làm chọn); muốn thưa thì chỉnh cấu hình.
+        // Xu trong cùng một chùm cao dần lên; ngừng quá CoinChainSeconds thì tính chùm mới.
+        private const float CoinChainSeconds = .4f;
+        private float nextCoinPulse, lastCoin = float.NegativeInfinity;
+        private int coinChain;
         public void CoinLanded()
         {
-            Play(SoundCue.Coin);
-            if (feel == null || UnityEngine.Time.unscaledTime < nextCoinPulse) { return; }
-            nextCoinPulse = UnityEngine.Time.unscaledTime + feel.CoinHapticGapSeconds;
-            Pulse(HapticKind.Tap);
+            float now = UnityEngine.Time.unscaledTime;
+            coinChain = now - lastCoin < CoinChainSeconds ? coinChain + 1 : 0;
+            lastCoin = now;
+            Play(SoundCue.Coin, feel == null ? 1 : 1 + feel.CoinPitchStep * coinChain);
+            if (feel == null || haptics == null || now < nextCoinPulse) { return; }
+            nextCoinPulse = now + feel.CoinHapticGapSeconds;
+            haptics.Tick();
         }
 
         // 040: cùng một tiếng nhưng đổi cao độ; không kèm rung.

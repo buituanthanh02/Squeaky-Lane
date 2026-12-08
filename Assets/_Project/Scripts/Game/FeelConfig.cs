@@ -82,11 +82,14 @@ namespace SqueakyLane.Game
         [SerializeField, Range(0, 1), Tooltip("Độ đậm viền đỏ lúc vừa chớp.")] private float lowTimeEdgeAlpha = .55f;
         [SerializeField, Range(.1f, 1), Tooltip("Viền đỏ tan hết sau ngần này giây.")] private float lowTimeEdgeFade = .9f;
         [SerializeField, Range(0, 10), Tooltip("Rung nhẹ mỗi giây trong ngần này giây cuối (0 = không rung).")] private int lowTimeHapticSeconds = 3;
-        [SerializeField, Range(.05f, 1), Tooltip("Xu bay về ô: khoảng cách tối thiểu giữa hai nhịp rung. Càng lớn càng ít rung.")] private float coinHapticGapSeconds = .25f;
+        [SerializeField, Range(0, 1), Tooltip("Xu bay về ô: 0 = mỗi đồng một nhịp rung; lớn hơn thì thưa ra (giây).")] private float coinHapticGapSeconds = 0;
         public float LowTimePulseScale => lowTimePulseScale; public float LowTimePulseSeconds => lowTimePulseSeconds;
         public int LowTimeEdgeSeconds => lowTimeEdgeSeconds; public float LowTimeEdgeAlpha => lowTimeEdgeAlpha;
         public float LowTimeEdgeFade => lowTimeEdgeFade; public int LowTimeHapticSeconds => lowTimeHapticSeconds;
         public float CoinHapticGapSeconds => coinHapticGapSeconds;
+        [SerializeField, Range(0, .1f), Tooltip("Mỗi đồng xu về sau cao hơn đồng trước ngần này (0 = cùng cao độ).")] private float coinPitchStep = .035f;
+        [SerializeField, Range(1, 1.6f), Tooltip("Mấy giây cuối (đúng lúc có rung) tiếng đếm ngược cao lên ngần này lần.")] private float lowTimeLastPitch = 1.25f;
+        public float CoinPitchStep => coinPitchStep; public float LowTimeLastPitch => lowTimeLastPitch;
         [Header("030 — Cổng cọc chổi")]
         [SerializeField, Tooltip("Xe ra cổng thì cọc ngả và chổi quay. Tắt thì cổng đứng yên.")] private bool gatePassEnabled = true;
         [SerializeField, Range(0, 60), Tooltip("Cọc ngả ra ngoài bao nhiêu độ lúc xe qua.")] private float gatePostTilt = 34;

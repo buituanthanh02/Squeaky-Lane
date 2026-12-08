@@ -34,6 +34,13 @@ namespace SqueakyLane.Presentation
             Vibrate(kind);
         }
 
+        // 042: xu về ô cách nhau ~55 ms, ngắn hơn khoảng giãn chung; mỗi đồng vẫn phải có một nhịp nhẹ.
+        public void Tick()
+        {
+            if (feel == null || progress == null || !progress.HapticsEnabled) return;
+            Vibrate(HapticKind.Tap);
+        }
+
         // Nhịp (ms) và biên độ của từng mức, dạng chuỗi "nghỉ, rung, nghỉ, rung…".
         public static void Pattern(FeelConfig feel, HapticKind kind, out long[] timings, out int[] amplitudes)
         {

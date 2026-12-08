@@ -452,7 +452,7 @@ Assets/_Project/
 
 **028 — Phóng to bãi `[27/11, người làm yêu cầu; chờ chơi thử]`:** bãi lớn tự phóng sát viền khi đông xe rồi lùi dần về khung thường khi xe vơi; chụm hai ngón phóng và dời ở mọi màn (`CameraZoom`, số ở `CameraConfig`).
 
-**042 — Sắp hết giờ và xu về ô `[CHỐT 08/12, người làm; đã thử trong Editor, chưa thử rung trên điện thoại]`:** trong vùng sắp hết giờ (`GameConfig.lowTimeRatio`) ô đồng hồ phồng mỗi giây; 10 giây cuối viền đỏ chớp theo nhịp (dùng lại `StuckEdge`); 3 giây cuối rung nhẹ. Xu bay về ô rung nhẹ, tối đa một nhịp mỗi 0,25 s. **Không thêm rung cho nút giao diện hay combo** (người làm: sợ rung nhiều quá). Số ở `FeelConfig` nhóm "042 — Sắp hết giờ và xu về ô".
+**042 — Sắp hết giờ và xu về ô `[CHỐT 08/12, người làm; đã thử trong Editor, chưa thử rung trên điện thoại]`:** trong vùng sắp hết giờ (`GameConfig.lowTimeRatio`) ô đồng hồ phồng mỗi giây; 10 giây cuối viền đỏ chớp theo nhịp (dùng lại `StuckEdge`); 3 giây cuối rung nhẹ và tiếng đếm cao lên. Xu bay về ô: **mỗi đồng một nhịp rung** và tiếng cao dần theo chùm. **Không thêm rung cho nút giao diện hay combo** (người làm: sợ rung nhiều quá). Số ở `FeelConfig` nhóm "042 — Sắp hết giờ và xu về ô".
 
 **042 `[08/12, người làm yêu cầu; đã thử trong Editor, chờ thử trên điện thoại]`:** đang tự phóng to bằng hai ngón thì **giữ và vuốt một ngón** để xem quanh bãi: vuốt chỗ trống, vuốt hụt cạnh xe hoặc vuốt ngang thân là kéo khung; vuốt dọc thân xe hoặc chạm xe vẫn là cho xe chạy. Thu về khung thường thì cử chỉ như cũ.
 
