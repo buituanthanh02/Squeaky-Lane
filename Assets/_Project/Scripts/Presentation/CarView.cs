@@ -72,7 +72,7 @@ namespace SqueakyLane.Presentation
         {
             if (outlineStyle == null || !outlineStyle.Ready || modelRenderers == null || sourcePrefab == null) { return; }
             if (outline == null) { outline = new CarOutline(outlineStyle, Index); }
-            outline.Build(modelRenderers, lastColor);
+            outline.Build(modelRenderers, lastColor, "wheel");
         }
         private void OnDestroy()
         {

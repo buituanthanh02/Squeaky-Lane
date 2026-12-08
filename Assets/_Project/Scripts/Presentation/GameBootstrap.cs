@@ -93,6 +93,7 @@ namespace SqueakyLane.Presentation
             configs = new ConfigProvider(gameConfig, feelConfig, cameraConfig, carCatalog, mechanicCatalog);
             Input.simulateMouseWithTouches = true;
             Application.targetFrameRate = configs.Game.TargetFps;
+            RenderBudget.Apply(boardCamera, configs.Game.RenderShortSide);
             Application.runInBackground = true;
             progress = new ProgressStore();
             hearts = new HeartBank(progress, gameConfig.MaxHearts, gameConfig.HeartRegenSeconds);
@@ -112,6 +113,8 @@ namespace SqueakyLane.Presentation
             input.Command += ApplyFromInput;
             input.Pinched += OnPinch;
             input.PinchEnded += OnPinchEnded;
+            input.Panned += OnPan;
+            input.CanPan = CanPanBoard;
             tableButtons.Command += Apply;
             feedback.Connect(input, animator, navigationView);
             ConnectEffects();
@@ -153,6 +156,8 @@ namespace SqueakyLane.Presentation
             input.Command -= ApplyFromInput;
             input.Pinched -= OnPinch;
             input.PinchEnded -= OnPinchEnded;
+            input.Panned -= OnPan;
+            input.CanPan = null;
             tableButtons.Command -= Apply;
             feedback.Disconnect();
             if (comboFeedback != null)
@@ -851,6 +856,10 @@ namespace SqueakyLane.Presentation
             // 035: bước dạy phóng to cộng dồn mức đã đổi thật, nên chụm lúc đã thu hết cỡ thì chưa tính.
             if (tutorial.TeachingZoom) { taughtZoom += Mathf.Abs(zoom.Zoom - before); }
         }
+
+        private bool CanPanBoard() => session != null && tutorial.AllowsZoom && zoom.CanPan;
+
+        private void OnPan(Vector2 moved) => zoom.Drag(moved, new Vector2(Screen.width, Screen.height));
 
         private void OnPinchEnded()
         {

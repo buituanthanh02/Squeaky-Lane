@@ -25,6 +25,9 @@ namespace SqueakyLane.Presentation
             public float Age;
             // Đã ra lệnh xong, hoặc không chạm xe nào: chỉ còn dùng để nhận phóng to.
             public bool Spent, Lifted;
+            // 042: nhấn chỗ trống; nhấn trúng thân xe; đang kéo khung nhìn; chỗ đã kéo tới.
+            public bool Open, Direct, Panning;
+            public Vector2 Last;
         }
 
         private Camera boardCamera;
@@ -50,6 +53,11 @@ namespace SqueakyLane.Presentation
         private float pinchApart;
         private Vector2 pinchMiddle;
         public bool IsPinching => pinching;
+        // 042: đang phóng to thì giữ và vuốt để xem quanh bãi; quãng dời tính bằng pixel màn hình.
+        public event Action<Vector2> Panned;
+        // Bãi có đang dời được không (người chơi đã phóng to và còn phần khuất).
+        public Func<bool> CanPan { get; set; }
+        private bool PanOpen => CanPan != null && CanPan();
         // 035: vùng màn hình bị thứ nằm ngoài uGUI che (nút DEV): ngón nhấn ở đó không chạm bãi.
         public Func<Vector2, bool> Blocked { get; set; }
 
@@ -115,11 +123,12 @@ namespace SqueakyLane.Presentation
                 point = hit.point;
             }
 
+            finger.Direct = car != null;
             // Thứ tự ưu tiên: trúng xe, rồi trụ xoay, rồi xe gần nhất ngay cạnh ngón.
             if (car == null && !Picking && TryPylon(position)) { finger.Spent = true; fingers.Add(finger); return; }
             if (car == null) { car = NearestCar(ray, out point); }
             if (car != null && Held(car)) { car = null; }
-            if (car == null) { finger.Spent = true; fingers.Add(finger); return; }
+            if (car == null) { finger.Spent = finger.Open = true; fingers.Add(finger); return; }
             if (Picking)
             {
                 finger.Spent = true;
@@ -175,6 +184,7 @@ namespace SqueakyLane.Presentation
                 // Lệnh trước đó trong cùng khung có thể đã khóa bãi hoặc hủy hết cử chỉ.
                 if (!Accepting || !fingers.Contains(finger)) { continue; }
                 finger.Age += seconds;
+                if (!pinching) { Drag(finger); }
                 if (!finger.Spent) { Judge(finger); }
                 if (finger.Lifted) { Free(finger); fingers.Remove(finger); }
             }
@@ -184,13 +194,37 @@ namespace SqueakyLane.Presentation
 
         private float Threshold => Mathf.Max(1, Mathf.Min(Screen.width, Screen.height) * config.SwipeShortSideRatio);
 
+        // 042: vuốt chỗ trống, vuốt hụt cạnh xe hoặc vuốt ngang thân là kéo khung nhìn; vuốt dọc thân xe vẫn là lệnh chạy.
+        private void Drag(Finger finger)
+        {
+            if (!finger.Panning)
+            {
+                bool loose = finger.Open || !finger.Spent && finger.Car != null && (!finger.Direct || finger.Gesture.Crosses(finger.Now));
+                if (!loose || (finger.Now - finger.Start).magnitude < Threshold || !PanOpen || AnyPanning()) { return; }
+                Free(finger);
+                finger.Spent = finger.Panning = true;
+                finger.Last = finger.Start;
+            }
+
+            if (finger.Now == finger.Last) { return; }
+            Panned?.Invoke(finger.Now - finger.Last);
+            finger.Last = finger.Now;
+        }
+
+        private bool AnyPanning()
+        {
+            foreach (var finger in fingers) { if (finger.Panning) { return true; } }
+            return false;
+        }
+
         private void Judge(Finger finger)
         {
             var car = finger.Car;
             if (car == null || !car.gameObject.activeInHierarchy || OverUI(finger.Now)) { finger.Spent = true; Free(finger); return; }
             bool fire = finger.Lifted ? finger.Gesture.TryRelease(finger.Now, out int sign) : finger.Gesture.TryDrag(finger.Now, out sign);
             // 040: giữ yên đủ lâu thì coi là chạm và chạy luôn, không đợi nhả tay. Ngón đã nhích (đang bắt đầu vuốt) thì thôi.
-            if (!fire && !finger.Lifted && config.TapHoldSeconds > 0 && finger.Age >= config.TapHoldSeconds
+            // Đang dời được mà nhấn hụt cạnh xe: giữ yên có thể là sắp kéo khung, nên đợi nhả tay.
+            if (!fire && !finger.Lifted && (finger.Direct || !PanOpen) && config.TapHoldSeconds > 0 && finger.Age >= config.TapHoldSeconds
                 && (finger.Now - finger.Start).magnitude < Threshold * .25f)
             {
                 fire = finger.Gesture.TryRelease(finger.Now, out sign);
@@ -281,7 +315,7 @@ namespace SqueakyLane.Presentation
                     pinching = true;
                     pinchApart = Vector2.Distance(first.Start, second.Start);
                     pinchMiddle = (first.Start + second.Start) * .5f;
-                    foreach (var finger in fingers) { finger.Spent = true; Free(finger); }
+                    foreach (var finger in fingers) { finger.Spent = true; finger.Open = finger.Panning = false; Free(finger); }
                     return;
                 }
             }
@@ -294,6 +328,7 @@ namespace SqueakyLane.Presentation
             foreach (var finger in fingers)
             {
                 finger.Spent = true;
+                finger.Open = false;
                 if (finger.Lifted) { continue; }
                 if (first == null) { first = finger; }
                 else if (second == null) { second = finger; }
@@ -317,7 +352,7 @@ namespace SqueakyLane.Presentation
 
         public static float TouchDiameterPixels(float millimeters)
         {
-            float dpi = Screen.dpi;
+            float dpi = Screen.dpi * RenderBudget.Scale;
             // DPI 0 hoặc vô lý: dự phòng theo cạnh ngắn, cần xác nhận kích thước thật trên điện thoại.
             return dpi >= 72 && dpi <= 640 ? millimeters * dpi / 25.4f : Mathf.Min(Screen.width, Screen.height) * millimeters / 65f;
         }
@@ -374,6 +409,12 @@ namespace SqueakyLane.Presentation
             float along = Vector2.Dot(delta.normalized, axis);
             if (Mathf.Abs(along) < minDot) return false; // Vuốt ngang thân quá nhiều thì chưa ra lệnh.
             sign = along >= 0 ? 1 : -1; active = false; return true;
+        }
+        // Đã kéo quá ngưỡng theo hướng ngang thân: không phải lệnh chạy xe.
+        public bool Crosses(Vector2 position)
+        {
+            Vector2 delta = position - down;
+            return active && delta.sqrMagnitude >= thresholdSquared && Mathf.Abs(Vector2.Dot(delta.normalized, axis)) < minDot;
         }
         public bool TryRelease(Vector2 position, out int sign)
         {

@@ -101,14 +101,36 @@ namespace SqueakyLane.Presentation
             Apply();
         }
 
-        // Chỉ dời được trong phần bãi đang bị khuất.
-        private Vector2 Limit(Vector2 pan)
+        // 042: một ngón kéo chỉ dời khi người chơi đã tự phóng to và còn phần bãi bị khuất.
+        public bool CanPan
+        {
+            get
+            {
+                if (!bound || !Manual || Zoom <= 1.04f) { return false; }
+                var room = Room();
+                return room.x > .05f || room.y > .05f;
+            }
+        }
+
+        public void Drag(Vector2 moved, Vector2 screen)
+        {
+            if (!CanPan || screen.y <= 0) { return; }
+            Pan = Limit(Pan - moved * (2 * baseSize / Zoom / screen.y));
+            Apply();
+        }
+
+        private Vector2 Room()
         {
             float size = baseSize / Zoom;
             float aspect = camera != null ? camera.aspect : 1;
-            float x = Mathf.Max(0, extent.x - size * aspect * viewport.x);
-            float y = Mathf.Max(0, extent.y - size * viewport.y);
-            return new Vector2(Mathf.Clamp(pan.x, -x, x), Mathf.Clamp(pan.y, -y, y));
+            return new Vector2(Mathf.Max(0, extent.x - size * aspect * viewport.x), Mathf.Max(0, extent.y - size * viewport.y));
+        }
+
+        // Chỉ dời được trong phần bãi đang bị khuất.
+        private Vector2 Limit(Vector2 pan)
+        {
+            var room = Room();
+            return new Vector2(Mathf.Clamp(pan.x, -room.x, room.x), Mathf.Clamp(pan.y, -room.y, room.y));
         }
 
         private void Apply()
