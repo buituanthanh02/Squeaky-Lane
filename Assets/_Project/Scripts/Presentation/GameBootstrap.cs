@@ -93,7 +93,6 @@ namespace SqueakyLane.Presentation
             configs = new ConfigProvider(gameConfig, feelConfig, cameraConfig, carCatalog, mechanicCatalog);
             Input.simulateMouseWithTouches = true;
             Application.targetFrameRate = configs.Game.TargetFps;
-            RenderBudget.Apply(boardCamera, configs.Game.RenderShortSide);
             Application.runInBackground = true;
             progress = new ProgressStore();
             hearts = new HeartBank(progress, gameConfig.MaxHearts, gameConfig.HeartRegenSeconds);

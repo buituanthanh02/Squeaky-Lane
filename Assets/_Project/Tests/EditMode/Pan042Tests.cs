@@ -9,7 +9,7 @@ using SqueakyLane.Presentation;
 
 namespace SqueakyLane.Tests.EditMode
 {
-    // 042: phóng to rồi giữ và vuốt để dời khung nhìn; vẽ nhỏ lại trên màn quá nét.
+    // 042: phóng to rồi giữ và vuốt để dời khung nhìn.
     public sealed class Pan042Tests
     {
         private GameObject root;
@@ -153,14 +153,6 @@ namespace SqueakyLane.Tests.EditMode
             var edge = zoom.Pan;
             zoom.Drag(new Vector2(0, -100), screen);
             Assert.That(zoom.Pan, Is.EqualTo(edge), "không dời quá mép bãi");
-        }
-
-        [TestCase(1080, 2400, 810, 810, 1800)]
-        [TestCase(720, 1600, 810, 720, 1600)]
-        [TestCase(1440, 3200, 0, 1440, 3200)]
-        public void OnlySharperScreensAreDrawnSmaller(int width, int height, int cap, int toWidth, int toHeight)
-        {
-            Assert.That(RenderBudget.Fit(width, height, cap), Is.EqualTo(new Vector2Int(toWidth, toHeight)));
         }
     }
 }

@@ -453,7 +453,7 @@ Assets/_Project/
 
 **042 `[08/12, người làm yêu cầu; đã thử trong Editor, chờ thử trên điện thoại]`:** đang tự phóng to bằng hai ngón thì **giữ và vuốt một ngón** để xem quanh bãi: vuốt chỗ trống, vuốt hụt cạnh xe hoặc vuốt ngang thân là kéo khung; vuốt dọc thân xe hoặc chạm xe vẫn là cho xe chạy. Thu về khung thường thì cử chỉ như cũ.
 
-**042 — đỡ nóng máy `[08/12, người làm báo máy nóng ở 60 fps; CHƯA đo trên điện thoại]`:** điện thoại vẽ tối đa cạnh ngắn `GameConfig.renderShortSide` = 810 px rồi phóng lên (0 = đúng cỡ màn), camera tắt HDR (`RenderBudget`); viền bánh xe chỉ bật lúc xe được chọn; vật liệu cổng và trạm rửa bật GPU instancing. Đo trong Editor ở màn 5 (38 xe): lượt vẽ 960 → 472. Vẫn giữ 60 fps. Không sửa Project Settings; bản Android hiện vẫn chạy mức chất lượng Ultra (đèn không đổ bóng nên phần bóng của mức này không tốn gì).
+**042 — nóng máy `[CHỐT 08/12, người làm: đẹp trước, không hạ chất lượng hình để chữa nóng; FPS phải tốt]`:** đã bỏ phần hạ độ phân giải vẽ, tắt HDR và bớt viền bánh xe. Chỉ giữ GPU instancing cho vật liệu cổng và trạm rửa (hình y hệt; màn 5 đo trong Editor: lượt vẽ 960 → khoảng 780). Vấn đề nóng máy **vẫn còn mở**, chưa đo trên điện thoại.
 
 **013 S4 (đã đóng):** bóng xe dùng chung quad/material ở root, cập nhật theo `CarView.Show`; bãi giữ nguyên tọa độ ô. Cảnh Asset Lab và tool S4 đã gỡ ở 017.
 

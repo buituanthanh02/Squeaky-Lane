@@ -19,8 +19,6 @@ namespace SqueakyLane.Presentation
         private readonly Material mask, line, ring;
         private readonly Material[] normal, highlighted;
         private readonly List<MeshRenderer> shells = new List<MeshRenderer>(5);
-        // 042: viền chỉ bật lúc được chọn (bánh xe) — lúc thường gần như không thấy mà tốn lượt vẽ.
-        private readonly List<MeshRenderer> onlyHighlighted = new List<MeshRenderer>(4);
         public bool Highlighted { get; private set; }
 
         public CarOutline(CarOutlineStyle settings, int carIndex)
@@ -37,11 +35,10 @@ namespace SqueakyLane.Presentation
             highlighted = new[] { mask, ring, line };
         }
 
-        public void Build(IReadOnlyList<Renderer> sources, TileColor color, string quietPrefix = null)
+        public void Build(IReadOnlyList<Renderer> sources, TileColor color)
         {
             line.SetColor(ColorId, style.TintFor(color));
             shells.Clear();
-            onlyHighlighted.Clear();
             for (int i = 0; i < sources.Count; i++)
             {
                 var source = sources[i] != null ? sources[i].GetComponent<MeshFilter>() : null;
@@ -61,9 +58,6 @@ namespace SqueakyLane.Presentation
                 shell.shadowCastingMode = ShadowCastingMode.Off;
                 shell.receiveShadows = false;
                 shells.Add(shell);
-                bool quiet = quietPrefix != null && source.name.StartsWith(quietPrefix, System.StringComparison.Ordinal);
-                if (quiet) { onlyHighlighted.Add(shell); }
-                shell.enabled = !quiet || Highlighted;
             }
         }
 
@@ -81,11 +75,6 @@ namespace SqueakyLane.Presentation
             foreach (var shell in shells)
             {
                 if (shell != null) { shell.sharedMaterials = on ? highlighted : normal; }
-            }
-
-            foreach (var shell in onlyHighlighted)
-            {
-                if (shell != null) { shell.enabled = on; }
             }
         }
 

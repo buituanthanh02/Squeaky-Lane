@@ -19,9 +19,6 @@ namespace SqueakyLane.Game
         private float star2Ratio = .2f;
         [SerializeField, Min(1), Tooltip("FPS mục tiêu, chỉ GameBootstrap áp dụng.")]
         private int targetFps = 60;
-        [SerializeField, Min(0), Tooltip("042: cạnh ngắn tối đa (pixel) game vẽ trên điện thoại; màn nét hơn thì vẽ nhỏ rồi phóng lên cho đỡ nóng máy. 0 = đúng độ phân giải máy.")]
-        private int renderShortSide = 810;
-        public int RenderShortSide => renderShortSide;
         [SerializeField, Min(0), Tooltip("Số màn đầu bỏ đồng hồ và không giới hạn gợi ý.")]
         private int tutorialLevelsUntimed = 0;
         [SerializeField, Min(.1f), Tooltip("Ngân sách chung tìm gợi ý/kẹt mỗi frame, giới hạn mềm theo ms.")]
@@ -160,7 +157,6 @@ namespace SqueakyLane.Game
             star3Ratio = Mathf.Clamp01(Clean(star3Ratio, 0, .5f));
             star2Ratio = Mathf.Min(star3Ratio, Mathf.Clamp01(Clean(star2Ratio, 0, .2f)));
             targetFps = Mathf.Max(1, targetFps);
-            renderShortSide = renderShortSide <= 0 ? 0 : Mathf.Max(540, renderShortSide);
             tutorialLevelsUntimed = Mathf.Max(0, tutorialLevelsUntimed);
             coinsPerWin = Mathf.Max(0, coinsPerWin);
             coinsPerHardWin = Mathf.Max(0, coinsPerHardWin);

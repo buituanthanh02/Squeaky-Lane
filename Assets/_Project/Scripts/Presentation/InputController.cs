@@ -352,7 +352,7 @@ namespace SqueakyLane.Presentation
 
         public static float TouchDiameterPixels(float millimeters)
         {
-            float dpi = Screen.dpi * RenderBudget.Scale;
+            float dpi = Screen.dpi;
             // DPI 0 hoặc vô lý: dự phòng theo cạnh ngắn, cần xác nhận kích thước thật trên điện thoại.
             return dpi >= 72 && dpi <= 640 ? millimeters * dpi / 25.4f : Mathf.Min(Screen.width, Screen.height) * millimeters / 65f;
         }
