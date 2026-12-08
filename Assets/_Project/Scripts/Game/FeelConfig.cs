@@ -75,6 +75,18 @@ namespace SqueakyLane.Game
         [SerializeField, Range(1, 255), Tooltip("Biên độ rung mạnh, cũng dùng cho thắng/thua.")] private int hapticCrashAmplitude = 230;
         [SerializeField, Min(1), Tooltip("Xe trượt từ ngần này ô rồi dừng thì rung mạnh.")] private int hapticCrashCells = 2;
         [SerializeField, Min(1), Tooltip("Khoảng nghỉ giữa hai nhịp rung khi bị chặn, ms.")] private int hapticBlockedPauseMs = 45;
+        [Header("042 — Sắp hết giờ và xu về ô")]
+        [SerializeField, Range(1, 1.4f), Tooltip("Mỗi giây đếm ngược, ô đồng hồ phồng tới cỡ này (1 = không phồng).")] private float lowTimePulseScale = 1.14f;
+        [SerializeField, Range(.1f, .9f), Tooltip("Một nhịp phồng của đồng hồ, giây.")] private float lowTimePulseSeconds = .35f;
+        [SerializeField, Range(0, 60), Tooltip("Viền đỏ chỉ chớp trong ngần này giây cuối (0 = tắt viền).")] private int lowTimeEdgeSeconds = 10;
+        [SerializeField, Range(0, 1), Tooltip("Độ đậm viền đỏ lúc vừa chớp.")] private float lowTimeEdgeAlpha = .55f;
+        [SerializeField, Range(.1f, 1), Tooltip("Viền đỏ tan hết sau ngần này giây.")] private float lowTimeEdgeFade = .9f;
+        [SerializeField, Range(0, 10), Tooltip("Rung nhẹ mỗi giây trong ngần này giây cuối (0 = không rung).")] private int lowTimeHapticSeconds = 3;
+        [SerializeField, Range(.05f, 1), Tooltip("Xu bay về ô: khoảng cách tối thiểu giữa hai nhịp rung. Càng lớn càng ít rung.")] private float coinHapticGapSeconds = .25f;
+        public float LowTimePulseScale => lowTimePulseScale; public float LowTimePulseSeconds => lowTimePulseSeconds;
+        public int LowTimeEdgeSeconds => lowTimeEdgeSeconds; public float LowTimeEdgeAlpha => lowTimeEdgeAlpha;
+        public float LowTimeEdgeFade => lowTimeEdgeFade; public int LowTimeHapticSeconds => lowTimeHapticSeconds;
+        public float CoinHapticGapSeconds => coinHapticGapSeconds;
         [Header("030 — Cổng cọc chổi")]
         [SerializeField, Tooltip("Xe ra cổng thì cọc ngả và chổi quay. Tắt thì cổng đứng yên.")] private bool gatePassEnabled = true;
         [SerializeField, Range(0, 60), Tooltip("Cọc ngả ra ngoài bao nhiêu độ lúc xe qua.")] private float gatePostTilt = 34;

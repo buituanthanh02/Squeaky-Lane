@@ -452,6 +452,8 @@ Assets/_Project/
 
 **028 — Phóng to bãi `[27/11, người làm yêu cầu; chờ chơi thử]`:** bãi lớn tự phóng sát viền khi đông xe rồi lùi dần về khung thường khi xe vơi; chụm hai ngón phóng và dời ở mọi màn (`CameraZoom`, số ở `CameraConfig`).
 
+**042 — Sắp hết giờ và xu về ô `[CHỐT 08/12, người làm; đã thử trong Editor, chưa thử rung trên điện thoại]`:** trong vùng sắp hết giờ (`GameConfig.lowTimeRatio`) ô đồng hồ phồng mỗi giây; 10 giây cuối viền đỏ chớp theo nhịp (dùng lại `StuckEdge`); 3 giây cuối rung nhẹ. Xu bay về ô rung nhẹ, tối đa một nhịp mỗi 0,25 s. **Không thêm rung cho nút giao diện hay combo** (người làm: sợ rung nhiều quá). Số ở `FeelConfig` nhóm "042 — Sắp hết giờ và xu về ô".
+
 **042 `[08/12, người làm yêu cầu; đã thử trong Editor, chờ thử trên điện thoại]`:** đang tự phóng to bằng hai ngón thì **giữ và vuốt một ngón** để xem quanh bãi: vuốt chỗ trống, vuốt hụt cạnh xe hoặc vuốt ngang thân là kéo khung; vuốt dọc thân xe hoặc chạm xe vẫn là cho xe chạy. Thu về khung thường thì cử chỉ như cũ.
 
 **042 — nóng máy `[CHỐT 08/12, người làm: đẹp trước, không hạ chất lượng hình để chữa nóng; FPS phải tốt]`:** đã bỏ phần hạ độ phân giải vẽ, tắt HDR và bớt viền bánh xe. Chỉ giữ GPU instancing cho vật liệu cổng và trạm rửa (hình y hệt; màn 5 đo trong Editor: lượt vẽ 960 → khoảng 780). Vấn đề nóng máy **vẫn còn mở**, chưa đo trên điện thoại.

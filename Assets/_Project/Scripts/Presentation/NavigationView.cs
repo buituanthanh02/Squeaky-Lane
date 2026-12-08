@@ -614,15 +614,35 @@ namespace SqueakyLane.Presentation
             if (!edge) { return; }
             if (visible && !stuckPulsing) { stuckAge = 0; }
             stuckPulsing = visible;
+            warnLeft = 0;
             stuckEdge.interactable = false; stuckEdge.blocksRaycasts = false;
             stuckEdge.alpha = visible ? PulseAlpha() : 0;
         }
         // Nhấp nháy mềm theo hình cos, bắt đầu ở mức đậm nhất; dùng thời gian không scale.
         public void TickStuck(float deltaTime)
         {
-            if (!stuckPulsing || stuckEdge == null) { return; }
+            if (stuckEdge == null) { return; }
+            if (!stuckPulsing) { TickWarning(deltaTime); return; }
             stuckAge = Mathf.Repeat(stuckAge + deltaTime, StuckPeriod);
             stuckEdge.alpha = PulseAlpha();
+        }
+        // 042: một nhịp cho mỗi giây đếm ngược. Dùng chung viền đỏ với báo kẹt (kẹt được ưu tiên).
+        // Mỗi nhịp tự tan, nên thắng, tạm dừng hay chơi lại không phải dọn gì.
+        private float warnLeft, warnSeconds, warnAlpha;
+        public void LowTimeBeat(FeelConfig feel, int secondsLeft)
+        {
+            PulseClock(feel.LowTimePulseSeconds, feel.LowTimePulseScale);
+            if (stuckEdge == null || stuckPulsing || secondsLeft > feel.LowTimeEdgeSeconds) { return; }
+            warnSeconds = warnLeft = feel.LowTimeEdgeFade;
+            warnAlpha = feel.LowTimeEdgeAlpha;
+            stuckEdge.interactable = false; stuckEdge.blocksRaycasts = false;
+            stuckEdge.alpha = warnAlpha;
+        }
+        private void TickWarning(float deltaTime)
+        {
+            if (warnLeft <= 0) { return; }
+            warnLeft = Mathf.Max(0, warnLeft - deltaTime);
+            stuckEdge.alpha = warnAlpha * warnLeft / warnSeconds;
         }
         private float PulseAlpha()
         {

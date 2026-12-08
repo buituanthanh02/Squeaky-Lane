@@ -208,7 +208,7 @@ namespace SqueakyLane.Presentation
             navigationView.Initialize(order, progress, UnlockAll, difficulties);
             InitializeBoosters();
             winShow = new WinShow(navigationView.DialogLayer, navigationView.DialogIndex, navigationView.Theme, feelConfig);
-            if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.Play(SoundCue.Coin); }
+            if (navigationView.Reward != null) { navigationView.Reward.CoinArrived += () => feedback.CoinLanded(); }
             ApplyPlayGate();
             SetBoardVisible(false);
             if (navigationView.Loading != null && feelConfig.StartLoadingSeconds > 0)
@@ -814,7 +814,8 @@ namespace SqueakyLane.Presentation
             if (timer.IsTimed && timer.Remaining / timer.TimeLimit < gameConfig.LowTimeRatio && second != lastCountdownSecond)
             {
                 lastCountdownSecond = second;
-                feedback.Play(SoundCue.Countdown);
+                feedback.Countdown(second > 0 && second <= feelConfig.LowTimeHapticSeconds);
+                navigationView.LowTimeBeat(feelConfig, second);
             }
         }
 

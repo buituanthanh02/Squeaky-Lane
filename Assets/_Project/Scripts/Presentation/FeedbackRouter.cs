@@ -99,6 +99,23 @@ namespace SqueakyLane.Presentation
             }
         }
 
+        // 042: tiếng đếm ngược; chỉ vài giây cuối mới kèm rung để không rung suốt.
+        public void Countdown(bool vibrate)
+        {
+            Play(SoundCue.Countdown);
+            if (vibrate) { Pulse(HapticKind.Tap); }
+        }
+
+        // 042: cả chùm xu về ô trong chưa đầy một giây: tiếng đủ từng xu, rung thì thưa theo cấu hình.
+        private float nextCoinPulse;
+        public void CoinLanded()
+        {
+            Play(SoundCue.Coin);
+            if (feel == null || UnityEngine.Time.unscaledTime < nextCoinPulse) { return; }
+            nextCoinPulse = UnityEngine.Time.unscaledTime + feel.CoinHapticGapSeconds;
+            Pulse(HapticKind.Tap);
+        }
+
         // 040: cùng một tiếng nhưng đổi cao độ; không kèm rung.
         public void Play(SoundCue cue, float pitchScale)
         {
