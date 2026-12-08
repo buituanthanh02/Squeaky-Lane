@@ -363,7 +363,8 @@ namespace SqueakyLane.Presentation
             if (gameConfig.TapAssist && command.Kind == SolverMoveKind.MoveCar && !input.LastCommandWasSwipe
                 && CanPlay && session != null && !tutorial.Active)
             {
-                int sign = TapAssist.Resolve(session.Level, session.State, command.Index, command.Sign, gameConfig.SearchMaxStates, gameConfig.TapAssistMilliseconds);
+                int sign = TapAssist.Resolve(session.Level, session.State, command.Index, command.Sign, gameConfig.SearchMaxStates, gameConfig.TapAssistMilliseconds,
+                    stuck != null ? stuck.KnownPath : null);
                 command = new SolverMove(SolverMoveKind.MoveCar, command.Index, sign);
             }
 

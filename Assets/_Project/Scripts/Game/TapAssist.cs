@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SqueakyLane.Core.Model;
 using SqueakyLane.Core.Rules;
 using SqueakyLane.Core.Solver;
@@ -10,7 +11,9 @@ namespace SqueakyLane.Game
     // Điều kiện chung: nước đó không xô hay làm bẩn xe khác, và đi xong màn vẫn còn đường thắng.
     public static class TapAssist
     {
-        public static int Resolve(LevelDef level, GameState state, int car, int tapped, int maxStates, double milliseconds = 1000)
+        // known: đường thắng đã biết của bãi hiện tại (có thể null hoặc đã cũ).
+        public static int Resolve(LevelDef level, GameState state, int car, int tapped, int maxStates, double milliseconds = 1000,
+            IReadOnlyList<SolverMove> known = null)
         {
             if (!state.CarAt(car).Alive) return tapped;
             var here = MoveResolver.Move(level, state, car, tapped, false);
@@ -19,7 +22,9 @@ namespace SqueakyLane.Game
             if (!there.Moved) return tapped;
             if (here.Moved && !there.Exited) return tapped;
             if (TouchesOthers(state, there.State, car)) return tapped;
-            return Winnable(level, there.State, maxStates, milliseconds) ? -tapped : tapped;
+            // 042: chạy lại đường đã biết trước (dưới 1 ms); không ra thắng mới tốn thời gian dò từ đầu.
+            bool winnable = PathReplay.TryWin(level, there.State, known, out _) || Winnable(level, there.State, maxStates, milliseconds);
+            return winnable ? -tapped : tapped;
         }
 
         private static bool TouchesOthers(GameState before, GameState after, int car)
