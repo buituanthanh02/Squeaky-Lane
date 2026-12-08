@@ -89,6 +89,7 @@ Người làm đã tạo project 3D trống và sẽ bổ sung thông tin sau. *
 | Mục | Giá trị |
 |---|---|
 | Phiên bản Unity | `2022.3.62f2` `[FILE: ProjectSettings/ProjectVersion.txt]` |
+| Icon app `[CHỐT 08/12, người làm chọn; chưa xem trên điện thoại]` | Xe vàng nửa bùn nửa sạch, `Assets/_Project/Art/AppIcon/` (ảnh AI tạo do người làm gửi, Claude chỉnh màu để mất đường kẻ giữa xe). Gắn ở Default Icon và Android Adaptive/Round/Legacy; lớp foreground của Adaptive để trống, tranh nằm ở background `[FILE: ProjectSettings.asset]` |
 | Template / render pipeline (3D Built-in hay URP) | **3D Built-in**: `Packages/manifest.json` không có URP/HDRP, `GraphicsSettings.asset` có `m_CustomRenderPipeline: {fileID: 0}` `[FILE]` |
 | Input (Input Manager cũ hay Input System) | **Input Manager cũ**: `activeInputHandler: 0` trong `ProjectSettings/ProjectSettings.asset`; không có package Input System `[FILE]` |
 | Repo / remote Git, nhánh chính | `https://github.com/buituanthanh02/Squeaky-Lane.git`, nhánh chính `main` `[FILE: git remote -v]`. **Không dùng Git LFS** (`.gitattributes` chỉ có `* text=auto`); chỉ bật khi có asset 3D/âm thanh nặng `[CHỐT 22/11]` |
