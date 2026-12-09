@@ -3,10 +3,31 @@
   <h1>Squeaky Lane</h1>
   <p><strong>3D Portrait Mobile Casual Puzzle Game built with Unity &amp; C#</strong></p>
   <p>
+    <a href="https://drive.google.com/file/d/1I1IDerL6dYbZTfNzrb8Jh-fexI5w1R2f/view?usp=sharing">
+      <img src="https://img.shields.io/badge/%E2%AC%87_Download_Android_APK-Google_Drive-34A853?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" />
+    </a>
+    <a href="https://www.canva.com/design/DAHdEeYsRlk/RmG49goX_kkdJ-t9N-QwLw/view">
+      <img src="https://img.shields.io/badge/%E2%96%B6_Gameplay_Demo_%26_Slides-Canva-00C4CC?style=for-the-badge&logo=canva&logoColor=white" alt="Watch Gameplay Demo & Presentation on Canva" />
+    </a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Unity-2022.3.62f2_LTS-000000?logo=unity" alt="Unity 2022.3.62f2" />
     <img src="https://img.shields.io/badge/Language-C%23-239120?logo=csharp" alt="C#" />
     <img src="https://img.shields.io/badge/Platform-Android_(IL2CPP_%7C_ARM64)-3DDC84?logo=android" alt="Android" />
     <img src="https://img.shields.io/badge/Architecture-3--Layer_asmdef-0A66C2" alt="3-Layer Architecture" />
+  </p>
+</div>
+
+---
+
+## Play &amp; Gameplay Demo
+
+<div align="center">
+  <a href="https://www.canva.com/design/DAHdEeYsRlk/RmG49goX_kkdJ-t9N-QwLw/view">
+    <img src="Assets/_Project/Art/UI/Menu/menu_wash_exit.png" alt="Click to Watch Squeaky Lane Gameplay Demo on Canva" width="260" />
+  </a>
+  <p>
+    <em>Click the preview banner or button above to view the <strong>Gameplay Video &amp; Project Presentation on Canva</strong>, or <a href="https://drive.google.com/file/d/1I1IDerL6dYbZTfNzrb8Jh-fexI5w1R2f/view?usp=sharing"><strong>download the playable Android APK here</strong></a>.</em>
   </p>
 </div>
 
